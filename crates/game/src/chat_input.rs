@@ -175,6 +175,9 @@ pub struct ChatInput {
     pub dev_mode: bool,
     /// `chat_input_box.visible`.
     pub box_shown: bool,
+    /// `chat_input_box.mode_label.currentFrame`, the frame of the box's
+    /// "Say:" or "Team:" label: 1 where the label is made.
+    pub box_mode_frame: f64,
 }
 
 impl Default for ChatInput {
@@ -185,8 +188,25 @@ impl Default for ChatInput {
             t_key_action: OPENS_CHAT,
             dev_mode: false,
             box_shown: false,
+            box_mode_frame: LABEL_FIRST_FRAME,
         }
     }
+}
+
+/// The first frame of a clip, which a new clip shows.
+pub const LABEL_FIRST_FRAME: f64 = 1.0;
+
+/// The frames of the chat input's label, a text field, which has the 30
+/// frames of every clip.
+const LABEL_TOTAL_FRAMES: f64 = 30.0;
+
+/// The frame `gotoAndStop(frame)` of the chat input's label shows: the
+/// number kept between the first and the last frame.
+fn label_frame(frame: f64) -> f64 {
+    crate::contact::js_max(
+        LABEL_FIRST_FRAME,
+        crate::contact::js_min(LABEL_TOTAL_FRAMES, frame),
+    )
 }
 
 /// A key that went down, as the handler reads it.
@@ -792,6 +812,7 @@ pub fn open_chat(state: &mut State, events: &mut Events, text: &str, team_only: 
     events.push(Event::Screen(ScreenEvent::ChatInputMode(
         state.chat_input.chat_mode,
     )));
+    state.chat_input.box_mode_frame = label_frame(state.chat_input.chat_mode);
     state.chat_input.box_shown = true;
 }
 

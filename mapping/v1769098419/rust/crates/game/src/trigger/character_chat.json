@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/character_chat.rs",
+  "items": [
+    {
+      "item": "TEAM_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Т0HНT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "265–285",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OTHER_TEAM_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal `$10Aо`",
+          "file": "game/scripts/actions.js",
+          "lines": "4864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINE_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals `$TAо1`, `$Apce`, `$OНо0`, `$срАc`",
+          "file": "game/scripts/actions.js",
+          "lines": "4864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ESCAPES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals `$TO1с`, `$1МoН`, `$eеОc`, `$001А`",
+          "file": "game/scripts/actions.js",
+          "lines": "4864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Т0HНT[…]!=undefined`",
+          "file": "game/scripts/actions.js",
+          "lines": "4864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "split_join",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`.split(…).join(…)`",
+          "file": "game/scripts/actions.js",
+          "lines": "4864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "say_as_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "case 422",
+          "file": "game/scripts/actions.js",
+          "lines": "4863–4865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -31,6 +31,7 @@ pub mod filters;
 
 mod barrel_actions;
 mod carried;
+mod character_chat;
 mod character_flags;
 mod character_hits;
 mod character_looks;
@@ -53,6 +54,7 @@ mod level_flags;
 mod match_values;
 mod messages;
 mod models;
+mod page_values;
 mod projectile_regions;
 mod pushers;
 mod region_actions;
@@ -500,7 +502,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 393 and 394
 /// ([`crate::trigger::dates`]); 380 and 508
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
-/// 280 and 281 ([`crate::trigger::hunted`]); 8, 17, the conversions alone.
+/// 280 and 281 ([`crate::trigger::hunted`]); 422
+/// ([`crate::trigger::character_chat`]); 463 and 510
+/// ([`crate::trigger::page_values`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1320,6 +1324,9 @@ fn run_action(
         469 => gun_turns::set_gun_rotation(game, targets),
         280 => hunted::read_danger(game, action),
         281 => hunted::add_starter_damage_over_time(game, action),
+        422 => character_chat::say_as_character(game, targets),
+        463 => page_values::read_chat_input(game, targets),
+        510 => page_values::read_frame_count(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

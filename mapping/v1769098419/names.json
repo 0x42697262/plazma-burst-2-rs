@@ -12802,6 +12802,10 @@
       "name": "\"ditzy_flag_empty\"",
       "source": "game/_strings.js"
     },
+    "$lНlMp": {
+      "name": "mode_label",
+      "source": "manual"
+    },
     "$lНo1p": {
       "name": "\"Map \\\"\"",
       "source": "game/_strings.js"
@@ -22265,6 +22269,10 @@
     "$еОT0": {
       "name": "\"sounds/t_door1_start.mp3\"",
       "source": "game/_strings.js"
+    },
+    "$еОTсM": {
+      "name": "render_frame_starts",
+      "source": "manual"
     },
     "$еОeНо": {
       "name": "\"Set ping limit...\"",

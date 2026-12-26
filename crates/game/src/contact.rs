@@ -2123,6 +2123,10 @@ pub struct State {
     pub quick_save: crate::quick_save::QuickSave,
     /// The chat input's globals.
     pub chat_input: crate::chat_input::ChatInput,
+    /// `render_frame_starts`, a top-level `let` of the page: the start of
+    /// each drawing of the last second, which the frame counter shows and
+    /// a trigger action reads.
+    pub render_frame_starts: VecDeque<f64>,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash

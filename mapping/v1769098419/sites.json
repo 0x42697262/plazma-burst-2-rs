@@ -5289,6 +5289,24 @@
       "rust": "crates/game/src/trigger/game_values.rs",
       "description": "In `read_character_state` (`crates/game/src/trigger/game_values.rs`): given to `variable_of`."
     },
+    "ReadChatInput1": {
+      "script": "triggers",
+      "line": 5107,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
+    "ReadChatInput2": {
+      "script": "triggers",
+      "line": 5111,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
+    "ReadChatInput3": {
+      "script": "triggers",
+      "line": 5115,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
     "ReadDanger1": {
       "script": "triggers",
       "line": 3700,
@@ -5330,6 +5348,12 @@
       "line": 3375,
       "rust": "crates/game/src/trigger/character_flags.rs",
       "description": "In `read_fire_key` (`crates/game/src/trigger/character_flags.rs`): given to `parse_integer`."
+    },
+    "ReadFrameCount": {
+      "script": "triggers",
+      "line": 5575,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_frame_count` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
     },
     "ReadGunLength": {
       "script": "triggers",
@@ -5780,6 +5804,12 @@
       "line": 1318,
       "rust": "crates/game/src/trigger/messages.rs",
       "description": "In `say` (`crates/game/src/trigger/messages.rs`): given to `read`."
+    },
+    "SayAsCharacter": {
+      "script": "triggers",
+      "line": 4864,
+      "rust": "crates/game/src/trigger/character_chat.rs",
+      "description": "In `say_as_character` (`crates/game/src/trigger/character_chat.rs`): where the original throws (no character, a chat name that is no text)."
     },
     "ScaleHealth1": {
       "script": "triggers",

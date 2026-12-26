@@ -210,6 +210,66 @@
       "notes": []
     },
     {
+      "item": "ChatInput::box_mode_frame",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$АcсAТ.$lНlMp.currentFrame`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "664–673",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor's `currentFrame`",
+          "file": "game/scripts/flash.js",
+          "lines": "676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_TOTAL_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor's `totalFrames`",
+          "file": "game/scripts/flash.js",
+          "lines": "677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "label_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`gotoAndStop` of a number",
+          "file": "game/scripts/flash.js",
+          "lines": "1011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "chat_actions",
       "kind": "fn",
       "original": [

@@ -4243,6 +4243,21 @@
       ]
     },
     {
+      "item": "State::render_frame_starts",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$еОTсM`",
+          "file": "game/scripts/main.js",
+          "lines": "57",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "State::fun_damage_made",
       "kind": "field",
       "original": [],

@@ -348,6 +348,9 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
     state.esc_menu.settings_kind = before.esc_menu.settings_kind;
     state.chat.chat_boxes.clone_from(&before.chat.chat_boxes);
     state
+        .render_frame_starts
+        .clone_from(&before.render_frame_starts);
+    state
         .interpolated_decors
         .clone_from(&before.interpolated_decors);
     state.lightmap_cache = before.lightmap_cache;

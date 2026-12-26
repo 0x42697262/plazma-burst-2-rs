@@ -608,6 +608,14 @@ pub(crate) fn load_global(
         load_character_text(&mut game.state, value)?;
         return Ok(true);
     }
+    if key == crate::whole_frame::chat_box::CHAT_INPUT_BOX {
+        crate::whole_frame::chat_box::load_box(&mut game.state, value)?;
+        return Ok(true);
+    }
+    if key == crate::whole_frame::chat_box::RENDER_FRAME_STARTS {
+        crate::whole_frame::chat_box::load_starts(&mut game.state, value)?;
+        return Ok(true);
+    }
     if key == LIGHTMAP_CACHE {
         game.state.lightmap_cache = !value.is_null();
         return Ok(true);
@@ -868,6 +876,15 @@ pub(crate) fn dump_global(
     }
     if key == CHARACTER_TEXT {
         return Ok(Some(dump_character_text(&game.state)));
+    }
+    if key == crate::whole_frame::chat_box::CHAT_INPUT_BOX {
+        return Ok(Some(crate::whole_frame::chat_box::dump_box(
+            &game.state,
+            before,
+        )));
+    }
+    if key == crate::whole_frame::chat_box::RENDER_FRAME_STARTS {
+        return Ok(Some(crate::whole_frame::chat_box::dump_starts(&game.state)));
     }
     if let Some(binds) = key_binds(&mut game.state, key) {
         return Ok(Some(dump_key_binds(binds)));

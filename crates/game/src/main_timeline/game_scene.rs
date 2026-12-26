@@ -34,8 +34,16 @@ pub fn create_game_hud(state: &mut State, events: &mut Events) -> Result<(), Sta
     state.frame_close.panel_shown = true;
     state.main_timeline.mp_logs_shown = Some(false);
     create_chat_lines(state);
+    create_chat_input_box(state);
     create_pause_panels(state);
     Ok(())
+}
+
+/// The chat input box is a new clip, shown, and its label a new text
+/// field at its first frame.
+fn create_chat_input_box(state: &mut State) {
+    state.chat_input.box_shown = true;
+    state.chat_input.box_mode_frame = crate::chat_input::LABEL_FIRST_FRAME;
 }
 
 /// `hud_root` and the pause panel are new clips: shown.

@@ -1214,7 +1214,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `command` | `command` | command | — | — | automatic | — |
 | `concat` | `concat` | concat | — | — | automatic | — |
 | `cos` | `cos` | cos | — | — | automatic | — |
-| `currentFrame` | `current_frame` | currentFrame | — | — | automatic | — |
+| `currentFrame` | `current_frame` | currentFrame | — | — | automatic | crates/game/src/chat_input.rs::LABEL_FIRST_FRAME |
 | `custom_volume` | `custom_volume` | custom_volume | — | — | automatic | — |
 | `draw` | `draw` | draw | — | — | automatic | — |
 | `duration` | `duration` | duration | — | — | automatic | — |
@@ -1231,7 +1231,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `filters` | `filters` | filters | — | — | automatic | — |
 | `floor` | `floor` | floor | — | — | automatic | — |
 | `gotoAndPlay` | `goto_and_play` | gotoAndPlay | — | — | automatic | — |
-| `gotoAndStop` | `goto_and_stop` | gotoAndStop | — | — | automatic | crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop, crates/game/src/map_load/info.rs::sky_frame, crates/game/src/part_clip.rs::FIRST_FRAME, crates/game/src/part_clip.rs::go_to_model |
+| `gotoAndStop` | `goto_and_stop` | gotoAndStop | — | — | automatic | crates/game/src/chat_input.rs::label_frame, crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop, crates/game/src/map_load/info.rs::sky_frame, crates/game/src/part_clip.rs::FIRST_FRAME, crates/game/src/part_clip.rs::go_to_model |
 | `graphics` | `graphics` | graphics | — | — | automatic | — |
 | `gui` | `gui` | gui | — | — | automatic | — |
 | `head` | `head` | head | — | — | automatic | — |
@@ -1305,7 +1305,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `toFixed` | `to_fixed` | toFixed | — | — | automatic | — |
 | `toLowerCase` | `to_lower_case` | toLowerCase | — | — | automatic | — |
 | `toString` | `to_string` | toString | — | — | automatic | — |
-| `totalFrames` | `total_frames` | totalFrames | — | — | automatic | — |
+| `totalFrames` | `total_frames` | totalFrames | — | — | automatic | crates/game/src/chat_input.rs::LABEL_TOTAL_FRAMES |
 | `transform` | `transform` | transform | — | — | automatic | — |
 | `translate` | `translate` | translate | — | — | automatic | — |
 | `upg` | `upg` | upg | — | — | automatic | — |

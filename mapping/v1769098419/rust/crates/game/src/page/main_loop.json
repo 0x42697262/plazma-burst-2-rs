@@ -198,21 +198,6 @@
       "notes": []
     },
     {
-      "item": "MainLoop::render_starts",
-      "kind": "field",
-      "original": [
-        {
-          "description": "`$еОTсM` declaration",
-          "file": "game/scripts/main.js",
-          "lines": "57",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
       "item": "MainLoop::render_durations",
       "kind": "field",
       "original": [

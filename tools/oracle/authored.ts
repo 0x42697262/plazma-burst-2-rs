@@ -98,6 +98,7 @@ export const maps = [
   "nudges",
   "recast",
   "chat",
+  "page_values",
   "plain_rebuild",
   "starters",
   "lamps",

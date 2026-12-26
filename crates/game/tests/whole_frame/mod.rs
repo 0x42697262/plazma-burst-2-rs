@@ -15,6 +15,7 @@ mod barrels;
 mod box_debris;
 mod bullet;
 mod chat;
+mod chat_box;
 mod decors;
 pub(crate) mod display;
 pub(crate) mod doors;

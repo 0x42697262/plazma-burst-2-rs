@@ -69,8 +69,6 @@ pub struct MainLoop {
     pub render_lead: f64,
     /// The end and duration of each tick of the last second.
     pub tick_durations: VecDeque<(f64, f64)>,
-    /// The start of each drawing of the last second.
-    pub render_starts: VecDeque<f64>,
     /// The durations of the last drawings, at most six.
     pub render_durations: VecDeque<f64>,
     /// The end and duration of each drawing of the last second.
@@ -88,7 +86,6 @@ impl Default for MainLoop {
             last_tick_end: 0.0,
             render_lead: 0.0,
             tick_durations: VecDeque::new(),
-            render_starts: VecDeque::new(),
             render_durations: VecDeque::new(),
             render_times: VecDeque::new(),
             catch_up_due: None,
@@ -302,14 +299,13 @@ pub fn render(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop>
         host.date_now(),
     ) + page.main_loop.render_lead;
     let started = host.date_now();
-    let main_loop = &mut page.main_loop;
-    main_loop.render_starts.push_back(started);
-    while main_loop
-        .render_starts
+    let starts = &mut page.game.state.render_frame_starts;
+    starts.push_back(started);
+    while starts
         .front()
         .is_some_and(|start| *start < started - SECOND)
     {
-        main_loop.render_starts.pop_front();
+        starts.pop_front();
     }
     let state = &page.game.state;
     if state.unlimited_screen_refresh_rate && state.system_non_stop {

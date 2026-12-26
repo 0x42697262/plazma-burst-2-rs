@@ -286,6 +286,7 @@ pub(crate) fn reset_counts(
     }
     start.gamechat_input_text.clear();
     start.mp_chat_input = false;
+    state.chat_input.box_shown = false;
     events.push(Event::Screen(ScreenEvent::HideChatInput));
     start.chat_was_open = false;
     state.keys_while_loading = false;
