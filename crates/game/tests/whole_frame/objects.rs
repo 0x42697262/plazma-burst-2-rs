@@ -1575,6 +1575,14 @@ pub(crate) fn load_object_global(
                 value,
             ));
         }
+        "mc3" => crate::whole_frame::subjects::load_mc3(&mut game.state, input, value),
+        "mcc" => {
+            return Ok(crate::whole_frame::subjects::load_mcc(
+                &mut game.state,
+                input,
+                value,
+            ));
+        }
         "mc2" => {
             return Ok(crate::whole_frame::subjects::load_mc2(
                 &mut game.state,

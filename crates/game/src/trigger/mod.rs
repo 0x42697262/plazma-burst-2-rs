@@ -31,6 +31,7 @@ pub mod filters;
 
 mod barrel_actions;
 mod carried;
+mod character_copies;
 mod character_flags;
 mod character_hits;
 mod character_looks;
@@ -53,7 +54,9 @@ mod level_end;
 mod level_flags;
 mod match_values;
 mod messages;
+mod mirror_teleport;
 mod models;
+mod placements;
 mod projectile_regions;
 mod pushers;
 mod region_actions;
@@ -504,7 +507,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
 /// 280 and 281 ([`crate::trigger::hunted`]); 13 and 320
 /// ([`crate::trigger::seats`]); 516, 540 and 542
-/// ([`crate::trigger::character_variables`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::character_variables`]); 371 and 556
+/// ([`crate::trigger::placements`]); 557
+/// ([`crate::trigger::mirror_teleport`]); 404, 514 and 515
+/// ([`crate::trigger::character_copies`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1329,6 +1335,11 @@ fn run_action(
         516 => character_variables::hunt_in_region_by_variable(game, targets),
         540 => character_variables::flow_by_variable(game, targets),
         542 => character_variables::hold_gun_by_variable(game, targets),
+        371 => placements::place_randomly(game, targets),
+        556 => placements::place_randomly_by_variable(game, targets),
+        557 => mirror_teleport::mirror_by_variable(game, targets),
+        404 => character_copies::copy_traits(game, targets),
+        514 | 515 => character_copies::copy_at_random(game, action, targets),
         _ => untranslated(game, case, kind),
     }
 }

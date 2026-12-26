@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MрHpА",
+  "rust": "placement_tries",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "actions.js:4492–4499, 5666–5673 and 6222–6229: $MрHpА=0, then $MрHpА+=1 and a break above 10000 in the loops that draw a random point for a character; never declared outside case 28's block (actions.js:777), so these cases write an implicit global"
+}

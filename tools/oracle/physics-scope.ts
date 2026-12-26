@@ -319,6 +319,14 @@ const scopes = {
     // (actions.js:2644–2648); since target/custom-trigger74 the sprites
     // triggers make by name `$НсAОМ` (frame2.js:10531, actions.js:4613).
     ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO", "$MТOсc", "$OоТTo", "$НсAОМ"],
+    // Since target/custom-trigger89: the globals a block of the runner
+    // also declares with `let` (case 28's block, actions.js:750–777, and
+    // others), which the declaration scan takes for locals: mc3, the
+    // placement tries, ok, u, v, mcc, i7 and i. At the runner's entry and
+    // exit no such block is open, so each name reads the global.
+    extraGlobals: {
+      [placeOf("exec_trigger")]: ["$opOpТ", "$MрHpА", "ok", "u", "v", "$Т0TpA", "$cеНlН", "i"],
+    },
     follows: [],
     blocks: [],
   },
