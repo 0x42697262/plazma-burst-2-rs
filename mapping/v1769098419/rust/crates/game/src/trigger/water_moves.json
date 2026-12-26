@@ -16,6 +16,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "set_water_damage",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4663–4665",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

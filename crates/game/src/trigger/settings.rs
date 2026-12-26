@@ -64,6 +64,34 @@ pub(crate) fn set_frame_rate(game: &mut Game, action: Action) -> Result<(), Stop
     Ok(())
 }
 
+/// Case 500: the frame rate becomes `Number` (the runner's `parseFloat`)
+/// of variable A, the value the runner read before the `switch`, or the
+/// default for 0.
+pub(crate) fn set_frame_rate_by_variable(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) -> Result<(), Stop> {
+    let value =
+        crate::trigger::variables::variable_of(game, &targets.0, Site::SetFrameRateByVariable)?;
+    let rate = value.parse_float(&game.state.level_variables.arrays);
+    #[expect(
+        clippy::if_not_else,
+        reason = "Keep the original test and its branches in order"
+    )]
+    if rate != 0.0 {
+        let rate =
+            crate::trigger::variables::variable_of(game, &targets.0, Site::SetFrameRateByVariable)?
+                .parse_float(&game.state.level_variables.arrays);
+        game.state.frame_rate.mp_fps = rate;
+    } else {
+        game.state.frame_rate.mp_fps = DEFAULT_FPS;
+    }
+    Ok(())
+}
+
 /// Case 40: the casual and strict modes are on for A equal to 1, off
 /// otherwise. `i7` is a local of the case.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]

@@ -81,3 +81,23 @@ pub(crate) fn set_gun_filter(
     ));
     Ok(())
 }
+
+/// Case 408: case 403 for decoration `Math.floor(A)`
+/// ([`TriggerEvent::DecorColorFilter`]); a decoration that does not exist
+/// throws at its `filters`, after the filter was made.
+pub(crate) fn set_decor_filter(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let value = crate::trigger::variables::variable_of(game, second, Site::SetDecorFilter1)?;
+    game.state.color_filter = Some(color_matrix_filter(value));
+    let index = pb2_js_number::js_floor(first.to_number());
+    crate::atom::slot(index)
+        .and_then(|at| game.level.decors.get(at))
+        .ok_or(Stop::Thrown(Site::SetDecorFilter2))?;
+    game.events.push(crate::contact::Event::Trigger(
+        TriggerEvent::DecorColorFilter(index),
+    ));
+    Ok(())
+}

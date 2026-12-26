@@ -129,6 +129,12 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `add_character` (`crates/game/src/map_load/second_pass.rs`): given to `character_at`."
     },
+    "AddDamageOverTime": {
+      "script": "triggers",
+      "line": 6079,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `add_damage_over_time` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
+    },
     "AddDecor1": {
       "script": "game",
       "line": 11687,
@@ -447,6 +453,18 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `aim_into_region` (`crates/game/src/trigger/characters.rs`): given to `region`."
     },
+    "AimIntoRegionRandomly1": {
+      "script": "triggers",
+      "line": 5941,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `aim_into_region_randomly` (`crates/game/src/trigger/character_values.rs`): given to `region`."
+    },
+    "AimIntoRegionRandomly2": {
+      "script": "triggers",
+      "line": 5942,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `aim_into_region_randomly` (`crates/game/src/trigger/character_values.rs`): given to `region`."
+    },
     "AllowExperience": {
       "script": "level_start",
       "line": 1732,
@@ -759,6 +777,18 @@
       "rust": "crates/game/src/trigger/region_moves.rs",
       "description": "In `center_on_character_aim` (`crates/game/src/trigger/region_moves.rs`): given to `looped_point`."
     },
+    "CenterOnCharacterPoint1": {
+      "script": "triggers",
+      "line": 4839,
+      "rust": "crates/game/src/trigger/region_moves.rs",
+      "description": "In `center_on_character_point` (`crates/game/src/trigger/region_moves.rs`): given to `slot`."
+    },
+    "CenterOnCharacterPoint2": {
+      "script": "triggers",
+      "line": 4843,
+      "rust": "crates/game/src/trigger/region_moves.rs",
+      "description": "In `center_on_character_point` (`crates/game/src/trigger/region_moves.rs`): given to `slot`."
+    },
     "CenterOnGun1": {
       "script": "triggers",
       "line": 4153,
@@ -872,6 +902,18 @@
       "line": 19158,
       "rust": "crates/game/src/map_load/ledges.rs",
       "description": "In `clear` (`crates/game/src/map_load/ledges.rs`): where the original writes a value the types cannot hold."
+    },
+    "ClearEffects": {
+      "script": "triggers",
+      "line": 6086,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `clear_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
+    },
+    "ClearStarterEffects": {
+      "script": "triggers",
+      "line": 3745,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `clear_starter_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
     },
     "CloseFrameStart": {
       "script": "game",
@@ -1521,6 +1563,18 @@
       "rust": "crates/game/src/trigger/gun_moves.rs",
       "description": "In `drop_all_guns` (`crates/game/src/trigger/gun_moves.rs`)."
     },
+    "DropHeldGun1": {
+      "script": "triggers",
+      "line": 4044,
+      "rust": "crates/game/src/trigger/gun_moves.rs",
+      "description": "In `drop_held_gun` (`crates/game/src/trigger/gun_moves.rs`): given to `slot`."
+    },
+    "DropHeldGun2": {
+      "script": "triggers",
+      "line": 6115,
+      "rust": "crates/game/src/trigger/gun_moves.rs",
+      "description": "In `drop_held_gun` (`crates/game/src/trigger/gun_moves.rs`): given to `slot`."
+    },
     "EffectsLogicStart": {
       "script": "game",
       "line": 33002,
@@ -1875,6 +1929,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `heal` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "HealByVariables": {
+      "script": "triggers",
+      "line": 6046,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
     "HealStarter1": {
       "script": "triggers",
       "line": 3412,
@@ -2066,6 +2126,54 @@
       "line": 959,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `hunt_in_region` (`crates/game/src/trigger/characters.rs`): given to `to_held_number`."
+    },
+    "HurtPartByVariables1": {
+      "script": "triggers",
+      "line": 5958,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "HurtPartByVariables2": {
+      "script": "triggers",
+      "line": 5959,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `hurt`."
+    },
+    "HurtPartByVariables3": {
+      "script": "triggers",
+      "line": 5964,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "HurtPartByVariables4": {
+      "script": "triggers",
+      "line": 5965,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `hurt`."
+    },
+    "HurtPartByVariables5": {
+      "script": "triggers",
+      "line": 5970,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "HurtPartByVariables6": {
+      "script": "triggers",
+      "line": 5971,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `hurt`."
+    },
+    "HurtPartByVariables7": {
+      "script": "triggers",
+      "line": 5976,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "HurtPartByVariables8": {
+      "script": "triggers",
+      "line": 5977,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `hurt`."
     },
     "Initiator1": {
       "script": "triggers",
@@ -4233,6 +4341,12 @@
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `move_to_region_by_variable` (`crates/game/src/trigger/var_sync.rs`): where the original throws."
     },
+    "MoveToStart": {
+      "script": "triggers",
+      "line": 4694,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `move_to_start` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
+    },
     "MoveToView": {
       "script": "triggers",
       "line": 4667,
@@ -4557,6 +4671,12 @@
       "rust": "crates/game/src/trigger/variable_reads.rs",
       "description": "In `read_fire_held` (`crates/game/src/trigger/variable_reads.rs`): given to `set_target`."
     },
+    "ReadFireKey": {
+      "script": "triggers",
+      "line": 3375,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `read_fire_key` (`crates/game/src/trigger/character_flags.rs`): given to `parse_integer`."
+    },
     "ReadGunLength": {
       "script": "triggers",
       "line": 5571,
@@ -4580,6 +4700,30 @@
       "line": 5223,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `read_gun_look` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunReadiness1": {
+      "script": "triggers",
+      "line": 4246,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_readiness` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunReadiness2": {
+      "script": "triggers",
+      "line": 4254,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_readiness` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadHeldModel": {
+      "script": "triggers",
+      "line": 4808,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_held_model` (`crates/game/src/trigger/guns.rs`): given to `slot`."
+    },
+    "ReadHeldModel2": {
+      "script": "triggers",
+      "line": 6214,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_held_model_by_variable` (`crates/game/src/trigger/guns.rs`): given to `variable_of`."
     },
     "ReadImagesReady": {
       "script": "triggers",
@@ -5025,6 +5169,24 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_speed` (`crates/game/src/trigger/characters.rs`)."
     },
+    "ScaleSpeedByVariables1": {
+      "script": "triggers",
+      "line": 5902,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
+    "ScaleSpeedByVariables2": {
+      "script": "triggers",
+      "line": 5910,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `scale_atom_speed`."
+    },
+    "ScaleSpeedByVariables3": {
+      "script": "triggers",
+      "line": 5911,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `scale_atom_speed`."
+    },
     "ScaleSpeedInRegion1": {
       "script": "triggers",
       "line": 1917,
@@ -5180,6 +5342,30 @@
       "line": 3314,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_added_spread` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "SetAntigravity1": {
+      "script": "triggers",
+      "line": 6064,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetAntigravity2": {
+      "script": "triggers",
+      "line": 6070,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetAntigravityFromTargets1": {
+      "script": "triggers",
+      "line": 3586,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity_from_targets` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetAntigravityFromTargets2": {
+      "script": "triggers",
+      "line": 3597,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity_from_targets` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
     },
     "SetArmModels1": {
       "script": "triggers",
@@ -6039,6 +6225,30 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_character_name` (`crates/game/src/trigger/variables.rs`)."
     },
+    "SetCharacterNumber1": {
+      "script": "triggers",
+      "line": 5638,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_character_number` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetCharacterNumber2": {
+      "script": "triggers",
+      "line": 5847,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_character_number` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetCharacterNumber3": {
+      "script": "triggers",
+      "line": 5925,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_character_number` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetCharacterSwitch": {
+      "script": "triggers",
+      "line": 6127,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_character_switch` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
+    },
     "SetChatTrigger": {
       "script": "triggers",
       "line": 2615,
@@ -6110,6 +6320,18 @@
       "line": 5341,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_custom_flight` (`crates/game/src/trigger/guns.rs`)."
+    },
+    "SetDecorFilter1": {
+      "script": "triggers",
+      "line": 4796,
+      "rust": "crates/game/src/trigger/filters.rs",
+      "description": "In `set_decor_filter` (`crates/game/src/trigger/filters.rs`): given to `variable_of`."
+    },
+    "SetDecorFilter2": {
+      "script": "triggers",
+      "line": 4797,
+      "rust": "crates/game/src/trigger/filters.rs",
+      "description": "In `set_decor_filter` (`crates/game/src/trigger/filters.rs`): given to `slot`."
     },
     "SetDecorHeight1": {
       "script": "triggers",
@@ -6231,6 +6453,12 @@
       "rust": "crates/game/src/trigger/doors.rs",
       "description": "In `set_door_speed` (`crates/game/src/trigger/doors.rs`): given to `door`."
     },
+    "SetDoorSpeedByVariable": {
+      "script": "triggers",
+      "line": 4474,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_door_speed_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `variable_of`."
+    },
     "SetDying": {
       "script": "triggers",
       "line": 4054,
@@ -6327,6 +6555,12 @@
       "rust": "crates/game/src/trigger/settings.rs",
       "description": "In `set_frame_rate` (`crates/game/src/trigger/settings.rs`): given to `read`."
     },
+    "SetFrameRateByVariable": {
+      "script": "triggers",
+      "line": 5491,
+      "rust": "crates/game/src/trigger/settings.rs",
+      "description": "In `set_frame_rate_by_variable` (`crates/game/src/trigger/settings.rs`): given to `variable_of`."
+    },
     "SetFrontReach": {
       "script": "triggers",
       "line": 3956,
@@ -6368,6 +6602,18 @@
       "line": 3649,
       "rust": "crates/game/src/trigger/models.rs",
       "description": "In `set_ghost` (`crates/game/src/trigger/models.rs`)."
+    },
+    "SetGhostByVariable1": {
+      "script": "triggers",
+      "line": 4686,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_ghost_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
+    },
+    "SetGhostByVariable2": {
+      "script": "triggers",
+      "line": 4690,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_ghost_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
     },
     "SetGravity": {
       "script": "triggers",
@@ -6717,6 +6963,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_hunt` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "SetHuntByVariables": {
+      "script": "triggers",
+      "line": 5951,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_hunt_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
     "SetInMatch": {
       "script": "triggers",
       "line": 2503,
@@ -6914,6 +7166,12 @@
       "line": 4217,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_match_settings` (`crates/game/src/trigger/variables.rs`): given to `set_first`."
+    },
+    "SetMaxGunsOnSpawn": {
+      "script": "triggers",
+      "line": 4603,
+      "rust": "crates/game/src/trigger/level_flags.rs",
+      "description": "In `set_max_guns_on_spawn` (`crates/game/src/trigger/level_flags.rs`): given to `variable_of`."
     },
     "SetMobility1": {
       "script": "triggers",
@@ -7125,6 +7383,24 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_projectile` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
+    "SetProjectileFromVariable1": {
+      "script": "triggers",
+      "line": 2829,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `parse_integer`."
+    },
+    "SetProjectileFromVariable2": {
+      "script": "triggers",
+      "line": 2830,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetProjectileFromVariable3": {
+      "script": "triggers",
+      "line": 2833,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
     "SetProjectilePower": {
       "script": "triggers",
       "line": 3285,
@@ -7148,6 +7424,24 @@
       "line": 1977,
       "rust": "crates/game/src/trigger/settings.rs",
       "description": "In `set_projectile_speed` (`crates/game/src/trigger/settings.rs`): given to `parse_number`."
+    },
+    "SetProjectileSpeedMult1": {
+      "script": "triggers",
+      "line": 3328,
+      "rust": "crates/game/src/trigger/level_flags.rs",
+      "description": "In `set_projectile_speed_mult` (`crates/game/src/trigger/level_flags.rs`): given to `parse_number`."
+    },
+    "SetProjectileSpeedMult2": {
+      "script": "triggers",
+      "line": 3332,
+      "rust": "crates/game/src/trigger/level_flags.rs",
+      "description": "In `set_projectile_speed_mult` (`crates/game/src/trigger/level_flags.rs`): given to `parse_number`."
+    },
+    "SetProjectileSpeedMult3": {
+      "script": "triggers",
+      "line": 3336,
+      "rust": "crates/game/src/trigger/level_flags.rs",
+      "description": "In `set_projectile_speed_mult` (`crates/game/src/trigger/level_flags.rs`): given to `parse_number`."
     },
     "SetPushDamage1": {
       "script": "triggers",
@@ -7767,6 +8061,18 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_sword_life` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
     },
+    "SetSwordLifeByVariable1": {
+      "script": "triggers",
+      "line": 5008,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_sword_life_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `variable_of`."
+    },
+    "SetSwordLifeByVariable2": {
+      "script": "triggers",
+      "line": 6210,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_sword_life_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `variable_of`."
+    },
     "SetTeam1": {
       "script": "triggers",
       "line": 1122,
@@ -7904,6 +8210,12 @@
       "line": 735,
       "rust": "crates/game/src/trigger/switches.rs",
       "description": "In `set_timer_delay` (`crates/game/src/trigger/switches.rs`): given to `timer`."
+    },
+    "SetTimerDelayByVariable": {
+      "script": "triggers",
+      "line": 4477,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `set_timer_delay_by_variable` (`crates/game/src/trigger/character_flags.rs`): given to `variable_of`."
     },
     "SetTriggerCalls1": {
       "script": "triggers",
@@ -8091,6 +8403,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_walk` (`crates/game/src/trigger/characters.rs`)."
     },
+    "SetWaterDamage": {
+      "script": "triggers",
+      "line": 4664,
+      "rust": "crates/game/src/trigger/water_moves.rs",
+      "description": "In `set_water_damage` (`crates/game/src/trigger/water_moves.rs`): given to `slot`."
+    },
     "SetWave1": {
       "script": "triggers",
       "line": 2494,
@@ -8241,6 +8559,12 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `SHOT_KINDS` (`crates/game/src/trigger/guns.rs`)."
     },
+    "ShowLabel": {
+      "script": "triggers",
+      "line": 4347,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `show_label` (`crates/game/src/trigger/character_looks.rs`): given to `slot`."
+    },
     "ShowLevel": {
       "script": "level_start",
       "line": 1247,
@@ -8372,6 +8696,12 @@
       "line": 2415,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `skip_unless_text_equals` (`crates/game/src/trigger/variables.rs`): given to `variable_at`."
+    },
+    "SkipUntilImages": {
+      "script": "triggers",
+      "line": 3668,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `skip_until_images` (`crates/game/src/trigger/character_flags.rs`): given to `skip_rest`."
     },
     "SliceVariable1": {
       "script": "triggers",
@@ -9122,6 +9452,12 @@
       "line": 3667,
       "rust": "crates/game/src/positioned_sound.rs",
       "description": "`VOLUME_LINE` (`crates/game/src/positioned_sound.rs`): `vol3d[last_channel].volume=vol.volume` of `play_sound`, which calls a stranded callback."
+    },
+    "WriteInVariables": {
+      "script": "triggers",
+      "line": 4168,
+      "rust": "crates/game/src/trigger/character_flags.rs",
+      "description": "In `write_in_variables` (`crates/game/src/trigger/character_flags.rs`): given to `variable_at`."
     }
   },
   "cases": {

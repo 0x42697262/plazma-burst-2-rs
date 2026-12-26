@@ -391,3 +391,25 @@ pub(crate) fn set_gui_alpha(
         .push(Event::Trigger(TriggerEvent::GuiAlpha(index, alpha)));
     Ok(())
 }
+
+/// Case 346: the label (`gui.txt1`) of character `Math.floor(A)` shows
+/// where B, the value the runner read before the `switch`, loosely equals
+/// the text `true` ([`TriggerEvent::NickLabelShown`]). A character that
+/// does not exist throws.
+pub(crate) fn show_label(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(first.to_number());
+    crate::atom::slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(Site::ShowLabel))?;
+    let shown = second.loosely_equals_text(TRUE_TEXT);
+    game.events
+        .push(Event::Trigger(TriggerEvent::NickLabelShown(index, shown)));
+    Ok(())
+}
+
+/// The text case 346 compares B with.
+const TRUE_TEXT: &str = "true";

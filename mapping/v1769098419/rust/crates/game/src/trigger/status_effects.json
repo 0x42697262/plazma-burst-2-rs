@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/status_effects.rs",
+  "items": [
+    {
+      "item": "SPACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6081–6082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6081–6082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_starter_effects",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3737–3747",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_effects",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6085–6087",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "parts_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "part of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6081–6082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_damage_over_time",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6078–6084",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

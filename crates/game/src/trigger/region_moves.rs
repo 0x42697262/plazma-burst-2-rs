@@ -399,3 +399,59 @@ pub(crate) fn move_by_variable(
 
 /// The case that moves a region right; 481 moves it down.
 const MOVE_RIGHT_CASE: u32 = 480;
+
+/// Which point of a character cases 416 and 417 center a region on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CharacterPoint {
+    /// Case 416: its place, `x` and `y`.
+    Place,
+    /// Case 417: its target point, `tarx` and `tary`.
+    Target,
+}
+
+/// Cases 416 and 417: region `Math.floor(A)` is centered on a point of
+/// character `Math.floor` of variable B: the region's corner becomes
+/// `Number` (the runner's `parseFloat`) of the point minus half of
+/// `Number` of its size, first across, then down. A character or a
+/// region that does not exist throws.
+pub(crate) fn center_on_character_point(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    point: CharacterPoint,
+) -> Result<(), Stop> {
+    let line = match point {
+        CharacterPoint::Place => Site::CenterOnCharacterPoint1,
+        CharacterPoint::Target => Site::CenterOnCharacterPoint2,
+    };
+    let (first, second) = targets;
+    let area = pb2_js_number::js_floor(first.to_number());
+    let value = crate::trigger::variables::variable_of(game, second, line)?;
+    let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
+    let number = pb2_js_number::parse_float_of_number;
+    for is_down in [false, true] {
+        let character = slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(line))?;
+        let coordinate = match (point, is_down) {
+            (CharacterPoint::Place, false) => character.position_horizontal,
+            (CharacterPoint::Place, true) => character.position_vertical,
+            (CharacterPoint::Target, false) => character.tarx,
+            (CharacterPoint::Target, true) => character.tary,
+        };
+        let region = slot(area)
+            .and_then(|at| game.world.regions.get_mut(at))
+            .ok_or(Stop::Thrown(line))?;
+        let size = if is_down {
+            region.height
+        } else {
+            region.width
+        };
+        let corner = number(coordinate) - number(size) / 2.0;
+        if is_down {
+            region.position_vertical = corner;
+        } else {
+            region.position_horizontal = corner;
+        }
+    }
+    Ok(())
+}

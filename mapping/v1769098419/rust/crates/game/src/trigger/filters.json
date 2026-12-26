@@ -58,6 +58,21 @@
       "notes": [
         "Case 403: `color_filter` becomes a `ColorMatrixFilter` of the level\nvariable B names, and gun `Math.floor(A)`'s clip takes it as its only\nfilter, `filters=new Array(color_filter)`, which only the display\nreads ([`TriggerEvent::GunColorFilter`]): a matrix that is no array\nmakes the display throw at its `join` (flash.js:539) whenever the clip\nis drawn (a page error, not the game loop's). A and B are the values the\nrunner read before the `switch`. A gun that does not exist throws at\nits `filters`, after the filter was made; the plain object a thrown\ngrenade leaves takes the property as a new one, which nothing reads."
       ]
+    },
+    {
+      "item": "set_decor_filter",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4789–4798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

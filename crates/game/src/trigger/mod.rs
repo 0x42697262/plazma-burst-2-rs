@@ -30,8 +30,10 @@ pub mod events;
 pub mod filters;
 
 mod carried;
+mod character_flags;
 mod character_hits;
 mod character_looks;
+mod character_values;
 mod characters;
 mod decor_looks;
 mod decors;
@@ -42,6 +44,7 @@ mod guns;
 mod key_binds;
 mod lamps;
 mod level_end;
+mod level_flags;
 mod messages;
 mod models;
 mod pushers;
@@ -54,6 +57,7 @@ mod sounds;
 mod spawn;
 mod speeds;
 mod sprites;
+mod status_effects;
 mod switches;
 mod target;
 mod translated;
@@ -461,7 +465,18 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// (the guns' module); 382 to 391, 413 to 415, 418, 419, 433 and 443
 /// ([`crate::trigger::sprites`]); 399 and 405 (the variable arrays'
 /// module); 446 to 449 (the characters' looks); 478 (the decorations'
-/// looks); 8, 17, the conversions alone.
+/// looks); 240 to 242, 250, 251, 261, 262, 285, 307, 338 to 341, 381,
+/// 441, 450 and 477 ([`crate::trigger::level_flags`]); 249, 275, 276,
+/// 325, 366, 367, 400 to 402, 452, 545 to 548 and 554
+/// ([`crate::trigger::character_flags`]); 513, 517, 522, 525, 527 to
+/// 530, 535 and 536 ([`crate::trigger::character_values`]); 500 (the
+/// settings' module); 313, 411 and 543 (the gun moves' module); 282, 538
+/// and 539 ([`crate::trigger::status_effects`]); 346 (the characters'
+/// looks); 408 (the filters' module); 334, 335 and 410 (the guns'
+/// module); 395 (the waters' module); 416 and 417 (the region moves'
+/// module); 176 and 555 (the guns' module); 270 and 271 (the character
+/// values' module); 520, 526 and 534 (the characters' module); 8, 17,
+/// the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -616,7 +631,10 @@ fn run_action(
         97 => characters::set_hunt(game, action),
         60 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Target),
         519 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Variable),
-        553 => gun_moves::let_go_of_gun(game, targets),
+        553 => gun_moves::let_go_of_gun(game, targets, gun_moves::HolderSource::Variable),
+        411 => gun_moves::let_go_of_gun(game, targets, gun_moves::HolderSource::Target),
+        313 => gun_moves::drop_held_gun(game, targets, gun_moves::HolderSource::Target),
+        543 => gun_moves::drop_held_gun(game, targets, gun_moves::HolderSource::Variable),
         466 => {
             decor_looks::set_scale_axis_by_variable(game, targets, decor_looks::DecorScale::Across)
         }
@@ -862,6 +880,171 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        240 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Rocket)
+        }
+        241 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Grenade)
+        }
+        242 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Plasma)
+        }
+        250 | 251 => {
+            level_flags::set_level_switch(
+                game,
+                level_flags::LevelSwitch::KineticModule,
+                case == 250,
+            );
+            Ok(())
+        }
+        261 | 262 => {
+            level_flags::set_level_switch(game, level_flags::LevelSwitch::Timeshift, case == 261);
+            Ok(())
+        }
+        338 | 339 => {
+            level_flags::set_level_switch(game, level_flags::LevelSwitch::HearDead, case == 339);
+            Ok(())
+        }
+        340 | 341 => {
+            level_flags::set_level_switch(
+                game,
+                level_flags::LevelSwitch::LeaderboardDetails,
+                case == 341,
+            );
+            Ok(())
+        }
+        441 => {
+            level_flags::set_kinetic_through_walls(game, targets);
+            Ok(())
+        }
+        477 => {
+            level_flags::set_fall_impact_stability(game, targets);
+            Ok(())
+        }
+        450 => {
+            level_flags::set_reflect_distance(game, targets);
+            Ok(())
+        }
+        381 => level_flags::set_max_guns_on_spawn(game, targets),
+        285 => {
+            level_flags::level_done(game);
+            Ok(())
+        }
+        307 => {
+            level_flags::restart_level(game);
+            Ok(())
+        }
+        249 => character_flags::read_fire_key(game, action),
+        400 | 401 => character_flags::set_ghost_by_variable(game, targets, case == 400),
+        402 => character_flags::move_to_start(game, targets),
+        545 | 546 => character_flags::set_character_switch(
+            game,
+            targets,
+            character_flags::CharacterSwitch::Hittable,
+            case == 546,
+        ),
+        547 | 548 => character_flags::set_character_switch(
+            game,
+            targets,
+            character_flags::CharacterSwitch::DropsGuns,
+            case == 548,
+        ),
+        452 => character_flags::set_sword_life_by_variable(
+            game,
+            targets,
+            character_flags::SwordOwner::VariableKey,
+        ),
+        554 => character_flags::set_sword_life_by_variable(
+            game,
+            targets,
+            character_flags::SwordOwner::FlooredVariable,
+        ),
+        325 => character_flags::write_in_variables(game, action),
+        275 => character_flags::skip_until_images(
+            game,
+            runner,
+            action,
+            character_flags::ImageCount::Finished,
+        ),
+        276 => character_flags::skip_until_images(
+            game,
+            runner,
+            action,
+            character_flags::ImageCount::Ready,
+        ),
+        366 => character_flags::set_door_speed_by_variable(game, targets),
+        367 => character_flags::set_timer_delay_by_variable(game, targets),
+        513 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::Health,
+        ),
+        517 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::BotAction,
+        ),
+        522 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::Armor,
+        ),
+        525 => character_values::aim_into_region_randomly(game, targets),
+        527 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Head)
+        }
+        528 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Arms)
+        }
+        529 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Body)
+        }
+        530 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Legs)
+        }
+        535 => character_values::set_antigravity(
+            game,
+            targets,
+            character_values::Antigravity::Strength,
+        ),
+        536 => {
+            character_values::set_antigravity(game, targets, character_values::Antigravity::Radius)
+        }
+        500 => settings::set_frame_rate_by_variable(game, targets),
+        282 => status_effects::clear_starter_effects(game),
+        538 => status_effects::add_damage_over_time(game, targets),
+        539 => status_effects::clear_effects(game, targets),
+        346 => character_looks::show_label(game, targets),
+        408 => filters::set_decor_filter(game, targets),
+        410 => guns::read_held_model(game, targets),
+        334 => guns::read_gun_readiness(game, action, guns::GunReadiness::Frames),
+        335 => guns::read_gun_readiness(game, action, guns::GunReadiness::Ready),
+        395 => water_moves::set_water_damage(game, targets),
+        416 => region_moves::center_on_character_point(
+            game,
+            targets,
+            region_moves::CharacterPoint::Place,
+        ),
+        417 => region_moves::center_on_character_point(
+            game,
+            targets,
+            region_moves::CharacterPoint::Target,
+        ),
+        176 => guns::set_projectile_from_variable(game, action),
+        555 => guns::read_held_model_by_variable(game, targets),
+        270 => character_values::set_antigravity_from_targets(
+            game,
+            action,
+            character_values::Antigravity::Strength,
+        ),
+        271 => character_values::set_antigravity_from_targets(
+            game,
+            action,
+            character_values::Antigravity::Radius,
+        ),
+        520 => characters::scale_speed_by_variables(game, targets),
+        526 => characters::set_hunt_by_variables(game, targets),
+        534 => characters::heal_by_variables(game, targets),
         399 => variable_arrays::split_by_variable(game, targets),
         405 => variable_arrays::join_variable(game, targets),
         446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),
