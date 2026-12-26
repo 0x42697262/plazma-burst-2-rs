@@ -43,6 +43,7 @@ mod decor_looks;
 mod decors;
 mod doors;
 mod game_values;
+mod gun_lists;
 mod gun_moves;
 mod gun_turns;
 mod guns;
@@ -61,6 +62,7 @@ mod projectile_regions;
 mod pushers;
 mod region_actions;
 mod region_moves;
+mod region_objects;
 mod region_teleport;
 mod revive;
 mod seats;
@@ -510,7 +512,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::character_variables`]); 371 and 556
 /// ([`crate::trigger::placements`]); 557
 /// ([`crate::trigger::mirror_teleport`]); 404, 514 and 515
-/// ([`crate::trigger::character_copies`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::character_copies`]); 179, 532 and 494
+/// ([`crate::trigger::gun_lists`]); 461 and 437
+/// ([`crate::trigger::region_objects`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1340,6 +1344,11 @@ fn run_action(
         557 => mirror_teleport::mirror_by_variable(game, targets),
         404 => character_copies::copy_traits(game, targets),
         514 | 515 => character_copies::copy_at_random(game, action, targets),
+        179 => gun_lists::make_guns_at(game, action),
+        532 => gun_lists::make_guns_by_variable(game, targets),
+        494 => gun_lists::copy_gun_to_region(game, targets),
+        461 => region_objects::copy_barrel_to_region(game, targets),
+        437 => region_objects::move_to_vehicle(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

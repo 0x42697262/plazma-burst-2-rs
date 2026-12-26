@@ -1389,6 +1389,24 @@
       "rust": "crates/game/src/trigger/character_copies.rs",
       "description": "where it throws or writes"
     },
+    "CopyBarrelToRegion1": {
+      "script": "triggers",
+      "line": 5074,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
+    "CopyBarrelToRegion2": {
+      "script": "triggers",
+      "line": 5088,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
+    "CopyBarrelToRegion3": {
+      "script": "triggers",
+      "line": 5093,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
     "CopyCharacter1": {
       "script": "triggers",
       "line": 744,
@@ -1490,6 +1508,24 @@
       "line": 928,
       "rust": "crates/game/src/trigger/spawn.rs",
       "description": "In `copy_gun` (`crates/game/src/trigger/spawn.rs`): where the original throws."
+    },
+    "CopyGunToRegion1": {
+      "script": "triggers",
+      "line": 5434,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "CopyGunToRegion2": {
+      "script": "triggers",
+      "line": 5435,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "CopyGunToRegion3": {
+      "script": "triggers",
+      "line": 5434,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
     },
     "CopyNamedVariable": {
       "script": "triggers",
@@ -4101,6 +4137,60 @@
       "rust": "crates/game/src/map_load/gun.rs",
       "description": "In `make_gun_by_class` (`crates/game/src/map_load/gun.rs`): where the original writes a value the types cannot hold."
     },
+    "MakeGunsAt1": {
+      "script": "triggers",
+      "line": 2860,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsAt2": {
+      "script": "triggers",
+      "line": 2861,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsAt3": {
+      "script": "triggers",
+      "line": 2864,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsAt4": {
+      "script": "triggers",
+      "line": 2865,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsAt5": {
+      "script": "triggers",
+      "line": 2875,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsByVariable1": {
+      "script": "triggers",
+      "line": 6016,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsByVariable2": {
+      "script": "triggers",
+      "line": 6020,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsByVariable3": {
+      "script": "triggers",
+      "line": 6021,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
+    "MakeGunsByVariable4": {
+      "script": "triggers",
+      "line": 6029,
+      "rust": "crates/game/src/trigger/gun_lists.rs",
+      "description": "where it throws or writes"
+    },
     "MakeHittable1": {
       "script": "triggers",
       "line": 4101,
@@ -5330,6 +5420,30 @@
       "line": 4694,
       "rust": "crates/game/src/trigger/character_flags.rs",
       "description": "In `move_to_start` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
+    },
+    "MoveToVehicle1": {
+      "script": "triggers",
+      "line": 4937,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
+    "MoveToVehicle2": {
+      "script": "triggers",
+      "line": 4938,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
+    "MoveToVehicle3": {
+      "script": "triggers",
+      "line": 4939,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
+    },
+    "MoveToVehicle4": {
+      "script": "triggers",
+      "line": 4946,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "where it throws or writes"
     },
     "MoveToView": {
       "script": "triggers",
