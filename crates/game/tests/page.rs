@@ -15,7 +15,6 @@ use pb2_game::page::settings::{
 };
 use pb2_game::page::{Game, LevelStart, Page, PageHost, PageStop};
 use std::collections::VecDeque;
-use std::path::Path;
 
 /// A host whose clock gives the queued values, then the last one again,
 /// and which records every read and drawing.
@@ -346,11 +345,13 @@ fn the_pointer_reaches_the_game_when_a_tick_starts() -> Result<(), String> {
     Ok(())
 }
 
+/// The test map `floor`, built into the test so that it runs on WASI too.
+const FLOOR: &str = include_str!("../../../maps/test/floor.xml");
+
 /// A level of the test maps, started as the page starts it.
 fn floor_level(host: &mut ScriptedHost) -> Result<Page, String> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../maps/test/floor.xml");
     let start = LevelStart {
-        map_text: std::fs::read_to_string(path).map_err(|error| error.to_string())?,
+        map_text: FLOOR.to_owned(),
         nickname: "Player".into(),
         save: SaveData::new(),
         window: (1600.0, 800.0),
