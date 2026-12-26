@@ -93,6 +93,21 @@
       "notes": []
     },
     {
+      "item": "PageSettings::custom_cursor",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AАcАО` declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2413",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "DECLARED_FRAMERATE",
       "kind": "const",
       "original": [
@@ -130,6 +145,12 @@
           "description": "`$сМOсо` registrations",
           "file": "game/scripts/frame2.js",
           "lines": "2859, 2880, 2882, 2884, 2885, 2973, 2980, 2984, 2985, 2995, 2996, 2997, 3002, 3012",
+          "note": ""
+        },
+        {
+          "description": "`$сМOсо` registration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2986",
           "note": ""
         }
       ],

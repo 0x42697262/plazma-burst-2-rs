@@ -634,6 +634,47 @@ count takes the recorded value in that tick. What the runs found:
   one range at a time, or two side by side, and rerun a range that stops
   this way.
 
+### The window's own path
+
+`replay_input_scripts` loads every tick from its sample, so it checks
+`onEnterFrame` but not what the page does between ticks. The desktop
+window runs the page around the game (`pb2_game::page`: the save's
+settings, the two animation frame callbacks and the catch-up timer of
+main.js:80–189 and 1261–1295, the pointer of 1297–1372, the key and mouse
+handlers of 1386–1549, the drawing's interpolation moment of 370–857, the
+cursor of frame2.js:3857–3933). `the_page_replays_a_recording`
+(crates/game/tests/page_replay.rs) drives that code with a version 5
+recording's raw tasks from page load: `tools/oracle/page-tasks.ts` lists
+each animation frame callback, timer and input event with the `Date.now()`
+values the page read during it, and the frame in which each recorded tick
+ran. The game is loaded from the first tick's sample only; from then on
+every tick runs on the state the page path left, with the recorded draws,
+and is compared with its sample.
+
+```sh
+PB2_PAGE_RECORDING=inventory/recordings/pb2ml/2026-12-24_03-12-08_c7a.pb2ml \
+  cargo test -p pb2_game --all-features --test page_replay -- --ignored --nocapture
+```
+
+`PB2_PAGE_SAMPLES` names the samples (target/pb2ml-v8/c7a-samples) and
+`PB2_PAGE_LAST_TICK` stops early. One segment's reader needs a 16 GB Node
+heap; the whole run takes about 30 minutes.
+
+Result, 2026-12-24_03-12-08_c7a (30 FPS, LOW physics, unlimited refresh
+rate, from its save): 20,061 animation frames from page load, 753 input
+events and the level badge's timeout through the page's handlers; the
+page ticks in exactly the recorded frames (no difference in 10,031 tick
+callbacks, menus included), every recorded tick's frame handler reads the
+recorded clock values, and all 3,033 ticks match their samples bit for
+bit, with `PB2_PAGE_SLOT_ORDER=7,0`. Without it 8 ticks after a Q press
+differ: Q goes back through the weapon slots chosen last, a list the page
+keeps from its first level on and no sample holds; this page's first
+level saw the key 7 and no Q, and with the list `[7, 0]` those ticks match.
+The page's own state found missing on the way: the cursor clip's position,
+which the stage's first frame listener and every drawing set from the
+mouse (the tooltip reads it), and the region buttons' animation, which
+the test carries from the harness's display model.
+
 ### Recordings as input scripts
 
 Before version 5 an exact replay of a player's recording was blocked

@@ -371,6 +371,12 @@
           "file": "game/scripts/main.js",
           "lines": "370–857",
           "note": ""
+        },
+        {
+          "description": "`$А0llo` call",
+          "file": "game/scripts/main.js",
+          "lines": "373",
+          "note": ""
         }
       ],
       "flash": [],

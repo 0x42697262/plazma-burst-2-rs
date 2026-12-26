@@ -19,6 +19,7 @@
 //! each animation frame, [`main_loop::catch_up_timer`] when its timer is
 //! due, the handlers of [`input`] as events arrive and
 //! [`Game::run_page_timeouts`] for the game's own timeouts.
+pub mod cursor;
 pub mod input;
 pub mod main_loop;
 pub mod pointer;
@@ -144,7 +145,7 @@ pub trait PageHost {
     /// The game's frame handler is about to run on `game`.
     fn frame_handler_starts(&mut self, game: &Game);
     /// The game's frame handler finished with these events.
-    fn frame_handler_ended(&mut self, events: &Events);
+    fn frame_handler_ended(&mut self, events: Events);
     /// Draw the stage, the moving objects placed as at `time`.
     fn draw(&mut self, game: &Game, time: f64);
 }

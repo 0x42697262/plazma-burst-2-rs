@@ -225,13 +225,15 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
     Ok(())
 }
 
-/// The stage's frame listeners: the game's timer lists, then the game's
-/// frame handler while it listens.
+/// The stage's frame listeners: the cursor's
+/// ([`crate::page::cursor::follow_pointer`]), the game's timer lists, then
+/// the game's frame handler while it listens.
 ///
 /// # Errors
 /// [`PageStop::TimerLists`] or [`PageStop::Frame`] where they return
 /// `None`, [`PageStop::Draws`] where the draws ran out in the frame.
 fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop> {
+    crate::page::cursor::follow_pointer(page);
     let mut events = Events::default();
     host.supply(&mut page.game.state);
     let game = &mut page.game;
@@ -268,13 +270,13 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
         }
         return Err(PageStop::Frame(events));
     }
-    host.frame_handler_ended(&events);
+    host.frame_handler_ended(events);
     page.game.take_timeouts(host);
     Ok(())
 }
 
 /// The page's drawing of the stage. The game first takes the pointer's
-/// position; the moment drawn is the end of the last tick plus up to 64
+/// position and the cursor clip moves to it; the moment drawn is the end of the last tick plus up to 64
 /// milliseconds, led by the average duration of the last drawings. With
 /// an unlimited refresh rate while the game runs, each living character
 /// and each gun is placed at its atoms' positions interpolated to that
@@ -291,6 +293,7 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
 /// time is not translated.
 pub fn render(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop> {
     apply_mouse_move(&mut page.pointer, &page.layout, &mut page.game.state);
+    crate::page::cursor::place_for_drawing(page);
     let time = js_min(
         page.main_loop.last_tick_end + INTERPOLATION_REACH,
         host.date_now(),

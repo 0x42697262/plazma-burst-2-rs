@@ -91,6 +91,9 @@ pub struct PageSettings {
     /// Whether the save was new when the settings were loaded: `true`
     /// where it is declared.
     pub is_new_save: bool,
+    /// The game's own cursor clip follows the mouse: `true` where it is
+    /// declared.
+    pub custom_cursor: bool,
 }
 
 impl Default for PageSettings {
@@ -101,6 +104,7 @@ impl Default for PageSettings {
             cursor_sensitivity: 1.0,
             render_resolution: DECLARED_RENDER_RESOLUTION,
             is_new_save: true,
+            custom_cursor: true,
         }
     }
 }
@@ -132,6 +136,8 @@ pub enum SettingTarget {
     UnlimitedScreenRefreshRate,
     /// `VIOLENCE`.
     Violence,
+    /// The custom cursor.
+    CustomCursor,
     /// `LOW_HPS`.
     LowHps,
     /// `HINTS`.
@@ -187,7 +193,7 @@ impl SettingDefault {
 
 /// The saved settings this crate reads, in the order the page registers
 /// them.
-pub const SETTINGS: [Setting; 14] = [
+pub const SETTINGS: [Setting; 15] = [
     Setting {
         key: "plays",
         default: SettingDefault::Number(1.0),
@@ -240,6 +246,12 @@ pub const SETTINGS: [Setting; 14] = [
         key: "violence",
         default: SettingDefault::Boolean(true),
         target: SettingTarget::Violence,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "altcur",
+        default: SettingDefault::Boolean(true),
+        target: SettingTarget::CustomCursor,
         after_load: AfterLoad::Nothing,
     },
     Setting {
@@ -362,6 +374,7 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
             state.unlimited_screen_refresh_rate = boolean_of(value);
         }
         SettingTarget::Violence => state.violence = boolean_of(value),
+        SettingTarget::CustomCursor => page.custom_cursor = boolean_of(value),
         SettingTarget::LowHps => state.low_hps = boolean_of(value),
         SettingTarget::Hints => state.hints = boolean_of(value),
         SettingTarget::Tooltips => state.tooltips = boolean_of(value),
@@ -384,6 +397,7 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
             SaveValue::Boolean(state.unlimited_screen_refresh_rate)
         }
         SettingTarget::Violence => SaveValue::Boolean(state.violence),
+        SettingTarget::CustomCursor => SaveValue::Boolean(page.custom_cursor),
         SettingTarget::LowHps => SaveValue::Boolean(state.low_hps),
         SettingTarget::Hints => SaveValue::Boolean(state.hints),
         SettingTarget::Tooltips => SaveValue::Boolean(state.tooltips),

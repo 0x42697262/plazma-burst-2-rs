@@ -119,10 +119,10 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.frame = Some((Box::new(game.clone()), Vec::new()));
     }
 
-    fn frame_handler_ended(&mut self, events: &Events) {
+    fn frame_handler_ended(&mut self, events: Events) {
         self.frame = None;
         self.frames += 1;
-        self.layers.follow(events);
+        self.layers.follow(&events);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,

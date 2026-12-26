@@ -203,7 +203,7 @@ const MATCH_BADGE: f64 = 23.0;
 const CUSTOM_MAP_BADGE: f64 = 24.0;
 
 /// The delay of the map load's badge timer, in milliseconds.
-pub(crate) const LEVEL_BADGE_DELAY: f64 = 2000.0;
+pub const LEVEL_BADGE_DELAY: f64 = 2000.0;
 
 /// The timer every map load sets: in a match it counts badge 23, in a
 /// forced custom map badge 24 ([`inc_badge`]). It runs as a task of the

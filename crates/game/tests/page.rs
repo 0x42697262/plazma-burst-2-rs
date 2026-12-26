@@ -59,7 +59,7 @@ impl PageHost for ScriptedHost {
 
     fn frame_handler_starts(&mut self, _game: &Game) {}
 
-    fn frame_handler_ended(&mut self, _events: &Events) {
+    fn frame_handler_ended(&mut self, _events: Events) {
         self.frames += 1;
     }
 
@@ -339,7 +339,10 @@ fn the_pointer_reaches_the_game_when_a_tick_starts() -> Result<(), String> {
     host.reading(&[1000.0]);
     tick_frame(&mut page, &mut host).map_err(text)?;
     assert_eq!(page.pointer.stage_mouse, (150.0, 400.0));
-    assert!(page.game.state.main_timeline.momove);
+    assert!(
+        !page.game.state.main_timeline.momove,
+        "the move ran the mouse move listener, and the cursor's frame listener took it"
+    );
     Ok(())
 }
 
@@ -382,4 +385,43 @@ fn a_level_without_a_save_runs_at_sixty_ticks() -> Result<(), String> {
     assert!(page.game.state.unlimited_screen_refresh_rate);
     assert_eq!(tick_delay(page.settings.framerate), 1000.0 / 60.0);
     Ok(())
+}
+
+/// A page in a running level: the stage at `gaming`, the game running and
+/// the local player alive.
+fn running_page() -> Page {
+    let mut page = Page::default();
+    let state = &mut page.game.state;
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
+    state.system_non_stop = true;
+    page.game
+        .world
+        .mens
+        .push(pb2_game::contact::Player::default());
+    page
+}
+
+/// After the pointer moved, the stage's first frame listener stops the
+/// cursor at its aiming frame and moves it to the mouse.
+#[test]
+fn the_cursor_follows_the_mouse_at_a_tick() {
+    let mut page = running_page();
+    page.pointer.stage_mouse = (120.0, 80.0);
+    page.game.state.main_timeline.momove = true;
+    pb2_game::page::cursor::follow_pointer(&mut page);
+    assert_eq!(page.game.state.cursor_position, (120.0, 80.0));
+    assert_eq!(page.game.state.crosshair.current_frame, 7.0);
+    assert!(!page.game.state.main_timeline.momove);
+}
+
+/// Without a pointer move the listener leaves the cursor; the drawing
+/// moves it anyway.
+#[test]
+fn the_drawing_moves_the_cursor() {
+    let mut page = running_page();
+    page.pointer.stage_mouse = (120.0, 80.0);
+    pb2_game::page::cursor::follow_pointer(&mut page);
+    assert_eq!(page.game.state.cursor_position, (0.0, 0.0));
+    pb2_game::page::cursor::place_for_drawing(&mut page);
+    assert_eq!(page.game.state.cursor_position, (120.0, 80.0));
 }
