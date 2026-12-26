@@ -1426,6 +1426,9 @@ pub struct State {
     /// character at a random point (cases 371, 514, 515 and 556): an
     /// implicit global, never declared.
     pub placement_tries: f64,
+    /// The global `matrix`: the last color matrix the script built, the
+    /// palettes' at its load, case 378's after it.
+    pub matrix: Vec<f64>,
     /// `slots_total`: the slots of the match, which the match connection
     /// sets from the match's details; 0, as declared, outside a match.
     pub slots_total: f64,

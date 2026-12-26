@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/trigger/display_actions.rs::set_hud_alpha",
+  "function_checked": "replay_trigger_runner (cases 329 and 330 of the displays map, target/custom-trigger91: the eight HUD clips' alpha bitwise)"
+}

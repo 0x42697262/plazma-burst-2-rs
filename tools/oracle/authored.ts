@@ -133,6 +133,7 @@ export const maps = [
   "seats",
   "places",
   "objects",
+  "displays",
 ];
 
 /**

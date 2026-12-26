@@ -41,6 +41,7 @@ mod characters;
 mod dates;
 mod decor_looks;
 mod decors;
+mod display_actions;
 mod doors;
 mod game_values;
 mod gun_lists;
@@ -86,6 +87,7 @@ mod variable_values;
 mod variables;
 mod water_moves;
 
+pub use crate::trigger::display_actions::{MapUrlAnswer, answer_map_url_request};
 pub(crate) use crate::trigger::messages::dialog_say;
 pub use crate::trigger::translated::{case_first_line, is_case_translated};
 
@@ -514,7 +516,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::mirror_teleport`]); 404, 514 and 515
 /// ([`crate::trigger::character_copies`]); 179, 532 and 494
 /// ([`crate::trigger::gun_lists`]); 461 and 437
-/// ([`crate::trigger::region_objects`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::region_objects`]); 195 to 197, 293, 378, 409, 420,
+/// 423, 483, 329, 330 and 169 ([`crate::trigger::display_actions`]); 8,
+/// 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1349,6 +1353,21 @@ fn run_action(
         494 => gun_lists::copy_gun_to_region(game, targets),
         461 => region_objects::copy_barrel_to_region(game, targets),
         437 => region_objects::move_to_vehicle(game, targets),
+        195 => display_actions::tint_sky(game, action, display_actions::SkyChannel::Red),
+        196 => display_actions::tint_sky(game, action, display_actions::SkyChannel::Green),
+        197 => display_actions::tint_sky(game, action, display_actions::SkyChannel::Blue),
+        293 => display_actions::mask_decor(game, action),
+        378 => display_actions::tint_gun(game, targets),
+        409 => display_actions::tint_water(),
+        420 => display_actions::call_missing_mask(targets),
+        423 => display_actions::fill_from_decor_image(),
+        483 => {
+            display_actions::switch_ambience(game, targets);
+            Ok(())
+        }
+        329 => display_actions::fade_hud(game, action),
+        330 => display_actions::fade_hud_by_variables(game, action),
+        169 => display_actions::request_map_url(game, action),
         _ => untranslated(game, case, kind),
     }
 }
