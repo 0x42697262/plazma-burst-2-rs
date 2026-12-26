@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/character_variables.rs",
+  "items": [
+    {
+      "item": "hunt_in_region_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5794–5843",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "flow_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6088–6093",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hold_gun_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6100–6112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

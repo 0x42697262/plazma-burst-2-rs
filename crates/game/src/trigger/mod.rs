@@ -35,6 +35,7 @@ mod character_flags;
 mod character_hits;
 mod character_looks;
 mod character_values;
+mod character_variables;
 mod characters;
 mod dates;
 mod decor_looks;
@@ -59,6 +60,7 @@ mod region_actions;
 mod region_moves;
 mod region_teleport;
 mod revive;
+mod seats;
 mod settings;
 mod sight;
 mod sounds;
@@ -500,7 +502,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 393 and 394
 /// ([`crate::trigger::dates`]); 380 and 508
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
-/// 280 and 281 ([`crate::trigger::hunted`]); 8, 17, the conversions alone.
+/// 280 and 281 ([`crate::trigger::hunted`]); 13 and 320
+/// ([`crate::trigger::seats`]); 516, 540 and 542
+/// ([`crate::trigger::character_variables`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1320,6 +1324,11 @@ fn run_action(
         469 => gun_turns::set_gun_rotation(game, targets),
         280 => hunted::read_danger(game, action),
         281 => hunted::add_starter_damage_over_time(game, action),
+        13 => seats::drive_vehicle(game, action),
+        320 => seats::become_character(game, action),
+        516 => character_variables::hunt_in_region_by_variable(game, targets),
+        540 => character_variables::flow_by_variable(game, targets),
+        542 => character_variables::hold_gun_by_variable(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

@@ -717,6 +717,36 @@
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `beat_game` (`crates/game/src/trigger/level_end.rs`): given to `badge`."
     },
+    "BecomeCharacter1": {
+      "script": "triggers",
+      "line": 4113,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "BecomeCharacter2": {
+      "script": "triggers",
+      "line": 4117,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "BecomeCharacter3": {
+      "script": "triggers",
+      "line": 4126,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "BecomeCharacter4": {
+      "script": "triggers",
+      "line": 4127,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "BecomeCharacter5": {
+      "script": "triggers",
+      "line": 4129,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
     "BeginFill": {
       "script": "triggers",
       "line": 4628,
@@ -1755,6 +1785,48 @@
       "rust": "crates/game/src/trigger/sprites.rs",
       "description": "In `draw_to_region` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
     },
+    "DriveVehicle1": {
+      "script": "triggers",
+      "line": 483,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle2": {
+      "script": "triggers",
+      "line": 484,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle3": {
+      "script": "triggers",
+      "line": 488,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle4": {
+      "script": "triggers",
+      "line": 491,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle5": {
+      "script": "triggers",
+      "line": 493,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle6": {
+      "script": "triggers",
+      "line": 494,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
+    "DriveVehicle7": {
+      "script": "triggers",
+      "line": 495,
+      "rust": "crates/game/src/trigger/seats.rs",
+      "description": "where it throws or writes"
+    },
     "DropAllGuns1": {
       "script": "triggers",
       "line": 1617,
@@ -2060,6 +2132,18 @@
       "line": 2311,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `floor_variable` (`crates/game/src/trigger/variables.rs`): given to `variable_at`."
+    },
+    "FlowByVariable1": {
+      "script": "triggers",
+      "line": 6089,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "FlowByVariable2": {
+      "script": "triggers",
+      "line": 6092,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
     },
     "FlowInRegion1": {
       "script": "triggers",
@@ -2385,6 +2469,30 @@
       "rust": "crates/game/src/trigger/character_hits.rs",
       "description": "In `hit_line` (`crates/game/src/trigger/character_hits.rs`)."
     },
+    "HoldGunByVariable1": {
+      "script": "triggers",
+      "line": 6101,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HoldGunByVariable2": {
+      "script": "triggers",
+      "line": 6107,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HoldGunByVariable3": {
+      "script": "triggers",
+      "line": 6104,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HoldGunByVariable4": {
+      "script": "triggers",
+      "line": 6109,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
     "HoldGunOfWeapon1": {
       "script": "triggers",
       "line": 5312,
@@ -2492,6 +2600,36 @@
       "line": 959,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `hunt_in_region` (`crates/game/src/trigger/characters.rs`): given to `to_held_number`."
+    },
+    "HuntInRegionByVariable1": {
+      "script": "triggers",
+      "line": 5795,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HuntInRegionByVariable2": {
+      "script": "triggers",
+      "line": 5800,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HuntInRegionByVariable3": {
+      "script": "triggers",
+      "line": 5802,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HuntInRegionByVariable4": {
+      "script": "triggers",
+      "line": 5806,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
+    },
+    "HuntInRegionByVariable5": {
+      "script": "triggers",
+      "line": 5823,
+      "rust": "crates/game/src/trigger/character_variables.rs",
+      "description": "where it throws or writes"
     },
     "HurtPartByVariables1": {
       "script": "triggers",
@@ -2630,6 +2768,12 @@
       "line": 710,
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `int` (`crates/game/src/map_load/second_pass.rs`): where the original throws."
+    },
+    "IsSpark": {
+      "script": "game",
+      "line": 6706,
+      "rust": "crates/game/src/flow.rs",
+      "description": "where it throws: effcolor names no character"
     },
     "JoinVariable": {
       "script": "triggers",
