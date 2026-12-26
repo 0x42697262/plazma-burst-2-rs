@@ -3,7 +3,8 @@
 //! The algorithm is `pow` of Arm optimized-routines (`math/scalar/ha/pow.c`,
 //! MIT OR Apache-2.0 WITH LLVM-exception), the code glibc's `pow` runs on a
 //! CPU with fused multiply-add: every `a * b + c` the C source writes is one
-//! fused operation, as GCC contracts it. Chrome for Testing 156.0.8078.4 and
+//! fused operation, as GCC contracts it, except the two of the underflow
+//! case of [`special_case`]. Chrome for Testing 156.0.8078.4 and
 //! Node 26 agree with this port bit for bit on 339,000 recorded calls,
 //! except that `Math.pow(x, 2)` is `x * x` and `Math.pow(x, 0.5)` a square
 //! root, which `js_pow` handles before calling [`pow`].
@@ -106,6 +107,14 @@ fn log_inline(base_bits: u64) -> (f64, f64) {
 
 /// A result that may overflow or underflow, computed without double
 /// rounding: `specialcase`.
+///
+/// # Quirk
+/// Where the power may underflow, the pinned browser rounds the products
+/// `scale * polynomial` before adding, where it overflows it fuses them,
+/// as the rest of the routine does: `Math.pow` of `0x3401b032d6cf3e75`
+/// and `0x401290c55843225a` is `0x0891fb987d98d856`, one bit below the
+/// fused result (`browser_math_matches_bits`; 90 more powers picked where
+/// the variants differ agree only with this one).
 fn special_case(polynomial: f64, scale_bits: u64, reduced: u64) -> f64 {
     if reduced & NEGATIVE_K == 0 {
         let scale = f64::from_bits(scale_bits.wrapping_sub(OVERFLOW_STEP));
@@ -114,14 +123,14 @@ fn special_case(polynomial: f64, scale_bits: u64, reduced: u64) -> f64 {
     }
     let adjusted = scale_bits.wrapping_add(UNDERFLOW_STEP);
     let scale = f64::from_bits(adjusted);
-    let mut result = fma(scale, polynomial, scale);
+    let mut result = scale + scale * polynomial;
     if result.abs() < ONE {
         let one = if result < 0.0 {
             -ONE
         } else {
             ONE
         };
-        let mut low = fma(scale, polynomial, scale - result);
+        let mut low = (scale - result) + scale * polynomial;
         let high = one + result;
         low += one - high + result;
         result = (high + low) - one;

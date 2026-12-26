@@ -15,5 +15,9 @@ libm = { workspace = true, optional = true }
 name = "browser"
 required-features = ["number-semantics"]
 
+[[test]]
+name = "math"
+required-features = ["number-semantics"]
+
 [lints]
 workspace = true

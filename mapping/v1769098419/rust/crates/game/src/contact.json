@@ -4533,16 +4533,6 @@
       ]
     },
     {
-      "item": "MIN_MAX_NAN",
-      "kind": "const",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The NaN `Math.min` and `Math.max` return when an argument is NaN: the\npinned V8's x64 default NaN, whatever NaN came in (`minOfNaNFirst`,\n`maxOfNaN` and `optimizedMin` of `tools/oracle/nan-bits.ts`, and a\nheal of `parseFloat` of a text, actions.js:3431, in\ntarget/custom-trigger49)."
-      ]
-    },
-    {
       "item": "collision",
       "kind": "fn",
       "original": [

@@ -17,3 +17,8 @@ pub(crate) const UNIT: f64 = 1.0;
 pub(crate) const DIGIT_RADIX: u32 = 10;
 /// The exponent for which `Math.pow` returns `base * base`.
 pub(crate) const SQUARE: f64 = 2.0;
+/// The NaN the pinned browser's `Math.pow` gives, whatever NaN came in.
+pub(crate) const POWER_NAN: u64 = 0x7ff8_0000_0000_0000;
+/// The NaN the pinned browser's `Math.min` and `Math.max` give, x64's
+/// default NaN, whatever NaN came in.
+pub(crate) const MIN_MAX_NAN: f64 = f64::from_bits(0xfff8_0000_0000_0000);
