@@ -366,3 +366,22 @@ pub(crate) fn set_bot_skill(game: &mut Game, action: Action) -> Result<(), Stop>
     set_ai_difficulty(game.state, diff);
     Ok(())
 }
+
+/// The text case 453 compares B with.
+const TRUE_TEXT: &str = "true";
+
+/// Case 453: `global_collision` becomes whether B, the value the runner
+/// read before the `switch`, loosely equals the text `true`: a text by
+/// its characters; a number never does, as `"true"` reads as NaN; nor
+/// do `undefined` and a method, whose source text is not `true`.
+pub(crate) fn set_global_collision(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) {
+    let (_, second) = targets;
+    game.state.global_collision =
+        matches!(second, crate::trigger::target::TargetValue::Text(text) if text == TRUE_TEXT);
+}

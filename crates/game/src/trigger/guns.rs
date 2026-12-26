@@ -545,6 +545,93 @@ pub(crate) fn set_power_from_variable(game: &mut Game, action: Action) -> Result
     Ok(())
 }
 
+/// `mcc=guns[A]` of cases 128, 129 and 219: `undefined` (`None`) for a
+/// gun that does not exist.
+fn take_gun(game: &mut Game, first: &TargetValue) {
+    game.state.mcc = first
+        .slot()
+        .filter(|at| game.world.guns.get(*at).is_some())
+        .map(Subject::Gun);
+}
+
+/// Case 128: gun A fires `parseFloat` of variable B bullets a shot
+/// (`stat_count`), the block's `let` local `count`. A is converted and
+/// written back, and the gun goes to the global `mcc` first; a gun that
+/// does not exist throws at the write.
+pub(crate) fn set_bullet_count_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetBulletCountFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetBulletCountFromVariable2,
+    )?;
+    let count = variable(game, &second, Site::SetBulletCountFromVariable2)?
+        .parse_float(&game.state.level_variables.arrays);
+    take_gun(game, &first);
+    gun_mut(game, &first, Site::SetBulletCountFromVariable3)?.stat_count = count;
+    Ok(())
+}
+
+/// Case 129: gun A's spread `stat_averange` becomes `parseFloat` of
+/// variable B, the runner's `var` local `accuracy`, in degrees, as
+/// radians. A is converted and written back, and the gun goes to the
+/// global `mcc` first; a gun that does not exist throws at the write.
+pub(crate) fn set_spread_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetSpreadFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetSpreadFromVariable2,
+    )?;
+    let accuracy = variable(game, &second, Site::SetSpreadFromVariable2)?
+        .parse_float(&game.state.level_variables.arrays);
+    take_gun(game, &first);
+    gun_mut(game, &first, Site::SetSpreadFromVariable3)?.stat_averange =
+        accuracy / HALF_TURN_DEGREES * core::f64::consts::PI;
+    Ok(())
+}
+
+/// Case 219: gun A's knockback multiplier `knockback_multiplier` becomes
+/// variable B as it is, the runner's `var` local `knockback`. A is
+/// converted and written back, and the gun goes to the global `mcc`
+/// first; a gun that does not exist throws at the write.
+///
+/// # Incomplete
+/// A variable that is no number (`undefined`, a text or an array), which
+/// the multiplier cannot hold, stops at the write.
+pub(crate) fn set_knockback_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetKnockbackFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetKnockbackFromVariable2,
+    )?;
+    let knockback = variable(game, &second, Site::SetKnockbackFromVariable2)?;
+    take_gun(game, &first);
+    gun_mut(game, &first, Site::SetKnockbackFromVariable3)?;
+    let multiplier = held_number(&knockback, Site::SetKnockbackFromVariable3)?;
+    gun_mut(game, &first, Site::SetKnockbackFromVariable3)?.knockback_multiplier = multiplier;
+    Ok(())
+}
+
 /// Case 239: gun A's spread decrease `stat_averange_substract` becomes
 /// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted and
 /// written back, B is not; `mcc` is a `let` local of the case; a gun that

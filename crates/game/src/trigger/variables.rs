@@ -550,6 +550,22 @@ pub(crate) fn set_my_id(game: &mut Game, action: Action) -> Result<(), Stop> {
     set_first(game, action, value, Site::SetMyId)
 }
 
+/// Case 139: variable A takes 1 where the local player only watches the
+/// match (`MP_spectator`), else 0.
+pub(crate) fn set_spectating(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = if game.state.mp_spectator {
+        1.0
+    } else {
+        0.0
+    };
+    set_first(
+        game,
+        action,
+        VariableValue::Number(value),
+        Site::SetSpectating,
+    )
+}
+
 /// Case 154: variable A changes its sign, `-v`.
 pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, Site::NegateVariable)?;
