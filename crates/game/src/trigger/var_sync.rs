@@ -110,8 +110,9 @@ const BLAST_PER_STRENGTH: (f64, f64, f64) = (5.0, 0.6, 10.0);
 /// Cases 223 to 227: the match is told variable A's value as the kind of
 /// value of the case; a name or value of more than 2048 characters
 /// throws, and so does a map without the `var_sync` mark. Only in a
-/// match is the value sent ([`TriggerEvent::SyncVariable`]); an array,
-/// whose encoding in the message the event does not hold, stops there.
+/// match is the value sent ([`TriggerEvent::SyncVariable`]); an array or a
+/// plain object, whose encoding in the message the event does not hold,
+/// stops there.
 pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let Some((_, sites, kind)) = SYNC_KINDS
         .iter()
@@ -132,7 +133,7 @@ pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Resul
     }
     if game.level.allow_var_sync {
         if game.state.mp_mode {
-            if matches!(value, VariableValue::Array(_)) {
+            if matches!(value, VariableValue::Array(_) | VariableValue::Object(_)) {
                 return Err(Stop::Untranslated(sites.array));
             }
             game.events.push(Event::Trigger(TriggerEvent::SyncVariable(

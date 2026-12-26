@@ -161,10 +161,10 @@ pub(crate) fn set_sword_life_by_variable(
 /// that is an index, or the canonical text of one; `None` where the
 /// lookup reads `undefined`. A text that names no index names a property
 /// of the array, and an array its joined text: not modeled, they stop at
-/// `line`.
+/// `line`. A plain object names `"[object Object]"`, which no array has.
 fn variable_key_slot(value: &VariableValue, line: Site) -> Result<Option<usize>, Stop> {
     match value {
-        VariableValue::Undefined => Ok(None),
+        VariableValue::Undefined | VariableValue::Object(_) => Ok(None),
         VariableValue::Number(number) => Ok(crate::atom::slot(*number)),
         VariableValue::Text(text) => {
             let key = TargetValue::Text(text.clone());

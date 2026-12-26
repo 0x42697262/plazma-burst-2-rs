@@ -58,14 +58,15 @@ fn variable(game: &Game, name: &TargetValue, line: Site) -> Result<VariableValue
 }
 
 /// The number a numeric property of a gun takes from a variable; a gun
-/// property cannot hold `undefined`, a text or an array, which stop at
-/// `line`.
+/// property cannot hold `undefined`, a text, an array or a plain object,
+/// which stop at `line`.
 fn held_number(value: &VariableValue, line: Site) -> Result<f64, Stop> {
     match value {
         VariableValue::Number(number) => Ok(*number),
-        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
-            Err(Stop::Untranslated(line))
-        }
+        VariableValue::Undefined
+        | VariableValue::Text(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_) => Err(Stop::Untranslated(line)),
     }
 }
 
@@ -808,7 +809,10 @@ fn model_text_of_variable(
     let value = crate::trigger::variables::variable_at(game, action, Side::Second, line)?;
     Ok(match value {
         VariableValue::Text(text) => Some(text),
-        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Array(_) => None,
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_) => None,
     })
 }
 

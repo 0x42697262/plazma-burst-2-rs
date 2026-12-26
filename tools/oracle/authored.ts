@@ -127,6 +127,7 @@ export const maps = [
   "loadout",
   "areas",
   "shots",
+  "speech",
 ];
 
 /**

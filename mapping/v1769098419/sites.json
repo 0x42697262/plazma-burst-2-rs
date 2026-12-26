@@ -4011,6 +4011,12 @@
       "rust": "crates/game/src/trigger/models.rs",
       "description": "In `make_unhittable` (`crates/game/src/trigger/models.rs`): given to `character_mut`."
     },
+    "MakeVoice": {
+      "script": "triggers",
+      "line": 2975,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
     "MakeWalker1": {
       "script": "game",
       "line": 15238,
@@ -9225,6 +9231,30 @@
       "rust": "crates/game/src/trigger/models.rs",
       "description": "In `set_voice_by_variable` (`crates/game/src/trigger/models.rs`): where the original throws."
     },
+    "SetVoiceName": {
+      "script": "triggers",
+      "line": 2991,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
+    "SetVoicePitch": {
+      "script": "triggers",
+      "line": 2988,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
+    "SetVoiceRate": {
+      "script": "triggers",
+      "line": 3345,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
+    "SetVoiceVolume": {
+      "script": "triggers",
+      "line": 2985,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
     "SetWalk1": {
       "script": "triggers",
       "line": 2161,
@@ -9656,6 +9686,18 @@
       "line": 12188,
       "rust": "crates/game/src/map_load/info.rs",
       "description": "In `spawn_slots` (`crates/game/src/map_load/info.rs`): where the original throws."
+    },
+    "SpeakText": {
+      "script": "triggers",
+      "line": 2994,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
+    },
+    "SpeakVariable": {
+      "script": "triggers",
+      "line": 3002,
+      "rust": "crates/game/src/trigger/speech.rs",
+      "description": "where it throws or writes"
     },
     "SpeedProjectilesInRegion1": {
       "script": "triggers",

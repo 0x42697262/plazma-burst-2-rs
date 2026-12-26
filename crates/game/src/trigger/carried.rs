@@ -23,9 +23,10 @@ pub(crate) fn forget_carried(game: &mut Game) {
 /// variable B; A is the target as it is, by its text.
 ///
 /// # Incomplete
-/// A variable that holds an array, which the carried values would keep
-/// past the level whose arrays the [`crate::level_variables::ArrayId`]
-/// names, stops at its store.
+/// A variable that holds an array or a plain object, which the carried
+/// values would keep past the level whose arrays and objects the
+/// [`crate::level_variables::ArrayId`] and
+/// [`crate::level_variables::ObjectId`] name, stops at its store.
 pub(crate) fn carry_value(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, Site::CarryValue1)?;
     let key = name_of(&first, Site::CarryValue1)?;
@@ -41,7 +42,7 @@ pub(crate) fn carry_value(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, Site::CarryValue2)?;
     let name = name_of(&second, Site::CarryValue2)?;
     let value = variable(game, &name, Site::CarryValue2)?;
-    if let VariableValue::Array(_) = value {
+    if matches!(value, VariableValue::Array(_) | VariableValue::Object(_)) {
         return Err(Stop::Untranslated(Site::CarryValue2));
     }
     store_property(

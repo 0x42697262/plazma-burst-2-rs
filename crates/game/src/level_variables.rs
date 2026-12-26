@@ -39,7 +39,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// A value a trigger action stores in a level variable: `undefined`, a
-/// number, a text or an array.
+/// number, a text, an array or a plain object.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum VariableValue {
     /// `undefined`: what a variable that does not exist, or a target that
@@ -54,7 +54,84 @@ pub enum VariableValue {
     /// [`ArrayId`] holds one array, as a copy of a variable (case 125)
     /// copies the reference.
     Array(ArrayId),
+    /// A plain object, held by reference as an array is: the voice case
+    /// 198 makes, which [`LevelVariables::objects`] holds.
+    Object(ObjectId),
 }
+
+/// A plain object of [`LevelVariables::objects`], by its place there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ObjectId(pub usize);
+
+/// A plain object a trigger action made, kept as V8 keeps the variables
+/// object: its own properties in the order they were added, each in its
+/// field while the object has fast properties.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct PlainObject {
+    /// The own properties, in the order they were added.
+    pub properties: Vec<LevelVariable>,
+    /// The object keeps its properties in a dictionary.
+    pub is_dictionary: bool,
+    /// The number of the object's map ([`StoreCaches`]).
+    pub map: u64,
+}
+
+impl PlainObject {
+    /// The object an object literal of these properties makes: each
+    /// property a field of the representation of its value, written once,
+    /// and a map of its own.
+    ///
+    /// # Quirk
+    /// V8 gives every object of one literal the same maps, so a store site
+    /// that saw one may find another in its cache; each object here takes
+    /// maps of its own, which only the bits of a NaN stored into a second
+    /// object at a site that stored into the first could tell.
+    #[must_use]
+    pub fn literal(caches: &mut StoreCaches, entries: Vec<(String, VariableValue)>) -> Self {
+        let properties = entries
+            .into_iter()
+            .map(|(name, value)| {
+                let representation = Representation::of(&value);
+                LevelVariable {
+                    name,
+                    value: representation.hold(value),
+                    field: Some(Field {
+                        representation,
+                        constness: Constness::Const,
+                    }),
+                }
+            })
+            .collect();
+        Self {
+            properties,
+            is_dictionary: false,
+            map: caches.new_map(),
+        }
+    }
+
+    /// `object[name]`: an own property's value, `undefined` for any other
+    /// name; `None` for a name `Object.prototype` gives.
+    #[must_use]
+    pub fn get(&self, name: &str) -> Option<VariableValue> {
+        if let Some(found) = self
+            .properties
+            .iter()
+            .find(|property| property.name == name)
+        {
+            return Some(found.value.clone());
+        }
+        if INHERITED_NAMES.contains(&name) {
+            return None;
+        }
+        Some(VariableValue::Undefined)
+    }
+}
+
+/// `String(object)` of a plain object, which `Object.prototype.toString`
+/// gives.
+///
+/// Original: ECMA-262 `Object.prototype.toString`
+const OBJECT_TEXT: &str = "[object Object]";
 
 /// An array of [`LevelVariables::arrays`], by its place there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +145,10 @@ pub struct ArrayId(pub usize);
 pub struct ScriptArray {
     /// The elements, from index 0.
     pub elements: Vec<String>,
+    /// The properties a store of a name that is no index gave it (the
+    /// voice cases 199 to 201 and 244 on an array), in the order they were
+    /// added; the samples do not record them.
+    pub named: Vec<(String, VariableValue)>,
 }
 
 /// The separator `Array.prototype.join` puts between elements when it
@@ -133,12 +214,14 @@ impl VariableValue {
     fn to_separator(&self, arrays: &[ScriptArray]) -> String {
         match self {
             Self::Undefined => String::from(DEFAULT_SEPARATOR),
-            Self::Number(_) | Self::Text(_) | Self::Array(_) => self.to_text(arrays),
+            Self::Number(_) | Self::Text(_) | Self::Array(_) | Self::Object(_) => {
+                self.to_text(arrays)
+            }
         }
     }
 
     /// `String(value)`, which `""+value` gives too; an array is
-    /// `array.join()`.
+    /// `array.join()`, a plain object `"[object Object]"`.
     #[must_use]
     pub fn to_text(&self, arrays: &[ScriptArray]) -> String {
         match self {
@@ -146,6 +229,7 @@ impl VariableValue {
             Self::Number(found) => number_to_string(*found),
             Self::Text(found) => found.clone(),
             Self::Array(id) => array_text(arrays, *id),
+            Self::Object(_) => String::from(OBJECT_TEXT),
         }
     }
 
@@ -157,12 +241,14 @@ impl VariableValue {
             Self::Number(found) => parse_float(&number_to_string(*found)),
             Self::Text(found) => parse_float(found),
             Self::Array(id) => parse_float(&array_text(arrays, *id)),
+            Self::Object(_) => parse_float(OBJECT_TEXT),
         }
     }
 
     /// The number arithmetic reads, `Number(value)`: `undefined` is the
     /// pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`], an
-    /// array the number of its text (`ToPrimitive` calls its `toString`).
+    /// array or a plain object the number of its text (`ToPrimitive`
+    /// calls its `toString`).
     #[must_use]
     pub fn to_number(&self, arrays: &[ScriptArray]) -> f64 {
         match self {
@@ -170,11 +256,12 @@ impl VariableValue {
             Self::Number(found) => *found,
             Self::Text(found) => string_to_number(found),
             Self::Array(id) => string_to_number(&array_text(arrays, *id)),
+            Self::Object(_) => string_to_number(OBJECT_TEXT),
         }
     }
 
     /// `value===other`: the same type and value, a NaN equal to nothing,
-    /// an array equal to itself only.
+    /// an array or a plain object equal to itself only.
     #[must_use]
     #[expect(clippy::float_cmp, reason = "The original compares exactly")]
     pub fn strictly_equals(&self, other: &Self) -> bool {
@@ -183,22 +270,31 @@ impl VariableValue {
             (Self::Number(first), Self::Number(second)) => first == second,
             (Self::Text(first), Self::Text(second)) => first == second,
             (Self::Array(first), Self::Array(second)) => first == second,
+            (Self::Object(first), Self::Object(second)) => first == second,
             (
-                Self::Undefined | Self::Number(_) | Self::Text(_) | Self::Array(_),
-                Self::Undefined | Self::Number(_) | Self::Text(_) | Self::Array(_),
+                Self::Undefined
+                | Self::Number(_)
+                | Self::Text(_)
+                | Self::Array(_)
+                | Self::Object(_),
+                Self::Undefined
+                | Self::Number(_)
+                | Self::Text(_)
+                | Self::Array(_)
+                | Self::Object(_),
             ) => false,
         }
     }
 
     /// `value+number`: a text takes the number's text at its end, an
-    /// array its text first (`ToPrimitive` gives a text), `undefined`
-    /// gives NaN.
+    /// array or a plain object its text first (`ToPrimitive` gives a
+    /// text), `undefined` gives NaN.
     #[must_use]
     pub fn plus_number(&self, number: f64, arrays: &[ScriptArray]) -> Self {
         match self {
             Self::Undefined => Self::Number(crate::script_value::UNDEFINED_NUMBER + number),
             Self::Number(found) => Self::Number(*found + number),
-            Self::Text(_) | Self::Array(_) => {
+            Self::Text(_) | Self::Array(_) | Self::Object(_) => {
                 let mut joined = self.to_text(arrays);
                 joined.push_str(&number_to_string(number));
                 Self::Text(joined)
@@ -260,6 +356,57 @@ pub fn store_property(
     (site, name): (Site, String),
     value: VariableValue,
 ) {
+    store_into(
+        caches,
+        &mut Properties {
+            list: &mut variables.properties,
+            is_dictionary: &mut variables.is_dictionary,
+            map: &mut variables.map,
+        },
+        (site, name),
+        value,
+    );
+}
+
+/// `object[name]=value` (or `object.name=value`) by the store at `site`
+/// into a plain object a trigger action made, as [`store_property`]
+/// stores into the variables object.
+pub fn store_object_property(
+    caches: &mut StoreCaches,
+    object: &mut PlainObject,
+    (site, name): (Site, String),
+    value: VariableValue,
+) {
+    store_into(
+        caches,
+        &mut Properties {
+            list: &mut object.properties,
+            is_dictionary: &mut object.is_dictionary,
+            map: &mut object.map,
+        },
+        (site, name),
+        value,
+    );
+}
+
+/// The own properties of an object and how V8 keeps them, as a store
+/// changes them.
+struct Properties<'object> {
+    /// The properties, in the order they were added.
+    list: &'object mut Vec<LevelVariable>,
+    /// The object keeps them in a dictionary.
+    is_dictionary: &'object mut bool,
+    /// The object's map.
+    map: &'object mut u64,
+}
+
+/// The store of [`store_property`] into any plain object.
+fn store_into(
+    caches: &mut StoreCaches,
+    variables: &mut Properties<'_>,
+    (site, name): (Site, String),
+    value: VariableValue,
+) {
     if name == PROTOTYPE_NAME {
         return;
     }
@@ -269,14 +416,14 @@ pub fn store_property(
     } else {
         Some(name.clone())
     };
-    let is_hit = caches.look_up(site, key, variables.map);
+    let is_hit = caches.look_up(site, key, *variables.map);
     let fields = variables
-        .properties
+        .list
         .iter()
         .filter(|variable| variable.field.is_some())
         .count();
     if let Some(found) = variables
-        .properties
+        .list
         .iter_mut()
         .find(|variable| variable.name == name)
     {
@@ -287,27 +434,29 @@ pub fn store_property(
         let (held, is_deprecated) = field.store(value, is_hit);
         found.value = held;
         if is_deprecated {
-            variables.map = caches.new_map();
+            let deprecated = *variables.map;
+            *variables.map = caches.new_map();
+            caches.follow(site, deprecated, *variables.map);
         }
         return;
     }
     if is_element {
-        variables.properties.push(LevelVariable {
+        variables.list.push(LevelVariable {
             name,
             value,
             field: None,
         });
         return;
     }
-    if !variables.is_dictionary && too_many_fast_properties(fields) {
-        variables.is_dictionary = true;
-        variables.map = caches.new_map();
-        for property in &mut variables.properties {
+    if !*variables.is_dictionary && too_many_fast_properties(fields) {
+        *variables.is_dictionary = true;
+        *variables.map = caches.new_map();
+        for property in variables.list.iter_mut() {
             property.field = None;
         }
     }
-    if variables.is_dictionary {
-        variables.properties.push(LevelVariable {
+    if *variables.is_dictionary {
+        variables.list.push(LevelVariable {
             name,
             value,
             field: None,
@@ -316,7 +465,7 @@ pub fn store_property(
     }
     let representation = Representation::of(&value);
     let value = representation.hold(value);
-    variables.properties.push(LevelVariable {
+    variables.list.push(LevelVariable {
         name,
         value,
         field: Some(Field {
@@ -324,7 +473,7 @@ pub fn store_property(
             constness: Constness::Const,
         }),
     });
-    variables.map = caches.new_map();
+    *variables.map = caches.new_map();
 }
 
 /// The most maps a store site's cache holds for one name.
@@ -371,6 +520,21 @@ impl StoreCaches {
     fn new_map(&mut self) -> u64 {
         self.last_map = self.last_map.wrapping_add(1);
         self.last_map
+    }
+
+    /// The cache of `site` after its store moved the object from map
+    /// `deprecated` to map `current` in the runtime (a field from small
+    /// integers to doubles): V8 caches the handler for the map the object
+    /// has after the store, so the site's next store into the object hits
+    /// (tools/oracle/nan-stores.ts, `sites`: `smallIntegerThenDouble`).
+    fn follow(&mut self, site: Site, deprecated: u64, current: u64) {
+        if let Some(SiteCache::Named(_, maps)) = self.sites.get_mut(&site) {
+            for map in maps.iter_mut() {
+                if *map == deprecated {
+                    *map = current;
+                }
+            }
+        }
     }
 
     /// Whether the site's cache takes a store of `key` into an object of
@@ -472,9 +636,10 @@ impl Representation {
         match value {
             VariableValue::Number(number) if is_small_integer(*number) => Self::Smi,
             VariableValue::Number(_) => Self::Double,
-            VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
-                Self::HeapObject
-            }
+            VariableValue::Undefined
+            | VariableValue::Text(_)
+            | VariableValue::Array(_)
+            | VariableValue::Object(_) => Self::HeapObject,
         }
     }
 
@@ -595,13 +760,25 @@ pub struct LevelVariables {
     /// told from a freed one, and goes with the object at the next level
     /// start.
     pub arrays: Vec<ScriptArray>,
+    /// The plain objects the variables hold or held, by [`ObjectId`], kept
+    /// as [`LevelVariables::arrays`] are.
+    pub objects: Vec<PlainObject>,
 }
 
 impl LevelVariables {
     /// A new array of `elements`, which no variable holds yet.
     pub fn new_array(&mut self, elements: Vec<String>) -> ArrayId {
-        self.arrays.push(ScriptArray { elements });
+        self.arrays.push(ScriptArray {
+            elements,
+            named: Vec::new(),
+        });
         ArrayId(self.arrays.len().saturating_sub(1))
+    }
+
+    /// A new plain object, which no variable holds yet.
+    pub fn new_object(&mut self, object: PlainObject) -> ObjectId {
+        self.objects.push(object);
+        ObjectId(self.objects.len().saturating_sub(1))
     }
 }
 
@@ -633,6 +810,7 @@ impl LevelVariables {
             is_dictionary,
             map: 0,
             arrays: Vec::new(),
+            objects: Vec::new(),
         }
     }
 }

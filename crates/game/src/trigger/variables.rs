@@ -694,7 +694,10 @@ pub(crate) enum CharacterField {
 fn character_by_value(game: &Game, value: &VariableValue) -> Option<usize> {
     let at = match value {
         VariableValue::Number(number) => crate::atom::slot(*number),
-        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
+        VariableValue::Undefined
+        | VariableValue::Text(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_) => {
             let text = value.to_text(&game.state.level_variables.arrays);
             let number = crate::script_value::string_to_number(&text);
             let is_canonical = crate::number_text::number_to_string(number) == text;
@@ -964,7 +967,7 @@ fn speaker(game: &Game, line: Site) -> Result<Speaker, Stop> {
     let at = match &game.state.user_says_id {
         VariableValue::Undefined => None,
         VariableValue::Number(number) => crate::atom::slot(*number),
-        VariableValue::Text(_) | VariableValue::Array(_) => {
+        VariableValue::Text(_) | VariableValue::Array(_) | VariableValue::Object(_) => {
             return Err(Stop::Untranslated(line));
         }
     };

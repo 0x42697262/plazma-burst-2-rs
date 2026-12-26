@@ -36,7 +36,7 @@ fn variable_slot(value: &VariableValue) -> Option<usize> {
             }
             None
         }
-        VariableValue::Undefined | VariableValue::Array(_) => None,
+        VariableValue::Undefined | VariableValue::Array(_) | VariableValue::Object(_) => None,
     }
 }
 

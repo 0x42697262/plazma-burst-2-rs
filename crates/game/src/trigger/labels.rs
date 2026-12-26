@@ -45,14 +45,14 @@ pub(crate) enum StarterSource {
 }
 
 /// `value=="true"`: a number compares with the text's number (NaN), an
-/// array as its text.
+/// array or a plain object as its text.
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 fn loosely_equals_true(value: &VariableValue, arrays: &[ScriptArray]) -> bool {
     match value {
         VariableValue::Undefined => false,
         VariableValue::Number(number) => *number == string_to_number(TRUE_TEXT),
         VariableValue::Text(text) => text == TRUE_TEXT,
-        VariableValue::Array(_) => value.to_text(arrays) == TRUE_TEXT,
+        VariableValue::Array(_) | VariableValue::Object(_) => value.to_text(arrays) == TRUE_TEXT,
     }
 }
 

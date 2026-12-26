@@ -45,6 +45,9 @@ pub enum TriggerEvent {
     SendDoorTrigger(f64, f64),
     /// `trace(text)`: debug output.
     DebugText(&'static str),
+    /// `trace(text)` of a text an action built, such as the speech call
+    /// of cases 202 and 203: debug output.
+    TraceText(String),
     /// `game.addChildAt(new player,game.numChildren)` and `no_mouse` of
     /// it: the clip of a copied character.
     NewCharacterClip,

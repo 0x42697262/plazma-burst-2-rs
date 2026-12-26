@@ -175,6 +175,7 @@ fn dump_slot(slot: Slot<'_>) -> Value {
             VariableValue::Undefined => json!(["undefined"]),
             VariableValue::Text(found) => json!(found.clone()),
             VariableValue::Array(found) => json!(["array", found.0]),
+            VariableValue::Object(found) => json!(["object", found.0]),
         },
     }
 }

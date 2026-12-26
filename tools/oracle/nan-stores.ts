@@ -41,7 +41,9 @@
  * script makes; Chrome starts with `--allow-natives-syntax` for it, which
  * no capture uses. Each site has a source text of its own: closures of one
  * text share their feedback. A double field written twice keeps a NaN's bits
- * unless the store is the site's first (`firstRunOfSite`). An array of
+ * unless the store is the site's first (`firstRunOfSite`); a site whose store
+ * moved a small integer field to doubles caches the object's new map, so
+ * its next store keeps the bits (`smallIntegerThenDouble`). An array of
  * doubles takes the canonical NaN at a site's first store and keeps the
  * bits at its next (`doubleArraySecondRunOfSite`), whatever the first
  * stored (`doubleArrayDefaultNaNAfterNumber`: `Infinity*0` and
@@ -77,6 +79,7 @@ try {
     { const store = newSite(); const object = twice(); object.other = 1; store(object, "other", 2); store(object, "field", makeNaN()); found.otherName = bits(object.field); }
     { const store = newSite(); const object = twice(); const other = twice(); other.more = 1; store(other, "field", 3.5); store(object, "field", makeNaN()); found.otherMap = bits(object.field); }
     { const store = newSite(); const object = {}; store(object, "first", 1); store(object, "added", makeNaN()); found.newPropertyAtSiteThatRan = bits(object.added); }
+    { const store = newSite(); const object = {}; store(object, "field", 1); store(object, "field", 3); store(object, "field", 0.5); store(object, "field", makeNaN()); found.smallIntegerThenDouble = bits(object.field); }
     { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, makeNaN()); found.doubleArrayFirstRunOfSite = bits(array[0]); }
     { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, makeNaN()); store(array, 1, makeNaN()); found.doubleArraySecondRunOfSite = bits(array[1]); }
     { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, 3.5); store(array, 1, Infinity - Infinity * Math.max(1, array.length)); found.doubleArrayDefaultNaNAfterNumber = bits(array[1]); }

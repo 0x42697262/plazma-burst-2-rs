@@ -60,6 +60,7 @@ mod sight;
 mod sounds;
 mod spawn;
 mod spawn_texts;
+mod speech;
 mod speeds;
 mod sprites;
 mod status_effects;
@@ -492,7 +493,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// models' module); 511 (the characters' module); 406, 407, 487, 488 and
 /// 491 to 493 ([`crate::trigger::projectile_regions`]); 531 (the variable values' module); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
-/// looks); 8, 17, the conversions alone.
+/// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 8, 17, the
+/// conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1298,6 +1300,13 @@ fn run_action(
             settings::set_global_collision(game, targets);
             Ok(())
         }
+        198 => speech::make_voice(game, action),
+        199 => speech::set_voice_part(game, action, speech::VOLUME, Site::SetVoiceVolume),
+        200 => speech::set_voice_part(game, action, speech::PITCH, Site::SetVoicePitch),
+        244 => speech::set_voice_part(game, action, speech::RATE, Site::SetVoiceRate),
+        201 => speech::set_voice_name(game, action),
+        202 => speech::speak_text(game, action),
+        203 => speech::speak_variable(game, action),
         _ => untranslated(game, case, kind),
     }
 }

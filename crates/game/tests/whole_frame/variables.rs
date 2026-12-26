@@ -3,9 +3,12 @@
 //! hold the same array; `replay-values.ts` adds `level_variable_aliases`,
 //! which names for each variable holding an object the first name, in text
 //! order, of the variables holding the same one, and this module loads one
-//! array for each and compares the same names after the call.
+//! array (or plain object) for each and compares the same names after the
+//! call. A plain object is recorded as its properties by name.
 use crate::whole_frame::values::{ReplayResult, hex, is_number, is_undefined, number, object};
-use pb2_game::level_variables::{ArrayId, LevelVariables, VariableValue};
+use pb2_game::level_variables::{
+    ArrayId, Field, LevelVariable, LevelVariables, ObjectId, PlainObject, VariableValue,
+};
 use serde_json::{Map, Value, json};
 
 /// The global replay-values.ts adds beside `level_variables`.
@@ -53,6 +56,19 @@ pub(crate) fn load(value: &Value, aliases: Option<&Value>) -> ReplayResult<Level
         let first = aliases
             .and_then(|found| found.get(name))
             .and_then(Value::as_str);
+        if let (Some(first), Some(fields)) = (first, recorded_value.as_object()) {
+            let id = if let Some(Value::Array(known)) = made.get(first) {
+                ObjectId(usize::try_from(
+                    known.first().and_then(Value::as_u64).ok_or("object id")?,
+                )?)
+            } else {
+                let id = variables.new_object(plain_object(fields)?);
+                made.insert(first.to_owned(), json!([id.0]));
+                id
+            };
+            properties.push((name.clone(), VariableValue::Object(id)));
+            continue;
+        }
         let (Some(first), Some(array)) = (first, recorded_value.as_array()) else {
             properties.push((name.clone(), plain_value(recorded_value)?));
             continue;
@@ -67,9 +83,58 @@ pub(crate) fn load(value: &Value, aliases: Option<&Value>) -> ReplayResult<Level
         properties.push((name.clone(), VariableValue::Array(id)));
     }
     let arrays = variables.arrays;
+    let objects = variables.objects;
     let mut loaded = LevelVariables::loaded(properties);
     loaded.arrays = arrays;
+    loaded.objects = objects;
     Ok(loaded)
+}
+
+/// A recorded plain object: each property in a field as
+/// [`Field::loaded`] gives it.
+fn plain_object(fields: &Map<String, Value>) -> ReplayResult<PlainObject> {
+    let properties = fields
+        .iter()
+        .map(|(name, value)| {
+            let value = plain_value(value)?;
+            Ok(LevelVariable {
+                name: name.clone(),
+                field: Some(Field::loaded(&value)),
+                value,
+            })
+        })
+        .collect::<ReplayResult<Vec<_>>>()?;
+    Ok(PlainObject {
+        properties,
+        is_dictionary: false,
+        map: 0,
+    })
+}
+
+/// A plain object as the samples record it: each property by name.
+fn object_value(variables: &LevelVariables, id: ObjectId) -> Value {
+    let properties = variables
+        .objects
+        .get(id.0)
+        .map(|object| object.properties.as_slice())
+        .unwrap_or_default();
+    Value::Object(
+        properties
+            .iter()
+            .map(|property| (property.name.clone(), simple_value(&property.value)))
+            .collect(),
+    )
+}
+
+/// A value that is no array or object as the samples record it.
+fn simple_value(value: &VariableValue) -> Value {
+    match value {
+        VariableValue::Undefined => json!(["undefined"]),
+        VariableValue::Number(found) => hex(*found),
+        VariableValue::Text(found) => json!(found),
+        VariableValue::Array(found) => json!(["array", found.0]),
+        VariableValue::Object(found) => json!(["object", found.0]),
+    }
 }
 
 /// `level_variables` after the call: an array as its texts.
@@ -90,6 +155,7 @@ pub(crate) fn dump(variables: &LevelVariables) -> Value {
                             .map(|array| array.elements.clone())
                             .unwrap_or_default()
                     ),
+                    VariableValue::Object(id) => object_value(variables, *id),
                 };
                 (variable.name.clone(), value)
             })
@@ -97,14 +163,24 @@ pub(crate) fn dump(variables: &LevelVariables) -> Value {
     )
 }
 
+/// What a variable holds by reference.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Held {
+    /// An array.
+    Array(ArrayId),
+    /// A plain object.
+    Object(ObjectId),
+}
+
 /// [`ALIASES`] after the call: for each variable holding an array, the
 /// first name, in text order, of the variables holding the same one.
 pub(crate) fn dump_aliases(variables: &LevelVariables) -> Value {
-    let holders: Vec<(ArrayId, &str)> = variables
+    let holders: Vec<(Held, &str)> = variables
         .properties
         .iter()
         .filter_map(|variable| match variable.value {
-            VariableValue::Array(id) => Some((id, variable.name.as_str())),
+            VariableValue::Array(id) => Some((Held::Array(id), variable.name.as_str())),
+            VariableValue::Object(id) => Some((Held::Object(id), variable.name.as_str())),
             VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => None,
         })
         .collect();

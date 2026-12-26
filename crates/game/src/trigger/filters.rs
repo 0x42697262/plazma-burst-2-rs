@@ -41,7 +41,7 @@ fn is_truthy(value: &VariableValue) -> bool {
         VariableValue::Undefined => false,
         VariableValue::Number(number) => *number != 0.0 && !number.is_nan(),
         VariableValue::Text(text) => !text.is_empty(),
-        VariableValue::Array(_) => true,
+        VariableValue::Array(_) | VariableValue::Object(_) => true,
     }
 }
 

@@ -94,6 +94,7 @@ fn matrix_json(game: &Game, matrix: &FilterMatrix) -> Value {
         FilterMatrix::Value(VariableValue::Number(found)) => hex(*found),
         FilterMatrix::Value(VariableValue::Text(found)) => json!(found),
         FilterMatrix::Value(VariableValue::Undefined) => json!(["undefined"]),
+        FilterMatrix::Value(VariableValue::Object(found)) => json!(["object", found.0]),
     }
 }
 

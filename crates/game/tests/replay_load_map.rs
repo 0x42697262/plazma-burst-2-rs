@@ -2353,5 +2353,6 @@ fn scale_json(scale: &pb2_game::level_variables::VariableValue) -> Value {
         pb2_game::level_variables::VariableValue::Undefined => json!(["undefined"]),
         pb2_game::level_variables::VariableValue::Text(found) => json!(found),
         pb2_game::level_variables::VariableValue::Array(found) => json!(["array", found.0]),
+        pb2_game::level_variables::VariableValue::Object(found) => json!(["object", found.0]),
     }
 }

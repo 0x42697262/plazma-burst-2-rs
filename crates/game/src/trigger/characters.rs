@@ -284,7 +284,8 @@ pub(crate) fn heal_by_variable_value(game: &mut Game, action: Action) -> Result<
             crate::level_variables::VariableValue::Number(number) => health + number,
             crate::level_variables::VariableValue::Undefined => health + value.to_number(arrays),
             crate::level_variables::VariableValue::Text(_)
-            | crate::level_variables::VariableValue::Array(_) => {
+            | crate::level_variables::VariableValue::Array(_)
+            | crate::level_variables::VariableValue::Object(_) => {
                 let mut joined = crate::number_text::number_to_string(health);
                 joined.push_str(&value.to_text(arrays));
                 crate::script_value::string_to_number(&joined)
