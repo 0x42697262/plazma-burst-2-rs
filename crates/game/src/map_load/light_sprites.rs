@@ -1,7 +1,7 @@
 //! The lamps' light sprites of `LoadMap`'s light block: for each lamp a
 //! radial gradient over the outline its rays trace to the first box edge
 //! each one crosses. The sprites are screen objects, kept in
-//! [`crate::map_load::lighting::Lighting::lamps_sprites`]; the rays write
+//! [`crate::map_load::lighting::LightMap::lamps_sprites`]; the rays write
 //! the globals `i2`, `i4`, `xx2`, `yy2`, `v`, `retux` and `retuy`.
 #![expect(
     clippy::if_same_then_else,
@@ -108,7 +108,7 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
             alphas,
             outline,
         };
-        put(&mut level.lighting.lamps_sprites, at, None, Some(sprite))
+        put(&mut state.light_map.lamps_sprites, at, None, Some(sprite))
             .ok_or(LoadError::Unrepresentable(Site::MakeLampSprites2))?;
         stop_address::set(&mut level.stop_address, 1333.0);
         state.i4 += 1.0;

@@ -53,7 +53,7 @@
       ]
     },
     {
-      "item": "Lighting::light_bitmap",
+      "item": "LightMap::light_bitmap",
       "kind": "field",
       "original": [],
       "flash": [],
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "item": "Lighting::light_base",
+      "item": "LightMap::light_base",
       "kind": "field",
       "original": [],
       "flash": [],
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "item": "Lighting::lightmap_cache_key",
+      "item": "LightMap::lightmap_cache_key",
       "kind": "field",
       "original": [],
       "flash": [],
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "item": "Lighting::lamps_sprites",
+      "item": "LightMap::lamps_sprites",
       "kind": "field",
       "original": [],
       "flash": [],
@@ -93,7 +93,7 @@
       ]
     },
     {
-      "item": "Lighting::shadow_bitmap",
+      "item": "LightMap::shadow_bitmap",
       "kind": "field",
       "original": [],
       "flash": [],

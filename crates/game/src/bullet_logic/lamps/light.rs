@@ -1,12 +1,12 @@
 //! A lamp's break: `shot_light`, the lamp going out with its flares,
-//! and the redraw of the light map (`update_lightmap`), whose drawing
-//! is display only but whose loop variable is the shared global `i4`.
+//! and the redraw of the light map it asks for.
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::events::BulletEvent;
 use crate::contact::{Event, Events, Sound, State};
 use crate::effect::{METAL_EFFECT, SPARK_EFFECT, effect};
 use crate::swim::TEAM_MODE;
+use alloc::vec::Vec;
 
 /// Spread of the speed of `shot_light`'s sparks around 0.
 const SPARK_SPREAD: f64 = 0.5;
@@ -16,10 +16,6 @@ const SHOT_LIGHT_SPARKS: usize = 3;
 
 /// A draw above this plays the first glass sound.
 const SOUND_CHOICE: f64 = 0.5;
-
-/// Milliseconds a light map redraw may take in multiplayer, and in single
-/// player, before `optimalupd` gives up.
-const REDRAW_LIMITS: (f64, f64) = (50.0, 250.0);
 
 /// `shot_light(lamp)`: with lamps breakable, a spark and three metal
 /// sparks of random speeds at the lamp, a glass sound, and the lamp goes
@@ -119,7 +115,7 @@ pub(crate) fn turn_off_lamp(
         state.a_int += 1.0;
     }
     if !state.mp_mode || (state.mp_mode && state.game_mode == TEAM_MODE) {
-        update_lightmap(state, events, clock);
+        update_lightmap(state, events, clock)?;
     }
     Some(())
 }
@@ -172,54 +168,36 @@ pub(crate) fn turn_on_lamp(
         state.a_int += 1.0;
     }
     if !state.mp_mode || (state.mp_mode && state.game_mode == TEAM_MODE) {
-        update_lightmap(state, events, clock);
+        update_lightmap(state, events, clock)?;
     }
     Some(())
 }
 
-/// `update_lightmap(false)`, its other two arguments at their default `null`, as `turn_off_lamp`,
-/// `turn_on_lamp` and `lamps_off` call it; the level load alone passes `true` and the other two.
-/// With high quality while redraws are fast (`optimalupd`), the light map is redrawn from each lit
-/// lamp (the loop variable is the global `i4`), a display step ([`BulletEvent::RedrawLightmap`]);
-/// `optimalupd` stays set while the redraw took less than the limit by `clock`, unless light
-/// physics is on, and once it is cleared the lamp sprites are dropped (the loop over `i4` again).
-/// With `null` as its second argument the cached bitmap is never used. The tests of the first
-/// argument `false` are kept as written.
-#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-pub(crate) fn update_lightmap(state: &mut State, events: &mut Events, clock: &dyn Fn() -> f64) {
-    let is_forced = false;
-    if is_forced || state.optimalupd {
-        if state.hq {
-            state.lightmap_cache = false;
-            let started = clock();
-            state.i4 = 0.0;
-            while state.i4 < state.lampstotal {
-                state.i4 += 1.0;
-            }
-            events.push(Event::Bullet(BulletEvent::RedrawLightmap));
-            state.optimalupd = is_forced || is_redraw_fast(state, started, clock);
-            if state.lite_phys {
-                state.optimalupd = false;
-            }
-            if !state.optimalupd {
-                let took = clock() - started;
-                events.push(Event::Bullet(BulletEvent::LightmapGivenUp(took)));
-                state.i4 = 0.0;
-                while state.i4 < state.lampstotal {
-                    state.i4 += 1.0;
-                }
-            }
-        }
+/// `update_lightmap(false)`, its other two arguments at their default
+/// `null`, as `turn_off_lamp` and `turn_on_lamp` call it: the light map's
+/// update ([`crate::map_load::lightmap::update_lightmap`]) on `clock`,
+/// whose display steps go out as one [`Event::LoadMap`]. `None` where the
+/// update throws, with the exception recorded ([`crate::thrown::throw`])
+/// for the `catch` that takes it, or where it stops.
+fn update_lightmap(state: &mut State, events: &mut Events, clock: &dyn Fn() -> f64) -> Option<()> {
+    let mut drawn = Vec::new();
+    let updated = crate::map_load::lightmap::update_lightmap(
+        state,
+        (crate::map_load::lightmap::LightmapUpdate::WhileFast, None),
+        (None, &mut || clock()),
+        &mut drawn,
+    );
+    if !drawn.is_empty() {
+        events.push(Event::LoadMap(drawn));
     }
-}
-
-/// `(mp_mode ? getTimer()-a<50 : getTimer()-a<250)`: the redraw that
-/// started at `started` took less than the limit; one read of `clock`.
-fn is_redraw_fast(state: &State, started: f64, clock: &dyn Fn() -> f64) -> bool {
-    let (multiplayer_limit, single_limit) = REDRAW_LIMITS;
-    if state.mp_mode {
-        clock() - started < multiplayer_limit
-    } else {
-        clock() - started < single_limit
+    match updated {
+        Ok(()) => Some(()),
+        Err(crate::map_load::LoadError::Thrown(site)) => crate::thrown::throw(state, site),
+        Err(
+            crate::map_load::LoadError::Xml(_)
+            | crate::map_load::LoadError::Untranslated(_)
+            | crate::map_load::LoadError::Trigger(..)
+            | crate::map_load::LoadError::Unrepresentable(_),
+        ) => None,
     }
 }

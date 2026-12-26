@@ -2,6 +2,7 @@
 # Sample LoadMap (tools/oracle/load-map.ts) for every authored test map and
 # campaign level 25 (c24a), one Chrome at a time.
 # Usage: sh tools/oracle/load-map-capture.sh <absolute directory> [map ...]
+# PB2_LOAD_MAP_MODE=lite loads with light physics on (whole.ts mode lite).
 set -eu
 root=${1:?supply an absolute output directory}
 case "$root" in /*) ;; *) exit 2 ;; esac
@@ -23,7 +24,7 @@ for name in $maps; do
     while :; do
         rm -rf "$destination"
         status=0
-        timeout 1800 node tools/oracle/whole.ts "$destination" 60 full 1 entry "$name" || status=$?
+        timeout 1800 node tools/oracle/whole.ts "$destination" 60 "${PB2_LOAD_MAP_MODE:-full}" 1 entry "$name" || status=$?
         if test "$status" -eq 0; then echo "$name captured"; break; fi
         attempt=$((attempt + 1))
         if test "$status" -ne "$boot_retry_status" || test "$attempt" -ge 10; then

@@ -24,6 +24,7 @@ mod flares;
 mod globals;
 pub(crate) mod hud;
 mod ignored;
+mod light_map;
 pub(crate) mod locate;
 pub(crate) mod mix;
 mod objects;

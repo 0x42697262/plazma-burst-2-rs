@@ -46,7 +46,7 @@ pub(crate) fn show_light_map(
     (deadline, date_now): (f64, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
-    level.lighting.shadow_bitmap = Some(ShadowBitmap {
+    state.light_map.shadow_bitmap = Some(ShadowBitmap {
         smoothing: false,
         shown: false,
         visible: true,
@@ -61,7 +61,6 @@ pub(crate) fn show_light_map(
     let map_text = level.map_text.clone();
     update_lightmap(
         state,
-        level,
         (LightmapUpdate::Forced, Some(&map_text)),
         (Some(deadline), date_now),
         events,
@@ -72,8 +71,8 @@ pub(crate) fn show_light_map(
     stop_address::set(&mut level.stop_address, 1336.0);
     stop_address::note("L-map 1336");
     let step = level.step_size;
-    let shadow = level
-        .lighting
+    let shadow = state
+        .light_map
         .shadow_bitmap
         .as_mut()
         .ok_or(LoadError::Thrown(Site::ShowLightMap))?;
@@ -97,23 +96,26 @@ pub(crate) fn show_light_map(
     Ok(())
 }
 
-/// Redraw the light map with high quality graphics when forced or while
-/// updates are fast: from the cached light map when `cache_key` is the
-/// map text it was made for, otherwise from `light_base` with each lamp's
-/// sprite whose `lamps_power2` is not 0 (calling the deadline check
-/// before each), cached for `cache_key`. An update that is not forced and
-/// took too long, or any with low physics, stops later updates and drops
-/// the sprites. The local `a` is `undefined`, held as NaN, after a cached
-/// redraw.
+/// `update_lightmap(force_redraw, cache_key, deadline_check)`: redraw the
+/// light map with high quality graphics when forced or while updates are
+/// fast: from the cached light map when `cache_key` is the map text it was
+/// made for, otherwise from a clone of `light_base` with each lamp's sprite
+/// whose `lamps_power2` is not 0 (calling the deadline check before each,
+/// where there is one), cached for `cache_key`. An update that is not
+/// forced and took too long, or any with low physics, stops later updates,
+/// disposes of `light_base` (its canvas goes, so a later clone throws) and
+/// drops the sprites. The local `a` is `undefined`, held as NaN, after a
+/// cached redraw. The loader forces it with the map text and its deadline;
+/// a lamp switched on or off asks for it with neither (`null`), so the
+/// cache is never used.
 ///
 /// # Errors
-/// [`LoadError::Thrown`] where the deadline check throws, `light_base`,
-/// `light_bitmap` or `shadowbmp` does not exist, or a lamp's sprite does
-/// not (`draw` reads its `x`, 10183); [`LoadError::Unrepresentable`]
+/// [`LoadError::Thrown`] where the deadline check throws, `light_bitmap`,
+/// `shadowbmp` or the canvas of `light_base` does not exist, or a lamp's
+/// sprite does not (`draw` reads its `x`); [`LoadError::Unrepresentable`]
 /// where a lamp index is not one.
 pub(crate) fn update_lightmap(
     state: &mut State,
-    level: &mut Level,
     (update, cache_key): (LightmapUpdate, Option<&String>),
     (deadline, date_now): (Option<f64>, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
@@ -125,28 +127,27 @@ pub(crate) fn update_lightmap(
     if !state.hq {
         return Ok(());
     }
-    let lighting = &level.lighting;
-    let is_cached = cache_key == lighting.lightmap_cache_key.as_ref()
+    let is_cached = cache_key == state.light_map.lightmap_cache_key.as_ref()
         && state.lightmap_cache
         && cache_key.is_some_and(|key| !key.is_empty());
     let mut started = f64::NAN;
     if is_cached {
-        if !level.lighting.light_bitmap {
+        if !state.light_map.light_bitmap {
             return Err(LoadError::Thrown(Site::UpdateLightmap1));
         }
         events.push(MapEvent::Light(LightEvent::LightMapRestored));
     } else {
         state.lightmap_cache = false;
         started = date_now();
-        if !level.lighting.light_base {
+        if !state.light_map.light_base {
             return Err(LoadError::Thrown(Site::UpdateLightmap2));
         }
-        level.lighting.light_bitmap = true;
+        state.light_map.light_bitmap = true;
         events.push(MapEvent::Light(LightEvent::LightMapCleared));
-        draw_lamps(state, level, deadline, &mut *date_now, events)?;
+        draw_lamps(state, deadline, &mut *date_now, events)?;
         events.push(MapEvent::Light(LightEvent::LightMapShown));
-        let shadow = level
-            .lighting
+        let shadow = state
+            .light_map
             .shadow_bitmap
             .as_mut()
             .ok_or(LoadError::Thrown(Site::UpdateLightmap3))?;
@@ -154,7 +155,7 @@ pub(crate) fn update_lightmap(
         shadow.smoothing = true;
         if let Some(key) = cache_key {
             state.lightmap_cache = true;
-            level.lighting.lightmap_cache_key = Some(key.clone());
+            state.light_map.lightmap_cache_key = Some(key.clone());
             events.push(MapEvent::Light(LightEvent::LightMapCached));
         }
     }
@@ -170,14 +171,15 @@ pub(crate) fn update_lightmap(
     if !state.optimalupd {
         let took = date_now() - started;
         events.push(MapEvent::Light(LightEvent::LightMapAbandoned(took)));
+        state.light_map.light_base = false;
         state.i4 = 0.0;
         while state.i4 < state.lampstotal {
             let at = slot(state.i4).ok_or(LoadError::Unrepresentable(Site::UpdateLightmap4))?;
-            put(&mut level.lighting.lamps_sprites, at, None, None)
+            put(&mut state.light_map.lamps_sprites, at, None, None)
                 .ok_or(LoadError::Unrepresentable(Site::UpdateLightmap4))?;
             state.i4 += 1.0;
         }
-        level.lighting.lamps_sprites = Vec::new();
+        state.light_map.lamps_sprites = Vec::new();
     }
     Ok(())
 }
@@ -199,7 +201,6 @@ fn is_fast(elapsed: f64, is_multiplayer: bool) -> bool {
 /// that calls `draw` again throws the same error.
 fn draw_lamps(
     state: &mut State,
-    level: &Level,
     deadline: Option<f64>,
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
@@ -216,8 +217,8 @@ fn draw_lamps(
             if let Some(time) = deadline {
                 check_deadline(state, time, date_now, events)?;
             }
-            let has_sprite = level
-                .lighting
+            let has_sprite = state
+                .light_map
                 .lamps_sprites
                 .get(at)
                 .is_some_and(Option::is_some);

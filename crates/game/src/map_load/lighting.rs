@@ -26,10 +26,6 @@ use alloc::vec::Vec;
 /// and [`crate::atom::World`] do not hold, and the properties the loader
 /// writes on the screen objects it makes there.
 #[derive(Debug, Clone, PartialEq, Default)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "Independent globals of the original"
-)]
 pub struct Lighting {
     /// `flakes_letitsnow`: snow falls and lies on the boxes.
     pub flakes_letitsnow: bool,
@@ -40,19 +36,6 @@ pub struct Lighting {
     /// is `null`; the translated first pass does not read this flag, as
     /// `StartGame` always runs before it.
     pub bg_cast_released: bool,
-    /// `light_bitmap` holds a bitmap: the light map being drawn.
-    pub light_bitmap: bool,
-    /// `light_base` holds a bitmap: the light map with only the shadows,
-    /// the base each update starts from.
-    pub light_base: bool,
-    /// `lightmap_cache_key`: the map text the cached light map belongs
-    /// to; `None` for `null`.
-    pub lightmap_cache_key: Option<String>,
-    /// `lamps_sprites`: the lamps' light sprites by lamp index; `None` for
-    /// a hole or `null`.
-    pub lamps_sprites: Vec<Option<LampSprite>>,
-    /// `shadowbmp`: the bitmap that shows the light map, once made.
-    pub shadow_bitmap: Option<ShadowBitmap>,
     /// `start_atotal` (Flash `startatotal`): `atotal` when the map
     /// started, which a restart restores.
     pub start_atotal: f64,
@@ -62,6 +45,27 @@ pub struct Lighting {
     /// `mp_start_guns_total` (Flash `MP_start_guns_total`): `gunstotal`
     /// when the map started.
     pub mp_start_guns_total: f64,
+}
+
+/// The light map's globals, which the loader makes and every update of
+/// the light map ([`crate::map_load::lightmap::update_lightmap`]) reads,
+/// in the simulation too: [`State::light_map`].
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct LightMap {
+    /// `light_bitmap` holds a bitmap: the light map being drawn.
+    pub light_bitmap: bool,
+    /// `light_base` holds a bitmap with its canvas: the light map with only
+    /// the shadows, the base each update starts from. `dispose` takes the
+    /// canvas when an update gives up, and a clone of it then throws.
+    pub light_base: bool,
+    /// `lightmap_cache_key`: the map text the cached light map belongs
+    /// to; `None` for `null`.
+    pub lightmap_cache_key: Option<String>,
+    /// `lamps_sprites`: the lamps' light sprites by lamp index; `None` for
+    /// a hole or `null`.
+    pub lamps_sprites: Vec<Option<LampSprite>>,
+    /// `shadowbmp`: the bitmap that shows the light map, once made.
+    pub shadow_bitmap: Option<ShadowBitmap>,
 }
 
 /// `lightmap_ma`, a `Matrix(a, b, c, d, tx, ty)`.
@@ -408,7 +412,7 @@ fn make_light_map(
     let height = js_max((state.g_maxy - state.g_miny) / step, MIN_BITMAP_SIZE);
     stop_address::set(&mut level.stop_address, 1305.0);
     stop_address::note("L-map 1305");
-    level.lighting.light_bitmap = true;
+    state.light_map.light_bitmap = true;
     events.push(MapEvent::Light(LightEvent::LightBitmapMade(width, height)));
     stop_address::set(&mut level.stop_address, 1306.0);
     stop_address::note("L-map 1306");
@@ -451,7 +455,7 @@ fn make_light_map(
     stop_address::note("L-map 1312");
     stop_address::set(&mut level.stop_address, 1313.0);
     stop_address::note("L-map 1313");
-    level.lighting.light_base = true;
+    state.light_map.light_base = true;
     stop_address::set(&mut level.stop_address, 1314.0);
     stop_address::note("L-map 1314");
     state.i5 = state.lampstotal;
