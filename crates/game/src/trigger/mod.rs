@@ -459,7 +459,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::variable_reads`]); 194, 207, 208, 228, 454, 468,
 /// 544 and 552 ([`crate::trigger::game_values`]); 471, 472, 474 and 509
 /// (the guns' module); 382 to 391, 413 to 415, 418, 419, 433 and 443
-/// ([`crate::trigger::sprites`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::sprites`]); 399 and 405 (the variable arrays'
+/// module); 446 to 449 (the characters' looks); 478 (the decorations'
+/// looks); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -860,6 +862,21 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        399 => variable_arrays::split_by_variable(game, targets),
+        405 => variable_arrays::join_variable(game, targets),
+        446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),
+        447 => character_looks::set_gui_alpha(
+            game,
+            targets,
+            character_looks::GuiSource::VariableOpacity,
+        ),
+        448 => character_looks::set_gui_alpha(
+            game,
+            targets,
+            character_looks::GuiSource::VariableCharacter,
+        ),
+        449 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Variables),
+        478 => decor_looks::set_blend_mode(game, targets),
         382 => sprites::draw_line(game, targets),
         383 => sprites::make_sprite(game, targets),
         384 => sprites::pick_sprite(game, targets),

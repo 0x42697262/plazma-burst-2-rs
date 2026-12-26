@@ -463,6 +463,66 @@
       "notes": [
         "Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number\nclamped to the sky's frames, game/scripts/flash.js:1011); A is\nconverted and not written back. A value that is no number, `undefined`\nor a method, leaves the frame NaN."
       ]
+    },
+    {
+      "item": "BLEND_MODES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IТсl` to `$АM1H` in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5244–5257",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INVALID_BLEND_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сН1О` in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INVALID_BLEND_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1ОIН` in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_blend_mode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5239–5263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

@@ -340,3 +340,54 @@ pub(crate) fn set_blood_color_by_variable(
     target.blood_blue = blue / BYTE_MAX * BLOOD_SCALE;
     Ok(())
 }
+
+/// Where cases 446 to 449 read the character and the opacity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GuiSource {
+    /// Case 446: character `Math.floor(A)`, opacity `Number(B)`.
+    Targets,
+    /// Case 447: character `Math.floor(A)`, opacity `Number` of variable B.
+    VariableOpacity,
+    /// Case 448: character `Math.floor` of variable A, opacity `Number(B)`.
+    VariableCharacter,
+    /// Case 449: both from variables.
+    Variables,
+}
+
+/// Cases 446 to 449: the `gui` (label and bars) of a character takes an
+/// opacity, `Number` being the runner's `parseFloat`
+/// ([`TriggerEvent::GuiAlpha`]). The character is read first; one that
+/// does not exist throws before the opacity is read.
+pub(crate) fn set_gui_alpha(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    source: GuiSource,
+) -> Result<(), Stop> {
+    let line = match source {
+        GuiSource::Targets => Site::SetGuiAlpha1,
+        GuiSource::VariableOpacity => Site::SetGuiAlpha2,
+        GuiSource::VariableCharacter => Site::SetGuiAlpha3,
+        GuiSource::Variables => Site::SetGuiAlpha4,
+    };
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let character = match source {
+        GuiSource::Targets | GuiSource::VariableOpacity => first.to_number(),
+        GuiSource::VariableCharacter | GuiSource::Variables => {
+            crate::trigger::variables::variable_of(game, first, line)?.to_number(arrays)
+        }
+    };
+    let index = pb2_js_number::js_floor(character);
+    crate::atom::slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(line))?;
+    let alpha = match source {
+        GuiSource::Targets | GuiSource::VariableCharacter => second.parse_float(),
+        GuiSource::VariableOpacity | GuiSource::Variables => {
+            crate::trigger::variables::variable_of(game, second, line)?.parse_float(arrays)
+        }
+    };
+    game.events
+        .push(Event::Trigger(TriggerEvent::GuiAlpha(index, alpha)));
+    Ok(())
+}

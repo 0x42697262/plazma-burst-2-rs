@@ -99,6 +99,81 @@
       ]
     },
     {
+      "item": "split_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "ECMA-262 `String.prototype.split`",
+          "file": "game/scripts/actions.js",
+          "lines": "4683",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "separator_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "part of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4683–4778",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "split_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4682–4684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "ECMA-262 `Array.prototype.join`",
+          "file": "game/scripts/actions.js",
+          "lines": "4778",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "join_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4777–4779",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "split_variable",
       "kind": "fn",
       "original": [

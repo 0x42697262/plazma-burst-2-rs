@@ -91,6 +91,9 @@ pub struct DecorRecord {
     /// trigger put on the bitmap; `None` while `userData` is `null` (the
     /// loader leaves it so) or holds no image.
     pub bitmap_image: Option<f64>,
+    /// `blendMode`, which case 478 sets; `None` while the clip does not
+    /// have it.
+    pub blend_mode: Option<String>,
 }
 
 /// Frames whose frame logic makes a text field `txt` (`text`, `text2`
