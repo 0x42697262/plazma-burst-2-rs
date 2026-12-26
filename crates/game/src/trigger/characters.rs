@@ -151,6 +151,38 @@ pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), St
     Ok(())
 }
 
+/// Case 11: every character in play of another team than character A
+/// that stands in region B dies, its health 0. A character down on the
+/// floor is tested by its toe. The loop index is the global
+/// `action_loop_index`; a character A or a region B that does not exist
+/// throws in the loop.
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+pub(crate) fn kill_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, Site::KillInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::KillInRegion2)?;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, Site::KillInRegion3)?.clone();
+        if current.io {
+            let other = character(game, &first, Site::KillInRegion4)?;
+            if current.team != other.team {
+                let (horizontal, vertical, is_standing) = standing_point(game, &current);
+                let (test_line, write_line) = if is_standing {
+                    (Site::KillInRegion5, Site::KillInRegion6)
+                } else {
+                    (Site::KillInRegion7, Site::KillInRegion8)
+                };
+                let place = region(game, &second, test_line)?;
+                if is_inside(horizontal, vertical, &place) {
+                    looped(game.state, &mut game.world.mens, write_line)?.hea = 0.0;
+                }
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
 /// Case 23: character A's health becomes B.
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealth1)?;

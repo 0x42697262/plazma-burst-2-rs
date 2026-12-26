@@ -549,3 +549,141 @@ fn move_alive_by_variable(
     }
     Ok(())
 }
+
+/// Case 558: as case 559, but `action_loop_index` is not set, the
+/// character's atoms reverse their horizontal speed `atox`, and the
+/// teleport effect shows where the character was and where it lands. A
+/// and B are the runner's locals, floored in place; the character goes to
+/// `mcc`. A character or region that does not exist throws.
+pub(crate) fn move_shown_by_variable(
+    game: &mut Game,
+    (first, second): &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let name = crate::trigger::variables::name_of(first, Site::MoveShownByVariable1)?;
+    let value = crate::trigger::variables::variable(game, &name, Site::MoveShownByVariable1)?;
+    let index = js_floor(value.to_number(&game.state.level_variables.arrays));
+    let to = TargetValue::Number(js_floor(second.to_number()));
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(Site::MoveShownByVariable2))?;
+    let moved = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::MoveShownByVariable2))?
+        .clone();
+    if moved.io {
+        game.state.mcc = Some(Subject::Character(at));
+        if moved.hea > 0.0 {
+            move_alive_shown(game, (index, at), &moved, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// The atom lines of case 558.
+const SHOWN_ATOM_SITES: AtomSites = AtomSites {
+    horizontal: Site::ShownAtom1,
+    vertical: Site::ShownAtom2,
+    last_horizontal: Site::ShownAtom3,
+    last_vertical: Site::ShownAtom4,
+    speed: Some(Site::ShownAtom5),
+};
+
+/// The living character of case 558 moves.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::nonminimal_bool,
+    reason = "Keep the original comparisons, nested tests and condition"
+)]
+fn move_alive_shown(
+    game: &mut Game,
+    (index, at): (f64, usize),
+    moved: &Player,
+    to: &TargetValue,
+) -> Result<(), Stop> {
+    let toe_horizontal =
+        element(&game.world.atoms.ax, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let place = region(game, to, Site::MoveAliveShown1)?;
+    game.state.horizontal_contact =
+        toe_horizontal - (place.position_horizontal + place.width / 2.0);
+    let toe_vertical =
+        element(&game.world.atoms.ay, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let place = region(game, to, Site::MoveAliveShown2)?;
+    game.state.vertical_contact = toe_vertical - (place.position_vertical + place.height / 2.0);
+    let is_local = index == game.state.mp_myid;
+    let is_followed = is_local && !game.state.mp_spectator
+        || game.state.mp_spectator && game.state.death_cam >= 0.0 && is_local;
+    if is_followed {
+        game.state.game_horizontal += game.state.horizontal_contact;
+        game.state.game_vertical += game.state.vertical_contact;
+        let view = (game.state.game_horizontal, game.state.game_vertical);
+        game.events.push(Event::MoveView(view.0, view.1));
+    }
+    let sites = SHOWN_ATOM_SITES;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.atotal {
+        let owner = element(&game.world.atoms.aof, game.state.i4)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        if owner == moved.idd {
+            let atom = slot(game.state.i4).ok_or(Stop::Untranslated(sites.horizontal))?;
+            let (horizontal, vertical) =
+                (game.state.horizontal_contact, game.state.vertical_contact);
+            let stores = &mut game.state.element_store_sites;
+            let atoms = &mut game.world.atoms;
+            subtract(stores, sites.horizontal, &mut atoms.ax, atom, horizontal)?;
+            subtract(stores, sites.vertical, &mut atoms.ay, atom, vertical)?;
+            if crate::physics::get_lite_phys(game.state.lite_phys) {
+                subtract(
+                    stores,
+                    sites.last_horizontal,
+                    &mut atoms.lax,
+                    atom,
+                    horizontal,
+                )?;
+                subtract(stores, sites.last_vertical, &mut atoms.lay, atom, vertical)?;
+            }
+            let site = sites.speed.ok_or(Stop::Untranslated(sites.horizontal))?;
+            let speed = atoms.atox.get_mut(atom).ok_or(Stop::Untranslated(site))?;
+            let turned = -*speed;
+            stores.store(site, speed, turned);
+        }
+        game.state.i4 += 1.0;
+    }
+    show_teleport(game, at, Site::MoveAliveShown3)?;
+    let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
+    let target = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::MoveAliveShown4))?;
+    target.position_horizontal -= horizontal;
+    target.position_vertical -= vertical;
+    show_teleport(game, at, Site::MoveAliveShown5)?;
+    let (first_kind, second_kind) = RIDDEN_KINDS;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.vehiclestotal {
+        let vehicle = slot(game.state.i4)
+            .and_then(|found| game.world.vehicles.get_mut(found))
+            .ok_or(Stop::Thrown(Site::MoveAliveShown6))?;
+        if vehicle.io {
+            if vehicle.master == moved.idd {
+                if vehicle.typ == first_kind || vehicle.typ == second_kind {
+                    vehicle.master = NO_MASTER;
+                }
+            }
+        }
+        game.state.i4 += 1.0;
+    }
+    let incar = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::MoveAliveShown7))?
+        .incar;
+    if incar != ON_FOOT {
+        return Err(Stop::Thrown(Site::MoveAliveShown8));
+    }
+    Ok(())
+}

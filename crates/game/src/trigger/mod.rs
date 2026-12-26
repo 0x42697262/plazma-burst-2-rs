@@ -57,6 +57,7 @@ mod settings;
 mod sight;
 mod sounds;
 mod spawn;
+mod spawn_texts;
 mod speeds;
 mod sprites;
 mod status_effects;
@@ -479,7 +480,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// module); 176 and 555 (the guns' module); 270 and 271 (the character
 /// values' module); 520, 526 and 534 (the characters' module); 438 to
 /// 440, 455, 456, 476, 499, 502 to 504 and 518
-/// ([`crate::trigger::labels`]); 98 (the doors' module); 458, 459, 549
+/// ([`crate::trigger::labels`]); 98 (the doors' module); 11 (the
+/// characters' module); 558 (the region teleports' module); 482 and 550
+/// ([`crate::trigger::spawn_texts`]); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
 /// looks); 8, 17, the conversions alone.
 ///
@@ -1049,6 +1052,20 @@ fn run_action(
         ),
         520 => characters::scale_speed_by_variables(game, targets),
         98 => doors::center_region_on_door(game, action),
+        11 => characters::kill_in_region(game, action),
+        482 => spawn_texts::show_text_over(
+            game,
+            targets,
+            spawn_texts::TextTarget::Target,
+            Site::ShowTextOver1,
+        ),
+        550 => spawn_texts::show_text_over(
+            game,
+            targets,
+            spawn_texts::TextTarget::Variable,
+            Site::ShowTextOver2,
+        ),
+        558 => region_teleport::move_shown_by_variable(game, targets),
         458 => barrel_actions::set_own_no_psi(
             game,
             targets,

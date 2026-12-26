@@ -99,6 +99,21 @@
       ]
     },
     {
+      "item": "kill_in_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "435–464",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_health",
       "kind": "fn",
       "original": [

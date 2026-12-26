@@ -121,6 +121,7 @@ export const maps = [
   "motions",
   "labels",
   "barrels",
+  "teleports",
 ];
 
 /**
