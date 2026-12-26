@@ -63,17 +63,17 @@ struct Lines {
 
 /// The lines of a case's keyed stores into the atom arrays.
 #[derive(Debug, Clone, Copy)]
-struct AtomSites {
+pub(crate) struct AtomSites {
     /// `ax[i4]-=u`.
-    horizontal: Site,
+    pub(crate) horizontal: Site,
     /// `ay[i4]-=v`.
-    vertical: Site,
+    pub(crate) vertical: Site,
     /// `lax[i4]-=u`, under light physics.
-    last_horizontal: Site,
+    pub(crate) last_horizontal: Site,
     /// `lay[i4]-=v`, under light physics.
-    last_vertical: Site,
+    pub(crate) last_vertical: Site,
     /// `atox[i4]=-atox[i4]`, case 31's alone.
-    speed: Option<Site>,
+    pub(crate) speed: Option<Site>,
 }
 
 /// Case 30: each living character inside region A moves so that its toe
@@ -248,7 +248,7 @@ fn move_atoms(game: &mut Game, moved: &Player, turn: Turn, lines: Lines) -> Resu
 }
 
 /// `list[at]-=offset` by the keyed store at `site`.
-fn subtract(
+pub(crate) fn subtract(
     stores: &mut crate::double_elements::ElementStoreSites,
     site: Site,
     list: &mut [f64],
@@ -284,7 +284,7 @@ fn is_carried(game: &Game, moved: &Player, line: Site) -> Result<bool, Stop> {
 /// stops only where the original throws (a slot without its clip, or its
 /// sound where `play_sound` throws,
 /// [`crate::positioned_sound::place_sound`]), so it throws at `line`.
-fn show_teleport(game: &mut Game, at: usize, line: Site) -> Result<(), Stop> {
+pub(crate) fn show_teleport(game: &mut Game, at: usize, line: Site) -> Result<(), Stop> {
     let moved = game.world.mens.get(at).ok_or(Stop::Thrown(line))?;
     let (horizontal, vertical) = (moved.position_horizontal, moved.position_vertical);
     crate::effect::effect(
@@ -538,13 +538,12 @@ fn move_alive_by_variable(
         }
         game.state.i4 += 1.0;
     }
-    let incar = game
+    let rider = game
         .world
         .mens
         .get(at)
-        .ok_or(Stop::Thrown(Site::MoveAliveByVariable5))?
-        .incar;
-    if incar != ON_FOOT {
+        .ok_or(Stop::Thrown(Site::MoveAliveByVariable5))?;
+    if rider.incar_text.is_some() || rider.incar != ON_FOOT {
         return Err(Stop::Thrown(Site::MoveAliveByVariable6));
     }
     Ok(())
@@ -676,13 +675,12 @@ fn move_alive_shown(
         }
         game.state.i4 += 1.0;
     }
-    let incar = game
+    let rider = game
         .world
         .mens
         .get(at)
-        .ok_or(Stop::Thrown(Site::MoveAliveShown7))?
-        .incar;
-    if incar != ON_FOOT {
+        .ok_or(Stop::Thrown(Site::MoveAliveShown7))?;
+    if rider.incar_text.is_some() || rider.incar != ON_FOOT {
         return Err(Stop::Thrown(Site::MoveAliveShown8));
     }
     Ok(())

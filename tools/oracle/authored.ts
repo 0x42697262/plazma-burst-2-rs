@@ -133,6 +133,9 @@ export const maps = [
   "speech",
   "dates",
   "dangers",
+  "seats",
+  "places",
+  "objects",
 ];
 
 /**

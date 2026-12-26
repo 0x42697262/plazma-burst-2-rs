@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/placements.rs",
+  "items": [
+    {
+      "item": "place_randomly",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4490–4542",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_randomly_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6219–6272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

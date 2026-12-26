@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$opOpТ",
+  "rust": "mc3",
+  "flash": "mc3",
+  "script_line": 4728,
+  "flash_line": 2419,
+  "source": "manual",
+  "evidence": "frame2.js:4727–4728 declare var $eMOАе (mc2) then var $opOpТ, as MainTimeline.as:2417–2419 declares mc2 then mc3; actions.js:4708 and 5647 give it the character a trigger changes and a new player clip, next to mc2"
+}

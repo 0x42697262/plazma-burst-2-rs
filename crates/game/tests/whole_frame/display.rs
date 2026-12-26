@@ -85,6 +85,7 @@ pub(crate) fn apply_display(
             Event::PlaceNewActive(horizontal, vertical) => {
                 place_new_active(actual, horizontal, vertical);
             }
+            Event::ShowNewActive => show_new_active(actual),
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
             Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
@@ -869,7 +870,9 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             Event::LoadMap(made) => {
                 for event in made {
                     match event {
-                        MapEvent::ClipMade(ClipRef::Gun(_) | ClipRef::UnlistedGun) => {
+                        MapEvent::ClipMade(
+                            ClipRef::Gun(_) | ClipRef::UnlistedGun | ClipRef::Barrel(_),
+                        ) => {
                             change(Layer::Game, 1);
                         }
                         MapEvent::Simulation(Event::RemoveGunClip(_)) => change(Layer::Game, -1),
@@ -903,6 +906,21 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             }
         }
     }
+}
+
+/// `new_active.visible=true; new_active.gotoAndPlay(1)`: the banner shows
+/// and its animation starts at its first frame, `float_frame` 0, as the
+/// sprite sheets' play sets it.
+fn show_new_active(actual: &mut Value) {
+    let Some(fields) = actual.get_mut("new_active").and_then(Value::as_object_mut) else {
+        return;
+    };
+    for key in ["visible", "_visible"] {
+        if fields.contains_key(key) {
+            fields.insert(key.to_owned(), Value::Bool(true));
+        }
+    }
+    fields.insert("float_frame".to_owned(), hex(0.0));
 }
 
 /// `new_active` takes the stage position the view gives it, where the

@@ -32,16 +32,19 @@ pub mod filters;
 mod barrel_actions;
 mod carried;
 mod character_chat;
+mod character_copies;
 mod character_flags;
 mod character_hits;
 mod character_looks;
 mod character_values;
+mod character_variables;
 mod characters;
 mod dates;
 mod decor_looks;
 mod decors;
 mod doors;
 mod game_values;
+mod gun_lists;
 mod gun_moves;
 mod gun_turns;
 mod guns;
@@ -53,14 +56,18 @@ mod level_end;
 mod level_flags;
 mod match_values;
 mod messages;
+mod mirror_teleport;
 mod models;
 mod page_values;
+mod placements;
 mod projectile_regions;
 mod pushers;
 mod region_actions;
 mod region_moves;
+mod region_objects;
 mod region_teleport;
 mod revive;
+mod seats;
 mod settings;
 mod sight;
 mod songs;
@@ -506,7 +513,14 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 280 and 281 ([`crate::trigger::hunted`]); 422
 /// ([`crate::trigger::character_chat`]); 463 and 510
 /// ([`crate::trigger::page_values`]); 229 ([`crate::trigger::songs`]);
-/// 8, 17, the conversions alone.
+/// 13 and 320
+/// ([`crate::trigger::seats`]); 516, 540 and 542
+/// ([`crate::trigger::character_variables`]); 371 and 556
+/// ([`crate::trigger::placements`]); 557
+/// ([`crate::trigger::mirror_teleport`]); 404, 514 and 515
+/// ([`crate::trigger::character_copies`]); 179, 532 and 494
+/// ([`crate::trigger::gun_lists`]); 461 and 437
+/// ([`crate::trigger::region_objects`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1330,6 +1344,21 @@ fn run_action(
         422 => character_chat::say_as_character(game, targets),
         463 => page_values::read_chat_input(game, targets),
         510 => page_values::read_frame_count(game, targets),
+        13 => seats::drive_vehicle(game, action),
+        320 => seats::become_character(game, action),
+        516 => character_variables::hunt_in_region_by_variable(game, targets),
+        540 => character_variables::flow_by_variable(game, targets),
+        542 => character_variables::hold_gun_by_variable(game, targets),
+        371 => placements::place_randomly(game, targets),
+        556 => placements::place_randomly_by_variable(game, targets),
+        557 => mirror_teleport::mirror_by_variable(game, targets),
+        404 => character_copies::copy_traits(game, targets),
+        514 | 515 => character_copies::copy_at_random(game, action, targets),
+        179 => gun_lists::make_guns_at(game, action),
+        532 => gun_lists::make_guns_by_variable(game, targets),
+        494 => gun_lists::copy_gun_to_region(game, targets),
+        461 => region_objects::copy_barrel_to_region(game, targets),
+        437 => region_objects::move_to_vehicle(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

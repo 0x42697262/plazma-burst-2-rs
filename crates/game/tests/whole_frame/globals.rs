@@ -103,6 +103,8 @@ fn scalar_slots<'game>(
         "key_down" => vec![Slot::Flag(&mut state.key_down)],
         "key_fall" => vec![Slot::Flag(&mut state.key_fall)],
         "ok" => vec![Slot::Flag(&mut state.ok)],
+        "placement_tries" => vec![Slot::Number(&mut state.placement_tries)],
+        "slots_total" => vec![Slot::Number(&mut state.slots_total)],
         "i3" => vec![Slot::Number(&mut state.i3)],
         "gunstotal" => vec![Slot::Number(&mut state.gunstotal)],
         "lgame_scale" => vec![Slot::Number(&mut state.lgame_scale)],

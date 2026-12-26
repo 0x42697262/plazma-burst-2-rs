@@ -3,6 +3,7 @@
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State, js_max};
 use crate::effect::effect;
+use crate::site::Site;
 
 /// Most drops of one flow.
 const MOST_DROPS: f64 = 100.0;
@@ -44,7 +45,8 @@ impl FlowSync {
 
 /// `count` drops of effect `kind` at `origin` with `speed`: an armored
 /// bleeding character (`effcolor`) gives sparks. `None` where `effcolor`
-/// names no character, a draw is missing, or `effect` returns `None`.
+/// names no character (a throw, [`crate::thrown`]), a draw is missing, or
+/// `effect` returns `None`.
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -161,7 +163,10 @@ fn is_spark(state: &mut State, world: &World, count: f64) -> Option<bool> {
     let Some(character) = state.effcolor.filter(|character| *character >= 0.0) else {
         return Some(false);
     };
-    let armored = world.mens.get(slot(character)?)?.armored;
+    let Some(found) = slot(character).and_then(|at| world.mens.get(at)) else {
+        return crate::thrown::throw(state, Site::IsSpark);
+    };
+    let armored = found.armored;
     let (full, half) = ARMORED;
     if count > 1.0 && armored != 0.0 {
         if armored == full {

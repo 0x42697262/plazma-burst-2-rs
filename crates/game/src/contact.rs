@@ -1234,6 +1234,22 @@ pub struct StatusEffect {
     pub duration: crate::level_variables::VariableValue,
 }
 
+/// What the global `mc3` holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ThirdClip {
+    /// `undefined`, where it is declared.
+    #[default]
+    Undefined,
+    /// `null`, what the gun constructor returns for a model no class test
+    /// matches.
+    Null,
+    /// An element of `mens` or `guns`.
+    Subject(Subject),
+    /// A `player` clip added to the stage that no list holds: cases 514
+    /// and 515 make one and throw before it becomes a character.
+    NewCharacterClip,
+}
+
 /// What the global `mc2` names: a character or a gun. The bot logic
 /// stores a gun in it while it looks for a gun to pick up and then
 /// reads properties a gun does not have.
@@ -1408,6 +1424,13 @@ pub struct State {
     pub loop_index: f64,
     /// Global loop variable `i2`.
     pub i2: f64,
+    /// The global `mc3`: the character or gun the trigger actions that
+    /// copy a character or make guns hold last.
+    pub mc3: ThirdClip,
+    /// The global tries counter of the trigger actions that put a
+    /// character at a random point (cases 371, 514, 515 and 556): an
+    /// implicit global, never declared.
+    pub placement_tries: f64,
     /// `slots_total`: the slots of the match, which the match connection
     /// sets from the match's details; 0, as declared, outside a match.
     pub slots_total: f64,

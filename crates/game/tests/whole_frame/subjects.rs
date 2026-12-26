@@ -6,7 +6,7 @@
 //! are the same object. The entries of `temp_keep_dmg_belows` and
 //! `temp_ignore_gun_pick` hold a character or a gun in `mc` the same way.
 
-use pb2_game::contact::{CameraLock, State, Subject};
+use pb2_game::contact::{CameraLock, State, Subject, ThirdClip};
 use pb2_game::map_load::level::ClipRef;
 use serde_json::{Map, Value};
 
@@ -65,6 +65,43 @@ pub(crate) fn load_mc(state: &mut State, input: &Map<String, Value>, value: &Val
 pub(crate) fn load_mc2(state: &mut State, input: &Map<String, Value>, value: &Value) -> bool {
     state.mc2 = find_subject(input, value);
     state.mc2.is_some()
+}
+
+/// Load the global `mcc`; `false` when it names no element.
+pub(crate) fn load_mcc(state: &mut State, input: &Map<String, Value>, value: &Value) -> bool {
+    state.mcc = find_subject(input, value);
+    state.mcc.is_some()
+}
+
+/// Load the global `mc3`: `undefined`, `null`, an element, or a clip no
+/// list holds (the new `player` clip of cases 514 and 515).
+pub(crate) fn load_mc3(state: &mut State, input: &Map<String, Value>, value: &Value) {
+    state.mc3 = match value {
+        Value::Null => ThirdClip::Null,
+        found if crate::whole_frame::values::is_undefined(found) => ThirdClip::Undefined,
+        _ => find_subject(input, value).map_or(ThirdClip::NewCharacterClip, ThirdClip::Subject),
+    };
+}
+
+/// Write `mc3` of `actual` as [`State::mc3`] names it after the call; a
+/// clip no list holds, whose properties the state does not keep, as the
+/// sample recorded it.
+pub(crate) fn apply_mc3(state: &State, actual: &mut Value, wanted: &Value) {
+    let Some(fields) = actual.as_object_mut() else {
+        return;
+    };
+    if !fields.contains_key("mc3") {
+        return;
+    }
+    let value = match state.mc3 {
+        ThirdClip::Undefined => Some(serde_json::json!(["undefined"])),
+        ThirdClip::Null => Some(Value::Null),
+        ThirdClip::Subject(subject) => element_of(fields, subject),
+        ThirdClip::NewCharacterClip => wanted.get("mc3").cloned(),
+    };
+    if let Some(value) = value {
+        fields.insert("mc3".to_owned(), value);
+    }
 }
 
 /// The dumped element `subject` names in `actual`.
@@ -126,6 +163,13 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
         .filter(|_| fields.contains_key("mc2"));
     if let Some(element) = mc2 {
         fields.insert("mc2".to_owned(), element);
+    }
+    let mcc = state
+        .mcc
+        .and_then(|subject| element_of(fields, subject))
+        .filter(|_| fields.contains_key("mcc"));
+    if let Some(element) = mcc {
+        fields.insert("mcc".to_owned(), element);
     }
     let kept = state
         .temp_keep_dmg_belows
