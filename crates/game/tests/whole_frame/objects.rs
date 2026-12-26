@@ -5,8 +5,8 @@
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{
-    ReplayResult, Slot, dump_slot_over, field, flag, hex, is_number, is_undefined, list, load_slot,
-    number, object, script_json, script_value,
+    ReplayResult, Slot, dump_slot, dump_slot_over, field, flag, hex, is_number, is_undefined, list,
+    load_slot, number, object, script_json, script_value,
 };
 use pb2_game::atom::{AtomPosition, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
@@ -16,6 +16,7 @@ use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::{Gun, PlainObject};
 use pb2_game::interpolation::InterpolationSample;
+use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
@@ -448,10 +449,62 @@ fn vehicle_names(value: &Value) -> ReplayResult<Vec<pb2_game::map_load::level::V
         };
         records.push(pb2_game::map_load::level::VehicleRecord {
             nickname: nickname.to_owned(),
+            chat_name: recorded_plain(recorded, CHAT_NAME)?,
+            destroyed_trigger: recorded_plain(recorded, DESTROYED_TRIGGER)?,
             ..pb2_game::map_load::level::VehicleRecord::default()
         });
     }
     Ok(records)
+}
+
+/// `chat_name`, which trigger actions give a character or a vehicle.
+const CHAT_NAME: &str = "@chat_name";
+
+/// `destroyed_trigger`, which a trigger action gives a vehicle.
+const DESTROYED_TRIGGER: &str = "@destroyed_trigger";
+
+/// `trigger_flag`, which trigger actions give a character.
+const TRIGGER_FLAG: &str = "@trigger_flag";
+
+/// A property a trigger action writes with a level variable's value as
+/// it is; `None` where the object does not have it.
+fn recorded_plain(recorded: &Value, key: &str) -> ReplayResult<Option<VariableValue>> {
+    let Some(found) = recorded.get(key) else {
+        return Ok(None);
+    };
+    let mut value = VariableValue::Undefined;
+    load_slot(Slot::Plain(&mut value), found)?;
+    Ok(Some(value))
+}
+
+/// The recorded form of a property [`recorded_plain`] reads.
+fn variable_json(value: &VariableValue) -> Value {
+    let mut copy = value.clone();
+    dump_slot(Slot::Plain(&mut copy))
+}
+
+/// The vehicles after the frame with the properties trigger actions gave
+/// their records.
+fn with_vehicle_records(
+    mut dumped: Value,
+    records: &[pb2_game::map_load::level::VehicleRecord],
+) -> Value {
+    if let Some(vehicles) = dumped.as_array_mut() {
+        for (vehicle, record) in vehicles.iter_mut().zip(records) {
+            let Some(fields) = vehicle.as_object_mut() else {
+                continue;
+            };
+            for (key, value) in [
+                (CHAT_NAME, &record.chat_name),
+                (DESTROYED_TRIGGER, &record.destroyed_trigger),
+            ] {
+                if let Some(value) = value {
+                    fields.insert(key.to_owned(), variable_json(value));
+                }
+            }
+        }
+    }
+    dumped
 }
 
 /// An element's modeled properties loaded from its recorded object.
@@ -849,9 +902,12 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
         })?,
         None => Vec::new(),
     };
+    let trigger_flag = element.get(TRIGGER_FLAG).map(flag).transpose()?;
     let mut record = CharacterRecord {
         login_name: recorded_text("login")?,
         nickname: recorded_text("nickname")?,
+        trigger_flag,
+        chat_name: recorded_plain(element, CHAT_NAME)?,
         palette,
         ..CharacterRecord::default()
     };
@@ -899,6 +955,12 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
         if let Some(fields) = character.as_object_mut() {
             fields.insert("login".to_owned(), json!(record.login_name));
             fields.insert("nickname".to_owned(), json!(record.nickname));
+            if let Some(flag) = record.trigger_flag {
+                fields.insert(TRIGGER_FLAG.to_owned(), json!(flag));
+            }
+            if let Some(value) = &record.chat_name {
+                fields.insert(CHAT_NAME.to_owned(), variable_json(value));
+            }
             if fields.contains_key("palette") {
                 fields.insert("palette".to_owned(), json!(record.palette));
             }
@@ -1614,7 +1676,7 @@ pub(crate) fn dump_object_global(
         "vehicles" => {
             let mut dumped = dump_elements(&mut world.vehicles, before, after, vehicle_slot)?;
             crate::whole_frame::box_debris::dump_box_debris(world, &mut dumped, after)?;
-            dumped
+            with_vehicle_records(dumped, &game.level.vehicles)
         }
         "puls" => {
             let mut dumped =

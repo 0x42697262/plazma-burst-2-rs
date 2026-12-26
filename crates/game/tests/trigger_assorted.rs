@@ -30,6 +30,7 @@ fn the_starter_name_is_stored() {
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         mens: vec![Player::default(), Player::default()],
         ..World::default()
@@ -94,6 +95,7 @@ fn the_killer_name_is_stored() {
             triggers: vec![Some(Trigger {
                 enabledd: true,
                 maxcalls: -1.0,
+                region_call_flag: None,
             })],
             mens: vec![Player::default(), Player::default()],
             ..World::default()

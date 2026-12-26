@@ -58,6 +58,7 @@ fn game_with(triggers: Vec<TriggerRecord>) -> (State, World, Level) {
                 Some(Trigger {
                     enabledd: true,
                     maxcalls: -1.0,
+                    region_call_flag: None,
                 })
             })
             .collect(),
@@ -710,6 +711,7 @@ fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
     game.1.triggers = vec![Some(Trigger {
         enabledd: true,
         maxcalls: -1.0,
+        region_call_flag: None,
     })];
     game.2.triggers = vec![record(&[(54.0, number(0.0), number(0.0))])];
     let (ran, events) = run(&mut game, 0.0);

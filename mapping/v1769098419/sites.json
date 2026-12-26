@@ -6243,6 +6243,30 @@
       "rust": "crates/game/src/trigger/character_flags.rs",
       "description": "In `set_character_switch` (`crates/game/src/trigger/character_flags.rs`): given to `character_mut`."
     },
+    "SetChatName1": {
+      "script": "triggers",
+      "line": 5017,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_chat_name` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "SetChatName2": {
+      "script": "triggers",
+      "line": 5233,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_chat_name` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "SetChatNameByVariables1": {
+      "script": "triggers",
+      "line": 5852,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_chat_name_by_variables` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "SetChatNameByVariables2": {
+      "script": "triggers",
+      "line": 5853,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_chat_name_by_variables` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
     "SetChatTrigger": {
       "script": "triggers",
       "line": 2615,
@@ -6392,6 +6416,12 @@
       "line": 3545,
       "rust": "crates/game/src/trigger/character_looks.rs",
       "description": "In `set_decor_width` (`crates/game/src/trigger/character_looks.rs`): given to `read`."
+    },
+    "SetDestroyedTrigger": {
+      "script": "triggers",
+      "line": 4963,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_destroyed_trigger` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
     },
     "SetDoorSounds1": {
       "script": "triggers",
@@ -7088,6 +7118,12 @@
       "line": 3072,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_knockback_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut` and `held_number`."
+    },
+    "SetLabelText": {
+      "script": "triggers",
+      "line": 5020,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_label_text` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
     },
     "SetLargestSpread1": {
       "script": "triggers",
@@ -8229,6 +8265,24 @@
       "rust": "crates/game/src/trigger/switches.rs",
       "description": "In `set_trigger_calls` (`crates/game/src/trigger/switches.rs`): given to `trigger`."
     },
+    "SetTriggerFlag1": {
+      "script": "triggers",
+      "line": 5502,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_trigger_flag` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "SetTriggerFlag2": {
+      "script": "triggers",
+      "line": 5505,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_trigger_flag` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "SetTriggerFlag3": {
+      "script": "triggers",
+      "line": 5508,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `set_trigger_flag` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
     "SetTurn1": {
       "script": "triggers",
       "line": 3401,
@@ -8577,6 +8631,12 @@
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate_tail` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
     },
+    "ShowVehicle": {
+      "script": "triggers",
+      "line": 4957,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `show_vehicle` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
     "ShowWater1": {
       "script": "game",
       "line": 13004,
@@ -8744,6 +8804,18 @@
       "line": 14449,
       "rust": "crates/game/src/map_load/finish.rs",
       "description": "In `start_level` (`crates/game/src/map_load/finish.rs`): where the original throws."
+    },
+    "StartRegion1": {
+      "script": "triggers",
+      "line": 4967,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `start_region` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
+    },
+    "StartRegion2": {
+      "script": "triggers",
+      "line": 5487,
+      "rust": "crates/game/src/trigger/labels.rs",
+      "description": "In `start_region` (`crates/game/src/trigger/labels.rs`): where it throws or reads."
     },
     "StartTimer1": {
       "script": "triggers",

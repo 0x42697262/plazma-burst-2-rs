@@ -113,6 +113,8 @@ pub(crate) fn create_vehicle_from_clip(
     let at = slot(index).ok_or(LoadError::Unrepresentable(Site::HandHolder))?;
     let mut record = VehicleRecord {
         nickname: String::new(),
+        chat_name: None,
+        destroyed_trigger: None,
         voice_channel_null: true,
         holder_methods: false,
         tox: clip.speed.map(|(tox, _)| tox),

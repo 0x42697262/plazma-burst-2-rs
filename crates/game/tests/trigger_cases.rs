@@ -30,6 +30,7 @@ fn stop_for(case: u32) -> Option<(Option<u32>, Site)> {
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         timers: vec![Some(Timer::default())],
         ..World::default()

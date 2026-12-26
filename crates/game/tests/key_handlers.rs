@@ -168,6 +168,7 @@ fn a_trigger_bind_runs_the_trigger() {
     game.1.triggers = vec![Some(pb2_game::region::Trigger {
         enabledd: true,
         maxcalls: 1.0,
+        region_call_flag: None,
     })];
     game.2.triggers = vec![pb2_game::map_load::level::TriggerRecord {
         actions_total: 1.0,
@@ -186,6 +187,7 @@ fn a_trigger_bind_runs_the_trigger() {
         Some(pb2_game::region::Trigger {
             enabledd: false,
             maxcalls: 0.0,
+            region_call_flag: None,
         })
     );
 }

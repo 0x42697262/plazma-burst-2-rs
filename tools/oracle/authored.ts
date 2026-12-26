@@ -119,6 +119,7 @@ export const maps = [
   "bodies",
   "statuses",
   "motions",
+  "labels",
 ];
 
 /**

@@ -29,6 +29,10 @@ const ACTION_TYPES: &str = "@action_types";
 /// `start_delay`: a timer's starting `ddelay`.
 const START_DELAY: &str = "@start_delay";
 
+/// `region_call_flag`, which the actions that start a region's trigger
+/// write.
+const REGION_CALL_FLAG: &str = "@region_call_flag";
+
 /// Whether a recorded list element is an absent element.
 fn is_absent(value: &Value) -> bool {
     value.is_null() || is_undefined(value)
@@ -135,7 +139,10 @@ pub(crate) fn load_triggers(game: &mut Game, value: &Value) -> ReplayResult<()> 
             continue;
         }
         let fields = object(element)?;
-        let mut trigger = Trigger::default();
+        let mut trigger = Trigger {
+            region_call_flag: fields.get(REGION_CALL_FLAG).map(flag).transpose()?,
+            ..Trigger::default()
+        };
         for (key, found) in fields {
             if let Some(slot) = trigger_slot(&mut trigger, key) {
                 load_slot(slot, found).map_err(|error| format!("trigger {key}: {error}"))?;
@@ -188,6 +195,9 @@ pub(crate) fn dump_triggers(game: &mut Game, before: &Value, after: &Value) -> R
                     Value::Array(record.actions_type.iter().copied().map(hex).collect())
                 }
                 "uid" => map_text_json(&record.uid)?,
+                REGION_CALL_FLAG => trigger
+                    .region_call_flag
+                    .map_or(Value::Null, |found| json!(found)),
                 _ => match trigger_slot(trigger, key) {
                     Some(slot) => dump_slot_over(slot, earlier, wanted_fields.get(key)),
                     None => earlier.cloned().unwrap_or(Value::Null),

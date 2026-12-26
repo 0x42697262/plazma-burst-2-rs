@@ -201,6 +201,7 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     world.triggers = vec![Some(Trigger {
         enabledd: true,
         maxcalls: -1.0,
+        region_call_flag: None,
     })];
     let mut state = state(1.0);
     let mut events = Events::default();

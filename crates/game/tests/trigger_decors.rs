@@ -26,6 +26,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<S
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         ..World::default()
     };
