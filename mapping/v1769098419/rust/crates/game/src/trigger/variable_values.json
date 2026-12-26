@@ -272,6 +272,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "list_held_guns_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5979–6002",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

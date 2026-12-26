@@ -399,6 +399,21 @@
       "notes": []
     },
     {
+      "item": "turn_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3458–3467",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "VIEW_PLACES",
       "kind": "const",
       "original": [

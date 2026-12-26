@@ -482,7 +482,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 440, 455, 456, 476, 499, 502 to 504 and 518
 /// ([`crate::trigger::labels`]); 98 (the doors' module); 11 (the
 /// characters' module); 558 (the region teleports' module); 482 and 550
-/// ([`crate::trigger::spawn_texts`]); 458, 459, 549
+/// ([`crate::trigger::spawn_texts`]); 256, 505 and 512 (the characters'
+/// module); 257 (the decorations' looks); 222 (the settings' module); 57,
+/// 485, 506 and 551 (the characters' module); 531 (the variable values' module); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
 /// looks); 8, 17, the conversions alone.
 ///
@@ -1053,6 +1055,16 @@ fn run_action(
         520 => characters::scale_speed_by_variables(game, targets),
         98 => doors::center_region_on_door(game, action),
         11 => characters::kill_in_region(game, action),
+        512 => characters::kill_in_region_by_variable(game, targets),
+        505 => characters::set_team_from_variable(game, targets),
+        256 => characters::heal_by_variable_value(game, action),
+        257 => decor_looks::turn_by_variable(game, action),
+        222 => settings::set_zoom_for(game, action),
+        485 => characters::hold_gun_of_weapon(game, targets, characters::HOLD_GUN_LINES),
+        551 => characters::hold_gun_of_weapon_by_variable(game, targets),
+        57 => characters::bounce_in_region(game, action),
+        506 => characters::set_team_from_variables(game, targets),
+        531 => variable_values::list_held_guns_by_variable(game, targets),
         482 => spawn_texts::show_text_over(
             game,
             targets,

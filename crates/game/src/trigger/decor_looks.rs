@@ -487,6 +487,25 @@ pub(crate) fn move_to_barrel(
     run_on_move(game, index, Site::MoveToBarrel4)
 }
 
+/// Case 257: decoration `parse_integer(A)`, the case's `let` local,
+/// turns to variable B, read as radians: `value/Math.PI*180` degrees;
+/// then its `on_move` runs. A is converted and not written back; a
+/// decoration that does not exist throws at the write.
+pub(crate) fn turn_by_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, Site::TurnByVariable1)?
+        .parse_integer()
+        .to_number();
+    let value =
+        crate::trigger::variables::variable_at(game, action, Side::Second, Site::TurnByVariable2)?;
+    let degrees =
+        value.to_number(&game.state.level_variables.arrays) / core::f64::consts::PI * HALF_TURN;
+    decor_mut(game, index, Site::TurnByVariable2)?.rotation = VariableValue::Number(degrees);
+    run_on_move(game, index, Site::TurnByVariable3)
+}
+
+/// Degrees in half a turn.
+const HALF_TURN: f64 = 180.0;
+
 /// The labels of case 343's `switch`: the view's middle, top left, top
 /// right, bottom right and bottom left.
 const VIEW_PLACES: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];

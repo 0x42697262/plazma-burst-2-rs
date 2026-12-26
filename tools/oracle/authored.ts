@@ -122,6 +122,7 @@ export const maps = [
   "labels",
   "barrels",
   "teleports",
+  "loadout",
 ];
 
 /**
