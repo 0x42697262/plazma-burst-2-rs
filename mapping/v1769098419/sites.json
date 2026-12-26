@@ -2157,6 +2157,12 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `int` (`crates/game/src/map_load/second_pass.rs`): where the original throws."
     },
+    "JoinVariable": {
+      "script": "triggers",
+      "line": 4778,
+      "rust": "crates/game/src/trigger/variable_arrays.rs",
+      "description": "In `join_variable` (`crates/game/src/trigger/variable_arrays.rs`): given to `variable`."
+    },
     "KeepGuns1": {
       "script": "triggers",
       "line": 257,
@@ -5253,6 +5259,18 @@
       "rust": "crates/game/src/trigger/decors.rs",
       "description": "In `set_bitmap_image` (`crates/game/src/trigger/decors.rs`): where the original throws."
     },
+    "SetBlendMode1": {
+      "script": "triggers",
+      "line": 5262,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `set_blend_mode` (`crates/game/src/trigger/decor_looks.rs`): given to `decor_mut`."
+    },
+    "SetBlendMode2": {
+      "script": "triggers",
+      "line": 5265,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `set_blend_mode` (`crates/game/src/trigger/decor_looks.rs`): given to `dialog_say`."
+    },
     "SetBloodColor1": {
       "script": "triggers",
       "line": 2134,
@@ -6350,6 +6368,30 @@
       "line": 194,
       "rust": "crates/game/src/trigger/settings.rs",
       "description": "In `set_gravity` (`crates/game/src/trigger/settings.rs`): given to `parse_number`."
+    },
+    "SetGuiAlpha1": {
+      "script": "triggers",
+      "line": 4990,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `set_gui_alpha` (`crates/game/src/trigger/character_looks.rs`): given to `slot`."
+    },
+    "SetGuiAlpha2": {
+      "script": "triggers",
+      "line": 4993,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `set_gui_alpha` (`crates/game/src/trigger/character_looks.rs`): given to `variable_of`."
+    },
+    "SetGuiAlpha3": {
+      "script": "triggers",
+      "line": 4996,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `set_gui_alpha` (`crates/game/src/trigger/character_looks.rs`): given to `variable_of`."
+    },
+    "SetGuiAlpha4": {
+      "script": "triggers",
+      "line": 4999,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `set_gui_alpha` (`crates/game/src/trigger/character_looks.rs`): given to `variable_of`."
     },
     "SetGunCursor": {
       "script": "triggers",
@@ -8342,6 +8384,12 @@
       "line": 12188,
       "rust": "crates/game/src/map_load/info.rs",
       "description": "In `spawn_slots` (`crates/game/src/map_load/info.rs`): where the original throws."
+    },
+    "SplitByVariable": {
+      "script": "triggers",
+      "line": 4683,
+      "rust": "crates/game/src/trigger/variable_arrays.rs",
+      "description": "In `split_by_variable` (`crates/game/src/trigger/variable_arrays.rs`): given to `variable`."
     },
     "SplitVariable": {
       "script": "triggers",

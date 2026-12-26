@@ -101,6 +101,9 @@ pub(crate) fn apply_display(
             }
             Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
             Event::ClearViewInterpolation => clear_view_interpolation(actual),
+            Event::Trigger(TriggerEvent::GuiAlpha(character, alpha)) => {
+                fade_gui(actual, character, alpha);
+            }
             Event::Trigger(TriggerEvent::NickLabel(character, ref text)) => {
                 show_nick(actual, character, text);
             }
@@ -177,6 +180,23 @@ fn color_nick(actual: &mut Value, character: f64, color: &str) {
     }
 }
 
+/// `mens[character].gui.alpha=alpha`, where the sample holds it.
+fn fade_gui(actual: &mut Value, character: f64, alpha: f64) {
+    let Some(slot) = pb2_game::atom::slot(character) else {
+        return;
+    };
+    let gui = actual
+        .get_mut("mens")
+        .and_then(|list| list.get_mut(slot))
+        .and_then(|found| found.get_mut("gui"))
+        .and_then(Value::as_object_mut);
+    if let Some(gui) = gui
+        && gui.contains_key("alpha")
+    {
+        gui.insert("alpha".to_owned(), hex(alpha));
+    }
+}
+
 /// `mens[character].gui.txt1.text=text`, recorded as `_text` under the
 /// label, where the sample holds it.
 fn show_nick(actual: &mut Value, character: f64, text: &str) {
@@ -197,7 +217,8 @@ fn show_nick(actual: &mut Value, character: f64, text: &str) {
 }
 
 /// `chat_clip.item<line>.txt.htmlText=text`, recorded as `_htmlText`
-/// under the clip, `globalThis` and `root`.
+/// under the clip, `globalThis` and `root`; a new text clears `_text`
+/// (`null`), as the `htmlText` setter does.
 fn show_chat_text(actual: &mut Value, line: f64, text: &str) {
     let Some(slot) = pb2_game::atom::slot(line) else {
         return;
@@ -212,6 +233,10 @@ fn show_chat_text(actual: &mut Value, line: f64, text: &str) {
             .and_then(|found| found.get_mut("txt"))
             .and_then(Value::as_object_mut);
         if let Some(fields) = field {
+            let is_new = fields.get("_htmlText").and_then(Value::as_str) != Some(text);
+            if is_new && fields.contains_key("_text") {
+                fields.insert("_text".to_owned(), Value::Null);
+            }
             fields.insert("_htmlText".to_owned(), Value::String(text.to_owned()));
         }
     }

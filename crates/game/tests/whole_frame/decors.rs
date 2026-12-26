@@ -30,6 +30,9 @@ fn decor_slot<'target>(record: &'target mut DecorRecord, key: &str) -> Option<Sl
     })
 }
 
+/// A decoration's `blendMode`, which case 478 sets.
+const BLEND_MODE: &str = "blendMode";
+
 /// One recorded decoration.
 fn load_decor(recorded: &Value) -> ReplayResult<DecorRecord> {
     let mut record = DecorRecord::default();
@@ -48,6 +51,10 @@ fn load_decor(recorded: &Value) -> ReplayResult<DecorRecord> {
             .clone_into(&mut record.label);
     }
     record.on_move = fields.get("on_move").is_some_and(Value::is_array);
+    record.blend_mode = fields
+        .get(BLEND_MODE)
+        .and_then(Value::as_str)
+        .map(str::to_owned);
     if let Some(text_field) = fields.get(TEXT_FIELD).filter(|found| found.is_object()) {
         record.has_text_field = true;
         let text = text_field.get("_text").filter(|text| !is_undefined(text));
@@ -115,6 +122,9 @@ pub(crate) fn dump_decors(game: &mut Game, before: &Value, after: &Value) -> Rep
         }
         if let Some(text_field) = earlier.get(TEXT_FIELD) {
             fields.insert(TEXT_FIELD.to_owned(), dump_text_field(record, text_field));
+        }
+        if let Some(blend_mode) = &record.blend_mode {
+            fields.insert(BLEND_MODE.to_owned(), Value::String(blend_mode.clone()));
         }
         dumped.push(Value::Object(fields));
     }

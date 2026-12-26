@@ -123,6 +123,21 @@
       ]
     },
     {
+      "item": "DecorRecord::blend_mode",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`blendMode` set in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5262",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "TEXT_FRAMES",
       "kind": "const",
       "original": [

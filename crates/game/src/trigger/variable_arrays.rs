@@ -183,22 +183,105 @@ fn count(length: usize, line: Site) -> Result<f64, Stop> {
 /// each, as in [`crate::level_variables::replace_with_variables`].
 fn split(text: &str, separator: &TargetValue, line: Site) -> Result<Vec<String>, Stop> {
     let separator = match separator {
-        TargetValue::Undefined => return Ok(Vec::from([String::from(text)])),
+        TargetValue::Undefined => None,
         TargetValue::Method => return Err(Stop::Untranslated(line)),
         TargetValue::Number(_) | TargetValue::Text(_) => {
-            separator.to_text().ok_or(Stop::Untranslated(line))?
+            Some(separator.to_text().ok_or(Stop::Untranslated(line))?)
         }
     };
+    Ok(split_text(text, separator))
+}
+
+/// `text.split(separator)` with the separator as text, `None` for
+/// `undefined` ([`split`]).
+fn split_text(text: &str, separator: Option<String>) -> Vec<String> {
+    let Some(separator) = separator else {
+        return Vec::from([String::from(text)]);
+    };
     if separator.is_empty() {
-        return Ok(text
+        return text
             .encode_utf16()
             .map(|unit| String::from_utf16_lossy(&[unit]))
-            .collect());
+            .collect();
     }
     if text.is_empty() {
-        return Ok(Vec::from([String::new()]));
+        return Vec::from([String::new()]);
     }
-    Ok(text.split(separator.as_str()).map(String::from).collect())
+    text.split(separator.as_str()).map(String::from).collect()
+}
+
+/// A variable's value as the separator of `split` or `join`:
+/// `undefined` is none, anything else its text (an array's joined
+/// elements).
+fn separator_of(game: &Game, value: &VariableValue) -> Option<String> {
+    match value {
+        VariableValue::Undefined => None,
+        VariableValue::Number(_) | VariableValue::Text(_) | VariableValue::Array(_) => {
+            Some(value.to_text(&game.state.level_variables.arrays))
+        }
+    }
+}
+
+/// Case 399: variable A becomes the array of the parts of its text split
+/// at the value of variable B. A number, `undefined` or an array has no
+/// `split` and throws. A and B are the values the runner read before the
+/// `switch`.
+pub(crate) fn split_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let name = name_of(&targets.0, Site::SplitByVariable)?;
+    let current = variable(game, &name, Site::SplitByVariable)?;
+    let VariableValue::Text(text) = current else {
+        return Err(Stop::Thrown(Site::SplitByVariable));
+    };
+    let separator_name = name_of(&targets.1, Site::SplitByVariable)?;
+    let separator = variable(game, &separator_name, Site::SplitByVariable)?;
+    let parts = split_text(&text, separator_of(game, &separator));
+    let id = game.state.level_variables.new_array(parts);
+    write_variable(
+        game.state,
+        Site::SplitByVariable,
+        name,
+        VariableValue::Array(id),
+    );
+    Ok(())
+}
+
+/// The separator `join` puts between elements when it is given none.
+const DEFAULT_SEPARATOR: &str = ",";
+
+/// Case 405: variable A becomes the text of its array's elements joined
+/// by the value of variable B (`,` for `undefined`). A text, a number or
+/// `undefined` has no `join` and throws. A and B are the values the
+/// runner read before the `switch`.
+pub(crate) fn join_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let name = name_of(&targets.0, Site::JoinVariable)?;
+    let current = variable(game, &name, Site::JoinVariable)?;
+    let VariableValue::Array(id) = current else {
+        return Err(Stop::Thrown(Site::JoinVariable));
+    };
+    let separator_name = name_of(&targets.1, Site::JoinVariable)?;
+    let separator = variable(game, &separator_name, Site::JoinVariable)?;
+    let separator =
+        separator_of(game, &separator).unwrap_or_else(|| String::from(DEFAULT_SEPARATOR));
+    let joined = game
+        .state
+        .level_variables
+        .arrays
+        .get(id.0)
+        .map(|array| array.elements.join(separator.as_str()))
+        .ok_or(Stop::Untranslated(Site::JoinVariable))?;
+    write_variable(
+        game.state,
+        Site::JoinVariable,
+        name,
+        VariableValue::Text(joined),
+    );
+    Ok(())
 }
 
 /// Case 349: variable A becomes the array of the parts of its text split

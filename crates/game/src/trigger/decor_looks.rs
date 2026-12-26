@@ -581,3 +581,58 @@ pub(crate) fn set_sky_frame(game: &mut Game, action: Action) -> Result<(), Stop>
     game.level.sky_frame = crate::map_load::info::sky_frame(first.to_number());
     Ok(())
 }
+
+/// The blend modes case 478 accepts.
+const BLEND_MODES: [&str; 14] = [
+    "normal",
+    "layer",
+    "multiply",
+    "screen",
+    "lighten",
+    "darken",
+    "difference",
+    "add",
+    "subtract",
+    "invert",
+    "alpha",
+    "erase",
+    "overlay",
+    "hardlight",
+];
+
+/// The chat line case 478 says for a blend mode it does not accept.
+const INVALID_BLEND_MODE: &str =
+    "Invalid blend mode for Decoration, try valid strings mentioned in the level editor manual.";
+
+/// The color of that line.
+const INVALID_BLEND_COLOR: &str = "#FF0000";
+
+/// Case 478: the global `mcc` becomes decoration `Math.floor(A)`, and its
+/// `blendMode` B with the level's variables written in, where it is one
+/// of the [`BLEND_MODES`]; any other says [`INVALID_BLEND_MODE`] in the
+/// chat. A decoration that does not exist throws at the write.
+pub(crate) fn set_blend_mode(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let at = crate::atom::slot(index).filter(|at| game.level.decors.get(*at).is_some());
+    game.state.mcc = at.map(crate::contact::Subject::Decor);
+    let text = second
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::SetBlendMode1))?;
+    let blend_mode = replace_with_variables(&game.state.level_variables, &text);
+    if BLEND_MODES.contains(&blend_mode.as_str()) {
+        decor_mut(game, index, Site::SetBlendMode1)?.blend_mode = Some(blend_mode);
+    } else {
+        crate::trigger::dialog_say(
+            game.state,
+            game.events,
+            INVALID_BLEND_MODE,
+            String::from(INVALID_BLEND_COLOR),
+        )
+        .ok_or(Stop::Thrown(Site::SetBlendMode2))?;
+    }
+    Ok(())
+}

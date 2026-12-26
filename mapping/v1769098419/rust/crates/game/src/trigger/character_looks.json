@@ -278,6 +278,39 @@
       "notes": [
         "Case 523: the character variable A names, floored (`$НpНoс`), bleeds\nthe color B: `String(B)` with every `#` made `0x` (`split`, `join`),\nread by `$eАеА0`'s decimal `parseInt`, each byte giving a channel\n`byte/255*2` as in case 90. A and B are the values the runner read\nbefore the `switch`; `$HAАOН`, `red`, `green` and `blue` are its `var`\nlocals. A character that does not exist throws."
       ]
+    },
+    {
+      "item": "set_gui_alpha",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4989–4991",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4992–4994",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4995–4997",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4998–5000",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }
