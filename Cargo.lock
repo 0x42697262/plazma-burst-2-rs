@@ -1251,6 +1251,7 @@ dependencies = [
  "num-traits",
  "pb2_game",
  "pixels",
+ "serde_json",
  "tiny-skia",
  "winit",
 ]

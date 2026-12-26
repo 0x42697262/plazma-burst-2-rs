@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/settings.rs",
+  "items": [
+    {
+      "item": "TRUE_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$A11l`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3161",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::framerate",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$e0cо0` declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "1138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::lock_cursor",
+      "kind": "field",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "1144",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::cursor_sensitivity",
+      "kind": "field",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "1145",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::render_resolution",
+      "kind": "field",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::is_new_save",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$Mе0cН` declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2852",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageSettings::custom_cursor",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AАcАО` declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2413",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_FRAMERATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "1138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_RENDER_RESOLUTION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SETTINGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сМOсо` registrations",
+          "file": "game/scripts/frame2.js",
+          "lines": "2859, 2880, 2882, 2884, 2885, 2973, 2980, 2984, 2985, 2995, 2996, 2997, 3002, 3012",
+          "note": ""
+        },
+        {
+          "description": "`$сМOсо` registration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2986",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eAAH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EMPTY_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0OрТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3478",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load_settings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Mр1Аl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3015–3192, 3356",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "coerce",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$Mр1Аl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3155–3176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "count_play",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "callback of `plays`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2859",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "store_settings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IеOАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3434–3482",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "3572–3597"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "choose_lite_phys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "physics button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "452",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "copy_positions_to_last",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АТоМММ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25054–25061",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "choose_framerate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame rate button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "453",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "choose_unlimited_screen_refresh_rate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "screen refresh button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "454",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

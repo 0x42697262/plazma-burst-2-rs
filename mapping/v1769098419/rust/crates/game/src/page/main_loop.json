@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/main_loop.rs",
+  "items": [
+    {
+      "item": "SECOND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "109",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RATES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/main.js",
+          "lines": "140–142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAMERATES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/main.js",
+          "lines": "140–141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CATCH_UP_LATENESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "1267",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CATCH_UP_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "1273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CATCH_UP_IDLE_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "1271",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INTERPOLATION_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "379",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RENDER_DURATIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "836",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::next_tick",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$OOeрcc` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "62",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::render_due",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$ТНcTAН` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "63",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::last_tick_end",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$срlАop` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "70",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::render_lead",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$plOеOe` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "68",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::tick_durations",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$оОOрpp` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "58",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::render_starts",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$еОTсM` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "57",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::render_durations",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$1OATpТ` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "369",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::render_times",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$MМeIНe` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "59",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainLoop::catch_up_due",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$1ссHеM`",
+          "file": "game/scripts/main.js",
+          "lines": "1260",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "tick_delay",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$T0MМAT`",
+          "file": "game/scripts/main.js",
+          "lines": "139–143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "timer and frame requests",
+          "file": "game/scripts/main.js",
+          "lines": "1275, 1292, 1295",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "tick_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0HОTHо`",
+          "file": "game/scripts/main.js",
+          "lines": "1278–1290",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "render_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lI00AМ`",
+          "file": "game/scripts/main.js",
+          "lines": "177–189",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "catch_up_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IMее1Н`",
+          "file": "game/scripts/main.js",
+          "lines": "1261–1274",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispatch",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$T0MМAT`",
+          "file": "game/scripts/main.js",
+          "lines": "80–176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enter_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`stage.runEvents(Event.ENTER_FRAME)`",
+          "file": "game/scripts/main.js",
+          "lines": "100",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "render",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lOН01М`",
+          "file": "game/scripts/main.js",
+          "lines": "370–857",
+          "note": ""
+        },
+        {
+          "description": "`$А0llo` call",
+          "file": "game/scripts/main.js",
+          "lines": "373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_moving_objects",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$lOН01М`",
+          "file": "game/scripts/main.js",
+          "lines": "410–424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

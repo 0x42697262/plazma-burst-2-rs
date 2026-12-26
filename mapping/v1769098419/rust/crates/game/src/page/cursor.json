@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/cursor.rs",
+  "items": [
+    {
+      "item": "LOADING_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `myCursor.currentLabel`",
+          "file": "game/scripts/ui.js",
+          "lines": "496",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIMING_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "3892–3893",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_FOLLOWING_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "3884",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MENU_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "3889",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "may_follow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "conditions",
+          "file": "game/scripts/frame2.js",
+          "lines": "3859–3861",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block",
+          "file": "game/scripts/frame2.js",
+          "lines": "3862–3868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_pointer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "stage listener",
+          "file": "game/scripts/frame2.js",
+          "lines": "3876–3933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_local_player_gone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition",
+          "file": "game/scripts/frame2.js",
+          "lines": "3887",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_for_drawing",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$А0llo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3857–3869",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

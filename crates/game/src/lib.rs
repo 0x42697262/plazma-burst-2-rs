@@ -223,6 +223,9 @@ pub mod number_text;
 pub mod original_names;
 
 #[cfg(feature = "physics")]
+pub mod page;
+
+#[cfg(feature = "physics")]
 pub mod part_clip;
 
 #[cfg(feature = "physics")]

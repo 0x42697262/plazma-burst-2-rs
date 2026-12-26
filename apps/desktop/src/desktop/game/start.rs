@@ -1,160 +1,83 @@
-//! Start a level as the page does: the page's declarations
-//! ([`pb2_game::main_timeline::page::declare_page`]), then the stage goes
-//! to `gaming`, whose frame change runs the level start `StartGame`
-//! ([`pb2_game::main_timeline::start_game::start_game`]) with its call of
-//! `LoadMap`. The page timeouts the game sets run here at their time
-//! ([`Game::run_page_timeouts`]).
+//! Start a level as the page does ([`pb2_game::page::Page::start`]): the
+//! page's declarations, the settings of the save, then the stage goes to
+//! `gaming`, whose frame change runs the level start `StartGame` with its
+//! call of `LoadMap`. Where the page stops, [`stop_of`] says where.
+use crate::desktop::game::host::Host;
 use crate::desktop::game::stop::Stop;
-use pb2_game::atom::World;
-use pb2_game::contact::{Events, State};
-use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall, go_to_and_stop};
-use pb2_game::map_load::LoadInput;
-use pb2_game::map_load::level::Level;
-
-/// The game's state between ticks.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct Game {
-    pub(crate) state: State,
-    pub(crate) world: World,
-    pub(crate) level: Level,
-    /// The page's pending `setTimeout` calls, with the clock time each is
-    /// due.
-    pub(crate) timeouts: Vec<(f64, PageTimeoutCall)>,
-}
+use pb2_game::contact::Events;
+use pb2_game::frame::FrameInput;
+use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall};
+use pb2_game::page::settings::SaveData;
+use pb2_game::page::{Game, LevelStart, Page, PageHost, PageStop};
 
 /// The name the player types in the name prompt (`nickname`, declared
 /// `""`); the window has no name prompt.
 const NICKNAME: &str = "Player";
 
-/// Load `map_text` into a new game. `clock` is `getTimer()`; random draws
-/// come from the queue of the returned state, filled by `fill`.
+/// Start the page on `map_text` with the save `save` in a window of
+/// `window` (its inner width and height in page pixels).
 ///
 /// # Errors
 /// [`Stop`] where the page's declarations run out of draws, or the level
 /// start reaches code not translated yet, writes a value this crate
 /// cannot hold, or throws.
-pub(crate) fn load(
+pub(crate) fn load<Clock: FnMut() -> f64>(
     map_text: String,
-    clock: &mut impl FnMut() -> f64,
-    fill: &mut impl FnMut(&mut State),
-) -> Result<Game, Stop> {
-    let mut game = Game::default();
-    fill(&mut game.state);
-    pb2_game::main_timeline::page::declare_page(
-        &mut game.state,
-        &mut game.world,
-        &mut game.level,
-        &mut *clock,
-    )
-    .ok_or(Stop::Draws)?;
-    game.state.main_timeline.load_input = LoadInput {
+    save: SaveData,
+    window: (f64, f64),
+    host: &mut Host<Clock>,
+) -> Result<Page, Stop> {
+    let start = LevelStart {
         map_text,
         nickname: NICKNAME.into(),
-        has_blood_overlays: true,
-        ..game.state.main_timeline.load_input.clone()
+        save,
+        window,
     };
-    game.change_frame(FrameLabel::Gaming, clock)?;
-    Ok(game)
+    Page::start(start, host).map_err(|stop| stop_of(stop, host, FrameInput::default()))
 }
 
-impl Game {
-    /// `gotoAndStop(label)` of the stage, which runs the frame change and,
-    /// for `gaming`, the level start. Where it returns `None`, the level
-    /// start runs again on the state from before to say where it stopped.
-    fn change_frame(
-        &mut self,
-        label: FrameLabel,
-        clock: &mut impl FnMut() -> f64,
-    ) -> Result<(), Stop> {
-        let before = self.clone();
-        let mut events = Events::default();
-        let Self {
-            state,
-            world,
-            level,
-            ..
-        } = self;
-        if go_to_and_stop(state, world, level, &mut events, label, clock).is_some() {
-            self.take_timeouts(clock());
-            return Ok(());
+/// Where the page stopped. `input` is the frame input of the tick, for a
+/// stop in the frame handler.
+pub(crate) fn stop_of<Clock: FnMut() -> f64>(
+    stop: PageStop,
+    host: &mut Host<Clock>,
+    input: FrameInput,
+) -> Stop {
+    match stop {
+        PageStop::Draws => Stop::Draws,
+        PageStop::FrameChange(label, before) => locate(*before, label, &mut || host.date_now()),
+        PageStop::Timeout(PageTimeoutCall::StartLevelAfterLoading, before) => {
+            locate(*before, FrameLabel::Gaming, &mut || host.date_now())
         }
-        Err(locate(before, label, clock))
-    }
-
-    /// Move the timeouts the game set into the list, due `delay`
-    /// milliseconds from `now`.
-    pub(crate) fn take_timeouts(&mut self, now: f64) {
-        for timeout in self.state.main_timeline.page_timeouts.drain(..) {
-            self.timeouts.push((now + timeout.delay, timeout.call));
-        }
-    }
-
-    /// Run the timeouts due at `now`, each as its own task, in the order
-    /// they were set. A task that throws (`None` with the exception
-    /// recorded, such as the badge timer's sound on a stranded channel)
-    /// ends there: the page reports the error and goes on.
-    ///
-    /// # Errors
-    /// [`Stop::Timeout`] where one returns `None` without an exception,
-    /// and as `load` where one starts a level.
-    pub(crate) fn run_page_timeouts(
-        &mut self,
-        now: f64,
-        clock: &mut impl FnMut() -> f64,
-    ) -> Result<(), Stop> {
-        while let Some(index) = self.timeouts.iter().position(|(due, _)| *due <= now) {
-            let (_, call) = self.timeouts.remove(index);
-            let before = self.clone();
-            let mut events = Events::default();
-            let Self {
-                state,
-                world,
-                level,
-                ..
-            } = self;
-            let ran = match call {
-                PageTimeoutCall::StartLevelAfterLoading => {
-                    pb2_game::main_timeline::screens::start_level_after_loading(
-                        state,
-                        world,
-                        level,
-                        &mut events,
-                        clock,
-                    )
-                }
-                PageTimeoutCall::ShrinkDarkness => {
-                    pb2_game::main_timeline::start_game::finish::shrink_darkness(&mut events);
-                    Some(())
-                }
-                PageTimeoutCall::LeaveFailedLevel => {
-                    pb2_game::main_timeline::start_game::leave_failed_level(
-                        state,
-                        world,
-                        level,
-                        &mut events,
-                        clock,
-                    )
-                }
-                PageTimeoutCall::AwardLevelBadge => {
-                    let shared = std::cell::RefCell::new(&mut *clock);
-                    let timer = || (shared.borrow_mut())();
-                    pb2_game::badge::award_level_badge(state, &mut events, &timer)
-                }
-            };
-            let is_page_error = ran.is_none() && pb2_game::thrown::catch(state).is_some();
-            if ran.is_none() && !is_page_error {
-                return Err(match call {
-                    PageTimeoutCall::StartLevelAfterLoading => {
-                        locate(before, FrameLabel::Gaming, clock)
-                    }
-                    PageTimeoutCall::ShrinkDarkness
-                    | PageTimeoutCall::LeaveFailedLevel
-                    | PageTimeoutCall::AwardLevelBadge => Stop::Timeout,
-                });
+        PageStop::Timeout(
+            PageTimeoutCall::ShrinkDarkness
+            | PageTimeoutCall::LeaveFailedLevel
+            | PageTimeoutCall::AwardLevelBadge,
+            _,
+        ) => Stop::Timeout,
+        PageStop::TimerLists => Stop::TimerLists,
+        PageStop::KeyHandler(code, events) => key_stop(&events, code),
+        PageStop::Frame(events) => {
+            if let Some((case, line)) = pb2_game::trigger::stop_of(&events) {
+                return Stop::Trigger(case, line);
             }
-            self.take_timeouts(clock());
+            match host.frame.take() {
+                Some((before, reads)) => {
+                    let (callee, site) = crate::desktop::game::tick::locate(*before, input, &reads);
+                    Stop::Frame { callee, site }
+                }
+                None => Stop::FrameChange,
+            }
         }
-        Ok(())
+        PageStop::Render => Stop::Render,
+    }
+}
+
+/// Where a key handler stopped: in a trigger it ran, or in the handler.
+fn key_stop(events: &Events, code: u32) -> Stop {
+    match pb2_game::trigger::stop_of(events) {
+        Some((case, line)) => Stop::Trigger(case, line),
+        None => Stop::KeyHandler(code),
     }
 }
 
@@ -176,4 +99,33 @@ fn locate(mut before: Game, label: FrameLabel, clock: &mut impl FnMut() -> f64) 
         Ok(()) => Stop::FrameChange,
         Err(error) => Stop::Start(error),
     }
+}
+
+/// Click the mission failed screen's retry button, which the window does
+/// not draw: a click anywhere on that screen.
+///
+/// # Errors
+/// [`Stop::FrameChange`] where the retry returns `None`.
+pub(crate) fn retry<Clock: FnMut() -> f64>(
+    page: &mut Page,
+    host: &mut Host<Clock>,
+) -> Result<(), Stop> {
+    let mut events = Events::default();
+    host.supply(&mut page.game.state);
+    let game = &mut page.game;
+    pb2_game::main_timeline::screens::retry_mission(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut events,
+        &mut || host.date_now(),
+    )
+    .ok_or(Stop::FrameChange)?;
+    page.game.take_timeouts(host);
+    Ok(())
+}
+
+/// Whether the stage shows the mission failed screen.
+pub(crate) fn is_failed(page: &Page) -> bool {
+    FrameLabel::from_frame(page.game.state.main_timeline_frame) == Some(FrameLabel::Main)
 }

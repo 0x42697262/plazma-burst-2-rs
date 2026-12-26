@@ -299,8 +299,16 @@ pub fn destroy_gun(
 }
 
 /// The clip of gun `index` at its front atom, turned along its two atoms,
-/// as drawn at `time`; the global `mc`, the gun at this call, keeps the
-/// atoms' own position and angle.
+/// as drawn at `time`; the gun the global `mc` holds (gun `index` in the
+/// gun loop, the last gun the loop named when the page draws) keeps its
+/// own atoms' position and angle.
+///
+/// # Incomplete
+/// Where `mc` holds another object than a gun, the three fields written
+/// on it are not kept: no other object of this crate has them. Where it
+/// holds a destroyed gun, whose atoms are `undefined`, its rotation
+/// becomes NaN but its two positions, `undefined`, are not kept: the
+/// fields hold numbers.
 pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64) -> Option<()> {
     let (half_turn, quarter_turn) = DEGREES;
     let front_atom = gun(world, index)?.b_p1;
@@ -318,10 +326,14 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
     ) / PI
         * half_turn
         - quarter_turn;
-    let mc = slot(index)?;
-    if state.mc.gun() != Some(mc) {
-        return None;
-    }
+    let Some(mc) = state.mc.gun() else {
+        return Some(());
+    };
+    let held = world.guns.get(mc)?;
+    let (Some(front_atom), Some(rear_atom)) = (held.b_p1, held.b_p2) else {
+        world.guns.get_mut(mc)?.clip.atom_rotation = Some(f64::NAN);
+        return Some(());
+    };
     let atoms = &world.atoms;
     let front_horizontal = element(&atoms.ax, front_atom)?;
     let front_vertical = element(&atoms.ay, front_atom)?;

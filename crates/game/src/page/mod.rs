@@ -1,0 +1,295 @@
+//! The page around the game: what the browser page does between the
+//! game's own functions, so that a host (the desktop window, a replay)
+//! drives the game exactly as the page does.
+//!
+//! - [`settings`]: the saved settings, loaded at the page's start and
+//!   stored when the game saves.
+//! - [`main_loop`]: the page's two animation frame callbacks and its
+//!   catch-up timer, which decide when a tick runs, and the drawing of the
+//!   stage after it.
+//! - [`pointer`]: the stage's layout in the window and the pointer, whose
+//!   position reaches the game's `mouseX` and `mouseY` only when a tick or
+//!   a drawing starts.
+//! - [`input`]: the page's key and mouse handlers, which run the stage's
+//!   listeners as soon as the browser dispatches the event.
+//!
+//! A host implements [`PageHost`]: the clock, the random draws, and the
+//! drawing. It calls the page's entry points in the order the browser
+//! would: [`main_loop::tick_frame`] then [`main_loop::render_frame`] on
+//! each animation frame, [`main_loop::catch_up_timer`] when its timer is
+//! due, the handlers of [`input`] as events arrive and
+//! [`Game::run_page_timeouts`] for the game's own timeouts.
+pub mod cursor;
+pub mod input;
+pub mod main_loop;
+pub mod pointer;
+pub mod settings;
+
+use crate::atom::World;
+use crate::contact::{Events, State};
+use crate::main_timeline::{FrameLabel, PageTimeoutCall, go_to_and_stop};
+use crate::map_load::LoadInput;
+use crate::map_load::level::Level;
+use crate::page::main_loop::MainLoop;
+use crate::page::pointer::{Layout, Pointer};
+use crate::page::settings::{PageSettings, SaveData};
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+/// The page: the game and what the page keeps around it.
+#[derive(Debug, Clone, Default)]
+pub struct Page {
+    /// The game.
+    pub game: Game,
+    /// The game loop's variables.
+    pub main_loop: MainLoop,
+    /// The pointer.
+    pub pointer: Pointer,
+    /// The stage's place in the window.
+    pub layout: Layout,
+    /// The settings the page holds.
+    pub settings: PageSettings,
+    /// The save's `data` object.
+    pub save: SaveData,
+}
+
+/// What a level start needs from the host.
+#[derive(Debug, Clone)]
+pub struct LevelStart {
+    /// The map's text.
+    pub map_text: String,
+    /// The name the player typed.
+    pub nickname: String,
+    /// The save's `data` object, empty without a save.
+    pub save: SaveData,
+    /// The window's inner width and height.
+    pub window: (f64, f64),
+}
+
+impl Page {
+    /// Start the page and a level on it: the page's declarations, the
+    /// settings loaded from the save (once where the game's script runs
+    /// and once where the page starts), the window's size, the loop's
+    /// start, then the stage goes to `gaming`, whose frame change starts
+    /// the level.
+    ///
+    /// # Errors
+    /// [`PageStop::Draws`] where the declarations run out of draws,
+    /// [`PageStop::FrameChange`] where the level start stops.
+    pub fn start(start: LevelStart, host: &mut impl PageHost) -> Result<Self, PageStop> {
+        let mut page = Self {
+            save: start.save,
+            ..Self::default()
+        };
+        let game = &mut page.game;
+        host.supply(&mut game.state);
+        crate::main_timeline::page::declare_page(
+            &mut game.state,
+            &mut game.world,
+            &mut game.level,
+            &mut || host.date_now(),
+        )
+        .ok_or(PageStop::Draws)?;
+        settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
+        settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
+        let (width, height) = start.window;
+        input::resize(&mut page, width, height);
+        main_loop::start(&mut page, host);
+        let state = &mut page.game.state;
+        state.main_timeline.load_input = LoadInput {
+            map_text: start.map_text,
+            nickname: start.nickname,
+            has_blood_overlays: true,
+            ..state.main_timeline.load_input.clone()
+        };
+        page.game.change_frame(FrameLabel::Gaming, host)?;
+        Ok(page)
+    }
+}
+
+/// The game's state between tasks of the page.
+#[derive(Debug, Clone, Default)]
+pub struct Game {
+    /// The globals.
+    pub state: State,
+    /// The atoms, characters and objects.
+    pub world: World,
+    /// The level.
+    pub level: Level,
+    /// The page's pending `setTimeout` calls of the game.
+    pub timeouts: Vec<PendingTimeout>,
+}
+
+/// A `setTimeout` call of the game the page has not run yet.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PendingTimeout {
+    /// When it is due, on the host's timer clock ([`PageHost::timer_now`]).
+    pub due: f64,
+    /// The delay it was set with, in milliseconds.
+    pub delay: f64,
+    /// What it runs.
+    pub call: PageTimeoutCall,
+}
+
+/// What the page asks of its host.
+pub trait PageHost {
+    /// `Date.now()`: each call is one read of the page's clock.
+    fn date_now(&mut self) -> f64;
+    /// The clock the browser's timers are due by. Reading it is not a read
+    /// of the page.
+    fn timer_now(&mut self) -> f64;
+    /// Top up the game's queue of `Math.random()` values and its
+    /// `performance.now()` reads, before game code runs.
+    fn supply(&mut self, state: &mut State);
+    /// The game's frame handler is about to run on `game`.
+    fn frame_handler_starts(&mut self, game: &Game);
+    /// The game's frame handler finished with these events.
+    fn frame_handler_ended(&mut self, events: Events);
+    /// Draw the stage, the moving objects placed as at `time`.
+    fn draw(&mut self, game: &Game, time: f64);
+}
+
+/// Where the page stopped running the game.
+#[derive(Debug)]
+pub enum PageStop {
+    /// The random draw queue ran out.
+    Draws,
+    /// A frame change of the stage returned `None`; the game from before
+    /// it.
+    FrameChange(FrameLabel, Box<Game>),
+    /// A page timeout returned `None` without an exception; the game from
+    /// before it.
+    Timeout(PageTimeoutCall, Box<Game>),
+    /// The stage's listener of the game's timer lists returned `None`.
+    TimerLists,
+    /// The frame handler returned `None`, with the events of the tick.
+    Frame(Events),
+    /// The key handler of this key code returned `None`, with its events.
+    KeyHandler(u32, Events),
+    /// A character or a gun could not be placed for drawing.
+    Render,
+}
+
+impl Game {
+    /// `gotoAndStop(label)` of the stage, which runs the frame change and,
+    /// for `gaming`, the level start.
+    ///
+    /// # Errors
+    /// [`PageStop::FrameChange`] where it returns `None`.
+    pub fn change_frame(
+        &mut self,
+        label: FrameLabel,
+        host: &mut impl PageHost,
+    ) -> Result<(), PageStop> {
+        let before = self.clone();
+        let mut events = Events::default();
+        host.supply(&mut self.state);
+        let Self {
+            state,
+            world,
+            level,
+            ..
+        } = self;
+        let changed = go_to_and_stop(state, world, level, &mut events, label, &mut || {
+            host.date_now()
+        });
+        if changed.is_none() {
+            return Err(PageStop::FrameChange(label, Box::new(before)));
+        }
+        self.take_timeouts(host);
+        Ok(())
+    }
+
+    /// Move the timeouts the game set into the list, due their delay from
+    /// now on the timer clock.
+    pub fn take_timeouts(&mut self, host: &mut impl PageHost) {
+        if self.state.main_timeline.page_timeouts.is_empty() {
+            return;
+        }
+        let now = host.timer_now();
+        for timeout in self.state.main_timeline.page_timeouts.drain(..) {
+            self.timeouts.push(PendingTimeout {
+                due: now + timeout.delay,
+                delay: timeout.delay,
+                call: timeout.call,
+            });
+        }
+    }
+
+    /// Run the timeouts due at `now` on the timer clock, each as its own
+    /// task, in the order they were set.
+    ///
+    /// # Errors
+    /// As [`Game::run_timeout`].
+    pub fn run_page_timeouts(
+        &mut self,
+        now: f64,
+        host: &mut impl PageHost,
+    ) -> Result<(), PageStop> {
+        while let Some(index) = self.timeouts.iter().position(|pending| pending.due <= now) {
+            self.run_timeout(index, host)?;
+        }
+        Ok(())
+    }
+
+    /// Run the pending timeout at `index` as its own task. A task that
+    /// throws (`None` with the exception recorded, such as the badge
+    /// timer's sound on a stranded channel) ends there: the page reports
+    /// the error and goes on.
+    ///
+    /// # Errors
+    /// [`PageStop::Timeout`] where it returns `None` without an
+    /// exception.
+    pub fn run_timeout(&mut self, index: usize, host: &mut impl PageHost) -> Result<(), PageStop> {
+        if index >= self.timeouts.len() {
+            return Ok(());
+        }
+        let pending = self.timeouts.remove(index);
+        let before = self.clone();
+        let mut events = Events::default();
+        host.supply(&mut self.state);
+        let Self {
+            state,
+            world,
+            level,
+            ..
+        } = self;
+        let clock = &mut || host.date_now();
+        let ran = match pending.call {
+            PageTimeoutCall::StartLevelAfterLoading => {
+                crate::main_timeline::screens::start_level_after_loading(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    clock,
+                )
+            }
+            PageTimeoutCall::ShrinkDarkness => {
+                crate::main_timeline::start_game::finish::shrink_darkness(&mut events);
+                Some(())
+            }
+            PageTimeoutCall::LeaveFailedLevel => {
+                crate::main_timeline::start_game::leave_failed_level(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    clock,
+                )
+            }
+            PageTimeoutCall::AwardLevelBadge => {
+                let shared = core::cell::RefCell::new(clock);
+                let timer = || (shared.borrow_mut())();
+                crate::badge::award_level_badge(state, &mut events, &timer)
+            }
+        };
+        let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();
+        if ran.is_none() && !is_page_error {
+            return Err(PageStop::Timeout(pending.call, Box::new(before)));
+        }
+        self.take_timeouts(host);
+        Ok(())
+    }
+}

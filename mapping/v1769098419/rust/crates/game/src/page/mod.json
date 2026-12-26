@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/mod.rs",
+  "items": [
+    {
+      "item": "Page::start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings loads",
+          "file": "game/scripts/frame2.js",
+          "lines": "3371",
+          "note": ""
+        },
+        {
+          "description": "page start",
+          "file": "game/scripts/main.js",
+          "lines": "1183, 1241, 1275",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

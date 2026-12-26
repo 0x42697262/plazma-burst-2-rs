@@ -28,6 +28,8 @@ pub(crate) enum Stop {
     /// The trigger runner stopped at an action it does not translate: the
     /// action's case label and its place in the original.
     Trigger(Option<u32>, Site),
+    /// A character or a gun could not be placed for drawing.
+    Render,
     /// `onEnterFrame` returned `None` in this callee, whose original starts
     /// at this place.
     Frame { callee: &'static str, site: Site },
@@ -72,6 +74,7 @@ impl fmt::Display for Stop {
                     "stopped: the handler of key {code} is not translated"
                 )
             }
+            Self::Render => write!(formatter, "stopped: a character or gun cannot be drawn"),
             Self::Frame { callee, site } => write!(formatter, "stopped at {site} ({callee})"),
         }
     }
