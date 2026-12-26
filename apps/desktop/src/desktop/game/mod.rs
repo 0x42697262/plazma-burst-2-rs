@@ -399,12 +399,31 @@ impl Session {
             Some(true) => "low",
             _ => "high",
         };
-        let status = format!("{rate:.0} FPS  physics {physics}");
+        let mut status = format!("{rate:.0} FPS  physics {physics}");
+        if let Some(page) = self.page.as_ref() {
+            status.push_str(&game_status(&page.game.state));
+        }
         overlay::label(&mut self.frame, &status, STATUS_TOP, false);
         if let Some(stop) = self.stop {
             overlay::label(&mut self.frame, &stop.to_string(), STOP_TOP, true);
         }
     }
+}
+
+/// What the window says of the game's own state: the in-level menu (this
+/// window does not draw it) or a pause, and the quick saves made.
+fn game_status(state: &pb2_game::contact::State) -> String {
+    let mut status = String::new();
+    if state.frame_close.menu_shown {
+        status.push_str("  menu open: Esc resumes");
+    } else if !state.system_non_stop {
+        status.push_str("  paused");
+    }
+    let saves = state.quick_save.saves.len();
+    if saves > 0 {
+        status = format!("{status}  quick saves {saves} (F9 loads)");
+    }
+    status
 }
 
 /// Black outside the stage, which the page clips its drawing to.

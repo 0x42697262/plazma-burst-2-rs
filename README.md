@@ -47,7 +47,10 @@ Ctrl+5 its screen refresh button; each change is written to the save.
 Every other key reaches the game as in the browser, F1 to F4
 (screenshots), F5 and F9 (quick save and load) and Escape (the menu)
 among them; a browser keeps the Ctrl combinations above for its tabs, so
-the game never sees them. Where the game reaches
+the game never sees them. Escape pauses single player and opens the menu,
+which the window does not draw yet (its status line says "menu open");
+Escape again resumes. F5 keeps a quick save (up to five), F9 loads the
+last one half a second later, F9 again within that goes one save back. Where the game reaches
 code that is not translated yet, it stops and the
 window shows "stopped at <script>:<line>", the script by its stable name
 (`mapping/v1769098419/scripts.json`). Ctrl+Q closes the window.

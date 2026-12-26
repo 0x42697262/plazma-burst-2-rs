@@ -383,6 +383,9 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
     whole_frame::load(&mut loaded, input)?;
     whole_frame::hud::load_trail(&mut loaded.state, input)?;
     let timeouts = std::mem::take(&mut page.game.timeouts);
+    loaded.state.quick_save = std::mem::take(&mut page.game.state.quick_save);
+    loaded.state.main_timeline.page_guard_restarted =
+        page.game.state.main_timeline.page_guard_restarted;
     page.game = Game {
         state: loaded.state,
         world: loaded.world,

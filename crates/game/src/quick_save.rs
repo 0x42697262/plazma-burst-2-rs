@@ -18,6 +18,7 @@ use crate::main_timeline::{FrameLabel, PageTimeout, PageTimeoutCall};
 use crate::map_load::level::Level;
 use alloc::boxed::Box;
 use alloc::string::String;
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 /// Saves kept: the oldest goes when a sixth is made.
@@ -72,8 +73,9 @@ pub mod text {
 #[derive(Debug, Clone)]
 pub struct QuickSave {
     /// `QuickSave.saves`, the saves, oldest first: an empty array where the
-    /// class is set up. The class is left out of every save.
-    pub saves: Vec<Snapshot>,
+    /// class is set up. The class is left out of every save. A save never
+    /// changes once made, so the copies of the game share it.
+    pub saves: Vec<Arc<Snapshot>>,
     /// The block's `is_first_save`: `true` where it is declared, `false`
     /// after the first save.
     pub is_first_save: bool,
@@ -184,7 +186,7 @@ pub fn save_now(
         let saves = core::mem::take(&mut state.quick_save.saves);
         let snapshot = capture(state, world, level);
         state.quick_save.saves = saves;
-        state.quick_save.saves.push(snapshot);
+        state.quick_save.saves.push(Arc::new(snapshot));
         if state.quick_save.saves.len() > MOST_SAVES {
             state.quick_save.saves.remove(0);
         }

@@ -2,8 +2,9 @@
 //! [`load`] starts it, and for [`TICKS`] animation frames 50 milliseconds
 //! apart the page's timers, its two frame callbacks and its key and mouse
 //! handlers run as [`crate::desktop::game`]'s session runs them, with a scripted
-//! input of [`SCRIPT`] repeated every [`CYCLE`] ticks: walking both ways,
-//! jumps, crouching, X, Z, C, firing and a grenade. A run ends at the
+//! input of [`SCRIPT`] repeated every [`CYCLE`] ticks: a quick save, the
+//! menu, Tab, a quick load, walking both ways, jumps, crouching, X, Z, C,
+//! firing and a grenade. A run ends at the
 //! first [`Stop`], which names the original callee and line.
 use crate::desktop::game::draws::Draws;
 use crate::desktop::game::host::Host;
@@ -38,9 +39,20 @@ enum Input {
     Release,
 }
 
-/// The inputs of one cycle by tick within it: D, A, W, Space, S, X, Z,
-/// C, digit 2, the fire button, G.
-const SCRIPT: [(u32, Input); 24] = [
+/// The inputs of one cycle by tick within it: F5 (a quick save), Escape
+/// twice (the menu opens, then closes), Tab, F9 (the quick load, ten
+/// ticks later), D, A, W, Space, S, X, Z, C, digit 2, the fire button, G.
+const SCRIPT: [(u32, Input); 34] = [
+    (10, Input::Down(116)),
+    (11, Input::Up(116)),
+    (14, Input::Down(27)),
+    (15, Input::Up(27)),
+    (20, Input::Down(27)),
+    (21, Input::Up(27)),
+    (24, Input::Down(9)),
+    (25, Input::Up(9)),
+    (28, Input::Down(120)),
+    (29, Input::Up(120)),
     (40, Input::Down(68)),
     (70, Input::Up(68)),
     (72, Input::Down(65)),
