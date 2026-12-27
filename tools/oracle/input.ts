@@ -76,6 +76,14 @@ export function held(scene: string, step: number, count: number) {
     if (step === 32 || step === 36 || step === 60) keys.push("F9");
     return keys;
   }
+  // A match on a local private lobby server (lobby.ts): the player,
+  // respawned by then, walks right, jumps, then walks left.
+  if (scene === "lobby_walk") {
+    if (step >= 20 && step < 100) return ["D"];
+    if (step >= 100 && step < 104) return ["D", "W"];
+    if (step >= 130 && step < 200) return ["A"];
+    return [];
+  }
   if (scene === "tab" && step === 5) return ["Tab"];
   if (scene === "chat") {
     const typed: Record<number, string> = { 5: "Enter", 7: "K", 9: "I", 11: "L", 13: "L", 15: "Enter" };

@@ -85,6 +85,12 @@ const accessorGlobals = {
    */
   "multiplayer.match_details": `(() => { if (typeof $ММ === "undefined") return undefined; return $ММ[$OpНpp]; })()`,
   "multiplayer.pending_connection": `(() => { if (typeof $ММ === "undefined") return undefined; return $ММ.$HТIeН; })()`,
+  /**
+   * The ping of the lobby's connection `$ММ.$eA0рc`, which the answer of
+   * the respawn queue reads (frame2.js:42294–42302); `null` with no
+   * connection.
+   */
+  "multiplayer.lobby_connection.ping": `(() => { if (typeof $ММ === "undefined") return undefined; const connection = $ММ.$eA0рc; return connection === null || connection === undefined ? connection : connection.ping; })()`,
 };
 
 /**

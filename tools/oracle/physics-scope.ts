@@ -251,7 +251,7 @@ const scopes = {
     // (function-samples.ts accessorGlobals) and the HUD layer it shows,
     // `globalThis.$I1ТеH0` (frame2.js:38354–38389).
     extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
-      "multiplayer.pending_connection", "$I1ТеH0"] },
+      "multiplayer.pending_connection", "multiplayer.lobby_connection.ping", "$I1ТеH0"] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
     closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],

@@ -70,7 +70,7 @@ export async function record(
   let settling = Boolean(
     map &&
     map.name !== "rebound" &&
-    !["entry", "fall", "blade", "blade_quicksave", "drive_quicksave", "throw"].includes(scene) &&
+    !["entry", "fall", "blade", "blade_quicksave", "drive_quicksave", "throw", "lobby_walk"].includes(scene) &&
     !initial.grounded,
   );
   let neutralTicks = 0;

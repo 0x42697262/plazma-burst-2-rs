@@ -25,14 +25,23 @@
  * `PB2_LOBBY_TICKS=<count>`: after the steps, the level of the match is
  * waited for at its first dispatch and `count` ticks are recorded
  * (`entry.pb2trace`), each sampled whole with `PB2_SCOPE=whole` and
- * `PB2_SAMPLE_RANGE`, as `whole.ts` samples an authored map.
+ * `PB2_SAMPLE_RANGE`, as `whole.ts` samples an authored map, with the keys
+ * of the scene `PB2_LOBBY_SCENE` (input.ts `held`, `entry` by default:
+ * none).
+ *
+ * When the command starts `node`, the server runs on the page's clock
+ * (lobby-clock.ts): it is given `--import lobby-clock-preload.ts` and an
+ * IPC channel, set to the page's `Date.now()` before the page loads and
+ * after each grant of virtual time. `PB2_LOBBY_CLOCK=wall` leaves it on
+ * the wall clock, as target/mp-whole3 ran.
  */
 import { spawn } from "node:child_process";
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { once } from "node:events";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { launch, serve } from "#oracle/browser";
-import { observe, advance, readState } from "#oracle/sample";
+import { observe, advance, afterAdvance, readState } from "#oracle/sample";
 import { checkNames } from "#oracle/names";
 import { captureWindows } from "#oracle/windows";
 import { record } from "#oracle/trace";
@@ -67,9 +76,26 @@ await writeFile(
   }),
 );
 const [program, ...programArgs] = command.split(" ");
-const lobby = spawn(program, [...programArgs, "--config", serverDirectory + "/server.json", "--data", serverDirectory], {
-  stdio: ["pipe", "pipe", "pipe"],
+const onPageClock = process.env.PB2_LOBBY_CLOCK !== "wall" && /(^|\/)node$/.test(program);
+const preload = fileURLToPath(new URL("lobby-clock-preload.ts", import.meta.url));
+const clockArgs = onPageClock ? ["--import", preload] : [];
+const lobby = spawn(program, [...clockArgs, ...programArgs, "--config", serverDirectory + "/server.json", "--data", serverDirectory], {
+  stdio: ["pipe", "pipe", "pipe", ...(onPageClock ? ["ipc" as const] : [])],
 });
+/** Moves the server's clock to `now` and waits until its due timers ran. */
+const setServerClock = async (now: number) => {
+  if (!onPageClock) return;
+  const answered = new Promise<void>((done) => {
+    const listen = (message: { ack?: number }) => {
+      if (message?.ack !== now) return;
+      lobby.off("message", listen);
+      done();
+    };
+    lobby.on("message", listen);
+  });
+  lobby.send({ now });
+  await answered;
+};
 const serverLog: string[] = [];
 lobby.stderr.on("data", (chunk) => serverLog.push(String(chunk)));
 await new Promise<void>((ready, failed) => {
@@ -83,15 +109,16 @@ await new Promise<void>((ready, failed) => {
   });
   lobby.once("exit", (code) => failed(Error("The lobby server ended " + code + ": " + serverLog.join(""))));
 });
-const browser = await launch(true, undefined, false, [
-  "--host-resolver-rules=MAP " + lobbyHost + " 127.0.0.1",
-]);
+let browser: Awaited<ReturnType<typeof launch>> | undefined;
 const { server, origin } = await serve();
 const frames = output + "/frames.jsonl";
 const tickCount = Number(process.env.PB2_LOBBY_TICKS ?? 0);
 let ticksRecorded = 0;
 let complete = false;
 try {
+  browser = await launch(true, undefined, false, [
+    "--host-resolver-rules=MAP " + lobbyHost + " 127.0.0.1",
+  ]);
   const context = await browser.newContext({
     ignoreHTTPSErrors: true,
     viewport: { width: 800, height: 600 },
@@ -106,6 +133,7 @@ try {
   });
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
+  afterAdvance.push(async () => setServerClock(await page.evaluate(() => Date.now())));
   await observe(page);
   await session.send("Network.enable");
   await session.send("Debugger.enable");
@@ -116,6 +144,7 @@ try {
   session.on("Network.webSocketFrameSent", (event) => void note("sent", event.response.payloadData));
   const delay = (budget: number) => advance(session, budget, "advance", true);
   await session.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: 1800000000 });
+  await setServerClock(1800000000 * 1000);
   await page.goto(origin, { timeout: 30000, waitUntil: "commit" });
   await delay(5000);
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -177,7 +206,7 @@ try {
         ticksRecorded++;
       },
     };
-    const trace = await record(page, session, tickCount, first.rate, first.lite, "entry",
+    const trace = await record(page, session, tickCount, first.rate, first.lite, process.env.PB2_LOBBY_SCENE ?? "entry",
       { name: "lobby", hash: "", campaign: true }, undefined, counted);
     await snapshots.finish();
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
@@ -188,13 +217,14 @@ try {
   console.error(error);
   process.exitCode = 1;
 } finally {
-  await browser.close();
+  await browser?.close();
   server.close();
+  if (lobby.connected) lobby.disconnect();
   if (lobby.exitCode === null && lobby.signalCode === null) {
     const ended = once(lobby, "exit");
     lobby.kill("SIGINT");
     await ended;
   }
   await writeFile(output + "/server.log", serverLog.join(""));
-  await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete }, null, 2));
+  await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete, clock: onPageClock ? "page" : "wall" }, null, 2));
 }
