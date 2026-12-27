@@ -115,6 +115,9 @@ enum Summand {
     Number(f64),
     /// A text: once one side is text, `+` concatenates.
     Text(String),
+    /// `undefined`, `null` or a boolean: a number beside a number
+    /// ([`ScriptValue::to_number`]), its text beside a text.
+    Value(ScriptValue),
 }
 
 /// Script `+` of the sum so far and a summand.
@@ -133,6 +136,34 @@ fn add(sum: Summand, summand: Summand) -> Summand {
         (Summand::Text(mut text), Summand::Text(second)) => {
             text.push_str(&second);
             Summand::Text(text)
+        }
+        (Summand::Number(first), Summand::Value(second)) => {
+            Summand::Number(first + second.to_number())
+        }
+        (Summand::Value(first), Summand::Number(second)) => {
+            Summand::Number(first.to_number() + second)
+        }
+        (Summand::Value(first), Summand::Value(second)) => {
+            Summand::Number(first.to_number() + second.to_number())
+        }
+        (Summand::Text(mut text), Summand::Value(second)) => {
+            text.push_str(&second.to_text());
+            Summand::Text(text)
+        }
+        (Summand::Value(first), Summand::Text(second)) => {
+            let mut text = first.to_text();
+            text.push_str(&second);
+            Summand::Text(text)
+        }
+    }
+}
+
+/// A number or `undefined` as a summand.
+fn value_summand(value: ScriptValue) -> Summand {
+    match value {
+        ScriptValue::Number(number) => Summand::Number(number),
+        ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_) => {
+            Summand::Value(value)
         }
     }
 }
@@ -173,7 +204,7 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
         Summand::Number(gun.recoil_multiplier),
         Summand::Number(gun.knockback_multiplier),
         Summand::Number(gun.idd),
-        Summand::Number(gun.command),
+        value_summand(gun.command),
         Summand::Number(gun.stat_power),
         Summand::Number(gun.floatframe),
         Summand::Number(gun.picken_by),
@@ -311,6 +342,7 @@ pub(crate) fn store_protected_values(
             Summand::Text(found) => {
                 var_change_cache(state, ProtectedValue::Text(&found), index)?;
             }
+            Summand::Value(found) => var_change_cache(state, ProtectedValue::Value(found), index)?,
         }
         index += 1.0;
         gun += 1.0;

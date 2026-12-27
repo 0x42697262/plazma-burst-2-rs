@@ -714,7 +714,7 @@ fn load_inventory(value: &Value) -> ReplayResult<Vec<InventoryItem>> {
                 .as_str()
                 .ok_or("an item's mdl is not text")?
                 .to_owned(),
-            upg: number(field(item, "upg")?)?,
+            upg: crate::whole_frame::values::script_value(field(item, "upg")?)?,
         })
     })
 }
@@ -724,7 +724,7 @@ fn dump_inventory(inventory: &[InventoryItem]) -> Value {
     Value::Array(
         inventory
             .iter()
-            .map(|item| serde_json::json!({"mdl": item.model, "upg": hex(item.upg)}))
+            .map(|item| serde_json::json!({"mdl": item.model, "upg": crate::whole_frame::values::script_json(item.upg)}))
             .collect(),
     )
 }

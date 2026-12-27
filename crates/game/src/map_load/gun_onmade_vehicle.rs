@@ -1,7 +1,6 @@
 //! The `onmade` scripts of the vehicle gun classes and the grenade
 //! pickups of the original game, run by
 //! `crate::map_load::gun_onmade::onmade`.
-#![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
@@ -52,16 +51,16 @@ pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_vehcannon";
     gun.clip.stat_cursor = 3.0;
-    if gun.clip.upg == 0.0 {
+    if gun.clip.upg.loosely_equals_number(0.0) {
         gun.stat_power = 0.4;
     }
-    if gun.clip.upg == 1.0 {
+    if gun.clip.upg.loosely_equals_number(1.0) {
         gun.stat_power = 1.0;
     }
-    if gun.clip.upg == 2.0 {
+    if gun.clip.upg.loosely_equals_number(2.0) {
         gun.stat_power = 2.0;
     }
-    if gun.clip.upg == 3.0 {
+    if gun.clip.upg.loosely_equals_number(3.0) {
         gun.stat_power = 4.0;
     }
     gun.len1 = 0.0;

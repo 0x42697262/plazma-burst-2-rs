@@ -1,7 +1,6 @@
 //! The `onmade` scripts of the launcher, railgun, sniper and shotgun
 //! classes of the original game, run by
 //! `crate::map_load::gun_onmade::onmade`.
-#![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::contact::State;
 use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
@@ -62,19 +61,19 @@ pub(crate) fn onmade_gun_pixel_rl(state: &State, gun: &mut Gun, record: &mut Gun
     record.cost = 1800.0;
     record.costupg = 650.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 2.0;
             gun.stat_power *= 0.7;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.9;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.0;
         }
@@ -105,19 +104,19 @@ pub(crate) fn onmade_gun_railgun(state: &State, gun: &mut Gun, record: &mut GunR
     record.cost = 2500.0;
     record.costupg = 850.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange = 0.1;
             gun.stat_power = 2.5;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange = 0.05;
             gun.stat_power = 3.0;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange = 0.02;
             gun.stat_power = 3.5;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange = 0.0;
             gun.stat_power = 4.0;
         }
@@ -160,19 +159,19 @@ pub(crate) fn onmade_gun_railgun2(state: &State, gun: &mut Gun, record: &mut Gun
     record.cost = 2700.0;
     record.costupg = 900.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.5;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.75;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 1.0;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.25;
         }
@@ -278,20 +277,20 @@ pub(crate) fn onmade_gun_real_shotgun(state: &State, gun: &mut Gun, record: &mut
     record.cost = 1600.0;
     record.costupg = 300.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.1;
             gun.stat_power *= 0.7;
             gun.stat_count = 3.0;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 0.9;
             gun.stat_power *= 0.9;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.7;
             gun.stat_power *= 1.0;
         }
@@ -328,20 +327,20 @@ pub(crate) fn onmade_gun_shotgun_b(state: &State, gun: &mut Gun, record: &mut Gu
     record.cost = 1500.0;
     record.costupg = 400.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.5;
             gun.stat_count = 3.0;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.65;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.75;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_power *= 1.0;
         }
     }

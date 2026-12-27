@@ -100,10 +100,10 @@ pub struct GunParams {
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
-    /// `upg`.
-    pub upg: f64,
-    /// `command`.
-    pub command: f64,
+    /// `upg`, a number or `undefined`.
+    pub upg: crate::script_value::ScriptValue,
+    /// `command`, a number or `undefined`.
+    pub command: crate::script_value::ScriptValue,
     /// `onshot`.
     pub onshot: Option<UseTarget>,
     /// `speed_multiplier`.
@@ -210,8 +210,8 @@ pub(crate) fn add_gun(
     let params = GunParams {
         position_horizontal: attributes.float("x"),
         position_vertical: attributes.float("y"),
-        upg: parse_int_of_number(upgrade),
-        command: parse_int_of_number(command),
+        upg: crate::script_value::ScriptValue::Number(parse_int_of_number(upgrade)),
+        command: crate::script_value::ScriptValue::Number(parse_int_of_number(command)),
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,
@@ -416,11 +416,9 @@ pub enum Rebuilt {
 /// and `scaleY` `undefined`. `game.removeChild(params)` finds no such
 /// child and runs `debugger`, a statement that does nothing.
 ///
-/// [`Gun`] holds each of these `undefined` numbers as `Number(undefined)`
-/// ([`crate::script_value::UNDEFINED_NUMBER`]), the clip's `upg` too
-/// while the object has none: the `onmade` scripts and the low health
-/// shotgun power only compare it with `==` to a number, which
-/// `undefined` equals as little as `Number(undefined)` does; and no code
+/// [`Gun`] holds `upg` and `command` as they are (`undefined`) and each
+/// other `undefined` number as `Number(undefined)`
+/// ([`crate::script_value::UNDEFINED_NUMBER`]): no code
 /// reads the clip at `guns[undefined]` but a trigger target that is
 /// `undefined`, which stops ([`crate::trigger`]).
 ///
@@ -458,8 +456,11 @@ fn rebuild_plain_object(
     gun.clip.atom_vertical = gun.position_vertical;
     record.startx = gun.position_horizontal;
     record.starty = gun.position_vertical;
-    gun.clip.upg = plain.upg.unwrap_or(undefined);
-    gun.command = undefined;
+    gun.clip.upg = plain.upg.map_or(
+        crate::script_value::ScriptValue::Undefined,
+        crate::script_value::ScriptValue::Number,
+    );
+    gun.command = crate::script_value::ScriptValue::Undefined;
     crate::map_load::gun_onmade::onmade_unlisted(state, &mut gun, &mut record)?;
     if !state.force_custom_map {
         if !state.mp_mode {
@@ -703,10 +704,10 @@ fn take_place(
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 fn lower_shotgun_power(gun: &mut Gun) {
     if gun.stat_class == 2.0 {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_power *= 0.4;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_power *= 0.6;
         }
     }

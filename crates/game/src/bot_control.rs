@@ -1109,9 +1109,9 @@ fn walk_to_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
             let is_free =
                 candidate.picken_by == -1.0 || character(world, candidate.picken_by)?.hea < 50.0;
             let is_nearest = state.i3 == -1.0 || state.yy < state.xx;
-            let is_allowed = candidate.command == -1.0
-                || (candidate.command != -1.0
-                    && candidate.command == mover.team
+            let is_allowed = candidate.command.loosely_equals_number(-1.0)
+                || (!candidate.command.loosely_equals_number(-1.0)
+                    && candidate.command.loosely_equals_number(mover.team)
                     && (mover.isplayer || character(world, state.mp_myid)?.team != mover.team));
             if is_free && is_nearest && is_allowed {
                 let (gun_horizontal, gun_vertical) =

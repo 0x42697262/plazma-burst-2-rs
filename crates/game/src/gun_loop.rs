@@ -654,7 +654,7 @@ fn fade_unheld(
                 if candidate.wep > 0.0 {
                     if candidate.picken_by == state.mp_myid {
                         if candidate.model == mc.model {
-                            if candidate.clip.upg >= mc.clip.upg {
+                            if candidate.clip.upg.to_number() >= mc.clip.upg.to_number() {
                                 state.ok = false;
                             }
                         }
@@ -666,7 +666,9 @@ fn fade_unheld(
         locals.second_loop_index = Some(other);
     }
     let local_team = character(world, state.mp_myid)?.team;
-    let is_fading = (mc.command != -1.0 || !state.ok) && mc.command != local_team && !state.mp_mode;
+    let is_fading = (!mc.command.loosely_equals_number(-1.0) || !state.ok)
+        && !mc.command.loosely_equals_number(local_team)
+        && !state.mp_mode;
     if is_fading {
         let [(stress_after, stress_fade), (fade_after, fade)] = FADE;
         let faded = gun_mut(world, index)?;
@@ -718,10 +720,10 @@ fn offer_gun(
             if !candidate.isplayer || (state.mp_myid == other && !state.mp_spectator) {
                 let mc = gun(world, index)?;
                 let local_team = character(world, state.mp_myid)?.team;
-                let may_take = mc.command == -1.0
+                let may_take = mc.command.loosely_equals_number(-1.0)
                     || (state.mp_mode && state.game_mode == crate::contact::FIRST_REDUCED_MODE)
-                    || (mc.command != -1.0
-                        && mc.command == candidate.team
+                    || (!mc.command.loosely_equals_number(-1.0)
+                        && mc.command.loosely_equals_number(candidate.team)
                         && (candidate.isplayer || local_team != candidate.team));
                 if may_take {
                     if candidate.stability >= PICK_STABILITY {

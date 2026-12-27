@@ -795,7 +795,7 @@ fn gun_sp_sh_3(
         world.mens.get_mut(holder)?.curwea = NOBODY;
         let current = gun_mut(world, gun)?;
         current.stat_power = 0.0;
-        current.command = GIVEN_AWAY;
+        current.command = crate::script_value::ScriptValue::Number(GIVEN_AWAY);
         crate::gun_pickup::set_picken_by(state, world, events, gun, NOBODY)?;
         let idd = world.guns.get(gun)?.idd;
         crate::gun_pickup::destroy_gun(state, world, events, idd)?;

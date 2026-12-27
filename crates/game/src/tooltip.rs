@@ -393,13 +393,10 @@ fn describe_condition(state: &mut State, world: &World, index: f64) -> Option<()
 }
 
 /// The shown guns on the ground near the cursor: their name, upgrade
-/// level and slot, or that the local player's team cannot use them.
-///
-/// # Quirk
-/// `upg!=undefined` holds for every gun: this crate keeps the upgrade
-/// level as a number, as the gun constructor writes it, so the test
-/// is not translated as a branch.
-#[expect(clippy::float_cmp, reason = "The original compares with `==`")]
+/// level and slot, or that the local player's team cannot use them. A
+/// gun made with no upgrade (`undefined`, case 179) shows no upgrade
+/// line.
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn name_guns(state: &mut State, world: &World, locals: &mut FrameLocals) -> Option<()> {
     let mut index = 0.0;
     locals.loop_index = Some(index);
@@ -419,20 +416,24 @@ fn name_guns(state: &mut State, world: &World, locals: &mut FrameLocals) -> Opti
             let mut text = String::from(gun_model_to_gun_name(&gun.model));
             text.push_str(NEW_LINE);
             state.str_value = Some(StrValue::Text(text));
-            if gun.wep > 0.0 {
-                if gun.clip.upg == 0.0 {
-                    append(&mut state.str_value, NO_UPGRADES);
-                } else {
-                    let mut part = String::from(UPGRADE_LEVEL);
-                    part.push_str(&number_to_string(gun.clip.upg));
-                    part.push_str(END_FONT);
-                    append(&mut state.str_value, &part);
+            if !gun.clip.upg.is_loosely_null() {
+                if gun.wep > 0.0 {
+                    if gun.clip.upg.loosely_equals_number(0.0) {
+                        append(&mut state.str_value, NO_UPGRADES);
+                    } else {
+                        let mut part = String::from(UPGRADE_LEVEL);
+                        part.push_str(&gun.clip.upg.to_text());
+                        part.push_str(END_FONT);
+                        append(&mut state.str_value, &part);
+                    }
                 }
             }
             append(&mut state.str_value, NEW_LINE);
             if gun.wep > 0.0 {
-                let is_usable = gun.command == NONE
-                    || gun.command == world.mens.get(slot(state.mp_myid)?)?.team;
+                let is_usable = gun.command.loosely_equals_number(NONE)
+                    || gun
+                        .command
+                        .loosely_equals_number(world.mens.get(slot(state.mp_myid)?)?.team);
                 if is_usable {
                     let mut part = String::from(SLOT);
                     part.push_str(&number_to_string(gun.wep));

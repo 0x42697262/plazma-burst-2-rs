@@ -83,8 +83,9 @@ pub struct Gun {
     pub position_horizontal: f64,
     /// Vertical position, the property `y`.
     pub position_vertical: f64,
-    /// Team that may pick the gun up, `-1` for any.
-    pub command: f64,
+    /// Team that may pick the gun up, `-1` for any; `undefined` where the
+    /// constructor was given none (case 179).
+    pub command: crate::script_value::ScriptValue,
     /// Damage per bullet.
     pub stat_power: f64,
     /// Bullets per shot.
@@ -179,8 +180,9 @@ pub struct GunClip {
     pub visible: bool,
     /// Ticks the gun lay unheld, `deadtim`.
     pub deadtim: f64,
-    /// Upgrade level, `upg`.
-    pub upg: f64,
+    /// Upgrade level, `upg`; `undefined` where the constructor was given
+    /// none (case 179).
+    pub upg: crate::script_value::ScriptValue,
     /// Offset of the gun beside the arm, `zpos` (Flash name).
     pub zpos: f64,
     /// Where a gun not in hand hangs on its holder, `attachment`: 0 the

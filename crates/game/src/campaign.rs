@@ -10,8 +10,9 @@ use alloc::vec::Vec;
 pub struct InventoryItem {
     /// `mdl`, the gun's model.
     pub model: String,
-    /// `upg`, its upgrade level.
-    pub upg: f64,
+    /// `upg`, its upgrade level: the gun's, `undefined` where its
+    /// constructor was given none.
+    pub upg: crate::script_value::ScriptValue,
 }
 
 /// The level played where it is declared.
@@ -57,7 +58,11 @@ impl Default for Campaign {
 }
 
 /// Keep a gun for the marine: a new item at the end of `inventory_a`.
-pub(crate) fn add_item_to_hero1(campaign: &mut Campaign, model: &str, level: f64) {
+pub(crate) fn add_item_to_hero1(
+    campaign: &mut Campaign,
+    model: &str,
+    level: crate::script_value::ScriptValue,
+) {
     campaign.inventory_a.push(InventoryItem {
         model: String::from(model),
         upg: level,
@@ -65,7 +70,11 @@ pub(crate) fn add_item_to_hero1(campaign: &mut Campaign, model: &str, level: f64
 }
 
 /// Keep a gun for Noir Lime: a new item at the end of `inventory_b`.
-pub(crate) fn add_item_to_hero2(campaign: &mut Campaign, model: &str, level: f64) {
+pub(crate) fn add_item_to_hero2(
+    campaign: &mut Campaign,
+    model: &str,
+    level: crate::script_value::ScriptValue,
+) {
     campaign.inventory_b.push(InventoryItem {
         model: String::from(model),
         upg: level,

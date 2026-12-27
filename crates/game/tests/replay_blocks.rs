@@ -337,7 +337,7 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
             "position_vertical",
             Slot::Number(&mut gun.position_vertical),
         ),
-        ("command", Slot::Number(&mut gun.command)),
+        ("command", Slot::Script(&mut gun.command)),
         ("stat_power", Slot::Number(&mut gun.stat_power)),
         ("stat_count", Slot::Number(&mut gun.stat_count)),
         ("total_frames", Slot::Number(&mut gun.total_frames)),

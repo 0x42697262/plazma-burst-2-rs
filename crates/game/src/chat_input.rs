@@ -554,8 +554,8 @@ fn give_gun(
     let params = crate::map_load::gun::GunParams {
         position_horizontal: player.position_horizontal,
         position_vertical: player.position_vertical,
-        upg: upgrade,
-        command: NO_COMMAND,
+        upg: crate::script_value::ScriptValue::Number(upgrade),
+        command: crate::script_value::ScriptValue::Number(NO_COMMAND),
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,

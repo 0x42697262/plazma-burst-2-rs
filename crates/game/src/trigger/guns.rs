@@ -234,7 +234,7 @@ pub(crate) fn set_gun_upgrade(
         .ok_or(Stop::Thrown(Site::SetGunUpgrade))?;
     match gun.plain_object.as_mut() {
         Some(plain) => plain.upg = Some(upgrade),
-        None => gun.clip.upg = upgrade,
+        None => gun.clip.upg = crate::script_value::ScriptValue::Number(upgrade),
     }
     Ok(())
 }
