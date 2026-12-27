@@ -919,6 +919,8 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
     for (key, kept) in [
         ("startx", &mut record.startx),
         ("starty", &mut record.starty),
+        ("kills", &mut record.kills),
+        ("deaths", &mut record.deaths),
     ] {
         if let Some(recorded) = element.get(key) {
             *kept = number(recorded)?;

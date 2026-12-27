@@ -28,6 +28,21 @@
       "notes": []
     },
     {
+      "item": "MATCH_SURVIVING_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the health of a vehicle in a match",
+          "file": "game/scripts/frame2.js",
+          "lines": "38772",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "LEDGE",
       "kind": "const",
       "original": [
@@ -167,7 +182,7 @@
       "flash": [],
       "incomplete": [],
       "notes": [
-        "The health fix of multiplayer (38768–38774) is not translated: in\nmultiplayer a vehicle that runs returns `None`. `clock` is\n`getTimer()`, which the explosions of a destroyed car (38850), walker\n(39068), drone or corvette (39906–39908) read."
+        "In multiplayer a vehicle without health that is not dead is kept at\nhealth 1 (38768–38774). `clock` is `getTimer()`, which the explosions\nof a destroyed car (38850), walker (39068), drone or corvette\n(39906–39908) read."
       ]
     },
     {
@@ -177,7 +192,7 @@
         {
           "description": "block in `$cHIIH`",
           "file": "game/scripts/frame2.js",
-          "lines": "38756–38767",
+          "lines": "38756–38774",
           "note": ""
         },
         {

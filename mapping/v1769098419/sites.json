@@ -3099,6 +3099,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
+    "LagPeer": {
+      "script": "game",
+      "line": 38358,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the lag display reads connected on a pending connection's null peer"
+    },
     "Lamp": {
       "script": "game",
       "line": 12206,
@@ -6620,6 +6626,36 @@
       "line": 181,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_vehicle_health` (`crates/game/src/trigger/characters.rs`): where the original throws."
+    },
+    "ScoreboardKills": {
+      "script": "game",
+      "line": 20631,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard reads the kills of a local row without a player"
+    },
+    "ScoreboardRow": {
+      "script": "game",
+      "line": 20622,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the order key of a slot without its row clip"
+    },
+    "ScoreboardRowClosed": {
+      "script": "game",
+      "line": 20629,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the order key 0 of a slot without its row clip"
+    },
+    "ScoreboardRowRatio": {
+      "script": "game",
+      "line": 20631,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the kill ratio of a slot without its row clip"
+    },
+    "ScoreboardSlots": {
+      "script": "game",
+      "line": 20628,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard reads `players_max` of a missing `match_details`"
     },
     "ScreenshotRegion": {
       "script": "triggers",

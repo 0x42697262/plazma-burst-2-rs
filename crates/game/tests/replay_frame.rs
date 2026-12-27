@@ -1382,6 +1382,8 @@ fn replay_frame_start() -> ReplayResult<()> {
     let count = replay("start_frame", &[], |replayed, clock, input| {
         pb2_game::frame::start_frame(
             &mut replayed.state,
+            &replayed.world,
+            &replayed.level,
             &mut replayed.events,
             input,
             &mut || clock(),

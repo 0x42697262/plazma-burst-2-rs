@@ -926,6 +926,9 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // target/frame-whole-keys holds the scenes of the menu, quick save and
 // casual Tab keys (tools/oracle/input.ts `menu`, `quicksave`, `tab`), every
 // tick; PB2_WHOLE_ROOTS=<root>,… reads only the roots it names.
+// target/mp-whole3 holds 60 ticks of a match on a local private lobby
+// server (tools/oracle/lobby.ts, PB2_LOBBY_TICKS=60), the local player
+// joining dead and respawning through the server's queue.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
@@ -934,7 +937,7 @@ const localRoots = triggerRunner ? triggerRoots
   : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-camera", "target/frame-whole-keys",
-    ...campaignWholeRoots, recordedPlayRoot]
+    "target/mp-whole3", ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
@@ -1050,10 +1053,15 @@ for (const directory of [...fixtures, ...local.complete]) {
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
+      // Since target/mp-whole3 the frame records its own draws (sample.ts
+      // drawRecorded): a tick's trace also holds those of the timers'
+      // listener and of the network's handlers before the frame.
+      const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
       emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
-        draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
-        draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,
+        draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
+        draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
+          : draws?.[pair.tick]?.map(([, site]) => site) ?? null,
         clocks: clocks?.[pair.tick] ?? null,
         performance: performances?.[pair.tick] ?? null,
         clock: callClock(inputs, pair),

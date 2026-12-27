@@ -172,7 +172,7 @@ pub fn save_now(
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::frame::var_change_prevent_start(state, world)?;
+    crate::frame::var_change_prevent_start(state, world, level)?;
     let is_gaming = FrameLabel::from_frame(state.main_timeline_frame) == Some(FrameLabel::Gaming);
     if state.mp_mode {
         crate::chat_message::chat_new_message(state, events, text::SAVE_IN_MATCH)?;

@@ -522,8 +522,9 @@ pub struct Level {
     pub sprites: Vec<TriggerSprite>,
     /// `frame_guard`, set false at 10535; a guard of `respawn`.
     pub frame_guard: bool,
-    /// `timed_entries`, a new empty array at 10536; timed entries.
-    pub timed_entries: Vec<ScriptValue>,
+    /// `timed_entries`, a new empty array at a level start: the respawn
+    /// points of the model `"v2"`, newest last.
+    pub timed_entries: Vec<TimedEntry>,
     /// `error_log`, a new empty array at 10537: the error log.
     pub error_log: Vec<ScriptValue>,
     /// `overlay_sprite_made`, the sprite the drawing cases draw into: a
@@ -664,4 +665,22 @@ pub struct Level {
     /// The globals of the blocks to the end of the loader: snow, the
     /// light map and the counts a restart restores.
     pub lighting: crate::map_load::lighting::Lighting,
+}
+
+/// A respawn point of the model `"v2"` in [`Level::timed_entries`],
+/// `{x, y, respawn_expiry}`.
+///
+/// # Quirk
+/// The search of a respawn point drops an entry once `Date.now()` passes
+/// its property `time`, which no entry has (the expiry is stored under
+/// another key): `undefined`, which no time passes, so an entry stays for
+/// the whole level.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct TimedEntry {
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
+    /// `Date.now()` seven seconds after the respawn.
+    pub respawn_expiry: f64,
 }

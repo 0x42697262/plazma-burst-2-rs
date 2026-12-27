@@ -247,7 +247,11 @@ const scopes = {
     // The weapon slot order (frame2.js:4136), which no frame reads, is
     // what the Q key walks: the page replay (crates/game/tests/page_replay.rs)
     // takes it from its first sample.
-    extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1"] },
+    // The statics of the multiplayer class the lag display reads
+    // (function-samples.ts accessorGlobals) and the HUD layer it shows,
+    // `globalThis.$I1ТеH0` (frame2.js:38354–38389).
+    extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
+      "multiplayer.pending_connection", "$I1ТеH0"] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
     closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],

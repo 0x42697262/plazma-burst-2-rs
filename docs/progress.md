@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 54013 of 93111 (58.0%) |
-| Functions checked against the original | 95 of 3694 |
+| Original lines translated (all game scripts) | 54229 of 93111 (58.2%) |
+| Functions checked against the original | 98 of 3694 |
 
 ## Milestones
 
@@ -30,12 +30,12 @@ Translated: 2099 of 2099 original lines (100.0%).
 
 The desktop app runs a test map on crates/game: the player loop, the tick handler, the map loader and the per-tick systems it calls.
 
-Translated: 15344 of 15606 original lines (98.3%).
+Translated: 15387 of 15606 original lines (98.6%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
 | `player_logic` | `$0Мpеol` frame2.js:33269–37846 | 4578 | 100.0% | ✅ checked |
-| `on_enter_frame` | `$cHIIH` frame2.js:38276–42104 | 3829 | 97.3% | ✅ checked |
+| `on_enter_frame` | `$cHIIH` frame2.js:38276–42104 | 3829 | 98.4% | ✅ checked |
 | `load_map` | `$ееААT` frame2.js:10515–14565 | 4051 | 97.9% | ✅ checked |
 | `bullet_logic` | `$еНcОсI` frame2.js:28390–31026 | 2637 | 97.3% | ✅ checked |
 | `door_logic` | `$O11cоc` frame2.js:28196–28272 | 77 | 100.0% | ✅ checked |
@@ -97,7 +97,7 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 33939 | 44717 | 75.9% |
+| frame2.js | 34155 | 44717 | 76.4% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6292 | 6506 | 96.7% |
 | frame18.js | 1037 | 1794 | 57.8% |
@@ -185,6 +185,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `use_loaded_map_data` | `$ОTТрcI` frame2.js:20068–20091 | replay_trigger_runner (target/logic-trigger2: in a level, packed_text, mp_mode, mp_myid, mp_fps, chat_lastid, level_end_force and the darkness bitwise, every line run; the screens outside a level pinned on hand-built states, next_map) |
 | `arm_bone` | `$МOocM` frame2.js:20418–20443 | replay_on_enter_frame (12 samples of c2a and c1a: trans, minus_trans and the arm clips bitwise) |
 | `leg_bone` | `$с0сеО` frame2.js:20444–20530 | replay_on_enter_frame (12 samples of c2a and c1a: the leg clips bitwise) |
+| `?` | `$loHTсT` frame2.js:20604–20641 | replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise) |
 | `collision` | `Collision` frame2.js:23609–24107 | replay_collision (2288 snapshots, 4 through hurt or turn_bone) |
 | `update_team_color` | `$ОTсcО` frame2.js:24108–24125 | replay_trigger_runner (4 samples of the teams map, maps/test/teams.xml, target/custom-trigger50: case 33 turns an ally into an enemy, an enemy into an ally and the local player to the other team, each character's nick_color and its name field's color bitwise); player_spawn the_spawn_sets_the_name_color_by_team and a_missing_local_player_throws_in_single_player (hand-built: the color kept where mens[mp_myid] does not exist, and the textColor setter's throw at an undefined color, which no map reaches: the loader colors every character) |
 | `phys_hit` | `$pllсTc` frame2.js:24281–24928 | replay_phys_hit (808 snapshots) |
@@ -203,6 +204,8 @@ Scripts with the most translated lines first; the rest are not started.
 | `shoot_bullet` | `$I0cAoс` frame2.js:31688–32050 | replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun) |
 | `effects_logic` | `$роIсАА` frame2.js:33002–33267 | replay_on_enter_frame (93 whole-frame samples with live blood, blood sprite and spark clips, their totalFrames checked against the sprite sheets); V8 coverage of the 7 target/frame-whole/20-full captures: 59 of 135 lines ran, the frame step and end release (33010-33030), blood drop flight (33052-33076) and sprite drops stopping and fading on boxes (33193-33223) (tools/oracle/function-coverage.ts frame2.js 33002 33267) |
 | `player_logic` | `$0Мpеol` frame2.js:33269–37846 | replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none) |
+| `var_un_hash` | `$1МOpАс` frame2.js:37895–37911 | replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise) |
+| `var_change_check` | `$cАрlHc` frame2.js:37968–37995 | replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise) |
 | `on_enter_frame` | `$cHIIH` frame2.js:38276–42104 | replay_on_enter_frame (259 whole-frame samples, every global and draw bitwise: 239 of 14 scenes of the test maps, among them the jump_nan scene (56, physics throws at a NaN place into the game loop's catch from its 28th tick on), nans (10) and nan_moves (8), teleports into a NaN place, and stranded (42), whose sounds throw on a stranded channel into the catch on 31 ticks; 12 of the campaign levels c2a and c1a played with no input, and 8 of a replayed recording) |
 | `?` | `` frame2.js:42106–42141 | timeouts (hand-built: due entries leave both lists, a cancelled one runs nothing, a later one stays, the respawn timer runs spawn_guns_later and takes its draw, one clock read; no single-player capture puts an entry in either list); V8 coverage of target/custom-trigger50 and target/custom-trigger51: the listener runs on every dispatch over empty lists, lines 42108-42118 and 42140 (tools/oracle/function-coverage.ts frame2.js 42106 42141) |
 | `dialog_say` | `$оеIТМ` frame2.js:43718–43767 | replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise) |

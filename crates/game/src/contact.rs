@@ -656,6 +656,12 @@ pub enum Event {
     VehicleNameColor(f64, crate::vehicle_kinds::NameColor),
     /// `vehhp.visible`, the HUD's vehicle health bar; display only.
     VehicleHealthShown(bool),
+    /// `lag_panel.val.text`, the lag panel's line; display only.
+    LagPanelText(alloc::string::String),
+    /// `RELIABLE_ENTER_RESPAWN_QUEUE` sent with a reply id: the server is
+    /// asked for a place in its respawn queue; the answer's handler
+    /// compares this count of maps loaded with the page's.
+    EnterRespawnQueue(f64),
     /// A looping sound's channel of `update_gravitator_vol` stops,
     /// plays or takes a mix.
     LoopSound(
@@ -1846,8 +1852,6 @@ pub struct State {
     pub nextpulf: bool,
     /// Loop variable of `nextpul`.
     pub nextpuli: f64,
-    /// `match_details.netcode` of the multiplayer session.
-    pub netcode: f64,
     /// Slot of `mp_myspecials` a new special is assigned to.
     pub mp_assigning_special: f64,
     /// Next network id of a projectile, `projectile_sync_counter`.
@@ -1999,6 +2003,21 @@ pub struct State {
     pub reconnect_on_lost_connection: bool,
     /// `getTimer()` of the last server answer, `mp_ping1`.
     pub mp_ping1: f64,
+    /// `getTimer()` of the last ping, `mp_ping_last`, after which the lag
+    /// panel waits half a second.
+    pub mp_ping_last: f64,
+    /// The last ping in milliseconds, `mp_ping_rl`, which the lag panel
+    /// shows.
+    pub mp_ping_rl: f64,
+    /// The statics of the multiplayer class the frame reads.
+    pub multiplayer: crate::multiplayer::Multiplayer,
+    /// `globalThis.hud_layer_effects.visible`: the HUD layer the lag
+    /// display shows while a player-hosted connection is being opened.
+    pub hud_layer_effects_shown: bool,
+    /// `lag_panel.visible`, the lag panel shows.
+    pub lag_panel_shown: bool,
+    /// `hero`, the scoreboard's row clips by slot.
+    pub hero: Vec<crate::lag_display::ScoreboardRow>,
     /// `getTimer()` when the simulation of the frame started, then the
     /// milliseconds it took, `c_sim_rt`.
     pub c_sim_rt: f64,
@@ -2270,9 +2289,6 @@ pub struct State {
     pub mp_map_name: String,
     /// The debug switch of the menus, `main_debug_mode`.
     pub main_debug_mode: bool,
-    /// `match_details` of the multiplayer session is set: then
-    /// [`State::netcode`] is its `netcode`.
-    pub match_details_present: bool,
 }
 
 /// One entry of [`State::possible_bullet_data`]:

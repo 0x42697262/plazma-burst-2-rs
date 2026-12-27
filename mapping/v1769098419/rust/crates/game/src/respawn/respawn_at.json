@@ -105,6 +105,21 @@
       "notes": []
     },
     {
+      "item": "REMEMBERED_FOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42832",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "respawn_at",
       "kind": "fn",
       "original": [
@@ -116,14 +131,9 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "42832"
-        }
-      ],
+      "incomplete": [],
       "notes": [
-        "A remembered respawn point of the model `\"v2\"` (frame2.js:42832), an\nobject `$рp1cAс` ([`Level::timed_entries`]) cannot hold, is not\ntranslated: this returns `None` there."
+        "With the respawn model `\"v2\"` the point is remembered for seven\nseconds in `$рp1cAс` ([`Level::timed_entries`], 42831–42832)."
       ]
     },
     {

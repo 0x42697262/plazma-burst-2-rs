@@ -183,137 +183,339 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     Some(sum)
 }
 
-/// A number to protect.
-fn number(value: f64) -> ProtectedValue<'static> {
-    ProtectedValue::Value(ScriptValue::Number(value))
+/// A protected value as the stores and the checks read it, owned.
+#[derive(Debug, Clone, PartialEq)]
+enum ReadValue {
+    /// A value that is no text.
+    Value(ScriptValue),
+    /// A text.
+    Text(String),
 }
 
-/// A boolean to protect.
-fn boolean(value: bool) -> ProtectedValue<'static> {
-    ProtectedValue::Value(ScriptValue::Boolean(value))
+impl ReadValue {
+    /// The value as the hash takes it.
+    fn protected(&self) -> ProtectedValue<'_> {
+        match self {
+            Self::Value(found) => ProtectedValue::Value(*found),
+            Self::Text(text) => ProtectedValue::Text(text),
+        }
+    }
 }
 
-/// The stores: each protected value at the next slot, in source order,
-/// then each gun's checksum. The local player is `mens[mp_myid]`, whose
-/// `login_name` and `nick` are its record in [`Level::characters`];
-/// `None` where it is missing, where the original throws. Only `vc_cache`
-/// changes, and no value read here is read from it.
+/// A number to read.
+fn read_number(value: f64) -> ReadValue {
+    ReadValue::Value(ScriptValue::Number(value))
+}
+
+/// A boolean to read.
+fn read_boolean(value: bool) -> ReadValue {
+    ReadValue::Value(ScriptValue::Boolean(value))
+}
+
+/// The protected values in source order, then each gun's checksum: the
+/// list `VarChangePreventEnd` stores and `VarChangePreventStart` checks,
+/// each of its two functions naming the same values in the same order.
+/// The local player is `mens[mp_myid]`, whose `login_name` and `nick` are
+/// its record in [`Level::characters`]; `None` where it is missing, where
+/// the original throws. No value read here is read from `vc_cache`.
+fn protected_values(state: &State, world: &World, level: &Level) -> Option<Vec<ReadValue>> {
+    let me = world.mens.get(slot(state.mp_myid)?)?;
+    let my_record = level.characters.get(slot(state.mp_myid)?)?;
+    let parent = state.game_parent;
+    let netcode = state.multiplayer.netcode().unwrap_or(0.0);
+    let mut values: Vec<ReadValue> = alloc::vec![
+        read_number(state.grenades_total),
+        read_number(state.grenades_port_total),
+        read_number(state.grenades_sh_total),
+        read_number(state.respawn.mp_start_grenades_count),
+        read_number(state.respawn.mp_start_grenades_port_count),
+        read_number(state.respawn.mp_start_grenades_sh_count),
+        read_number(me.team),
+        read_number(me.hea),
+        read_number(me.real_hea),
+        read_number(me.hmax),
+        read_number(state.pspeed),
+        read_number(state.maxbulletlife),
+        read_number(state.global_regen_speed),
+        read_number(state.global_regen_delay),
+        read_number(state.global_fall_damage_mult),
+        read_number(state.global_fall_sensitivity_mult),
+        read_number(state.boost_mult),
+        read_number(state.boost_high_physics),
+        read_number(state.boost_low_physics),
+        read_number(state.gravity),
+        read_number(state.regionstotal),
+        read_number(state.doorstotal),
+        read_number(state.playerstotal),
+        read_number(state.watertotal),
+        read_number(state.gunstotal),
+        read_number(state.pushstotal),
+        read_number(state.game_mode),
+        read_number(me.stability),
+        read_number(me.scale),
+        read_number(me.position_horizontal),
+        read_number(me.position_vertical),
+        read_number(me.tox),
+        read_number(me.toy),
+        read_number(state.timeshift),
+        read_number(state.weapon_penetration_factor),
+        read_number(state.rocket_speed_mult),
+        read_number(state.grenade_speed_mult),
+        read_number(state.plasma_speed_mult),
+        read_number(me.antigravity),
+        read_number(me.antigravity_radius),
+        read_number(me.tarx),
+        read_number(me.tary),
+        read_number(state.mouse_x),
+        read_number(state.mouse_y),
+        read_boolean(state.mp_favor_the_shooter),
+        read_number(state.game_scale),
+        read_number(state.game_clip_scale.0),
+        read_number(state.game_clip_scale.1),
+        read_number(parent.scale_x),
+        read_number(parent.scale_y),
+        read_number(parent.position_horizontal),
+        read_number(parent.position_vertical),
+        read_number(level.multiplayer_repsawn_timer_speed),
+        read_boolean(state.mp_app),
+        read_number(state.frame_rate.mp_fps),
+        read_number(state.gspeed),
+        read_number(state.gspeed2),
+        read_boolean(me.stand),
+        read_number(me.mobility),
+        read_boolean(me.inwater),
+        read_boolean(me.can_be_hit),
+        ReadValue::Text(my_record.login_name.clone()),
+        ReadValue::Text(my_record.nickname.clone()),
+        read_number(me.jump_scale),
+        read_boolean(me.can_drop_guns),
+        read_number(me.char),
+        ReadValue::Text(state.mp_room_name.clone()),
+        ReadValue::Text(state.mp_map_name.clone()),
+        read_boolean(state.anonymous_mode),
+        read_boolean(state.kinetic_module_enabled),
+        read_boolean(state.allow_timeshift),
+        read_boolean(state.mp_let_alive_players_hear_dead),
+        read_boolean(state.mp_allow_leaderboard_details),
+        read_boolean(state.plazma_game),
+        read_boolean(state.guest_access),
+        read_boolean(state.pro_bots),
+        read_boolean(state.easy_mode),
+        read_number(state.game_scale),
+        read_number(state.lgame_scale),
+        read_boolean(state.april_2025),
+        ReadValue::Text(state.def_login.clone()),
+        read_boolean(state.main_debug_mode),
+        read_number(netcode),
+    ];
+    let mut gun = 0.0;
+    while gun < state.gunstotal {
+        values.push(match gun_checksum(world, gun)? {
+            Summand::Number(found) => read_number(found),
+            Summand::Text(found) => ReadValue::Text(found),
+        });
+        gun += 1.0;
+    }
+    Some(values)
+}
+
+/// The stores: each protected value ([`protected_values`]) at the next
+/// slot. Only `vc_cache` changes.
 pub(crate) fn store_protected_values(
     state: &mut State,
     world: &World,
     level: &Level,
 ) -> Option<()> {
-    let me = world.mens.get(slot(state.mp_myid)?)?;
-    let my_record = level.characters.get(slot(state.mp_myid)?)?;
-    let parent = state.game_parent;
-    let room = state.mp_room_name.clone();
-    let map = state.mp_map_name.clone();
-    let login = state.def_login.clone();
-    let netcode = if state.match_details_present {
-        state.netcode
-    } else {
-        0.0
-    };
-    let values: Vec<ProtectedValue<'_>> = alloc::vec![
-        number(state.grenades_total),
-        number(state.grenades_port_total),
-        number(state.grenades_sh_total),
-        number(state.respawn.mp_start_grenades_count),
-        number(state.respawn.mp_start_grenades_port_count),
-        number(state.respawn.mp_start_grenades_sh_count),
-        number(me.team),
-        number(me.hea),
-        number(me.real_hea),
-        number(me.hmax),
-        number(state.pspeed),
-        number(state.maxbulletlife),
-        number(state.global_regen_speed),
-        number(state.global_regen_delay),
-        number(state.global_fall_damage_mult),
-        number(state.global_fall_sensitivity_mult),
-        number(state.boost_mult),
-        number(state.boost_high_physics),
-        number(state.boost_low_physics),
-        number(state.gravity),
-        number(state.regionstotal),
-        number(state.doorstotal),
-        number(state.playerstotal),
-        number(state.watertotal),
-        number(state.gunstotal),
-        number(state.pushstotal),
-        number(state.game_mode),
-        number(me.stability),
-        number(me.scale),
-        number(me.position_horizontal),
-        number(me.position_vertical),
-        number(me.tox),
-        number(me.toy),
-        number(state.timeshift),
-        number(state.weapon_penetration_factor),
-        number(state.rocket_speed_mult),
-        number(state.grenade_speed_mult),
-        number(state.plasma_speed_mult),
-        number(me.antigravity),
-        number(me.antigravity_radius),
-        number(me.tarx),
-        number(me.tary),
-        number(state.mouse_x),
-        number(state.mouse_y),
-        boolean(state.mp_favor_the_shooter),
-        number(state.game_scale),
-        number(state.game_clip_scale.0),
-        number(state.game_clip_scale.1),
-        number(parent.scale_x),
-        number(parent.scale_y),
-        number(parent.position_horizontal),
-        number(parent.position_vertical),
-        number(level.multiplayer_repsawn_timer_speed),
-        boolean(state.mp_app),
-        number(state.frame_rate.mp_fps),
-        number(state.gspeed),
-        number(state.gspeed2),
-        boolean(me.stand),
-        number(me.mobility),
-        boolean(me.inwater),
-        boolean(me.can_be_hit),
-        ProtectedValue::Text(&my_record.login_name),
-        ProtectedValue::Text(&my_record.nickname),
-        number(me.jump_scale),
-        boolean(me.can_drop_guns),
-        number(me.char),
-        ProtectedValue::Text(&room),
-        ProtectedValue::Text(&map),
-        boolean(state.anonymous_mode),
-        boolean(state.kinetic_module_enabled),
-        boolean(state.allow_timeshift),
-        boolean(state.mp_let_alive_players_hear_dead),
-        boolean(state.mp_allow_leaderboard_details),
-        boolean(state.plazma_game),
-        boolean(state.guest_access),
-        boolean(state.pro_bots),
-        boolean(state.easy_mode),
-        number(state.game_scale),
-        number(state.lgame_scale),
-        boolean(state.april_2025),
-        ProtectedValue::Text(&login),
-        boolean(state.main_debug_mode),
-        number(netcode),
-    ];
+    let values = protected_values(state, world, level)?;
     let mut index = 0.0;
-    for value in values {
-        var_change_cache(state, value, index)?;
+    for value in &values {
+        var_change_cache(state, value.protected(), index)?;
         index += 1.0;
-    }
-    let mut gun = 0.0;
-    while gun < state.gunstotal {
-        match gun_checksum(world, gun)? {
-            Summand::Number(found) => var_change_cache(state, number(found), index)?,
-            Summand::Text(found) => {
-                var_change_cache(state, ProtectedValue::Text(&found), index)?;
-            }
-        }
-        index += 1.0;
-        gun += 1.0;
     }
     Some(())
+}
+
+/// The checks of multiplayer: each protected value ([`protected_values`])
+/// against its slot of `vc_cache` ([`var_change_check`]).
+///
+/// # Errors
+/// `None` where the original throws (the local player is missing) and
+/// where a check finds a changed value ([`var_change_check`]).
+pub(crate) fn check_protected_values(state: &State, world: &World, level: &Level) -> Option<()> {
+    let values = protected_values(state, world, level)?;
+    let mut index = 0.0;
+    for value in &values {
+        var_change_check(state, value, index)?;
+        index += 1.0;
+    }
+    Some(())
+}
+
+/// What `typeof` gives a value: a text, or the type of a value that is no
+/// text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ValueType {
+    /// `"string"`.
+    Text,
+    /// Any other.
+    Other(crate::script_value::TypeOf),
+}
+
+/// A slot of `vc_cache` as read: `undefined` past its end.
+#[derive(Debug, Clone, PartialEq)]
+enum CachedSlot {
+    /// The slot holds a hash.
+    Held(CachedValue),
+    /// Past the end.
+    Undefined,
+}
+
+impl CachedSlot {
+    /// `typeof` of the slot.
+    fn value_type(&self) -> ValueType {
+        match self {
+            Self::Held(CachedValue::Text(_)) => ValueType::Text,
+            Self::Held(CachedValue::Number(_)) => {
+                ValueType::Other(crate::script_value::TypeOf::Number)
+            }
+            Self::Undefined => ValueType::Other(crate::script_value::TypeOf::Undefined),
+        }
+    }
+
+    /// `Number(slot)`.
+    fn to_number(&self) -> f64 {
+        match self {
+            Self::Held(CachedValue::Number(found)) => *found,
+            Self::Held(CachedValue::Text(text)) => crate::script_value::string_to_number(text),
+            Self::Undefined => ScriptValue::Undefined.to_number(),
+        }
+    }
+}
+
+impl ReadValue {
+    /// `typeof` of the value.
+    fn value_type(&self) -> ValueType {
+        match self {
+            Self::Text(_) => ValueType::Text,
+            Self::Value(found) => ValueType::Other(found.type_of()),
+        }
+    }
+
+    /// `Number(value)`.
+    fn to_number(&self) -> f64 {
+        match self {
+            Self::Text(text) => crate::script_value::string_to_number(text),
+            Self::Value(found) => found.to_number(),
+        }
+    }
+}
+
+/// `var_unhash(v, i)`, the inverse of [`var_hash`]: a text keeps every
+/// second character and doubles one whose digit is not
+/// `(i + position + salt) % 10`; anything else becomes
+/// `(v - i * 31.101) / (1.223 + sin(i * 0.775))`.
+fn var_unhash(cached: &CachedSlot, index: f64, salt: f64) -> CachedValue {
+    if let CachedSlot::Held(CachedValue::Text(text)) = cached {
+        let units: Vec<u16> = text.encode_utf16().collect();
+        let mut decoded: Vec<u16> = Vec::new();
+        let mut position = 0;
+        while position < units.len() {
+            let Some(unit) = units.get(position).copied() else {
+                break;
+            };
+            decoded.push(unit);
+            let digit = number_to_string(
+                (index + crate::atom::index_value(position).unwrap_or(f64::NAN) / 2.0 + salt)
+                    % DIGITS,
+            );
+            let digit: Vec<u16> = digit.encode_utf16().collect();
+            let next = units.get(position + 1).copied();
+            if let Some(next) = next
+                && digit != [next]
+            {
+                decoded.push(unit);
+            }
+            position += 2;
+        }
+        return CachedValue::Text(String::from_utf16_lossy(&decoded));
+    }
+    let (factor, step, offset) = NUMBER_HASH;
+    CachedValue::Number((cached.to_number() - index * offset) / (factor + js_sin(index * step)))
+}
+
+/// `decoded === value`.
+fn strictly_equals(decoded: &CachedValue, value: &ReadValue) -> bool {
+    match (decoded, value) {
+        (CachedValue::Text(first), ReadValue::Text(second)) => first == second,
+        (CachedValue::Number(first), ReadValue::Value(second)) => {
+            second.strictly_equals_number(*first)
+        }
+        (CachedValue::Text(_), ReadValue::Value(_))
+        | (CachedValue::Number(_), ReadValue::Text(_)) => false,
+    }
+}
+
+/// `Number(decoded)`.
+fn decoded_number(decoded: &CachedValue) -> f64 {
+    match decoded {
+        CachedValue::Number(found) => *found,
+        CachedValue::Text(text) => crate::script_value::string_to_number(text),
+    }
+}
+
+/// The tolerance within which a number counts as unchanged.
+const TOLERANCE: f64 = 0.01;
+
+/// Beyond this both ways a number counts as unchanged.
+const FAR: f64 = 10000.0;
+
+/// `VarChangeCheck(v, i)`: in a multiplayer app a NaN whose type is not
+/// the slot's, a text slot whose decoded text is not `v`, or a number that
+/// differs from the decoded one by 0.01 or more (unless both lie beyond
+/// 10000 the same way, or both are NaN) is a change, which runs the tamper
+/// response.
+///
+/// # Incomplete
+/// The tamper response `var_change_detected`, which evaluates a function
+/// that corrupts the page's arrays on every frame, is not translated:
+/// where a change is found this returns `None`.
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn var_change_check(state: &State, value: &ReadValue, index: f64) -> Option<()> {
+    let cached = match state.vc_cache.get(slot(index)?) {
+        Some(found) => CachedSlot::Held(found.clone()),
+        None => CachedSlot::Undefined,
+    };
+    if state.mp_app && state.mp_mode {
+        if value.to_number().is_nan() && cached.value_type() != value.value_type() {
+            return None;
+        }
+    }
+    if cached.value_type() == ValueType::Text {
+        if !strictly_equals(&var_unhash(&cached, index, state.vs_salt), value) {
+            return None;
+        }
+    }
+    let decoded = var_unhash(&cached, index, state.vs_salt);
+    if strictly_equals(&decoded, value)
+        || (cached.to_number().is_nan() && value.to_number().is_nan())
+    {
+        return Some(());
+    }
+    if crate::physics::math_abs(
+        decoded_number(&var_unhash(&cached, index, state.vs_salt)) - value.to_number(),
+    ) < TOLERANCE
+    {
+        return Some(());
+    }
+    if decoded_number(&var_unhash(&cached, index, state.vs_salt)) > FAR {
+        if value.to_number() > FAR {
+            return Some(());
+        }
+    }
+    if decoded_number(&var_unhash(&cached, index, state.vs_salt)) < -FAR {
+        if value.to_number() < -FAR {
+            return Some(());
+        }
+    }
+    None
 }

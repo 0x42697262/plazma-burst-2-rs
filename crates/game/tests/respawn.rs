@@ -17,11 +17,11 @@ use pb2_game::integration::Gun;
 use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::map_load::character::{CharacterValue, PartModels};
 use pb2_game::map_load::level::Level;
+use pb2_game::respawn::TimeoutCall;
 use pb2_game::respawn::handle_respawn_and_level_end;
 use pb2_game::respawn::level_end::MainFrame;
 use pb2_game::respawn::respawn_at::spawn_guns_later;
 use pb2_game::respawn::spawn_guns::spawn_guns;
-use pb2_game::respawn::{RESPAWN_MODEL_V2, TimeoutCall};
 use pb2_game::script_value::ScriptValue;
 
 /// The local player 0, alive, with the death screen shown at `alpha`
@@ -281,14 +281,32 @@ fn a_pending_respawn_only_resumes_the_game() {
     assert!(events.0.is_empty());
 }
 
-/// The respawn model `"v2"` asks the server, which is not translated.
+/// The respawn model `"v2"` asks the server for a place in its queue,
+/// with the count of maps loaded, and waits for the answer.
 #[test]
-fn the_v2_respawn_model_is_not_translated() {
+fn the_v2_respawn_model_asks_the_server() {
     let (mut state, mut world, mut level) = shown(1.0);
     world.mens[0].dead = true;
     state.mp_mode = true;
     state.game_mode = 3.0;
-    state.respawn.respawn_model = String::from(RESPAWN_MODEL_V2);
+    level.load_count = 4.0;
+    state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails {
+        respawn_model: Some(String::from(pb2_game::multiplayer::RESPAWN_MODEL_V2)),
+        ..pb2_game::multiplayer::MatchDetails::default()
+    });
+    let (result, events) = run(&mut state, &mut world, &mut level, 0.0);
+    assert_eq!(result, Some(()));
+    assert!(level.frame_guard);
+    assert!(events.0.contains(&Event::EnterRespawnQueue(4.0)));
+}
+
+/// A match without its details throws where the respawn model is read.
+#[test]
+fn a_match_without_details_stops_at_the_respawn_model() {
+    let (mut state, mut world, mut level) = shown(1.0);
+    world.mens[0].dead = true;
+    state.mp_mode = true;
+    state.game_mode = 3.0;
     let (result, _) = run(&mut state, &mut world, &mut level, 0.0);
     assert_eq!(result, None);
     assert!(level.frame_guard);
@@ -296,10 +314,12 @@ fn the_v2_respawn_model_is_not_translated() {
 
 /// Without walls no point has a floor, so the search draws all 3000
 /// points and the local player respawns at the last; its atoms follow,
-/// the server hears of it, and four timers are set.
+/// the server hears of it, and four timers are set. The match's details
+/// name no respawn model.
 #[test]
 fn a_search_without_walls_respawns_at_the_last_point() {
     let (mut state, mut world, mut level) = shown(1.0);
+    state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails::default());
     world.mens[0].dead = true;
     world.mens[0].hea = 0.0;
     world.mens[0].respawns = 2.0;

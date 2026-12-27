@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/var_change_cache.rs::var_unhash",
+  "function_checked": "replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise)"
+}

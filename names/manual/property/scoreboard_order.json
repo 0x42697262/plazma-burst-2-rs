@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$АсcМll",
+  "rust": "scoreboard_order",
+  "flash": "",
+  "script_line": 20622,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the order key of a scoreboard row clip hero[i]: -1 for a row with no player in play, kills/(deaths+1) or 0 otherwise, 100 less past players_max (frame2.js:20622, 20629, 20631, 20638); rows swap places where a lower key sits above (26296)"
+}

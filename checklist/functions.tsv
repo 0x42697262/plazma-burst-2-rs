@@ -745,7 +745,7 @@ game/scripts/frame2.js	20401	0	20414	$THIeА	net_code_error	names/map.jsonl auto
 game/scripts/frame2.js	20418	0	20443	$МOocM	arm_bone	names/map.jsonl automatic	crates/game/src/limb_bone.rs::arm_bone		replay_on_enter_frame (12 samples of c2a and c1a: trans, minus_trans and the arm clips bitwise)		
 game/scripts/frame2.js	20444	0	20530	$с0сеО	leg_bone	names/map.jsonl automatic	crates/game/src/limb_bone.rs::leg_bone		replay_on_enter_frame (12 samples of c2a and c1a: the leg clips bitwise)		
 game/scripts/frame2.js	20532	0	20566	$HAoТAl			crates/game/src/map_load/prologue.rs::reset_blood_overlays				
-game/scripts/frame2.js	20604	0	20641	$loHTсT							
+game/scripts/frame2.js	20604	0	20641	$loHTсT			crates/game/src/lag_display.rs::update_scoreboard		replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise)		
 game/scripts/frame2.js	20642	0	20679	$oOMIAА							
 game/scripts/frame2.js	20680	0	20765	$МTМTсe	update_hero_list	names/map.jsonl automatic					
 game/scripts/frame2.js	20767	0	20778	$AОТеТ							
@@ -811,13 +811,13 @@ game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl auto
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс	var_hash	names/map.jsonl manual					
-game/scripts/frame2.js	37895	0	37911	$1МOpАс	var_un_hash	names/map.jsonl automatic					
+game/scripts/frame2.js	37895	0	37911	$1МOpАс	var_un_hash	names/map.jsonl automatic	crates/game/src/var_change_cache.rs::var_unhash		replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise)		
 game/scripts/frame2.js	37914	0	37958	$eeОMеО							
 game/scripts/frame2.js	37917	0	37944	c							
 game/scripts/frame2.js	37954	11	37957								
 game/scripts/frame2.js	37956	43	37956								
 game/scripts/frame2.js	37959	0	37967	$MеOHОe							
-game/scripts/frame2.js	37968	0	37995	$cАрlHc	var_change_check	names/map.jsonl automatic					
+game/scripts/frame2.js	37968	0	37995	$cАрlHc	var_change_check	names/map.jsonl automatic	crates/game/src/var_change_cache.rs::var_change_check		replay_on_enter_frame (target/mp-whole3: 60 ticks of a match on a local private lobby server, every global bitwise)		
 game/scripts/frame2.js	37996	0	37999	$TIМope	var_change_cache	names/map.jsonl automatic					
 game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map.jsonl automatic					
 game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					

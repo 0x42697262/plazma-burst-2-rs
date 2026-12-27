@@ -45,7 +45,7 @@ pub fn run_timeouts(
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::frame::var_change_prevent_start(state, world)?;
+    crate::frame::var_change_prevent_start(state, world, level)?;
     let ran = run_due(state, world, level, events, clock);
     if ran.is_none() {
         crate::thrown::catch(state)?;

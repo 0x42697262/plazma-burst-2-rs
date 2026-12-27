@@ -48,6 +48,9 @@ fn scalar_slots<'game>(
             vec![Slot::Flag(&mut state.reconnect_on_lost_connection)]
         }
         "mp_ping1" => vec![Slot::Number(&mut state.mp_ping1)],
+        "mp_ping_last" => vec![Slot::Number(&mut state.mp_ping_last)],
+        "@frame_guard" => vec![Slot::Flag(&mut level.frame_guard)],
+        "mp_ping_rl" => vec![Slot::Number(&mut state.mp_ping_rl)],
         "mouse_x" => vec![Slot::Number(&mut state.mouse_x)],
         "mouse_y" => vec![Slot::Number(&mut state.mouse_y)],
         "c_sim_rt" => vec![Slot::Number(&mut state.c_sim_rt)],
@@ -703,6 +706,9 @@ pub(crate) fn load_global(
     if crate::whole_frame::screens::load_screen_global(game, key, value)? {
         return Ok(true);
     }
+    if crate::whole_frame::multiplayer::load_multiplayer_global(game, key, value)? {
+        return Ok(true);
+    }
     objects::load_object_global(game, key, value, input)
 }
 
@@ -952,6 +958,11 @@ pub(crate) fn dump_global(
     }
     if let Some(screen) = crate::whole_frame::screens::dump_screen_global(game, key, before)? {
         return Ok(Some(screen));
+    }
+    if let Some(found) =
+        crate::whole_frame::multiplayer::dump_multiplayer_global(game, key, before, events)?
+    {
+        return Ok(Some(found));
     }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
     if key == GLOBAL_THIS || key == ROOT {

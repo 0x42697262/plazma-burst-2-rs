@@ -14,6 +14,9 @@ use pb2_js_number::{js_pow, js_sqrt};
 /// Margin around the render bounds within which a vehicle runs.
 const VEHICLE_MARGIN: f64 = 400.0;
 
+/// The health a vehicle keeps in a match until the server destroys it.
+const MATCH_SURVIVING_HEALTH: f64 = 1.0;
+
 /// Kind of a ledge.
 const LEDGE: f64 = 6.0;
 
@@ -102,11 +105,9 @@ fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 }
 
 /// Run each vehicle in use; the loop variable is the frame's local `i`.
-///
-/// # Incomplete
-/// The health fix of multiplayer is not translated: in multiplayer a
-/// vehicle that runs returns `None`. `clock` is `getTimer()`, which the
-/// explosions of a destroyed car, walker, drone or corvette read.
+/// In multiplayer a vehicle without health that is not dead is kept at
+/// health 1: only the server destroys it. `clock` is `getTimer()`, which
+/// the explosions of a destroyed car, walker, drone or corvette read.
 pub fn update_vehicles(
     state: &mut State,
     world: &mut World,
@@ -130,7 +131,8 @@ pub fn update_vehicles(
 /// The loop body for a vehicle in use.
 #[expect(
     clippy::float_cmp,
-    reason = "The original compares the driver loosely, both numbers"
+    clippy::collapsible_if,
+    reason = "The original compares the driver loosely, both numbers, and nests its tests"
 )]
 fn update_vehicle(
     state: &mut State,
@@ -158,7 +160,11 @@ fn update_vehicle(
             ScriptValue::Boolean(true),
         )?;
         if state.mp_mode {
-            return None;
+            if vehicle(world, index)?.hea <= 0.0 {
+                if !vehicle(world, index)?.dead {
+                    vehicle_mut(world, index)?.hea = MATCH_SURVIVING_HEALTH;
+                }
+            }
         }
         run_kind(state, world, events, locals, index, clock)?;
         let current = vehicle(world, index)?;

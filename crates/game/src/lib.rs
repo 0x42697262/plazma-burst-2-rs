@@ -200,6 +200,9 @@ pub mod keyboard;
 pub mod kinetic;
 
 #[cfg(feature = "physics")]
+pub mod lag_display;
+
+#[cfg(feature = "physics")]
 pub mod last_shot_by_gun;
 
 #[cfg(feature = "physics")]
@@ -231,6 +234,9 @@ pub mod map_xml;
 
 #[cfg(feature = "physics")]
 pub mod motion;
+
+#[cfg(feature = "physics")]
+pub mod multiplayer;
 
 #[cfg(feature = "physics")]
 pub mod next_map;

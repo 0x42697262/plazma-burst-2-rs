@@ -10,10 +10,12 @@ import { foreignBreakpoints } from "#oracle/boundary";
 const capacity = 200;
 /**
  * Keys whose samples also record the Math.random count and, at the exit,
- * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390)
- * and the trigger runner (actions.js:47).
+ * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390),
+ * the trigger runner (actions.js:47) and the frame (38276), whose tick in
+ * a match also holds the draws of the network's handlers and the timers'
+ * listener before it.
  */
-const drawRecorded = new Set<number | string>([place("bullet_logic"), placeOf("exec_trigger")]);
+const drawRecorded = new Set<number | string>([place("bullet_logic"), placeOf("exec_trigger"), place("on_enter_frame")]);
 
 /**
  * `PB2_SIDE_EFFECT_CHECK=0` reads a sample without debug-evaluate's side
@@ -72,7 +74,18 @@ const frameLabel = `(() => {
  * `stage.currentLabel`, which returns `currentFrameLabel` (968–970): the
  * same data. The trigger runner reads it first (actions.js:66).
  */
-const accessorGlobals = { currentFrameLabel: frameLabel, currentLabel: frameLabel };
+const accessorGlobals = {
+  currentFrameLabel: frameLabel,
+  currentLabel: frameLabel,
+  /**
+   * Statics of the multiplayer class `$ММ`, a lexical binding the sampler
+   * cannot reach as a global, that the frame's lag display reads
+   * (frame2.js:38358): the match's details and the pending player-hosted
+   * connection, recorded under these readable keys.
+   */
+  "multiplayer.match_details": `(() => { if (typeof $ММ === "undefined") return undefined; return $ММ[$OpНpp]; })()`,
+  "multiplayer.pending_connection": `(() => { if (typeof $ММ === "undefined") return undefined; return $ММ.$HТIeН; })()`,
+};
 
 /**
  * A computed key named by a variable that no statement has assigned yet,

@@ -182,10 +182,15 @@
         }
       ],
       "flash": [],
-      "incomplete": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "42279–42723"
+        }
+      ],
       "notes": [
-        "The respawn of the local player in the two reduced game modes,\nunless one is pending (`$0рAОТ1`). The copy `$1MАТAО` of the maps\nloaded (frame2.js:42270) only the model `\"v2\"` reads.",
-        "The respawn model `\"v2\"`, its server queue request and the search in\nits answer (frame2.js:42274–42724), is not translated: this returns\n`None` there."
+        "The respawn of the local player in the two reduced game modes,\nunless one is pending (`$0рAОТ1`): with the respawn model `\"v2\"` the\nserver is asked for a place in its respawn queue (42272–42278), with\nthe count of maps loaded `$pcОсlH` (42270) that its answer compares;\nelse a point is searched (42726–42811).",
+        "The answer's handler (42279–42723), which searches the points the\nserver gives and respawns the player there, is not translated: the\nrequest is an event and no answer is run."
       ]
     },
     {

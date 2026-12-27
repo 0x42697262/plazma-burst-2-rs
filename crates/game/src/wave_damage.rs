@@ -195,7 +195,7 @@ pub fn is_bullet_here_possible(
     if !state.mp_mode {
         return Some(true);
     }
-    if state.netcode >= SERVER_CHECKED_NETCODE {
+    if state.multiplayer.netcode()? >= SERVER_CHECKED_NETCODE {
         return Some(true);
     }
     if !state.mp_favor_the_shooter {

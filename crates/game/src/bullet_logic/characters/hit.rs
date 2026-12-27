@@ -70,7 +70,7 @@ pub(crate) fn apply_hit(
                 let bullet = projectile(world, index)?;
                 let local_atom =
                     global_atom_id_toplayer_local_atom_id(world, state.i3, slot(character)?)?;
-                if state.netcode < SYNCED_NETCODE {
+                if state.multiplayer.netcode()? < SYNCED_NETCODE {
                     events.push(Event::Bullet(BulletEvent::AnnounceHit([
                         state.mp_myid,
                         character,

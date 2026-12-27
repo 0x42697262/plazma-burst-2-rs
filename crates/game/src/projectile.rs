@@ -198,12 +198,15 @@ pub(crate) fn projectile_mut(world: &mut World, index: f64) -> Option<&mut Proje
 }
 
 /// The local player owns this projectile and numbers it for the server.
+/// `None` where the original throws: a match without its details.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
-fn is_synced(state: &State, bullet: &Projectile) -> bool {
-    state.mp_mode
-        && bullet.master == state.mp_myid
-        && !state.mp_spectator
-        && state.netcode >= SYNCED_NETCODE
+fn is_synced(state: &State, bullet: &Projectile) -> Option<bool> {
+    Some(
+        state.mp_mode
+            && bullet.master == state.mp_myid
+            && !state.mp_spectator
+            && state.multiplayer.netcode()? >= SYNCED_NETCODE,
+    )
 }
 
 /// Tell the server a numbered projectile of the local player is gone,
@@ -216,7 +219,7 @@ fn send_projectile_remove(
     index: f64,
 ) -> Option<()> {
     let bullet = projectile_mut(world, index)?;
-    if is_synced(state, bullet) {
+    if is_synced(state, bullet)? {
         if let ScriptValue::Number(network_id) = bullet.network_id {
             bullet.position_horizontal = tracked(state, js_round(bullet.position_horizontal))?;
             bullet.position_vertical = tracked(state, js_round(bullet.position_vertical))?;
@@ -332,7 +335,7 @@ pub(crate) fn sync_projectile_create(
     let (angle, horizontal, vertical) = shot;
     let (batch, is_synced_shot) = sending;
     projectile_mut(world, index)?.network_id = ScriptValue::Undefined;
-    if is_synced(state, projectile(world, index)?) {
+    if is_synced(state, projectile(world, index)?)? {
         if is_synced_shot {
             let network_id = state.projectile_sync_counter;
             state.projectile_sync_counter += 1.0;
@@ -556,7 +559,7 @@ pub(crate) fn spawn_held_grenade(
         world.mens.get_mut(slot(holder)?)?.arm_nade = ScriptValue::Number(attached);
     }
     if state.mp_mode {
-        if state.netcode < SYNCED_NETCODE {
+        if state.multiplayer.netcode()? < SYNCED_NETCODE {
             let special = world
                 .mp_myspecials
                 .get_mut(slot(state.mp_assigning_special)?)?

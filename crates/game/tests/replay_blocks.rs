@@ -1830,7 +1830,6 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("arms_hit", &mut state.arms_hit),
         ("legs_hit", &mut state.legs_hit),
         ("dying_after", &mut state.dying_after),
-        ("netcode", &mut state.netcode),
         ("fps_last", &mut state.fps_last),
         ("g_maxy", &mut state.g_maxy),
         ("g_miny", &mut state.g_miny),

@@ -29,6 +29,7 @@ mod ignored;
 mod light_map;
 pub(crate) mod locate;
 pub(crate) mod mix;
+mod multiplayer;
 mod objects;
 pub(crate) mod riders;
 pub(crate) mod screens;

@@ -99,7 +99,13 @@ fn phase_zero_without_a_grenade_ends() {
 fn multiplayer_takes_the_special_kind() {
     let mut state = State {
         mp_mode: true,
-        netcode: 2.0,
+        multiplayer: pb2_game::multiplayer::Multiplayer {
+            match_details: Some(pb2_game::multiplayer::MatchDetails {
+                netcode: 2.0,
+                ..pb2_game::multiplayer::MatchDetails::default()
+            }),
+            ..pb2_game::multiplayer::Multiplayer::default()
+        },
         grenades_total: 2.0,
         ..throwing(0.0)
     };
@@ -132,7 +138,13 @@ fn multiplayer_takes_the_special_kind() {
 fn netcode_three_takes_the_pressed_kind() {
     let mut state = State {
         mp_mode: true,
-        netcode: 3.0,
+        multiplayer: pb2_game::multiplayer::Multiplayer {
+            match_details: Some(pb2_game::multiplayer::MatchDetails {
+                netcode: 3.0,
+                ..pb2_game::multiplayer::MatchDetails::default()
+            }),
+            ..pb2_game::multiplayer::Multiplayer::default()
+        },
         grenades_port_total: 1.0,
         ..throwing(0.0)
     };

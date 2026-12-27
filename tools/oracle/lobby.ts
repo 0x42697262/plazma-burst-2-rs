@@ -15,20 +15,28 @@
  * cookies, flash.js:10–13) are given the nickname and password once the
  * start screens are past, as a player's page gets them.
  *
- * Each step is a click `x,y`, `name` (types the campaign nickname),
+ * Each step is a click `x,y` (then 400 ms), `tap:x,y` (a click alone), `name` (types the campaign nickname),
  * `login` (gives the login parameters), `text:<text>` (types text into the
  * focused field), `selectall` (Ctrl+A), `wait:<ms>` (advances virtual time) or `shot:<name>`
  * (a screenshot into the output directory). Every websocket frame the
- * page sends and receives is written to `frames.jsonl` with the game's
- * dispatch count and the page's clock when it was seen.
+ * page sends and receives is written to `frames.jsonl`, with the number
+ * of ticks recorded when it was seen.
+ *
+ * `PB2_LOBBY_TICKS=<count>`: after the steps, the level of the match is
+ * waited for at its first dispatch and `count` ticks are recorded
+ * (`entry.pb2trace`), each sampled whole with `PB2_SCOPE=whole` and
+ * `PB2_SAMPLE_RANGE`, as `whole.ts` samples an authored map.
  */
 import { spawn } from "node:child_process";
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { once } from "node:events";
 import { resolve } from "node:path";
 import { launch, serve } from "#oracle/browser";
-import { observe, advance } from "#oracle/sample";
+import { observe, advance, readState } from "#oracle/sample";
 import { checkNames } from "#oracle/names";
+import { captureWindows } from "#oracle/windows";
+import { record } from "#oracle/trace";
+import { build } from "#oracle/source";
 
 const output = process.argv[2];
 if (!output) throw Error("Supply new output directory");
@@ -80,6 +88,9 @@ const browser = await launch(true, undefined, false, [
 ]);
 const { server, origin } = await serve();
 const frames = output + "/frames.jsonl";
+const tickCount = Number(process.env.PB2_LOBBY_TICKS ?? 0);
+let ticksRecorded = 0;
+let complete = false;
 try {
   const context = await browser.newContext({
     ignoreHTTPSErrors: true,
@@ -97,8 +108,9 @@ try {
   const session = await context.newCDPSession(page);
   await observe(page);
   await session.send("Network.enable");
+  await session.send("Debugger.enable");
   const note = async (direction: string, payload: string) => {
-    await appendFile(frames, JSON.stringify({ direction, payload, seen: Date.now() }) + "\n");
+    await appendFile(frames, JSON.stringify({ direction, payload, ticks: ticksRecorded }) + "\n");
   };
   session.on("Network.webSocketFrameReceived", (event) => void note("received", event.response.payloadData));
   session.on("Network.webSocketFrameSent", (event) => void note("sent", event.response.payloadData));
@@ -118,7 +130,8 @@ try {
     await sent;
   };
   for (const step of steps) {
-    const [horizontal, vertical] = step.split(",").map(Number);
+    const isTap = step.startsWith("tap:");
+    const [horizontal, vertical] = step.replace("tap:", "").split(",").map(Number);
     if (step === "name") await session.send("Input.insertText", { text: nickname });
     else if (step === "login")
       await page.evaluate(
@@ -149,10 +162,28 @@ try {
       await mouse({ type: "mousePressed", button: "left", clickCount: 1, ...position });
       await delay(17);
       await mouse({ type: "mouseReleased", button: "left", clickCount: 1, ...position });
-      for (let frame = 0; frame < 4; frame++) await delay(100);
+      if (!isTap) for (let frame = 0; frame < 4; frame++) await delay(100);
     } else throw Error("Unknown step " + step);
   }
+  if (tickCount > 0) {
+    const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
+    for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);
+    if (!(await page.evaluate(ready))) throw Error("The match did not start");
+    const first = await readState(page);
+    const snapshots = await captureWindows(session, output);
+    const counted = {
+      beforeTick: (index: number) => snapshots.beforeTick(index),
+      afterTick: async () => {
+        ticksRecorded++;
+      },
+    };
+    const trace = await record(page, session, tickCount, first.rate, first.lite, "entry",
+      { name: "lobby", hash: "", campaign: true }, undefined, counted);
+    await snapshots.finish();
+    await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
+  }
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
+  complete = true;
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
@@ -165,4 +196,5 @@ try {
     await ended;
   }
   await writeFile(output + "/server.log", serverLog.join(""));
+  await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete }, null, 2));
 }

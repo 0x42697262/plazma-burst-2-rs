@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer.rs",
+  "items": [
+    {
+      "item": "RESPAWN_MODEL_V2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НОНАМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::is_respawn_queued",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the respawn model's test",
+          "file": "game/scripts/frame2.js",
+          "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::netcode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ММ[$OpНpp][$M0сМТ]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

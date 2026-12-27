@@ -112,6 +112,7 @@ pub(crate) fn apply_display(
             Event::Bullet(BulletEvent::ShowFlare(flare)) => scale_flare(actual, flare, 1.0),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
             Event::PlaceCarWheels(vehicle, ref wheels) => place_wheels(actual, vehicle, wheels),
+            Event::FadeClipCopies(gspeed) => fade_clip_copies(actual, gspeed),
             Event::VehicleBodyTurn(vehicle, rotation) => {
                 set_body(actual, vehicle, "rotation", rotation);
             }
@@ -515,6 +516,67 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
             clip.insert("position_vertical".to_owned(), hex(*vertical));
             clip.insert("rotation".to_owned(), hex(*rotation));
         }
+    }
+}
+
+/// The clip copies' global and their fade per `gspeed`: fast where the
+/// copied clip's atom was in use, slow otherwise.
+const CLIP_COPIES: &str = "clip_copies";
+const COPY_FADES: (f64, f64) = (0.2, 0.01);
+
+/// `fade_clip_copies(gspeed)`: each copy's `alpha` loses `gspeed` times
+/// its fade, and a copy at no opacity leaves the list and, where it was
+/// not removed yet, its parent: the copies in the list are those
+/// `interpolate_trigger_clips` adds beside a character's clip, in `game`.
+fn fade_clip_copies(actual: &mut Value, gspeed: f64) {
+    let Some(copies) = actual.get_mut(CLIP_COPIES).and_then(Value::as_array_mut) else {
+        return;
+    };
+    let mut removed = 0.0;
+    let (fast, slow) = COPY_FADES;
+    copies.retain_mut(|entry| {
+        let is_fast = entry.get(1).is_some_and(|flag| match flag {
+            Value::Bool(found) => *found,
+            Value::String(text) => u64::from_str_radix(text, 16)
+                .map(f64::from_bits)
+                .is_ok_and(|found| found != 0.0 && !found.is_nan()),
+            Value::Null | Value::Number(_) | Value::Array(_) | Value::Object(_) => false,
+        });
+        let Some(clip) = entry.get_mut(0).and_then(Value::as_object_mut) else {
+            return true;
+        };
+        let Some(alpha) = clip
+            .get("alpha")
+            .and_then(Value::as_str)
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+            .map(f64::from_bits)
+        else {
+            return true;
+        };
+        let fade = if is_fast {
+            fast
+        } else {
+            slow
+        };
+        let faded = alpha - gspeed * fade;
+        clip.insert("alpha".to_owned(), hex(faded));
+        let is_kept = faded > 0.0;
+        let was_removed = clip.get("isRemoved").and_then(Value::as_bool) == Some(true);
+        if !is_kept && !was_removed {
+            removed += 1.0;
+        }
+        is_kept
+    });
+    let count = actual
+        .get_mut("game")
+        .and_then(|game| game.get_mut("num_children"));
+    if let Some(count) = count
+        && removed > 0.0
+        && let Some(bits) = count
+            .as_str()
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+    {
+        *count = hex(f64::from_bits(bits) - removed);
     }
 }
 

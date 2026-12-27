@@ -1433,7 +1433,7 @@ fn unknown(game: &mut Game, kind: f64) {
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn may_set_health(state: &State, line: Site) -> Result<bool, Stop> {
     if state.mp_mode {
-        if state.match_details_present {
+        if state.multiplayer.match_details.is_some() {
             return Err(Stop::Untranslated(line));
         }
     }

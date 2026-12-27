@@ -158,7 +158,7 @@ pub fn on_enter_frame(
     input: FrameInput,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    var_change_prevent_start(state, world)?;
+    var_change_prevent_start(state, world, level)?;
     take_pressed_buttons(state);
     let mut locals = FrameLocals::default();
     let ran = run_frame(state, world, level, events, &mut locals, input, clock);
@@ -192,12 +192,18 @@ pub fn on_enter_frame(
 /// getter that returns `undefined` in single player and forced custom
 /// maps and 0 otherwise, so it never equals the boolean `vc_fresh`.
 ///
+/// Then each protected value is checked against its stored hash
+/// ([`crate::var_change_cache::check_protected_values`]).
+///
 /// # Incomplete
-/// The multiplayer checks `var_change_check` of 47 values, are not
-/// translated: where they run this returns `None`. The getter's stack
-/// test looks for a cheat tool in the page's call stack, which this crate
-/// has no equivalent of.
-pub(crate) fn var_change_prevent_start(state: &mut State, world: &World) -> Option<()> {
+/// The getter's stack test looks for a cheat tool in the page's call
+/// stack, which this crate has no equivalent of. A changed value stops
+/// ([`crate::var_change_cache::check_protected_values`]).
+pub(crate) fn var_change_prevent_start(
+    state: &mut State,
+    world: &World,
+    level: &Level,
+) -> Option<()> {
     if state.main_timeline_frame != LEVEL_TIMELINE_FRAME || world.mens.is_empty() {
         return Some(());
     }
@@ -210,7 +216,7 @@ pub(crate) fn var_change_prevent_start(state: &mut State, world: &World) -> Opti
     if !state.mp_mode || state.force_custom_map {
         return Some(());
     }
-    None
+    crate::var_change_cache::check_protected_values(state, world, level)
 }
 
 /// The getter of `protected_values.vc_fresh`: `undefined` in single
@@ -251,7 +257,7 @@ fn run_frame(
     input: FrameInput,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<FrameEnd> {
-    let Some(frame_time) = start_frame(state, events, input, clock)? else {
+    let Some(frame_time) = start_frame(state, world, level, events, input, clock)? else {
         return Some(FrameEnd::Thrown);
     };
     if state.system_non_stop {
@@ -285,11 +291,9 @@ fn run_frame(
 
 /// The frame start: the frame's time stamp, a server answer that throws,
 /// the mouse, the simulation timer, the first frame's switch and the lag
-/// display. Returns the time stamp, or `None` inside for the throw.
-///
-/// # Incomplete
-/// The lag display of multiplayer, is not translated: in
-/// multiplayer this returns `None`.
+/// display of multiplayer ([`crate::lag_display::update_lag_display`]).
+/// Returns the time stamp, or `None` inside for the throw; `None` where the
+/// lag display throws.
 ///
 /// # Quirk
 /// `mp_get_done(mp_get_done_str)` follows `throw new Error()` and never
@@ -298,6 +302,8 @@ fn run_frame(
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn start_frame(
     state: &mut State,
+    world: &World,
+    level: &Level,
     events: &mut Events,
     input: FrameInput,
     clock: &mut impl FnMut() -> f64,
@@ -323,7 +329,7 @@ pub fn start_frame(
         state.system_non_stop = true;
     }
     if state.mp_mode {
-        return None;
+        crate::lag_display::update_lag_display(state, world, level, events, clock)?;
     }
     Some(Some(frame_time))
 }

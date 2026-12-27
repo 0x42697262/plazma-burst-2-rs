@@ -8,7 +8,6 @@
 use crate::atom::{World, slot};
 use crate::contact::{Events, FIRST_REDUCED_MODE, LevelEnd, SECOND_REDUCED_MODE, State, js_min};
 use crate::map_load::level::Level;
-use alloc::string::String;
 use alloc::vec::Vec;
 
 pub mod level_end;
@@ -51,10 +50,6 @@ const NO_PLAYER: f64 = -1.0;
 
 /// The death screen's step per tick of `wspeed` as it lightens.
 const LIGHTEN: f64 = 0.1;
-
-/// The value `multiplayer.match_details.respawn_model` takes for the
-/// respawn model with a server queue.
-pub const RESPAWN_MODEL_V2: &str = "v2";
 
 /// A pending call of `set_timeout` that
 /// [`crate::respawn::respawn_at`] schedules.
@@ -103,9 +98,6 @@ pub struct Respawn {
     /// `room_players`: other players listed in the room; 0 where it
     /// is declared.
     pub room_players: f64,
-    /// `multiplayer.match_details.respawn_model`, sent by the server;
-    /// empty for `undefined`.
-    pub respawn_model: String,
     /// `grenade_refill_calls`: timer calls since the last grenade
     /// refill, an implicit global first written at 14320.
     pub grenade_refill_calls: f64,
@@ -142,15 +134,13 @@ pub struct Respawn {
 /// # Incomplete
 /// Not translated, so this returns `None` where the original reaches
 /// them:
-/// - the respawn model `"v2"` of a multiplayer match, its server queue
-///   request and the search for a respawn point in its answer, in
-///   [`crate::respawn::search::respawn`];
+/// - the search for a respawn point in the answer of the server's queue
+///   of the respawn model `"v2"` (the request is sent, in
+///   [`crate::respawn::search::respawn`]);
 /// - in the frame change of the main timeline that each level end calls
 ///   (`stage._onFrameChanged`), the screens of the campaign and the
 ///   multiplayer lobby, in
 ///   [`crate::respawn::level_end::goto_and_stop`];
-/// - a remembered respawn point of the model `"v2"`, in
-///   [`crate::respawn::respawn_at::respawn_at`].
 pub fn handle_respawn_and_level_end(
     state: &mut State,
     world: &mut World,

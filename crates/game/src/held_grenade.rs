@@ -88,7 +88,7 @@ pub fn update_held_grenade(
             state.mc = slot(state.mp_myid).map_or(ClipRef::Undefined, ClipRef::Character);
             state.i3 = GRENADE_KINDS.0;
             if state.mp_mode {
-                if state.netcode < KEYED_NETCODE {
+                if state.multiplayer.netcode()? < KEYED_NETCODE {
                     let special = world
                         .mp_myspecials
                         .get(slot(state.mp_assigning_special)?)?

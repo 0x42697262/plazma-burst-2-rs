@@ -87,7 +87,7 @@ fn is_decided_here(state: &State, world: &World, index: f64) -> Option<bool> {
     if !world.mens.get(slot(master)?)?.isplayer {
         return Some(true);
     }
-    Some(state.netcode < SYNCED_NETCODE || master == state.mp_myid)
+    Some(state.multiplayer.netcode()? < SYNCED_NETCODE || master == state.mp_myid)
 }
 
 /// Projectile `index` against grenade `other`, whose atom goes to
@@ -177,7 +177,7 @@ fn push_grenade(
         * bullet.knockback_multiplier;
     *world.atoms.atox.get_mut(slot(state.i3)?)? += push_horizontal;
     *world.atoms.atoy.get_mut(slot(state.i3)?)? += push_vertical;
-    if state.mp_mode && !state.mp_spectator && state.netcode >= SYNCED_NETCODE {
+    if state.mp_mode && !state.mp_spectator && state.multiplayer.netcode()? >= SYNCED_NETCODE {
         let grenade = projectile(world, other)?;
         if !grenade.network_id.strictly_equals(ScriptValue::Undefined)
             && grenade.master != state.mp_myid

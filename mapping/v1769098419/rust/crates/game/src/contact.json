@@ -4608,16 +4608,6 @@
       ]
     },
     {
-      "item": "State::match_details_present",
-      "kind": "field",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`match_details` of the multiplayer session (`$ММ[$OpНpp]`) is\nset: then [`State::netcode`] is its `netcode`."
-      ]
-    },
-    {
       "item": "PossibleBullet",
       "kind": "struct",
       "original": [],

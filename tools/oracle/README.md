@@ -835,3 +835,26 @@ on the map `krow-sniper` from the server's map folder, receives its map in
 `MAP_CHUNK`s and the first sync, and plays in it (`currentLabel`
 `gaming`, 124 frames). The first `shot:` must come before the first click:
 without a drawn frame Chrome closes the page at the first mouse event.
+
+`PB2_LOBBY_TICKS=<count>` then waits for the match's first dispatch and
+records that many ticks, each sampled whole with `PB2_SCOPE=whole` and
+`PB2_SAMPLE_RANGE` (one run: the samples need no window plan). The frame's
+samples record their own draws (function-samples.ts `drawRecorded`): in a
+match the trace's tick also holds the draws of the network's handlers and
+the timers' listener that run before it, such as the search for a respawn
+point in the answer of the server's respawn queue. The whole scope records
+the statics of the multiplayer class the frame reads as
+`multiplayer.match_details` and `multiplayer.pending_connection`.
+
+```sh
+PB2_LOBBY_TICKS=60 PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-120 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-whole3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper tap:276,478
+```
+
+target/mp-whole3: the local player joins dead, the death screen darkens,
+the frame asks the server's respawn queue (`v2`), the answer's handler
+respawns the player, and `replay_on_enter_frame` replays all 60 ticks bit
+for bit: the lag display and scoreboard, the anti-tamper checks of the
+protected values, the vehicles' health fix and the respawn request.

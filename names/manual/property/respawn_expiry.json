@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$0о0Hро",
+  "rust": "respawn_expiry",
+  "flash": "",
+  "script_line": 42832,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the key of a remembered respawn point of the model v2, Date.now()+7000 (frame2.js:42832); the search of a point reads .time instead (42324), which no entry has"
+}
