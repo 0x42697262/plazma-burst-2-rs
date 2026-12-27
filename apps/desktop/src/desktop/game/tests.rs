@@ -232,6 +232,10 @@ fn the_games_keys_reach_its_handler() {
 /// scale 1 from this top.
 const SCREENSHOT_WINDOW: (u32, u32, f32) = (800, 600, 100.0);
 
+/// Where the oracle's last click before the level (whole.ts, `400,320`)
+/// leaves the pointer, in page pixels.
+const SCREENSHOT_POINTER: (f64, f64) = (400.0, 320.0);
+
 /// The sky's rows in the screenshot of the floor map that only the sky
 /// covers: below the HUD and its counters and above the floor of the map.
 const SKY_ROWS: (u32, u32) = (160, 395);
@@ -300,16 +304,23 @@ fn sky_difference(
 const SCREENSHOT_FRAMES: u32 = 60;
 
 /// The stage the app draws for test map `name` after `frames` animation
-/// frames, and the oracle's screenshot of the map under
-/// `target/<folder>/original.png`, its largest and mean difference over
-/// the sky's rows; the stage alone is drawn, written beside it as
-/// `app.png`.
-fn sky_against_screenshot(name: &str, folder: &str, frames: u32) -> Result<(u8, f64), String> {
-    let rows = if frames == 0 {
-        SKY_ROWS
-    } else {
-        SETTLED_SKY_ROWS
-    };
+/// frames, onto a black window of the screenshot's size, and the
+/// oracle's screenshot of the map under `target/<folder>/original.png`;
+/// the stage alone is drawn, written beside it as `app.png`.
+fn stage_and_screenshot(
+    name: &str,
+    folder: &str,
+    frames: u32,
+) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
+    stage_and_screenshot_of(&format!("test/{name}.xml"), folder, frames)
+}
+
+/// [`stage_and_screenshot`] of the map file `path` under `maps/`.
+fn stage_and_screenshot_of(
+    path: &str,
+    folder: &str,
+    frames: u32,
+) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../target")
         .join(folder);
@@ -320,12 +331,16 @@ fn sky_against_screenshot(name: &str, folder: &str, frames: u32) -> Result<(u8, 
     let time = Cell::new(START);
     let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
     let mut page = load(
-        map(&format!("test/{name}.xml"))?,
+        map(path)?,
         SaveData::new(),
-        WINDOW,
+        (
+            f64::from(SCREENSHOT_WINDOW.0),
+            f64::from(SCREENSHOT_WINDOW.1),
+        ),
         &mut host,
     )
     .map_err(|stop| stop.to_string())?;
+    pb2_game::page::input::pointer_move(&mut page, SCREENSHOT_POINTER.0, SCREENSHOT_POINTER.1);
     for _ in 0..frames {
         time.set(time.get() + STEP);
         animation_frame(&mut page, &mut host)?;
@@ -333,14 +348,66 @@ fn sky_against_screenshot(name: &str, folder: &str, frames: u32) -> Result<(u8, 
     let mut frame =
         tiny_skia::Pixmap::new(SCREENSHOT_WINDOW.0, SCREENSHOT_WINDOW.1).ok_or("no frame")?;
     frame.fill(tiny_skia::Color::BLACK);
+    let camera =
+        recorded_layer(&root)?.unwrap_or(host.layers.position(&page.game.state, time.get()));
+    let view = crate::desktop::game::display::stage::StageView {
+        game: &page.game,
+        camera,
+        sky: &host.sky,
+    };
     assets.stage.draw(
         &mut frame,
         tiny_skia::Transform::from_translate(0.0, SCREENSHOT_WINDOW.2),
-        (page.game.level.sky_frame, &host.sky),
+        &view,
     );
     frame
         .save_png(root.join("app.png"))
         .map_err(|error| error.to_string())?;
+    Ok((frame, original))
+}
+
+/// The `game` layer's place the oracle recorded beside its screenshot
+/// (`layer.json`, whole.ts), where both its interpolation samples hold
+/// it, so that the morph does not move it; `None` without the file. The
+/// screenshot's own place is drawn, so that the comparison measures the
+/// drawing alone: the window's camera follows its own random draws, not
+/// the oracle's.
+fn recorded_layer(root: &Path) -> Result<Option<(f64, f64)>, String> {
+    let Ok(text) = std::fs::read_to_string(root.join("layer.json")) else {
+        return Ok(None);
+    };
+    let layer: serde_json::Value =
+        serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let read = |value: Option<&serde_json::Value>| {
+        value
+            .and_then(serde_json::Value::as_f64)
+            .ok_or("layer.json: not a number")
+    };
+    let place = (read(layer.get("x"))?, read(layer.get("y"))?);
+    let samples = layer
+        .get("samples")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("layer.json: no samples")?;
+    for sample in samples {
+        let held = (read(sample.get(1))?, read(sample.get(2))?);
+        if held != place {
+            return Err(format!(
+                "layer.json: the layer moves, {held:?} and {place:?}"
+            ));
+        }
+    }
+    Ok(Some(place))
+}
+
+/// [`stage_and_screenshot`], its largest and mean difference over the
+/// sky's rows.
+fn sky_against_screenshot(name: &str, folder: &str, frames: u32) -> Result<(u8, f64), String> {
+    let rows = if frames == 0 {
+        SKY_ROWS
+    } else {
+        SETTLED_SKY_ROWS
+    };
+    let (frame, original) = stage_and_screenshot(name, folder, frames)?;
     let (largest, mean) = sky_difference(&frame, &original, rows);
     eprintln!("{name}: largest difference {largest}, mean {mean:.3}");
     Ok((largest, mean))
@@ -387,5 +454,163 @@ fn the_sky_tinted_by_a_text_matches_the_oracle_screenshot() -> Result<(), String
         largest <= TINTED_SKY_TOLERANCE,
         "largest difference {largest}"
     );
+    Ok(())
+}
+
+/// A rectangle of the screenshot, `(left, top, right, bottom)` in
+/// pixels, right and bottom excluded.
+type Area = (u32, u32, u32, u32);
+
+/// What the screenshot shows above the stage and the walls that the
+/// stage does not draw yet: the HUD's bar and tab, the counters, the
+/// player with its label and the cursor, and the achievement's line.
+const NOT_DRAWN: [Area; 4] = [
+    (0, 0, 800, 160),
+    (350, 160, 480, 340),
+    (0, 415, 300, 440),
+    (0, 140, 60, 160),
+];
+
+/// The light markers of the walls map's lit corners, drawn by the
+/// lights, which the stage does not draw yet.
+const WALLS_LIGHTS: [Area; 4] = [
+    (58, 142, 82, 168),
+    (258, 142, 282, 168),
+    (638, 212, 662, 238),
+    (758, 212, 782, 238),
+];
+
+/// Each channel's difference between `app` and `original` outside
+/// `excluded`: its largest, its mean and how many differ by more than
+/// each of 0, 2, 4 and 8.
+fn difference_outside(
+    app: &tiny_skia::Pixmap,
+    original: &tiny_skia::Pixmap,
+    excluded: &[Area],
+) -> (u8, f64, [u64; 4]) {
+    let mut largest = 0_u8;
+    let mut total = 0_u64;
+    let mut count = 0_u64;
+    let mut above = [0_u64; 4];
+    for row in 0..SCREENSHOT_WINDOW.1 {
+        for column in 0..SCREENSHOT_WINDOW.0 {
+            let is_excluded = excluded.iter().any(|(left, top, right, bottom)| {
+                (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
+            });
+            if is_excluded {
+                continue;
+            }
+            let (Some(one), Some(other)) = (app.pixel(column, row), original.pixel(column, row))
+            else {
+                continue;
+            };
+            for difference in [
+                one.red().abs_diff(other.red()),
+                one.green().abs_diff(other.green()),
+                one.blue().abs_diff(other.blue()),
+            ] {
+                largest = largest.max(difference);
+                total += u64::from(difference);
+                count += 1;
+                for (limit, counted) in [0_u8, 2, 4, 8].iter().zip(above.iter_mut()) {
+                    if difference > *limit {
+                        *counted += 1;
+                    }
+                }
+            }
+        }
+    }
+    let mean = num_traits::ToPrimitive::to_f64(&total).unwrap_or_default()
+        / num_traits::ToPrimitive::to_f64(&count.max(1)).unwrap_or(1.0);
+    (largest, mean, above)
+}
+
+/// The largest difference of a channel between the app's walls and the
+/// oracle's: the walls map draws `panel_bottom.jpg`, which `ffmpeg` and
+/// the pinned Chrome decode up to 13 apart (tools/oracle/image-decode.ts:
+/// 398 of its 5,760 channel values differ by more than 4, 63 by more
+/// than 8; `grass2.png` at most 1, the sky's file at most 6), and the
+/// canvas is resampled twice to the window, each rounding to 8 bits.
+const WALLS_TOLERANCE: u8 = 15;
+
+/// The walls the stage draws (the boxes' black textures in
+/// `graphics_3d`, the box edge sprite's precached fills of `grass2`,
+/// `panel_top`, `panel_bottom`, `panel_top3`, `usurper_floor`,
+/// `industrial`, `pbfttp_concrete` and their corners, the textures
+/// around the map in `graphics_3d_front`) over the sky match the oracle's
+/// screenshot of the walls map (`target/screens/walls`, whole.ts with
+/// `PB2_SCREENSHOT`) outside what the stage does not draw yet, within
+/// [`WALLS_TOLERANCE`]. Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_walls_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("walls", "screens/walls", SCREENSHOT_FRAMES)?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.extend(WALLS_LIGHTS);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!("walls: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The floor map's grass edge and black box after the screenshot's
+/// frames match the oracle's screenshot (`target/screens/floor`) outside
+/// what the stage does not draw yet, within [`SKY_TOLERANCE`]: `grass2`
+/// is a PNG, which both decode alike but for 1.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("floor", "screens/floor", SCREENSHOT_FRAMES)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!("floor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// What campaign level 24's screenshot shows over its boxes from the
+/// `game` layer, which the stage does not draw: the shotgun's tooltip
+/// and the barrels standing on the box to its right.
+const C24A_OBJECTS: [Area; 2] = [(395, 330, 485, 362), (515, 330, 625, 380)];
+
+/// The rows of the screenshot the stage covers.
+const STAGE_ROWS: (u32, u32) = (100, 500);
+
+/// Campaign level 24's boxes: every pixel of the stage the app paints
+/// opaque black (the boxes' `texture_front0` clips and the textures
+/// around the map) is black in the oracle's screenshot
+/// (`target/screens/c24a`) outside what the stage does not draw yet, to
+/// [`SKY_TOLERANCE`]. The level's backgrounds, lights and darkness are
+/// not drawn yet, so its other pixels are not compared. Ignored: it
+/// needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_boxes_of_campaign_level_24_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot_of("campaign/c24a.map", "screens/c24a", SCREENSHOT_FRAMES)?;
+    let mut largest = 0_u8;
+    let mut count = 0_u64;
+    for row in STAGE_ROWS.0..STAGE_ROWS.1 {
+        for column in 0..SCREENSHOT_WINDOW.0 {
+            let is_excluded =
+                NOT_DRAWN
+                    .iter()
+                    .chain(C24A_OBJECTS.iter())
+                    .any(|(left, top, right, bottom)| {
+                        (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
+                    });
+            let (Some(one), Some(other)) = (app.pixel(column, row), original.pixel(column, row))
+            else {
+                continue;
+            };
+            let is_black = one.red() == 0 && one.green() == 0 && one.blue() == 0;
+            if is_excluded || !is_black {
+                continue;
+            }
+            largest = largest.max(other.red().max(other.green()).max(other.blue()));
+            count += 1;
+        }
+    }
+    eprintln!("c24a: {count} black pixels, largest channel there {largest}");
+    assert!(count > 0 && largest <= SKY_TOLERANCE, "largest {largest}");
     Ok(())
 }

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/walls.rs",
+  "items": [
+    {
+      "item": "TEXTURE_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of the `texture_front0` resource",
+          "file": "game/scripts/flash.js",
+          "lines": "199",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEXTURE_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of the `texture_front0` resource",
+          "file": "game/scripts/flash.js",
+          "lines": "191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "texture_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `texture_front0` resource",
+          "file": "game/scripts/flash.js",
+          "lines": "188–201",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "layer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the layers placed as `game`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38725–38741",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "layers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the walls' clips of `graphics_3d` and `graphics_3d_front`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13066–13128",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

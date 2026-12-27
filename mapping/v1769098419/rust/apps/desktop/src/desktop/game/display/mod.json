@@ -3,6 +3,36 @@
   "file": "apps/desktop/src/desktop/game/display/mod.rs",
   "items": [
     {
+      "item": "RectangleFill",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`beginFill`, `drawRect` and `endFill` of a `Graphics`",
+          "file": "game/scripts/flash.js",
+          "lines": "2926–3015",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Operation",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the draw operations of a `Graphics`",
+          "file": "game/scripts/flash.js",
+          "lines": "2714–2745",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "bounds",
       "kind": "fn",
       "original": [
@@ -67,6 +97,21 @@
           "description": "`_drawImage` through a color transform",
           "file": "game/scripts/flash.js",
           "lines": "3140–3160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fill_rectangle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Graphics._beginFill`, `_drawRect` and `_endFill`",
+          "file": "game/scripts/flash.js",
+          "lines": "2930–3015",
           "note": ""
         }
       ],

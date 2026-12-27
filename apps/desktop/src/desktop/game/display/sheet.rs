@@ -8,7 +8,7 @@
 //! into a canvas of its size times 2 over the resolution it was made at
 //! (1), rounded; the frame's size becomes the canvas's, and the part's
 //! resolution 2.
-use crate::desktop::game::display::DrawImage;
+use crate::desktop::game::display::{DrawImage, Operation};
 use num_traits::ToPrimitive;
 use tiny_skia::{FilterQuality, Pixmap, PixmapPaint, Transform};
 
@@ -58,14 +58,14 @@ impl Part {
         &self,
         current_frame: f64,
         resolution: f64,
-    ) -> Option<Vec<DrawImage>> {
+    ) -> Option<Vec<Operation>> {
         let scale = resolution / self.scale;
         let index = (current_frame - 1.0).to_usize()?;
         let frame = self.frames.get(index)?;
         if !(frame.width > 0.0 && frame.height > 0.0) {
             return Some(Vec::new());
         }
-        Some(vec![DrawImage {
+        Some(vec![Operation::Image(DrawImage {
             texture: frame.texture,
             source: (frame.left, frame.top, frame.width, frame.height),
             destination: (
@@ -74,7 +74,7 @@ impl Part {
                 frame.width * scale,
                 frame.height * scale,
             ),
-        }])
+        })])
     }
 }
 

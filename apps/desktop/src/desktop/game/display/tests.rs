@@ -2,7 +2,7 @@
 //! the frame a part's clip draws, and a texture drawn through the list.
 use crate::desktop::game::display::sheet::{Frame, Part, SHEET_RESOLUTION, part_of_files};
 use crate::desktop::game::display::{
-    Blending, Clip, Context, DrawImage, Matrix, enter, render_recursively,
+    Blending, Clip, Context, DrawImage, Matrix, Operation, enter, render_recursively,
 };
 use tiny_skia::{BlendMode, Color, Pixmap};
 
@@ -136,11 +136,11 @@ fn a_part_draws_the_frame_before_current_frame() {
     };
     assert_eq!(
         part.frame_graphics(1.0, 1.0),
-        Some(vec![DrawImage {
+        Some(vec![Operation::Image(DrawImage {
             texture: 3,
             source: (10.0, 20.0, 30.0, 40.0),
             destination: (-2.5, -3.0, 15.0, 20.0),
-        }])
+        })])
     );
     assert_eq!(part.frame_graphics(2.0, 1.0), Some(Vec::new()));
     assert_eq!(part.frame_graphics(3.0, 1.0), None);
@@ -175,11 +175,11 @@ fn a_texture_lands_where_the_clip_puts_it() -> Result<(), String> {
     let picture = Clip {
         horizontal: 1.0,
         vertical: 1.0,
-        graphics: Some(vec![DrawImage {
+        graphics: Some(vec![Operation::Image(DrawImage {
             texture: 0,
             source: (0.0, 0.0, 2.0, 2.0),
             destination: (0.0, 0.0, 2.0, 2.0),
-        }]),
+        })]),
         ..Clip::default()
     };
     let mut canvas = Pixmap::new(4, 4).ok_or("pixmap")?;
@@ -248,4 +248,147 @@ fn the_sky_follows_its_events() {
         look.color_transform,
         Some(ColorTransform::of_variables(&multipliers))
     );
+}
+
+/// A 2 by 1 texture of two colors.
+fn two_colors() -> Result<Pixmap, String> {
+    let mut texture = Pixmap::new(2, 1).ok_or("pixmap")?;
+    let colors = [
+        tiny_skia::PremultipliedColorU8::from_rgba(200, 0, 0, 255).ok_or("color")?,
+        tiny_skia::PremultipliedColorU8::from_rgba(0, 0, 200, 255).ok_or("color")?,
+    ];
+    texture.pixels_mut().copy_from_slice(&colors);
+    Ok(texture)
+}
+
+/// A pixel's channels.
+fn channels(canvas: &Pixmap, column: u32, row: u32) -> Option<(u8, u8, u8, u8)> {
+    canvas
+        .pixel(column, row)
+        .map(|pixel| (pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()))
+}
+
+/// The precache canvas spans the bounds widened from the origin, floored
+/// and ceiled; a fill's pattern repeats from the matrix's translation;
+/// outside the path the canvas stays clear.
+#[test]
+fn a_bitmap_fill_is_precached_from_its_translation() -> Result<(), String> {
+    use crate::desktop::game::display::precache::precache;
+    use pb2_game::map_load::level::EdgePanel;
+    let texture = two_colors()?;
+    let panel = EdgePanel {
+        texture: "two",
+        translate: (3.0, 2.0),
+        corners: [(2.0, 2.0), (6.0, 2.0), (6.0, 4.5), (2.0, 4.5)],
+    };
+    let made = precache(&[panel], &|_| Some(&texture)).ok_or("no canvas")?;
+    assert_eq!(made.origin, (0.0, 0.0));
+    assert_eq!((made.canvas.width(), made.canvas.height()), (6, 5));
+    let red = Some((200, 0, 0, 255));
+    let blue = Some((0, 0, 200, 255));
+    assert_eq!(channels(&made.canvas, 3, 2), red);
+    assert_eq!(channels(&made.canvas, 4, 2), blue);
+    assert_eq!(channels(&made.canvas, 5, 3), red);
+    assert_eq!(channels(&made.canvas, 2, 2), blue);
+    assert_eq!(channels(&made.canvas, 1, 2), Some((0, 0, 0, 0)));
+    assert_eq!(channels(&made.canvas, 3, 1), Some((0, 0, 0, 0)));
+    let away = EdgePanel {
+        corners: [(-3.5, -2.0), (-1.0, -2.0), (-1.0, -1.0), (-3.5, -1.0)],
+        ..panel
+    };
+    let widened = precache(&[away], &|_| Some(&texture)).ok_or("no canvas")?;
+    assert_eq!(widened.origin, (-4.0, -2.0));
+    assert_eq!((widened.canvas.width(), widened.canvas.height()), (4, 2));
+    let point = EdgePanel {
+        corners: [(0.0, 0.0); 4],
+        ..panel
+    };
+    assert_eq!(precache(&[point], &|_| Some(&texture)), None);
+    Ok(())
+}
+
+/// A `texture_front0` clip fills its scaled square black, its edges
+/// smoothed: the square spans 1.5 to 5.25, so half of pixel 1 and a
+/// quarter of pixel 5 are covered.
+#[test]
+fn a_texture_clip_fills_its_box() -> Result<(), String> {
+    use crate::desktop::game::display::{Operation, RectangleFill};
+    let clip = Clip {
+        horizontal: 1.0,
+        vertical: 1.0,
+        scale_x: 0.025,
+        scale_y: 0.02,
+        graphics: Some(vec![Operation::Fill(RectangleFill {
+            rectangle: (0.0, 0.0, 100.0, 100.0),
+            color: [0, 0, 0, 255],
+        })]),
+        ..Clip::default()
+    };
+    let mut canvas = Pixmap::new(6, 6).ok_or("pixmap")?;
+    canvas.fill(Color::WHITE);
+    let context = Context {
+        matrix: Matrix::IDENTITY.scale(1.5, 1.5),
+        ..Context::default()
+    };
+    render_recursively(&clip, context, &mut canvas, &[]);
+    assert_eq!(channels(&canvas, 2, 2), Some((0, 0, 0, 255)));
+    assert_eq!(channels(&canvas, 0, 0), Some((255, 255, 255, 255)));
+    let edge = channels(&canvas, 1, 2).ok_or("edge")?;
+    assert!((120..=135).contains(&edge.0), "{edge:?}");
+    assert_eq!(channels(&canvas, 5, 2), Some((191, 191, 191, 255)));
+    Ok(())
+}
+
+/// The walls' layers sit at the `game` clip's place and zoom; the back
+/// layer holds the door textures at their doors' places, then the box
+/// textures, then the box edge sprite; the front layer the textures
+/// around the map.
+#[test]
+fn the_walls_layers_follow_the_loader() {
+    use crate::desktop::game::display::walls::layers;
+    use pb2_game::map_load::level::TextureClip;
+    let mut game = pb2_game::page::Game::default();
+    game.state.game_scale = 0.5;
+    let door_texture = TextureClip {
+        position_horizontal: 1.0,
+        position_vertical: 2.0,
+        scale_x: 0.3,
+        scale_y: 0.4,
+    };
+    game.level.surf_lnk = vec![door_texture];
+    game.state.surf_lnk_to = vec![0.0];
+    game.state.doors = vec![pb2_game::spatial::Door {
+        position_horizontal: 50.0,
+        position_vertical: 60.0,
+        ..pb2_game::spatial::Door::default()
+    }];
+    let box_texture = TextureClip {
+        position_horizontal: -10.0,
+        position_vertical: 20.0,
+        scale_x: 2.0,
+        scale_y: 1.0,
+    };
+    game.level.box_textures = vec![box_texture.clone()];
+    game.level.front_textures = vec![box_texture.clone(), box_texture];
+    let (back, front) = layers(&game, (400.0, 215.0), None);
+    for layer in [&back, &front] {
+        assert_eq!((layer.horizontal, layer.vertical), (400.0, 215.0));
+        assert_eq!((layer.scale_x, layer.scale_y), (0.5, 0.5));
+    }
+    assert_eq!(back.children.len(), 3);
+    let door = back
+        .children
+        .first()
+        .map(|clip| (clip.horizontal, clip.vertical, clip.scale_x));
+    assert_eq!(door, Some((50.0, 60.0, 0.3)));
+    let wall = back
+        .children
+        .get(1)
+        .map(|clip| (clip.horizontal, clip.vertical, clip.scale_x));
+    assert_eq!(wall, Some((-10.0, 20.0, 2.0)));
+    assert_eq!(
+        back.children.get(2).map(|clip| clip.graphics.is_none()),
+        Some(true)
+    );
+    assert_eq!(front.children.len(), 2);
 }

@@ -12,11 +12,41 @@ use crate::atom::slot;
 use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
-use crate::map_load::level::Level;
+use crate::map_load::level::{EdgePanel, Level};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
 use crate::site::Site;
 use alloc::vec::Vec;
+
+/// The bitmap fills drawn into the box edge sprite the last
+/// [`MapEvent::EdgeShapesMade`] made, in order: the [`MapEvent::Panel`]s
+/// after it. The sprite keeps them as its `graphics.draw_operations`.
+pub(crate) fn edge_panels(events: &[MapEvent]) -> Vec<EdgePanel> {
+    let first = events
+        .iter()
+        .rposition(|event| matches!(event, MapEvent::EdgeShapesMade))
+        .map_or(0, |found| found + 1);
+    events
+        .get(first..)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|event| {
+            let MapEvent::Panel {
+                texture,
+                translate,
+                corners,
+            } = event
+            else {
+                return None;
+            };
+            Some(EdgePanel {
+                texture,
+                translate: *translate,
+                corners: *corners,
+            })
+        })
+        .collect()
+}
 
 /// The width of a column of the panel test.
 const COLUMN: f64 = 10.0;

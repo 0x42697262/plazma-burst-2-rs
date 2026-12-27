@@ -785,3 +785,15 @@ it prints the first differing field with one-based ticks. A missing file or
 a whitespace-only change also fails. This standalone comparison accepts
 subsets. The full repeat script separately requires six pairs per archive.
 
+
+### Screenshots for the desktop app's drawing
+
+`PB2_SCREENSHOT=1 node tools/oracle/whole.ts "$PWD/target/screens/<map>" 20 full 24 entry <map>`
+plays a test map (or a campaign level, `c24a`) for 61 dispatches and writes
+`original.png` (the window at 800 by 600, the stage at scale 1 from row 100),
+`elapsed.txt` and `layer.json`: the `game` layer's `x`, `y` and `scaleX`
+after the frame with its two interpolation samples, read without running
+game code. The desktop app's screenshot tests draw the stage at that place
+(`apps/desktop/src/desktop/game/tests.rs`). `node tools/oracle/image-decode.ts
+<image> …` prints how far the pinned Chrome's decoding of an image is from
+`ffmpeg`'s, the app's decoder: the tolerance of a comparison comes from it.

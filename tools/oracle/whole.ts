@@ -295,6 +295,19 @@ try {
       throw Error("Screenshot advanced logic");
     await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });
+    // The game layer's place after the frame (the three layers share it) and
+    // its interpolation samples, read without running game code.
+    const layer = await page.evaluate(() => {
+      const clip = (globalThis as unknown as Record<string, {
+        x: number; y: number; scaleX: number;
+        interpolation_data: { t: number; x: number; y: number }[] | null;
+      }>).game;
+      return {
+        x: clip.x, y: clip.y, scale: clip.scaleX,
+        samples: (clip.interpolation_data ?? []).map((sample) => [sample.t, sample.x, sample.y]),
+      };
+    });
+    await writeFile(output + "/layer.json", JSON.stringify(layer) + "\n", { flag: "wx" });
   } else if (loadMap) {
     await loadMap.finish();
   } else if (campaign && map && readLoad && !campaignPlay) {

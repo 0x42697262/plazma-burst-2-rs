@@ -146,6 +146,7 @@ export const maps = [
   "keyed",
   "plain_guns",
   "variable_shots",
+  "walls",
 ];
 
 /**

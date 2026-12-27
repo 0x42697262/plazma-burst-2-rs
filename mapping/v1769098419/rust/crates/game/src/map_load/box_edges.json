@@ -13,6 +13,21 @@
       ]
     },
     {
+      "item": "edge_panels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the box edge sprite `$орpТcо` and its fills",
+          "file": "game/scripts/frame2.js",
+          "lines": "13149",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "COLUMN",
       "kind": "const",
       "original": [

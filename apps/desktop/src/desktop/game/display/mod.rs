@@ -14,13 +14,17 @@
 //! at 0.5 of a parent at 0.2 draws at 0.5, and a child at 1 draws at the
 //! parent's 0.2 (`opacity_replaces_the_parents`).
 pub(crate) mod color;
+pub(crate) mod precache;
 pub(crate) mod sheet;
 pub(crate) mod sky;
 pub(crate) mod stage;
+pub(crate) mod walls;
 
 use crate::desktop::game::display::color::ColorTransform;
 use num_traits::ToPrimitive;
-use tiny_skia::{BlendMode, FilterQuality, Pixmap, PixmapPaint, Rect, Transform};
+use tiny_skia::{
+    BlendMode, FillRule, FilterQuality, Paint, PathBuilder, Pixmap, PixmapPaint, Rect, Transform,
+};
 
 /// Degrees in half a turn.
 const HALF_TURN: f64 = 180.0;
@@ -183,6 +187,26 @@ pub(crate) struct DrawImage {
     pub(crate) destination: (f64, f64, f64, f64),
 }
 
+/// `beginFill(color)`, `drawRect(x, y, width, height)` and `endFill()`:
+/// a rectangle filled with one color, its edges smoothed as a canvas's
+/// `fill` smooths them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct RectangleFill {
+    /// `x`, `y`, `width`, `height`.
+    pub(crate) rectangle: (f64, f64, f64, f64),
+    /// The fill color, red, green, blue and alpha.
+    pub(crate) color: [u8; 4],
+}
+
+/// One drawing of a clip's graphics.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Operation {
+    /// A part of a texture.
+    Image(DrawImage),
+    /// A filled rectangle.
+    Fill(RectangleFill),
+}
+
 /// A clip of the display list.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Clip {
@@ -206,7 +230,7 @@ pub(crate) struct Clip {
     pub(crate) blending: Blending,
     /// The draw operations of its graphics, `None` for a clip without
     /// graphics.
-    pub(crate) graphics: Option<Vec<DrawImage>>,
+    pub(crate) graphics: Option<Vec<Operation>>,
     /// `transform.colorTransform` where it was set, which its graphics'
     /// images are drawn through (not its children's).
     pub(crate) color_transform: Option<ColorTransform>,
@@ -233,14 +257,17 @@ impl Default for Clip {
     }
 }
 
-/// The bounds of a graphics' operations as its `drawImage` widens them
-/// from `(0, 0, 0, 0)`: a graphics whose bounds are a point draws
-/// nothing.
-fn bounds(operations: &[DrawImage]) -> (f64, f64, f64, f64) {
+/// The bounds of a graphics' operations as its `drawImage` and
+/// `drawRect` widen them from `(0, 0, 0, 0)`: a graphics whose bounds are
+/// a point draws nothing.
+fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
     operations.iter().fold(
         (0.0, 0.0, 0.0, 0.0),
         |(left, top, right, bottom), operation| {
-            let (horizontal, vertical, width, height) = operation.destination;
+            let (horizontal, vertical, width, height) = match operation {
+                Operation::Image(image) => image.destination,
+                Operation::Fill(fill) => fill.rectangle,
+            };
             (
                 left.min(horizontal),
                 top.min(vertical),
@@ -305,12 +332,15 @@ pub(crate) fn render_recursively(
         let is_point = left == right && top == bottom;
         if !is_point {
             for operation in operations {
-                draw_image(
-                    canvas,
-                    inside,
-                    (operation, clip.color_transform.as_ref()),
-                    textures,
-                );
+                match operation {
+                    Operation::Image(image) => draw_image(
+                        canvas,
+                        inside,
+                        (image, clip.color_transform.as_ref()),
+                        textures,
+                    ),
+                    Operation::Fill(fill) => fill_rectangle(canvas, inside, fill),
+                }
             }
         }
     }
@@ -356,6 +386,41 @@ fn draw_image(
         quality: FilterQuality::Bilinear,
     };
     canvas.draw_pixmap(0, 0, part.as_ref(), &paint, transform, None);
+}
+
+/// `rect` then `fill` of one color under `context`, smoothed at the
+/// edges.
+fn fill_rectangle(canvas: &mut Pixmap, context: Context, fill: &RectangleFill) {
+    let (left, top, width, height) = fill.rectangle;
+    let Some(transform) = context.matrix.to_transform() else {
+        return;
+    };
+    let (Some(left), Some(top), Some(right), Some(bottom)) = (
+        left.to_f32(),
+        top.to_f32(),
+        (left + width).to_f32(),
+        (top + height).to_f32(),
+    ) else {
+        return;
+    };
+    let mut path = PathBuilder::new();
+    path.move_to(left, top);
+    path.line_to(right, top);
+    path.line_to(right, bottom);
+    path.line_to(left, bottom);
+    path.close();
+    let Some(path) = path.finish() else {
+        return;
+    };
+    let [red, green, blue, alpha] = fill.color;
+    let mut paint = Paint::default();
+    paint.set_color_rgba8(red, green, blue, alpha);
+    paint.anti_alias = true;
+    paint.blend_mode = context.blending.blend_mode();
+    if let Some(opacity) = context.alpha.to_f32() {
+        paint.shader.apply_opacity(opacity);
+    }
+    canvas.fill_path(&path, &paint, FillRule::Winding, transform, None);
 }
 
 /// The source rectangle of `texture` as a pixmap of its own, from its

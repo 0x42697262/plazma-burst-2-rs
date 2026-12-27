@@ -1,6 +1,6 @@
-//! Draw the game's state: walls with the panel texture, doors with the
-//! slider texture, water, every atom and constraint, guns and the
-//! cursor, placed by the `game` clip's position and zoom the camera code
+//! Draw the game's state: the stage's display list (the sky and the
+//! walls), then in shapes the water, every atom and constraint, guns and
+//! the cursor, placed by the `game` clip's position and zoom the camera code
 //! writes (`game.x`, `game.y`, `game.scaleX`), on the stage where the
 //! page's layout puts it in the window ([`View`]).
 //!
@@ -13,9 +13,7 @@ use num_traits::ToPrimitive;
 use pb2_game::atom::World;
 use pb2_game::contact::State;
 use pb2_game::page::Game;
-use tiny_skia::{
-    Color, FilterQuality, Paint, PathBuilder, Pattern, Pixmap, Rect, SpreadMode, Stroke, Transform,
-};
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform};
 
 /// Length of a gun's stroke, in world units.
 const GUN_LENGTH: f32 = 24.0;
@@ -108,21 +106,6 @@ fn rectangle(left: f64, top: f64, width: f64, height: f64) -> Option<Rect> {
     )
 }
 
-fn textured(texture: &Pixmap, transform: Transform) -> Paint<'_> {
-    let mut shader = Pattern::new(
-        texture.as_ref(),
-        SpreadMode::Repeat,
-        FilterQuality::Nearest,
-        1.0,
-        Transform::identity(),
-    );
-    shader.transform(transform);
-    Paint {
-        shader,
-        ..Paint::default()
-    }
-}
-
 /// Owner kinds of an atom, by the owner index ranges of the original.
 fn atom_paint(state: &State, owner: f64) -> Paint<'static> {
     let is_in = |base: f64| owner >= base && owner < base + state.owner_range;
@@ -141,31 +124,10 @@ fn atom_paint(state: &State, owner: f64) -> Paint<'static> {
     color(255, 255, 0, 255)
 }
 
-/// Draw the walls, doors and water.
-fn draw_level(frame: &mut Pixmap, assets: &Assets, game: &Game, view: &View) -> Option<()> {
+/// Draw the water.
+fn draw_level(frame: &mut Pixmap, game: &Game, view: &View) -> Option<()> {
     let (state, world) = (&game.state, &game.world);
     let transform = camera(state, view)?;
-    let walls = textured(&assets.panel, transform);
-    let boxes = &state.spatial;
-    for (index, left) in boxes.boxx.iter().enumerate() {
-        let top = boxes.boxy.get(index)?;
-        let width = boxes.boxw.get(index)?;
-        let height = boxes.boxh.get(index)?;
-        if let Some(area) = rectangle(*left, *top, *width, *height) {
-            frame.fill_rect(area, &walls, transform, None);
-        }
-    }
-    let doors = textured(&assets.slider, transform);
-    for door in &state.doors {
-        if let Some(area) = rectangle(
-            door.position_horizontal,
-            door.position_vertical,
-            door.width,
-            door.height,
-        ) {
-            frame.fill_rect(area, &doors, transform, None);
-        }
-    }
     let water = color(40, 110, 220, 110);
     let shapes = &world.water;
     for (index, left) in shapes.wax.iter().enumerate() {
@@ -285,10 +247,13 @@ fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
 /// zoom, leaves that part out.
 pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View) {
     frame.fill(Color::BLACK);
-    assets
-        .stage
-        .draw(frame, view.stage, (game.level.sky_frame, &view.sky));
-    let _ = draw_level(frame, assets, game, view);
+    let stage = crate::desktop::game::display::stage::StageView {
+        game,
+        camera: view.camera,
+        sky: &view.sky,
+    };
+    assets.stage.draw(frame, view.stage, &stage);
+    let _ = draw_level(frame, game, view);
     let _ = draw_bodies(frame, game, view);
     let _ = draw_cursor(frame, view);
 }

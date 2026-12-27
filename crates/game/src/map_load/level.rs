@@ -491,6 +491,19 @@ impl Default for TriggerSprite {
     }
 }
 
+/// One bitmap fill of the box edge sprite: `beginBitmapFill` of a
+/// library bitmap with a matrix that only translates, `moveTo` and three
+/// `lineTo` to the four corners, and `endFill`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EdgePanel {
+    /// The library bitmap.
+    pub texture: &'static str,
+    /// The fill matrix's translation, `tx` and `ty`.
+    pub translate: (f64, f64),
+    /// The four corners in drawing order.
+    pub corners: [(f64, f64); 4],
+}
+
 /// Loader globals.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[expect(
@@ -591,6 +604,18 @@ pub struct Level {
     pub water_clips: Vec<WaterClipState>,
     /// `surf_lnk`: the door texture clips.
     pub surf_lnk: Vec<TextureClip>,
+    /// The texture clips `texture_front0` the loader adds to
+    /// `graphics_3d_front` around the map, in order; only the display
+    /// reads them.
+    pub front_textures: Vec<TextureClip>,
+    /// The texture clips `texture_front0` the loader adds to `graphics_3d`
+    /// over the boxes, in order, after the doors' ([`Level::surf_lnk`]);
+    /// only the display reads them.
+    pub box_textures: Vec<TextureClip>,
+    /// The bitmap fills of the box edge sprite the loader makes for the
+    /// panels under and on the boxes, in drawing order: its
+    /// `graphics.draw_operations`, which only the display reads.
+    pub edge_panels: Vec<EdgePanel>,
     /// Door clips by door index.
     pub doors: Vec<DoorClip>,
     /// Region records by region index.
