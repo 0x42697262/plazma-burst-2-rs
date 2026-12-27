@@ -626,12 +626,9 @@ pub(crate) fn set_stability(
 /// Case 537: the runner's local A becomes `Math.floor` of variable A, the
 /// local B `String(B)`, `mc` (the runner's `var` local) character A, whose
 /// voice becomes `voices[B]`, with no `hasOwnProperty` test (case 272 has
-/// one). A character that does not exist throws at the write.
-///
-/// # Incomplete
-/// A key `voices` does not own gives `undefined`, or a method of
-/// `Object.prototype`, which a character's voice cannot hold here: it
-/// stops.
+/// one): a key `voices` does not own gives `undefined`, or a property of
+/// `Object.prototype`, whose lists a later read of them finds missing and
+/// throws. A character that does not exist throws at the write.
 pub(crate) fn set_voice_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -648,8 +645,7 @@ pub(crate) fn set_voice_by_variable(
     let at = crate::atom::slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
         .ok_or(Stop::Thrown(Site::SetVoiceByVariable3))?;
-    let entry = crate::map_load::voices::voice(&key)
-        .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))?;
+    let found = crate::map_load::voices::look_up(&key);
     let player = game
         .world
         .mens
@@ -660,6 +656,6 @@ pub(crate) fn set_voice_by_variable(
         .characters
         .get_mut(at)
         .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))?;
-    crate::map_load::voices::assign_voice(player, record, entry.name)
+    crate::map_load::voices::assign_looked_up(player, record, found)
         .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))
 }

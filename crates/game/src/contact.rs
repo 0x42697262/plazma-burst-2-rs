@@ -1044,6 +1044,10 @@ pub struct Player {
     /// The voice's `enemy_down_sp_chance`, `undefined` for the voices of
     /// `voice` that leave it out.
     pub voice_enemy_down_chance: ScriptValue,
+    /// What `voice` holds: a voice of the table, whose lists the counts
+    /// above give, or a value with no lists, which a trigger action can
+    /// store.
+    pub voice_held: crate::map_load::voices::VoiceHeld,
     /// The head is cut off.
     pub brk_head: bool,
     /// An arm is cut off.

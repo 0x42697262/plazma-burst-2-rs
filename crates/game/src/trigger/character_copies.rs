@@ -166,6 +166,7 @@ fn copy_looks(
     target.voice_death_lines = source.voice_death_lines;
     target.voice_dying_lines = source.voice_dying_lines;
     target.voice_enemy_down_chance = source.voice_enemy_down_chance;
+    target.voice_held = source.voice_held;
     target.is_ghost = source.is_ghost;
     let record = game
         .level

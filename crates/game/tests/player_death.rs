@@ -15,9 +15,11 @@ use pb2_game::atom::{Atoms, Projectile, World};
 use pb2_game::constraint::Chains;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, Sound, State, VoiceList};
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::map_load::voices::{InheritedVoice, VoiceHeld};
 use pb2_game::player_logic::player_logic;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 use std::f64::consts::PI;
 
 /// Atom slots of each character: body 0, toe 1, legs 2 and 3, arms 4
@@ -188,6 +190,31 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
     );
     let (again, events) = run(&mut state, &mut world, 0.0);
     assert_eq!((again, events), (Some(()), Vec::new()));
+}
+
+/// A death of a character whose voice a trigger made `undefined` (case
+/// 537 with a key `voices` does not own) throws where it reads the death
+/// lines, before the draws, and records where.
+#[test]
+fn a_death_without_voice_lists_throws_at_the_death_lines() {
+    for held in [
+        VoiceHeld::Undefined,
+        VoiceHeld::Inherited(InheritedVoice::Method),
+        VoiceHeld::Inherited(InheritedVoice::Prototype),
+    ] {
+        let mut dying = character(0, 1.0, true);
+        dying.voice_held = held;
+        let mut world = world(vec![dying]);
+        let mut state = state(1.0);
+        state.draws = [0.6, 0.25].into();
+        let (result, events) = run(&mut state, &mut world, 0.0);
+        assert_eq!((result, events), (None, Vec::new()));
+        assert_eq!(state.draws.len(), 2, "no line is drawn");
+        assert_eq!(
+            pb2_game::thrown::catch(&mut state).map(|thrown| thrown.site),
+            Some(Site::DeathVoiceLines)
+        );
+    }
 }
 
 #[test]

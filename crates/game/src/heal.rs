@@ -6,6 +6,7 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::character_redraw::redraw_character;
 use crate::contact::{Event, Events, Hit, State, VoiceList, js_max, js_min};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
+use crate::site::Site;
 use crate::weapon::changed_gun;
 use pb2_js_number::js_floor;
 
@@ -95,6 +96,9 @@ pub fn make_dying(
     let character = world.mens.get(slot(index)?)?;
     if character.hea > 0.0 {
         if !character.dying {
+            if !character.voice_held.has_lists() {
+                return crate::thrown::throw(state, Site::DyingVoiceLines);
+            }
             if character.voice_dying_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_dying_lines);
                 crate::positioned_sound::say(
