@@ -141,6 +141,8 @@ export const maps = [
   "carried_arrays",
   "partless_guns",
   "vehicle_turns",
+  "sky_tint",
+  "sky_tint_text",
   "keyed",
   "plain_guns",
 ];

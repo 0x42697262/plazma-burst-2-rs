@@ -347,3 +347,16 @@ of its voice. Capture with
 `PB2_SCOPE=trigger PB2_PLAYER_SCENES=variables sh tools/oracle/player-capture.sh "$PWD/target/custom-trigger3" 20 full`
 (about two minutes); `target/custom-trigger1` was sampled before the scope
 read the variables' keys, `target/custom-trigger2` before timer 2.
+
+## Screenshots of the display
+
+The desktop app's drawing is compared with the oracle's screenshots
+(`PB2_SCREENSHOT=1 node tools/oracle/whole.ts <folder> 20 full 24 entry <map>`,
+after 61 dispatches of the game loop) by the ignored tests of
+`apps/desktop/src/desktop/game/tests.rs`.
+
+| Map | Contents | Screenshot | What it shows |
+|---|---|---|---|
+| floor | the floor map above | `target/c4later/floor` | The sky at the level's frame, untinted |
+| sky_tint | Floor, the player and a timer calling trigger 1 at the start | `target/screens/sky_tint` | Case 193 tints the sky `#4080c0` (multipliers 0.502, 1.004 and 1.506) |
+| sky_tint_text | As sky_tint | `target/screens/sky_tint_text` | Case 196 tints the sky's green by a level variable holding the text `0.25` |

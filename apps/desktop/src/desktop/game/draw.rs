@@ -37,6 +37,8 @@ pub(crate) struct View {
     pub(crate) camera: (f64, f64),
     /// The stage's mouse position.
     pub(crate) cursor: (f64, f64),
+    /// The sky clip's color transform and visibility.
+    pub(crate) sky: crate::desktop::game::display::sky::SkyLook,
 }
 
 /// The `game` clip's transform: world units to the frame's pixels.
@@ -283,7 +285,9 @@ fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
 /// zoom, leaves that part out.
 pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View) {
     frame.fill(Color::BLACK);
-    assets.stage.draw(frame, view.stage, game.level.sky_frame);
+    assets
+        .stage
+        .draw(frame, view.stage, (game.level.sky_frame, &view.sky));
     let _ = draw_level(frame, assets, game, view);
     let _ = draw_bodies(frame, game, view);
     let _ = draw_cursor(frame, view);

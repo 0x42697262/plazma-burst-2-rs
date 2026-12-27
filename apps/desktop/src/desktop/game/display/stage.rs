@@ -7,12 +7,10 @@
 //! clips after it (the layers, the HUD and the cursor) are drawn by
 //! [`crate::desktop::game::draw`] in shapes.
 //!
-//! # Incomplete
-//! The sky's tint and visibility, which trigger actions and the `render`
-//! chat command send as events, are not followed: the sky is drawn shown
-//! and untinted (its level start's tint, multipliers of 1, copies the
-//! picture as it is).
+//! The sky takes the color transform and visibility the frame handler's
+//! events give it ([`SkyLook`]).
 use crate::desktop::game::display::sheet::{Part, drawable_of, part_of_files};
+use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::display::{Clip, Context, Matrix, render_recursively};
 use num_traits::ToPrimitive;
 use std::path::{Path, PathBuf};
@@ -93,10 +91,13 @@ impl Stage {
         }
     }
 
-    /// The display list at `sky_frame`: the stage with the sky.
-    fn stage_clip(&self, sky_frame: f64) -> Clip {
+    /// The display list at `sky_frame`: the stage with the sky, as `look`
+    /// shows it.
+    fn stage_clip(&self, sky_frame: f64, look: &SkyLook) -> Clip {
         let sky = Clip {
             graphics: self.sky.frame_graphics(sky_frame, 1.0),
+            color_transform: look.color_transform,
+            visible: look.visible,
             ..Clip::default()
         };
         Clip {
@@ -107,8 +108,14 @@ impl Stage {
 
     /// Draw the stage into the game canvas, cleared, with the context
     /// scaled by the render resolution, then the canvas onto `frame`
-    /// with `stage`, the transform of stage units to the frame's pixels.
-    pub(crate) fn draw(&mut self, frame: &mut Pixmap, stage: Transform, sky_frame: f64) {
+    /// with `stage`, the transform of stage units to the frame's pixels;
+    /// the sky at its frame and look.
+    pub(crate) fn draw(
+        &mut self,
+        frame: &mut Pixmap,
+        stage: Transform,
+        (sky_frame, look): (f64, &SkyLook),
+    ) {
         if let Some(whole) = sky_frame.to_usize() {
             self.load_sky_frame(whole);
         }
@@ -118,7 +125,7 @@ impl Stage {
             ..Context::default()
         };
         render_recursively(
-            &self.stage_clip(sky_frame),
+            &self.stage_clip(sky_frame, look),
             context,
             &mut self.canvas,
             &self.textures,
