@@ -156,6 +156,7 @@ handler takes between ticks (frame2.js:26125–27620), each after settling:
 | tab (casual_ally), 12 ticks | Tab at 5 | Casual rules (the `casual` mark) hand the control to the ally (26307–26338) |
 | chat (corridor), 30 ticks | Enter at 5; K, I, L, L at 7, 9, 11, 13; Enter at 15 | Enter opens the chat on a forced custom map (27121–27127), the keys type (27134–27183), Enter sends `kill`: the chat line with the name, `user_says`, then the command `kill` (26387–26853) |
 | quicksave_barrel (barrel_break) and quicksave_gl (fire_gl), 60 ticks | blade's button from 5 to 24; F5 at 28; F9 at 40 | A quick save while the rocket's barrels lie broken and the grenade launcher's grenades fly, and its load 500 ms after F9; the page replays them with the button (captured into `target/logic-whole2`, the same switches) |
+| quicksave_vehicle (quicksave_vehicle), 60 ticks | D from 3 to 21, 26 to 33 and from 42; F5 at 14; F9 at 36 | The player sits in a `veh_jeep` from the load (`incar="#vehicle*1"`) and drives it; the quick save is taken while it rolls and while the timer (delay 3, `maxcalls` 30) has counted part of its delay towards trigger 1, which adds to `v_t` and on its sixth run calls trigger 2; the load 500 ms after F9 puts the car, its wheels and the timer's count back (captured into `target/logic-whole3`, the same switches) |
 
 `casual_ally` is the corridor with an idle ally of team 0 at x 120 and an
 `inf` element with the mark `casual`. Captured every tick into

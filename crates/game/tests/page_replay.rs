@@ -800,12 +800,15 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
 /// and `songs_none.xml`, whose triggers set the fade intervals of
 /// `custom_song_play`) and of the quick saves and loads while a rocket's
 /// barrels break and grenades fly (`maps/test/barrel_break.xml` and
-/// `fire_gl.xml`, `tools/oracle/input.ts` `blade_quicksave`), every tick
+/// `fire_gl.xml`, `tools/oracle/input.ts` `blade_quicksave`) and while the
+/// player drives a car and a timer's delay is half counted
+/// (`maps/test/quicksave_vehicle.xml`, `drive_quicksave`), every tick
 /// sampled whole.
-const KEY_SCENES: [&str; 3] = [
+const KEY_SCENES: [&str; 4] = [
     "target/frame-whole-keys",
     "target/logic-whole1",
     "target/logic-whole2",
+    "target/logic-whole3",
 ];
 
 /// The page's `keyCode` of each key name the scenes press

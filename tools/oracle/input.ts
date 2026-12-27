@@ -23,6 +23,7 @@ export const scenarios = [
   "chat",
   "chat_open",
   "blade_quicksave",
+  "drive_quicksave",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -85,6 +86,14 @@ export function held(scene: string, step: number, count: number) {
   // F9 later.
   if (scene === "blade_quicksave" && step === 28) return ["F5"];
   if (scene === "blade_quicksave" && step === 40) return ["F9"];
+  // D drives the car the player sits in; F5 while it rolls and a timer's
+  // delay is half counted, F9 later.
+  if (scene === "drive_quicksave") {
+    const keys = (step >= 3 && step < 22) || (step >= 26 && step < 34) || step >= 42 ? ["D"] : [];
+    if (step === 14) keys.push("F5");
+    if (step === 36) keys.push("F9");
+    return keys;
+  }
   if (scene === "wall") {
     if (phase < 4) return ["D"];
     return ["W"];

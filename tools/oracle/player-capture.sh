@@ -97,6 +97,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         songs) scene_run songs songs entry 40 ;;
         quicksave_barrel) scene_run quicksave_barrel barrel_break blade_quicksave 60 ;;
         quicksave_gl) scene_run quicksave_gl fire_gl blade_quicksave 60 ;;
+        quicksave_vehicle) scene_run quicksave_vehicle quicksave_vehicle drive_quicksave 60 ;;
         songs_none) scene_run songs_none songs_none entry 8 ;;
         next_map) scene_run next_map next_map entry 30 ;;
         spread) scene_run spread spread entry 10 ;;

@@ -111,6 +111,14 @@ pub(crate) fn apply_display(
             Event::Bullet(BulletEvent::HideFlare(flare)) => scale_flare(actual, flare, 0.0),
             Event::Bullet(BulletEvent::ShowFlare(flare)) => scale_flare(actual, flare, 1.0),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
+            Event::PlaceCarWheels(vehicle, ref wheels) => place_wheels(actual, vehicle, wheels),
+            Event::VehicleBodyTurn(vehicle, rotation) => {
+                set_body(actual, vehicle, "rotation", rotation);
+            }
+            Event::VehicleBodyLift(vehicle, vertical) => {
+                set_body(actual, vehicle, "position_vertical", vertical);
+            }
+            Event::VehicleBodyScale(vehicle, scale) => set_body(actual, vehicle, "scale_y", scale),
             Event::UpdateWeps => take_expected(actual, expected, WEAPON_BAR),
             Event::UpdateVehicleHealthBar(vehicle, health, most, gspeed) => {
                 update_vehicle_health_bar(actual, vehicle, (health, most), gspeed);
@@ -507,6 +515,43 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
             clip.insert("position_vertical".to_owned(), hex(*vertical));
             clip.insert("rotation".to_owned(), hex(*rotation));
         }
+    }
+}
+
+/// A car's wheel clips `w1` and `w2`.
+const CAR_WHEELS: [&str; 2] = ["w1", "w2"];
+
+/// The car's wheel clips placed and turned: position, then rotation, of
+/// each.
+fn place_wheels(actual: &mut Value, vehicle: f64, wheels: &[f64; 6]) {
+    let fields = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    for (name, placed) in CAR_WHEELS.iter().zip(wheels.chunks(3)) {
+        let (Some(clip), [horizontal, vertical, rotation]) =
+            (fields.get_mut(*name).and_then(Value::as_object_mut), placed)
+        else {
+            continue;
+        };
+        clip.insert("position_horizontal".to_owned(), hex(*horizontal));
+        clip.insert("position_vertical".to_owned(), hex(*vertical));
+        clip.insert("rotation".to_owned(), hex(*rotation));
+    }
+}
+
+/// A field of the vehicle's `carbody` clip, where the sample holds it.
+fn set_body(actual: &mut Value, vehicle: f64, key: &str, value: f64) {
+    let body = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(|fields| fields.get_mut("carbody"))
+        .and_then(Value::as_object_mut);
+    if let Some(body) = body
+        && body.contains_key(key)
+    {
+        body.insert(key.to_owned(), hex(value));
     }
 }
 
