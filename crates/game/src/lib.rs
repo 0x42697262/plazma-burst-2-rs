@@ -241,6 +241,8 @@ pub mod multiplayer;
 #[cfg(feature = "physics")]
 pub mod next_map;
 
+pub mod number_array;
+
 pub mod number_text;
 
 pub mod original_names;

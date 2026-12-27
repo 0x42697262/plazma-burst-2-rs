@@ -379,8 +379,8 @@ fn hero_gun_params(state: &State, attributes: &Attributes, item: &InventoryItem)
     GunParams {
         position_horizontal: attributes.float("x"),
         position_vertical: attributes.float("y"),
-        upg: script_parse_int(item.upg),
-        command,
+        upg: ScriptValue::Number(script_parse_int(item.upg)),
+        command: ScriptValue::Number(command),
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,

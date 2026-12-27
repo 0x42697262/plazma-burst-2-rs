@@ -270,6 +270,7 @@ fn make_copy(
     copy.voice_death_lines = source.voice_death_lines;
     copy.voice_dying_lines = source.voice_dying_lines;
     copy.voice_enemy_down_chance = source.voice_enemy_down_chance;
+    copy.voice_held = source.voice_held;
     copy.is_ghost = source.is_ghost;
     copy.team = parse_number(source.team);
     let team = copy.team;

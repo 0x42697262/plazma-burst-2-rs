@@ -20,6 +20,7 @@ use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
+use pb2_game::map_load::voices::{InheritedVoice, VoiceHeld};
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
 
@@ -201,8 +202,8 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "attachment" => Slot::Number(&mut gun.clip.attachment),
         "wep" => Slot::Number(&mut gun.wep),
         "nadekind" => Slot::Number(&mut gun.clip.nadekind),
-        "upg" => Slot::Number(&mut gun.clip.upg),
-        "command" => Slot::Number(&mut gun.command),
+        "upg" => Slot::Script(&mut gun.clip.upg),
+        "command" => Slot::Script(&mut gun.command),
         "stat_cursor" => Slot::Number(&mut gun.clip.stat_cursor),
         "knockback_multiplier" => Slot::Number(&mut gun.knockback_multiplier),
         "onshot" => Slot::Target(&mut gun.onshot),
@@ -412,16 +413,22 @@ fn plain_object(recorded: &Value) -> ReplayResult<Option<PlainObject>> {
         stat_cursor: read("stat_cursor")?,
         upg: read("upg")?,
         picken_by: read("picken_by")?,
+        rotation: fields
+            .get("rotation")
+            .map(crate::whole_frame::values::plain)
+            .transpose()?
+            .map(pb2_game::integration::GunRotation),
     }))
 }
 
 /// The properties the plain object a thrown grenade leaves can have:
 /// `io`; `len2`, `stat_cursor` and `upg`, which cases 306, 355 and 377
-/// add; and `picken_by`, which a rebuild by case 287 or 296 adds.
-const PLAIN_OBJECT_KEYS: [&str; 5] = ["io", "len2", "stat_cursor", "upg", "picken_by"];
+/// add; `picken_by`, which a rebuild by case 287 or 296 adds; and
+/// `rotation`, which case 469 adds.
+const PLAIN_OBJECT_KEYS: [&str; 6] = ["io", "len2", "stat_cursor", "upg", "picken_by", "rotation"];
 
 /// The plain object as the sampler records it.
-fn plain_json(io: bool, plain: PlainObject) -> Value {
+fn plain_json(io: bool, plain: &PlainObject) -> Value {
     let mut fields = Map::new();
     fields.insert("io".to_owned(), json!(io));
     for (key, value) in [
@@ -433,6 +440,12 @@ fn plain_json(io: bool, plain: PlainObject) -> Value {
         if let Some(found) = value {
             fields.insert(key.to_owned(), hex(found));
         }
+    }
+    if let Some(rotation) = &plain.rotation {
+        fields.insert(
+            "rotation".to_owned(),
+            crate::whole_frame::values::plain_json(&rotation.0),
+        );
     }
     Value::Object(fields)
 }
@@ -992,13 +1005,23 @@ fn with_voices(mut dumped: Value, characters: &[Player], expected: &Value) -> Re
         return Ok(dumped);
     };
     for (position, (element, character)) in elements.iter_mut().zip(characters).enumerate() {
+        let wanted_voice = expected.get(position).and_then(|found| found.get("voice"));
+        if let Some(held) = held_voice_json(character.voice_held, wanted_voice) {
+            if let Some(fields) = element.as_object_mut() {
+                fields.insert("voice".to_owned(), held);
+            }
+            continue;
+        }
+        let had_no_lists = element
+            .get("voice")
+            .is_some_and(|found| !found.is_object() || found.get("hurt").is_none());
+        if had_no_lists && let Some(fields) = element.as_object_mut() {
+            fields.insert("voice".to_owned(), json!({}));
+        }
         let Some(voice) = element.get_mut("voice").and_then(Value::as_object_mut) else {
             continue;
         };
-        let wanted = expected
-            .get(position)
-            .and_then(|found| found.get("voice"))
-            .and_then(Value::as_object);
+        let wanted = wanted_voice.and_then(Value::as_object);
         for (key, lines) in voice_lists(character) {
             let wanted_list = wanted
                 .and_then(|found| found.get(key))
@@ -1112,12 +1135,50 @@ fn load_models(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
+/// A character's `voice` that is no voice of the table, as recorded:
+/// `undefined`, a function, or `Object.prototype`, whose recorded
+/// properties are its methods (the expected value, which nothing of the
+/// game changes, as `wanted`). `None` for a voice of the table.
+fn held_voice_json(held: VoiceHeld, wanted: Option<&Value>) -> Option<Value> {
+    match held {
+        VoiceHeld::Table => None,
+        VoiceHeld::Undefined => Some(json!(["undefined"])),
+        VoiceHeld::Inherited(InheritedVoice::Method) => Some(json!(["function"])),
+        VoiceHeld::Inherited(InheritedVoice::Prototype) => Some(
+            wanted
+                .filter(|found| found.is_object() && found.get("hurt").is_none())
+                .cloned()
+                .unwrap_or(Value::Null),
+        ),
+    }
+}
+
+/// What a recorded `voice` holds: `undefined`, a function, an object
+/// without lists (`Object.prototype`), or a voice of the table.
+fn recorded_voice_held(voice: &Value) -> VoiceHeld {
+    if is_undefined(voice) {
+        return VoiceHeld::Undefined;
+    }
+    if voice == &json!(["function"]) {
+        return VoiceHeld::Inherited(InheritedVoice::Method);
+    }
+    if voice.is_object() && voice.get("hurt").is_none() {
+        return VoiceHeld::Inherited(InheritedVoice::Prototype);
+    }
+    VoiceHeld::Table
+}
+
 /// The number of lines of each list of a character's voice
-/// `voice`, and its `enemy_down_sp_chance`.
+/// `voice`, and its `enemy_down_sp_chance`; or what it holds where it is
+/// no voice of the table.
 fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     let Some(voice) = recorded.get("voice") else {
         return Ok(());
     };
+    character.voice_held = recorded_voice_held(voice);
+    if !character.voice_held.has_lists() {
+        return Ok(());
+    }
     let lines = |key: &str| -> ReplayResult<f64> {
         let count = field(voice, key)?.as_array().ok_or(key.to_owned())?.len();
         Ok(f64::from(u32::try_from(count)?))
@@ -1443,9 +1504,13 @@ pub(crate) fn load_object_global(
                 input.get(crate::whole_frame::variables::ALIASES),
             )?;
         }
-        crate::whole_frame::variables::ALIASES => {}
+        crate::whole_frame::variables::ALIASES | crate::whole_frame::variables::CARRIED_ALIASES => {
+        }
         "carried_values" => {
-            game.state.carried_values = crate::whole_frame::variables::load(value, None)?;
+            game.state.carried_values = crate::whole_frame::variables::load(
+                value,
+                input.get(crate::whole_frame::variables::CARRIED_ALIASES),
+            )?;
         }
         "carried_value_maps" => {
             game.state.carried_value_maps = crate::whole_frame::variables::load(value, None)?;
@@ -1678,7 +1743,7 @@ pub(crate) fn dump_object_global(
                 for (position, (gun, element)) in
                     world.guns.iter().zip(elements.iter_mut()).enumerate()
                 {
-                    if let Some(plain) = gun.plain_object {
+                    if let Some(plain) = gun.plain_object.as_ref() {
                         *element = plain_json(gun.io, plain);
                     } else {
                         dump_gun_sound(gun.has_sound, element);
@@ -1746,7 +1811,10 @@ pub(crate) fn dump_object_global(
             Value::Object(fields)
         }
         "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
-        "carried_values" => crate::whole_frame::variables::dump(&game.state.carried_values),
+        "carried_values" => crate::whole_frame::variables::dump_in(
+            &game.state.carried_values,
+            &game.state.level_variables,
+        ),
         "carried_value_maps" => crate::whole_frame::variables::dump(&game.state.carried_value_maps),
         crate::whole_frame::variables::ALIASES => {
             crate::whole_frame::variables::dump_aliases(&game.state.level_variables)

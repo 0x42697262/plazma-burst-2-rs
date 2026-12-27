@@ -12,9 +12,9 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::key_handlers::key_down;
 use pb2_game::key_start::key_down_start;
-use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall};
 use pb2_game::map_load::level::Level;
+use pb2_game::screenshot::ScreenshotEvent;
 
 /// `performance.now()` reads given to a test.
 const STANDING_READS: usize = 64;
@@ -117,31 +117,42 @@ fn the_last_key_ctrl_and_alt_are_kept() {
     assert_eq!(game.0.main_timeline.sticker_panel, Some(true));
 }
 
+/// The screenshot `upload_screenshot` draws at the cursor, if any.
+fn drawn_scale(events: &Events) -> Option<f64> {
+    events.0.iter().find_map(|event| match event {
+        Event::Screenshot(ScreenshotEvent::Draw {
+            scale,
+            corner: None,
+        }) => Some(*scale),
+        _ => None,
+    })
+}
+
 #[test]
 fn screenshot_keys_take_a_screenshot_and_f2_only_in_single_player() {
     let mut game = level();
+    let events = press(&mut game, 112).expect("f1 while screenshots are not allowed");
+    assert_eq!(drawn_scale(&events), None);
+    game.0.main_timeline.level_start.allow_screenshoting = true;
     let events = press(&mut game, 112).expect("f1");
+    assert_eq!(drawn_scale(&events), Some(0.75));
     assert!(
         events
             .0
-            .contains(&Event::Screen(ScreenEvent::Screenshot(0.75)))
+            .contains(&Event::Screenshot(ScreenshotEvent::ReadyLater(1000.0)))
     );
+    let events = press(&mut game, 113).expect("f2 during the wait");
+    assert_eq!(drawn_scale(&events), None);
+    pb2_game::screenshot::screenshot_ready(&mut game.0);
     let events = press(&mut game, 113).expect("f2");
-    assert!(
-        events
-            .0
-            .contains(&Event::Screen(ScreenEvent::Screenshot(0.5)))
-    );
+    assert_eq!(drawn_scale(&events), Some(0.5));
+    pb2_game::screenshot::screenshot_ready(&mut game.0);
     game.0.mp_mode = true;
-    let (state, world, _) = &mut game;
+    let (state, world, level) = &mut game;
     let mut events = Events::default();
-    key_down_start(state, world, &mut events, 113, &mut || 0.0).expect("f2 in a match");
-    assert!(
-        !events
-            .0
-            .iter()
-            .any(|event| matches!(event, Event::Screen(ScreenEvent::Screenshot(_))))
-    );
+    key_down_start(state, world, level, &mut events, 113, &mut || 0.0).expect("f2 in a match");
+    assert_eq!(drawn_scale(&events), None);
+    assert!(game.0.screenshot.ready, "a match ignores F2");
 }
 
 #[test]

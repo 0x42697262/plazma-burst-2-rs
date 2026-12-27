@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/stage.rs",
+  "items": [
+    {
+      "item": "RENDER_RESOLUTION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`RENDER_RESOLUTION`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::draw",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the stage drawn into the game canvas at the render resolution",
+          "file": "game/scripts/main.js",
+          "lines": "426–440",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -25,27 +25,38 @@ fn decode(file: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     Ok(result.stdout)
 }
 
+/// The first frame of image file `file`, decoded by `ffmpeg` into
+/// premultiplied pixels.
+///
+/// # Errors
+/// Where `ffmpeg` does not run or the file does not decode.
+pub(crate) fn decode_image(file: &Path) -> Result<Pixmap, String> {
+    let bytes = decode(
+        file,
+        &["-frames:v", "1", "-f", "image2pipe", "-vcodec", "png"],
+    )?;
+    Pixmap::decode_png(&bytes).map_err(|error| error.to_string())
+}
+
 /// The textures the window draws with.
 pub(super) struct Assets {
     /// The walls' texture.
     pub(super) panel: Pixmap,
     /// The doors' texture.
     pub(super) slider: Pixmap,
+    /// The stage's display list and its textures.
+    pub(super) stage: crate::desktop::game::display::stage::Stage,
 }
 
 impl Assets {
     /// Decode the textures of `root`, the `assets/` directory.
     pub(super) fn load(root: &Path) -> Result<Self, String> {
-        let texture = |name: &str| {
-            let bytes = decode(
-                &root.join("images").join(name),
-                &["-frames:v", "1", "-f", "image2pipe", "-vcodec", "png"],
-            )?;
-            Pixmap::decode_png(&bytes).map_err(|error| error.to_string())
-        };
+        let texture = |name: &str| decode_image(&root.join("images").join(name));
         Ok(Self {
             panel: texture("panel_tile.jpg")?,
             slider: texture("slider_tile.jpg")?,
+            stage: crate::desktop::game::display::stage::Stage::new(root)
+                .ok_or("no game canvas")?,
         })
     }
 }

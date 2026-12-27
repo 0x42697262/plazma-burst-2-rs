@@ -10,6 +10,7 @@ use crate::map_load::gun::{GunParams, make_gun_by_class};
 use crate::map_load::level::MapText;
 use crate::number_text::number_to_string;
 use crate::script_text::parse_float;
+use crate::script_value::ScriptValue;
 use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::variables::{name_of, variable, variable_of};
@@ -49,7 +50,7 @@ fn constructor_stop(error: LoadError, line: Site) -> Stop {
 fn make_gun(
     game: &mut Game,
     model: &MapText,
-    (place, upg, command): ((f64, f64), f64, f64),
+    (place, upg, command): ((f64, f64), ScriptValue, ScriptValue),
     line: Site,
 ) -> Result<(), Stop> {
     let params = GunParams {
@@ -95,12 +96,9 @@ fn entries(text: &str) -> Vec<Vec<String>> {
 /// character `parse_integer(B)` stands. The list is read unless it is
 /// strictly the empty text; a value that is no text has no `split` and
 /// throws. A and B are read from the trigger again; the list, the place
-/// and the loop index are locals of the case's function.
-///
-/// # Incomplete
-/// An entry without an upgrade or a team gives the constructor
-/// `undefined` (`parse_integer` keeps it), which a gun's number property
-/// does not hold: it stops.
+/// and the loop index are locals of the case's function. An entry without
+/// an upgrade or a team gives the constructor `undefined` there
+/// (`parse_integer` keeps it), which the gun keeps.
 pub(crate) fn make_guns_at(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, Site::MakeGunsAt1)?;
     let name = name_of(&first, Site::MakeGunsAt1)?;
@@ -120,17 +118,15 @@ pub(crate) fn make_guns_at(game: &mut Game, action: Action) -> Result<(), Stop> 
         .ok_or(Stop::Thrown(Site::MakeGunsAt4))?;
     for parts in parts_list {
         let part = |index: usize| match parts.get(index) {
-            Some(text) => TargetValue::Text(text.clone()).parse_integer(),
-            None => TargetValue::Undefined,
+            Some(text) => {
+                ScriptValue::Number(TargetValue::Text(text.clone()).parse_integer().to_number())
+            }
+            None => ScriptValue::Undefined,
         };
         let model = parts
             .first()
             .map_or(MapText::Undefined, |text| MapText::Text(text.clone()));
         let (upgrade, command) = (part(1), part(2));
-        let (TargetValue::Number(upgrade), TargetValue::Number(command)) = (upgrade, command)
-        else {
-            return Err(Stop::Untranslated(Site::MakeGunsAt5));
-        };
         make_gun(game, &model, (place, upgrade, command), Site::MakeGunsAt5)?;
     }
     Ok(())
@@ -178,7 +174,11 @@ pub(crate) fn make_guns_by_variable(
         make_gun(
             game,
             &model,
-            (place, upgrade, command),
+            (
+                place,
+                ScriptValue::Number(upgrade),
+                ScriptValue::Number(command),
+            ),
             Site::MakeGunsByVariable4,
         )?;
     }
@@ -194,11 +194,11 @@ fn parse_number(number: f64) -> f64 {
 /// B (`Number((x+(x+w))/2)`, `Number((y+(y+h))/2)`), with `to_int` of the
 /// gun's upgrade and team; the new gun goes to the runner's `var` local
 /// `mc`, not to `mc3`. A and B are the values the runner read before the
-/// `switch`, not converted: a gun or region they do not name throws.
-///
-/// # Incomplete
-/// The plain object a thrown grenade leaves, whose `model`, `upg` and
-/// `command` read `undefined`, stops.
+/// `switch`, not converted: a gun or region they do not name throws. The
+/// plain object a thrown grenade leaves has no `model` and no `command`,
+/// `undefined`, and an `upg` only where case 377 added one: the gun is
+/// made of `undefined` with an upgrade and command of NaN where they are
+/// missing.
 pub(crate) fn copy_gun_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -209,21 +209,30 @@ pub(crate) fn copy_gun_to_region(
         .and_then(|at| game.world.guns.get(at))
         .cloned()
         .ok_or(Stop::Thrown(Site::CopyGunToRegion1))?;
-    if gun.plain_object.is_some() {
-        return Err(Stop::Untranslated(Site::CopyGunToRegion1));
-    }
+    let model = match gun.plain_object {
+        Some(_) => MapText::Undefined,
+        None => MapText::Text(gun.model.clone()),
+    };
     let place = crate::trigger::characters::region(game, second, Site::CopyGunToRegion2)?;
     let horizontal =
         parse_number((place.position_horizontal + (place.position_horizontal + place.width)) / 2.0);
     let vertical =
         parse_number((place.position_vertical + (place.position_vertical + place.height)) / 2.0);
-    let upgrade = js_floor(gun.clip.upg);
-    let command = js_floor(gun.command);
+    let (upgrade, command) = match gun.plain_object {
+        Some(plain) => (
+            js_floor(plain.upg.unwrap_or(crate::script_value::UNDEFINED_NUMBER)),
+            js_floor(crate::script_value::UNDEFINED_NUMBER),
+        ),
+        None => (
+            js_floor(gun.clip.upg.to_number()),
+            js_floor(gun.command.to_number()),
+        ),
+    };
     let params = GunParams {
         position_horizontal: horizontal,
         position_vertical: vertical,
-        upg: upgrade,
-        command,
+        upg: ScriptValue::Number(upgrade),
+        command: ScriptValue::Number(command),
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,
@@ -233,12 +242,7 @@ pub(crate) fn copy_gun_to_region(
     };
     let mut made = Vec::new();
     let result = make_gun_by_class(
-        game.state,
-        game.world,
-        game.level,
-        &MapText::Text(gun.model.clone()),
-        &params,
-        &mut made,
+        game.state, game.world, game.level, &model, &params, &mut made,
     );
     game.events.push(Event::LoadMap(made));
     result

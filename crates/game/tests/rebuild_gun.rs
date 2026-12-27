@@ -39,7 +39,7 @@ fn scene() -> (State, World, Level) {
         rotation: pb2_game::integration::GunRotation(
             pb2_game::level_variables::VariableValue::Number(30.0),
         ),
-        command: 1.0,
+        command: ScriptValue::Number(1.0),
         onshot: UseTarget::Index(-1.0),
         speed_multiplier: 1.5,
         recoil_multiplier: 1.0,
@@ -51,7 +51,7 @@ fn scene() -> (State, World, Level) {
         len2: 15.0,
         ..Gun::default()
     };
-    pistol.clip.upg = 2.0;
+    pistol.clip.upg = ScriptValue::Number(2.0);
     pistol.clip.ch_ch1 = 0.0;
     pistol.clip.scale_x = VariableValue::Number(1.0);
     pistol.clip.scale_y = VariableValue::Number(-1.0);
@@ -124,8 +124,8 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         (&rifle.clip.scale_x, &rifle.clip.scale_y),
         (&VariableValue::Number(1.0), &VariableValue::Number(-1.0))
     );
-    assert_eq!(rifle.clip.upg, 2.0);
-    assert_eq!(rifle.command, 1.0);
+    assert_eq!(rifle.clip.upg, ScriptValue::Number(2.0));
+    assert_eq!(rifle.command, ScriptValue::Number(1.0));
     assert_eq!(rifle.speed_multiplier, 1.5);
     assert_eq!(rifle.projectile_scale, 2.0);
     assert_eq!(rifle.stat_power, 0.7 * 0.9);
@@ -293,7 +293,6 @@ fn a_plain_object_gives_its_clip_to_undefined() {
     for value in [
         clip.idd,
         clip.picken_by,
-        clip.command,
         clip.position_horizontal,
         clip.position_vertical,
         clip.clip.ch_ch1,
@@ -306,7 +305,8 @@ fn a_plain_object_gives_its_clip_to_undefined() {
     );
     assert_eq!((clip.b_p1, clip.b_p2), (None, None));
     assert_eq!(clip.clip.scale_x, VariableValue::Undefined);
-    assert_eq!(clip.clip.upg, 2.0);
+    assert_eq!(clip.command, ScriptValue::Undefined);
+    assert_eq!(clip.clip.upg, ScriptValue::Number(2.0));
     assert_eq!(clip.stat_power, 1.3 * 0.9);
     assert_eq!(clip.current_frame, 2.0);
     assert!(clip.io);
@@ -345,7 +345,10 @@ fn a_second_rebuild_replaces_the_clip_at_undefined() {
     assert_eq!(clip.picken_by, -1.0);
     assert_eq!(clip.stat_power, 1.3);
     assert_eq!(
-        world.guns[0].plain_object.and_then(|plain| plain.picken_by),
+        world.guns[0]
+            .plain_object
+            .as_ref()
+            .and_then(|plain| plain.picken_by),
         Some(-1.0)
     );
 }

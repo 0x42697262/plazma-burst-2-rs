@@ -169,7 +169,8 @@ fn a_gravitator_decoration_joins_its_set() -> Result<(), String> {
 /// drawn frame is not blank.
 #[test]
 fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
-    let assets = crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+    let mut assets =
+        crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
     let time = Cell::new(START);
     let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
     let mut page = load(map("test/floor.xml")?, SaveData::new(), WINDOW, &mut host)
@@ -186,7 +187,7 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
         camera: host.layers.position(&page.game.state, drawn),
         cursor: page.pointer.stage_mouse,
     };
-    crate::desktop::game::draw::draw(&mut frame, &assets, &page.game, &view);
+    crate::desktop::game::draw::draw(&mut frame, &mut assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
     Ok(())
 }
@@ -223,4 +224,91 @@ fn the_games_keys_reach_its_handler() {
     assert_eq!(shortcut(KeyCode::Digit4, true), Some(Shortcut::Physics));
     assert_eq!(shortcut(KeyCode::Digit5, true), Some(Shortcut::Refresh));
     assert_eq!(shortcut(KeyCode::KeyQ, true), Some(Shortcut::Quit));
+}
+
+/// The screenshot's window, in page pixels, of the oracle (whole.ts
+/// with `PB2_SCREENSHOT`), with the stage's 800 by 400 units shown at
+/// scale 1 from this top.
+const SCREENSHOT_WINDOW: (u32, u32, f32) = (800, 600, 100.0);
+
+/// The sky's rows in the screenshot that only the sky covers: below the
+/// HUD and its counters and above the floor of the map.
+const SKY_ROWS: (u32, u32) = (160, 395);
+
+/// The columns of the screenshot the floor map's player, its label and
+/// the cursor cover, left out of the comparison.
+const PLAYER_COLUMNS: (u32, u32) = (350, 480);
+
+/// The largest difference of a channel between the app's sky and the
+/// oracle's. The pictures are JPEG files, which `ffmpeg` decodes with
+/// another IDCT and chroma upsampling than Chrome's libjpeg-turbo, and
+/// both pipelines resample twice (to the sheets' resolution, then the
+/// canvas to the window), each rounding to 8 bits. Measured on the floor
+/// map's 157,450 channel samples: 8% equal, 74% off by 1, 15% by 2, 2.7%
+/// by 3, 0.02% by 4, none more.
+const SKY_TOLERANCE: u8 = 4;
+
+/// Each channel's largest and mean difference between `app` and
+/// `original` over the sky's rows outside `PLAYER_COLUMNS`.
+fn sky_difference(app: &tiny_skia::Pixmap, original: &tiny_skia::Pixmap) -> (u8, f64) {
+    let mut largest = 0_u8;
+    let mut total = 0_u64;
+    let mut count = 0_u64;
+    for row in SKY_ROWS.0..SKY_ROWS.1 {
+        for column in 0..SCREENSHOT_WINDOW.0 {
+            if (PLAYER_COLUMNS.0..PLAYER_COLUMNS.1).contains(&column) {
+                continue;
+            }
+            let (Some(left), Some(right)) = (app.pixel(column, row), original.pixel(column, row))
+            else {
+                continue;
+            };
+            for (one, other) in [
+                (left.red(), right.red()),
+                (left.green(), right.green()),
+                (left.blue(), right.blue()),
+            ] {
+                let difference = one.abs_diff(other);
+                largest = largest.max(difference);
+                total += u64::from(difference);
+                count += 1;
+            }
+        }
+    }
+    let mean = num_traits::ToPrimitive::to_f64(&total).unwrap_or_default()
+        / num_traits::ToPrimitive::to_f64(&count.max(1)).unwrap_or(1.0);
+    (largest, mean)
+}
+
+/// The sky the stage draws from `assets/sky` at the floor map's sky
+/// frame matches the oracle's screenshot of the map
+/// (target/c4later/floor/original.png) over the rows only the sky
+/// covers, within [`SKY_TOLERANCE`]; the stage alone is drawn, written
+/// beside it as `app.png`. Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_sky_matches_the_oracle_screenshot() -> Result<(), String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/c4later/floor");
+    let original = tiny_skia::Pixmap::load_png(root.join("original.png"))
+        .map_err(|error| error.to_string())?;
+    let mut assets =
+        crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+    let mut host = Host::new(|| START, Draws::from_seed(SEED.0, SEED.1));
+    let page = load(map("test/floor.xml")?, SaveData::new(), WINDOW, &mut host)
+        .map_err(|stop| stop.to_string())?;
+    let mut frame =
+        tiny_skia::Pixmap::new(SCREENSHOT_WINDOW.0, SCREENSHOT_WINDOW.1).ok_or("no frame")?;
+    frame.fill(tiny_skia::Color::BLACK);
+    assets.stage.draw(
+        &mut frame,
+        tiny_skia::Transform::from_translate(0.0, SCREENSHOT_WINDOW.2),
+        page.game.level.sky_frame,
+    );
+    frame
+        .save_png(root.join("app.png"))
+        .map_err(|error| error.to_string())?;
+    let (largest, mean) = sky_difference(&frame, &original);
+    eprintln!("sky: largest difference {largest}, mean {mean:.3}");
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
 }

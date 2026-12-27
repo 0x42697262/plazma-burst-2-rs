@@ -5,6 +5,7 @@ use crate::contact::{Events, Player, State, VoiceList};
 use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::heal::make_dying;
 use crate::limb_break::hurt_nopain;
+use crate::site::Site;
 use crate::spawn::spawn_player_immediately;
 use pb2_js_number::js_floor;
 
@@ -119,6 +120,9 @@ pub fn hurt(
             }
         }
         if clock() > player.voice_quiet_until {
+            if !player.voice_held.has_lists() {
+                return crate::thrown::throw(state, Site::HurtVoiceLines);
+            }
             if player.voice_hurt_lines > 0.0 {
                 let line = js_floor(state.random()? * player.voice_hurt_lines);
                 crate::positioned_sound::say(

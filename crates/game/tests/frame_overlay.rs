@@ -91,12 +91,12 @@ fn acid_tells_its_damage() {
     let (mut state, mut world, mut level, mut locals) = resting();
     state.watertotal = 1.0;
     state.tooltip.acid_name = Some("Acid".to_owned());
-    world.water.wax = vec![50.0];
-    world.water.way = vec![50.0];
+    world.water.wax = vec![50.0].into();
+    world.water.way = vec![50.0].into();
     world.water.waw = vec![100.0];
     world.water.wah = vec![100.0];
     world.water.wa_friction = vec![ScriptValue::Boolean(true)];
-    world.water.wadamage = vec![2.0];
+    world.water.wadamage = vec![2.0].into();
     world.atoms.ax = vec![1000.0];
     world.atoms.ay = vec![1000.0];
     level.characters[0].nickname = "Me".to_owned();
@@ -123,12 +123,12 @@ fn acid_tells_its_damage() {
 fn unnamed_water_is_undefined() {
     let (mut state, mut world, level, mut locals) = resting();
     state.watertotal = 1.0;
-    world.water.wax = vec![50.0];
-    world.water.way = vec![50.0];
+    world.water.wax = vec![50.0].into();
+    world.water.way = vec![50.0].into();
     world.water.waw = vec![100.0];
     world.water.wah = vec![100.0];
     world.water.wa_friction = vec![ScriptValue::Number(1.0)];
-    world.water.wadamage = vec![0.0];
+    world.water.wadamage = vec![0.0].into();
     world.atoms.ax = vec![1000.0];
     world.atoms.ay = vec![1000.0];
     assert_eq!(
@@ -232,7 +232,7 @@ fn a_gun_follows_a_destroyed_vehicle() {
     let mut gun = Gun {
         io: true,
         wep: 3.0,
-        command: -1.0,
+        command: ScriptValue::Number(-1.0),
         model: "gun_rifle".to_owned(),
         position_horizontal: 95.0,
         position_vertical: 85.0,
@@ -240,7 +240,7 @@ fn a_gun_follows_a_destroyed_vehicle() {
     };
     gun.clip.alpha = 1.0;
     gun.clip.visible = true;
-    gun.clip.upg = 2.0;
+    gun.clip.upg = ScriptValue::Number(2.0);
     world.guns = vec![gun];
     assert_eq!(
         update_tooltip(&mut state, &world, &level, &mut locals),
@@ -252,6 +252,36 @@ fn a_gun_follows_a_destroyed_vehicle() {
             "Assault Rifle C-01r\n<font color='#AAAAAA'>Upgrade Level: 2</font>\n\
              <font color='#FFFF00'>Slot: 3</font>"
         )
+    );
+}
+
+/// A gun made with no upgrade and no team (case 179): `upg!=undefined`
+/// leaves the upgrade line out, and `undefined` equals neither -1 nor the
+/// player's team, so the gun reads as unknown technology.
+#[test]
+fn a_gun_without_upgrade_or_team_names_only_its_model() {
+    let (mut state, mut world, level, mut locals) = resting();
+    state.gunstotal = 1.0;
+    let mut gun = Gun {
+        io: true,
+        wep: 3.0,
+        command: ScriptValue::Undefined,
+        model: "gun_rifle".to_owned(),
+        position_horizontal: 95.0,
+        position_vertical: 85.0,
+        ..Gun::default()
+    };
+    gun.clip.alpha = 1.0;
+    gun.clip.visible = true;
+    gun.clip.upg = ScriptValue::Undefined;
+    world.guns = vec![gun];
+    assert_eq!(
+        update_tooltip(&mut state, &world, &level, &mut locals),
+        Some(())
+    );
+    assert_eq!(
+        state.tooltip.text.as_deref(),
+        Some("Assault Rifle C-01r\n\n<font color='#FF0000'>Unknown technology</font>")
     );
 }
 

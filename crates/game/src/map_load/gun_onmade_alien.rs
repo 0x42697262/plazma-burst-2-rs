@@ -1,6 +1,5 @@
 //! The `onmade` scripts of the alien and energy classes of the original
 //! game, run by `crate::map_load::gun_onmade::onmade`.
-#![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::contact::State;
 use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
@@ -28,19 +27,19 @@ pub(crate) fn onmade_gun_apistol(state: &State, gun: &mut Gun, record: &mut GunR
     record.cost = 600.0;
     record.costupg = 250.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.75;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 0.75;
             gun.stat_power *= 1.0;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.5;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.25;
             gun.stat_power *= 1.5;
         }
@@ -73,19 +72,19 @@ pub(crate) fn onmade_gun_arifle(state: &State, gun: &mut Gun, record: &mut GunRe
     record.sou = "wea_rifle_alt";
     gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.5;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.75;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 1.0;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.2;
         }
@@ -120,19 +119,19 @@ pub(crate) fn onmade_gun_arifle2(state: &State, gun: &mut Gun, record: &mut GunR
     record.sou = "wea_shotgun_alt";
     gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.5;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.75;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.85;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.0;
         }
@@ -173,16 +172,16 @@ pub(crate) fn onmade_gun_vgun(state: &State, gun: &mut Gun, record: &mut GunReco
     record.cost = 1800.0;
     record.costupg = 400.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_power *= 1.0;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_power *= 2.0;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_power *= 3.0;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_power *= 4.0;
         }
     }
@@ -216,19 +215,19 @@ pub(crate) fn onmade_gun_bfg(state: &State, gun: &mut Gun, record: &mut GunRecor
     record.cost = 4000.0;
     record.costupg = 1100.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.7;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 0.9;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.2;
             gun.stat_power *= 1.0;
         }
@@ -263,22 +262,22 @@ pub(crate) fn onmade_gun_plasmacannon(state: &State, gun: &mut Gun, record: &mut
     record.cost = 2500.0;
     record.costupg = 2500.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.3;
             gun.stat_count = 3.0;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.5;
             gun.stat_count = 3.0;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.7;
             gun.stat_count = 3.0;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_power *= 0.7;
             gun.stat_count = 4.0;
         }

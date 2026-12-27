@@ -20,7 +20,7 @@ use pb2_js_number::{js_ceil, js_pow};
 /// The `new Object()` a thrown grenade leaves in a gun's slot, whose
 /// only property is `io`, `false` (the gun's [`Gun::io`]), until a
 /// trigger adds one.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct PlainObject {
     /// `len2`, which case 306 adds; `None` while the object does not
     /// have it.
@@ -35,6 +35,9 @@ pub struct PlainObject {
     /// -1 when a trigger rebuilds the object; `None` while the object
     /// does not have it.
     pub picken_by: Option<f64>,
+    /// `rotation`, which case 469 adds, a level variable's value as it
+    /// is; `None` while the object does not have it.
+    pub rotation: Option<GunRotation>,
 }
 
 /// A gun clip's `rotation`: a number of degrees, 0 for a new clip, or
@@ -80,8 +83,9 @@ pub struct Gun {
     pub position_horizontal: f64,
     /// Vertical position, the property `y`.
     pub position_vertical: f64,
-    /// Team that may pick the gun up, `-1` for any.
-    pub command: f64,
+    /// Team that may pick the gun up, `-1` for any; `undefined` where the
+    /// constructor was given none (case 179).
+    pub command: crate::script_value::ScriptValue,
     /// Damage per bullet.
     pub stat_power: f64,
     /// Bullets per shot.
@@ -176,8 +180,9 @@ pub struct GunClip {
     pub visible: bool,
     /// Ticks the gun lay unheld, `deadtim`.
     pub deadtim: f64,
-    /// Upgrade level, `upg`.
-    pub upg: f64,
+    /// Upgrade level, `upg`; `undefined` where the constructor was given
+    /// none (case 179).
+    pub upg: crate::script_value::ScriptValue,
     /// Offset of the gun beside the arm, `zpos` (Flash name).
     pub zpos: f64,
     /// Where a gun not in hand hangs on its holder, `attachment`: 0 the
@@ -263,9 +268,9 @@ pub struct Pushers {
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Water {
     /// Left edges.
-    pub wax: Vec<f64>,
+    pub wax: crate::number_array::NumberArray,
     /// Top edges.
-    pub way: Vec<f64>,
+    pub way: crate::number_array::NumberArray,
     /// Widths.
     pub waw: Vec<f64>,
     /// Heights.
@@ -274,7 +279,7 @@ pub struct Water {
     pub wa_friction: Vec<ScriptValue>,
     /// Damage per tick to a character whose toe is in the water,
     /// `wadamage`.
-    pub wadamage: Vec<f64>,
+    pub wadamage: crate::number_array::NumberArray,
 }
 
 /// Milliseconds an emptied hash cell is kept after its last lookup.

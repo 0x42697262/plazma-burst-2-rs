@@ -557,7 +557,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$pМTроO` | `get_tries` | GET_TRIES | frame2.js:19955 | MainTimeline.as:2765 | automatic | — |
 | `$pНАMA` | `hup` | hup | frame2.js:4730 | MainTimeline.as:2427 | automatic | — |
 | `$pОA0М` | `cwp` | cwp | frame2.js:4119 | MainTimeline.as:1489 | automatic | — |
-| `$pОplH` | `voices` | voices | frame2.js:4183 | MainTimeline.as:2205 | automatic | crates/game/src/map_load/voices.rs::ANDROID_ENEMY_DOWN_CHANCE, crates/game/src/map_load/voices.rs::VOICES, crates/game/src/map_load/voices.rs::voice, crates/game/src/map_load/voices.rs::assign_voice |
+| `$pОplH` | `voices` | voices | frame2.js:4183 | MainTimeline.as:2205 | automatic | crates/game/src/map_load/voices.rs::ANDROID_ENEMY_DOWN_CHANCE, crates/game/src/map_load/voices.rs::VOICES, crates/game/src/map_load/voices.rs::voice, crates/game/src/map_load/voices.rs::look_up, crates/game/src/map_load/voices.rs::assign_voice |
 | `$pООро` | `atotal` | atotal | frame2.js:4676 | MainTimeline.as:2335 | automatic | — |
 | `$pТОHH` | `regionstotal` | regionstotal | frame2.js:4707 | MainTimeline.as:2371 | automatic | — |
 | `$pосОА` | `chat_xx` | chat_xx | frame2.js:4858 | MainTimeline.as:2555 | automatic | — |

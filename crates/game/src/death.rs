@@ -8,6 +8,7 @@ use crate::map_load::level::Level;
 use crate::physics::dist2_d;
 use crate::projectile::{projectile_mut, spawn_held_grenade};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_floor, js_sin};
@@ -134,6 +135,9 @@ fn say_death_line(
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
+    if !mover.voice_held.has_lists() {
+        return crate::thrown::throw(state, Site::DeathVoiceLines);
+    }
     if mover.voice_death_lines > 0.0 {
         let is_remote_player =
             mover.isplayer && state.mp_mode && (state.mp_myid != index || state.mp_spectator);

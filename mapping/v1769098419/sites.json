@@ -471,6 +471,12 @@
       "rust": "crates/game/src/trigger/character_values.rs",
       "description": "In `aim_into_region_randomly` (`crates/game/src/trigger/character_values.rs`): given to `region`."
     },
+    "AlertedVoiceLines": {
+      "script": "game",
+      "line": 15812,
+      "rust": "crates/game/src/alert.rs",
+      "description": "In `alerted`: reading the enemy spotted lines of a voice that is no voice of the table throws"
+    },
     "AllowExperience": {
       "script": "level_start",
       "line": 1732,
@@ -1815,6 +1821,12 @@
       "rust": "crates/game/src/map_load/prologue.rs",
       "description": "`DEADLINE_LINE` (`crates/game/src/map_load/prologue.rs`): The `throw` of the deadline check."
     },
+    "DeathVoiceLines": {
+      "script": "game",
+      "line": 35120,
+      "rust": "crates/game/src/death.rs",
+      "description": "In `say_death_line`: reading the death lines of a voice that is no voice of the table throws"
+    },
     "DecodeAction": {
       "script": "game",
       "line": 12734,
@@ -2078,6 +2090,12 @@
       "line": 6115,
       "rust": "crates/game/src/trigger/gun_moves.rs",
       "description": "In `drop_held_gun` (`crates/game/src/trigger/gun_moves.rs`): given to `slot`."
+    },
+    "DyingVoiceLines": {
+      "script": "game",
+      "line": 16686,
+      "rust": "crates/game/src/heal.rs",
+      "description": "In `make_dying`: reading the dying lines of a voice that is no voice of the table throws"
     },
     "EffectsLogicStart": {
       "script": "game",
@@ -2480,6 +2498,12 @@
       "line": 42163,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "HappyVoiceLines": {
+      "script": "game",
+      "line": 16717,
+      "rust": "crates/game/src/alert.rs",
+      "description": "In `make_happy`: reading the enemy down lines of a voice that is no voice of the table throws"
     },
     "Heal1": {
       "script": "triggers",
@@ -2894,6 +2918,12 @@
       "line": 5977,
       "rust": "crates/game/src/trigger/character_values.rs",
       "description": "In `hurt_part_by_variables` (`crates/game/src/trigger/character_values.rs`): given to `hurt`."
+    },
+    "HurtVoiceLines": {
+      "script": "game",
+      "line": 16874,
+      "rust": "crates/game/src/hurt.rs",
+      "description": "In `hurt`: reading the pain lines of a voice that is no voice of the table throws"
     },
     "Initiator1": {
       "script": "triggers",
@@ -5426,12 +5456,6 @@
       "line": 4652,
       "rust": "crates/game/src/trigger/water_moves.rs",
       "description": "In `move_to_region` (`crates/game/src/trigger/water_moves.rs`): where the original throws."
-    },
-    "MoveToRegion24": {
-      "script": "triggers",
-      "line": 4653,
-      "rust": "crates/game/src/trigger/water_moves.rs",
-      "description": "In `move_to_region` (`crates/game/src/trigger/water_moves.rs`): a keyed store site."
     },
     "MoveToRegion25": {
       "script": "triggers",

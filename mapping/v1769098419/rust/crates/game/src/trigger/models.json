@@ -480,15 +480,8 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/actions.js",
-          "lines": "6072–6077"
-        }
-      ],
-      "notes": [
-        "A key `voices` does not own (frame2.js:4183–4363) gives `undefined`, or\na method of `Object.prototype`, which a character's voice cannot hold\nhere: it stops."
-      ]
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

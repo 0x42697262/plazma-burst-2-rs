@@ -2,7 +2,6 @@
 //! variable's text, the clock, the guns a character holds; and the one
 //! that names the trigger a chat line runs.
 use crate::level_variables::VariableValue;
-use crate::number_text::number_to_string;
 use crate::site::Site;
 use crate::trigger::target::{Side, parse_integer, read, write};
 use crate::trigger::variables::{name_of, set_first, variable, variable_at};
@@ -82,9 +81,9 @@ pub(crate) fn list_held_guns(game: &mut Game, action: Action) -> Result<(), Stop
                     }
                     listed.push_str(&gun.model);
                     listed.push_str(PART_SEPARATOR);
-                    listed.push_str(&number_to_string(gun.clip.upg));
+                    listed.push_str(&gun.clip.upg.to_text());
                     listed.push_str(PART_SEPARATOR);
-                    listed.push_str(&number_to_string(gun.command));
+                    listed.push_str(&gun.command.to_text());
                 }
             }
         }
@@ -313,9 +312,9 @@ pub(crate) fn list_held_guns_by_variable(
                     }
                     listed.push_str(&gun.model);
                     listed.push_str(PART_SEPARATOR);
-                    listed.push_str(&number_to_string(gun.clip.upg));
+                    listed.push_str(&gun.clip.upg.to_text());
                     listed.push_str(PART_SEPARATOR);
-                    listed.push_str(&number_to_string(gun.command));
+                    listed.push_str(&gun.command.to_text());
                 }
             }
         }

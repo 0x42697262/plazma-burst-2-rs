@@ -20,13 +20,9 @@ pub(crate) fn forget_carried(game: &mut Game) {
 }
 
 /// Case 162: `carried_value_maps[A]` takes `map_id` and `carried_values[A]`
-/// variable B; A is the target as it is, by its text.
-///
-/// # Incomplete
-/// A variable that holds an array or a plain object, which the carried
-/// values would keep past the level whose arrays and objects the
-/// [`crate::level_variables::ArrayId`] and
-/// [`crate::level_variables::ObjectId`] name, stops at its store.
+/// variable B; A is the target as it is, by its text. An array or a plain
+/// object is carried by reference: the variables' arrays and objects stay
+/// for the page ([`LevelVariables::emptied`]).
 pub(crate) fn carry_value(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, Site::CarryValue1)?;
     let key = name_of(&first, Site::CarryValue1)?;
@@ -42,9 +38,6 @@ pub(crate) fn carry_value(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, Site::CarryValue2)?;
     let name = name_of(&second, Site::CarryValue2)?;
     let value = variable(game, &name, Site::CarryValue2)?;
-    if matches!(value, VariableValue::Array(_) | VariableValue::Object(_)) {
-        return Err(Stop::Untranslated(Site::CarryValue2));
-    }
     store_property(
         &mut game.state.variable_store_caches,
         &mut game.state.carried_values,

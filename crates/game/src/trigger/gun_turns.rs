@@ -17,11 +17,9 @@ const UNDEFINED_KEY: &str = "undefined";
 /// values the runner read before the `switch`, A not converted, so a text
 /// that is not an index names no gun and throws (reading B cannot
 /// throw, so it is read after the test); `undefined` names the gun the
-/// loader built of `undefined`, where there is one.
-///
-/// # Incomplete
-/// The plain object a thrown grenade leaves in the gun's slot, which would
-/// take `rotation` as a new property, stops.
+/// loader built of `undefined`, where there is one. The plain object a
+/// thrown grenade leaves in the gun's slot takes `rotation` as a new
+/// property.
 pub(crate) fn set_gun_rotation(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -53,8 +51,9 @@ pub(crate) fn set_gun_rotation(
         .slot()
         .and_then(|at| game.world.guns.get_mut(at))
         .ok_or(Stop::Thrown(Site::SetGunRotation))?;
-    if gun.plain_object.is_some() {
-        return Err(Stop::Untranslated(Site::SetGunRotation));
+    if let Some(plain) = gun.plain_object.as_mut() {
+        plain.rotation = Some(GunRotation(value));
+        return Ok(());
     }
     gun.rotation = GunRotation(value);
     Ok(())

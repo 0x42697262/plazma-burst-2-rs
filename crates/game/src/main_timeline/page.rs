@@ -99,10 +99,18 @@ fn declare_inventories(state: &mut State) {
     campaign.inventory_c.clear();
     campaign.inventory_d.clear();
     for model in FIRST_FULL_LIST {
-        crate::campaign::add_item_to_hero3(campaign, model, FULL_LIST_UPGRADE);
+        crate::campaign::add_item_to_hero3(
+            campaign,
+            model,
+            crate::script_value::ScriptValue::Number(FULL_LIST_UPGRADE),
+        );
     }
     for model in SECOND_FULL_LIST {
-        crate::campaign::add_item_to_hero4(campaign, model, FULL_LIST_UPGRADE);
+        crate::campaign::add_item_to_hero4(
+            campaign,
+            model,
+            crate::script_value::ScriptValue::Number(FULL_LIST_UPGRADE),
+        );
     }
 }
 

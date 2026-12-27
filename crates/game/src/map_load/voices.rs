@@ -92,6 +92,106 @@ pub fn voice(name: &str) -> Option<Voice> {
     VOICES.iter().find(|entry| entry.name == name).copied()
 }
 
+/// What a character's `voice` holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum VoiceHeld {
+    /// A voice of the table, whose lists the character's counts give.
+    #[default]
+    Table,
+    /// `undefined`, where `voices` has no property of the key.
+    Undefined,
+    /// A property every object inherits from `Object.prototype`.
+    Inherited(InheritedVoice),
+}
+
+impl VoiceHeld {
+    /// The voice has the lists `death`, `enemy_down`, `enemy_spotted`,
+    /// `hurt` and `dying`: reading one of them of `undefined`, or the
+    /// `length` of the `undefined` an inherited property gives for it,
+    /// throws.
+    #[must_use]
+    pub const fn has_lists(self) -> bool {
+        matches!(self, Self::Table)
+    }
+}
+
+/// A property of `Object.prototype` that `voices[key]` gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InheritedVoice {
+    /// A method: a function.
+    Method,
+    /// `__proto__`: the prototype itself, an object.
+    Prototype,
+}
+
+/// What `voices[key]` gives, the table being a plain object.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum VoiceLookup {
+    /// An own property: a voice of the table.
+    Own(Voice),
+    /// No property.
+    Undefined,
+    /// A property of `Object.prototype`.
+    Inherited(InheritedVoice),
+}
+
+/// The own property names of `Object.prototype` in the pinned browser
+/// (`Object.getOwnPropertyNames`) but `__proto__`, all methods. The game
+/// adds none (it replaces `toString`, which is one already).
+const OBJECT_PROTOTYPE_METHODS: [&str; 11] = [
+    "constructor",
+    "__defineGetter__",
+    "__defineSetter__",
+    "hasOwnProperty",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toString",
+    "valueOf",
+    "toLocaleString",
+];
+
+/// The key of `Object.prototype` that gives the prototype itself.
+const PROTOTYPE_KEY: &str = "__proto__";
+
+/// `voices[key]` for any key.
+#[must_use]
+pub fn look_up(key: &str) -> VoiceLookup {
+    if let Some(entry) = voice(key) {
+        return VoiceLookup::Own(entry);
+    }
+    if key == PROTOTYPE_KEY {
+        return VoiceLookup::Inherited(InheritedVoice::Prototype);
+    }
+    if OBJECT_PROTOTYPE_METHODS.contains(&key) {
+        return VoiceLookup::Inherited(InheritedVoice::Method);
+    }
+    VoiceLookup::Undefined
+}
+
+/// `mc.voice = voices[key]` for any key: a voice of the table as
+/// [`assign_voice`] writes it; any other value only changes what the
+/// character holds ([`Player::voice_held`]), the counts of the lists it
+/// no longer has being read by nothing before a read of the lists throws.
+pub(crate) fn assign_looked_up(
+    player: &mut Player,
+    record: &mut CharacterRecord,
+    found: VoiceLookup,
+) -> Option<()> {
+    match found {
+        VoiceLookup::Own(entry) => assign_voice(player, record, entry.name),
+        VoiceLookup::Undefined => {
+            player.voice_held = VoiceHeld::Undefined;
+            Some(())
+        }
+        VoiceLookup::Inherited(inherited) => {
+            player.voice_held = VoiceHeld::Inherited(inherited);
+            Some(())
+        }
+    }
+}
+
 /// `mc.voice = voices[name]`: the key goes to the record, the lengths
 /// and the chance the simulation reads to the character. `None` for a
 /// key the table does not hold, where the original would store
@@ -102,6 +202,7 @@ pub(crate) fn assign_voice(
     name: &'static str,
 ) -> Option<()> {
     let entry = voice(name)?;
+    player.voice_held = VoiceHeld::Table;
     record.voice = entry.name;
     player.voice_hurt_lines = entry.hurt;
     player.voice_enemy_spotted_lines = entry.enemy_spotted;

@@ -8,7 +8,7 @@
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, Sound, State};
 use crate::main_timeline::FrameLabel;
-use crate::main_timeline::events::ScreenEvent;
+use crate::map_load::level::Level;
 
 /// `QUICK_SAVE_ENABLED` with which F5 saves and F9 loads.
 const QUICK_SAVE_BY_KEYS: f64 = 2.0;
@@ -36,6 +36,9 @@ const SCREENSHOT_KEY: u32 = 112;
 
 /// The screenshot's scale of F1.
 const SCREENSHOT_SCALE: f64 = 0.75;
+
+/// `kind` of the screenshot the keys take, at the cursor.
+const AT_CURSOR: f64 = 0.0;
 
 /// F2, F3 and F4 with their screenshot scales, in single player only.
 const SINGLE_PLAYER_SCREENSHOTS: [(u32, f64); 3] = [(113, 0.5), (114, 0.25), (115, 0.1)];
@@ -65,6 +68,7 @@ const SWITCH_SPEED: f64 = 0.01;
 pub fn key_down_start(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     code: u32,
     clock: &mut impl FnMut() -> f64,
@@ -100,26 +104,40 @@ pub fn key_down_start(
         && state.keys_while_loading
         && state.main_timeline.level_start.mp_chat_input;
     if label == Some(FrameLabel::Gaming) || is_loading_with_chat {
-        level_keys(state, world, events, code, clock)?;
+        level_keys(state, world, level, events, code, clock)?;
     }
     Some(())
 }
 
-/// The keys of a level: a screenshot, Escape ([`crate::esc_menu::escape`])
-/// and Tab.
+/// The keys of a level: a screenshot at the cursor
+/// ([`crate::screenshot::upload_screenshot`], whose throw leaves the
+/// handler), Escape ([`crate::esc_menu::escape`]) and Tab.
 fn level_keys(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     code: u32,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if code == SCREENSHOT_KEY {
-        events.push(Event::Screen(ScreenEvent::Screenshot(SCREENSHOT_SCALE)));
+        crate::screenshot::upload_screenshot(
+            state,
+            world,
+            level,
+            events,
+            (AT_CURSOR, SCREENSHOT_SCALE, None),
+        )?;
     } else if !state.mp_mode {
         for (screenshot_key, scale) in SINGLE_PLAYER_SCREENSHOTS {
             if code == screenshot_key {
-                events.push(Event::Screen(ScreenEvent::Screenshot(scale)));
+                crate::screenshot::upload_screenshot(
+                    state,
+                    world,
+                    level,
+                    events,
+                    (AT_CURSOR, scale, None),
+                )?;
                 break;
             }
         }

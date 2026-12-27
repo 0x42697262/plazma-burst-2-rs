@@ -486,7 +486,13 @@ fn run_command(
         state.ok = false;
     }
     if let Some(model) = text.strip_prefix(commands::GIVE) {
-        give_gun(state, world, level, model, GIVEN_UPGRADE)?;
+        give_gun(
+            state,
+            world,
+            level,
+            model,
+            crate::script_value::ScriptValue::Number(GIVEN_UPGRADE),
+        )?;
         state.main_timeline.load_input.im_a_cheater = true;
         state.ok = false;
     }
@@ -634,14 +640,14 @@ fn give_gun(
     world: &mut World,
     level: &mut Level,
     model: &str,
-    upgrade: f64,
+    upgrade: crate::script_value::ScriptValue,
 ) -> Option<()> {
     let player = world.mens.get(slot(state.mp_myid)?)?;
     let params = crate::map_load::gun::GunParams {
         position_horizontal: player.position_horizontal,
         position_vertical: player.position_vertical,
         upg: upgrade,
-        command: NO_COMMAND,
+        command: crate::script_value::ScriptValue::Number(NO_COMMAND),
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,

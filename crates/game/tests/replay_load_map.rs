@@ -1407,8 +1407,8 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("@atom_vertical", hex(gun.clip.atom_vertical)),
                     ("startx", hex(record.startx)),
                     ("starty", hex(record.starty)),
-                    ("upg", hex(gun.clip.upg)),
-                    ("command", hex(gun.command)),
+                    ("upg", script_hex(gun.clip.upg)),
+                    ("command", script_hex(gun.command)),
                     ("wep", hex(gun.wep)),
                     ("stat_power", hex(gun.stat_power)),
                     ("stat_averange_min", hex(gun.clip.stat_averange_min)),
@@ -1722,6 +1722,16 @@ fn numbers(value: &Value) -> ReplayResult<Vec<f64>> {
 }
 
 /// A hero's inventory as the save holds it.
+/// A number as its bits, `undefined` as the samples record it.
+fn script_hex(value: ScriptValue) -> Value {
+    match value {
+        ScriptValue::Number(found) => hex(found),
+        ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_) => {
+            json!(["undefined"])
+        }
+    }
+}
+
 fn inventory(value: &Value) -> ReplayResult<Vec<InventoryItem>> {
     value
         .as_array()
@@ -1757,7 +1767,7 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.unstable_weapon_drop = truthy(field(entry, "unstable_weapon_drop")?);
     state.lamps_x = numbers(field(entry, "lamps_x")?)?;
     state.lamps_y = numbers(field(entry, "lamps_y")?)?;
-    state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?;
+    state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?.into();
     level.lamps_power = numbers(field(entry, "lamps_power")?)?;
     state.tooltip.water_name = Some(text(field(entry, "@water_name")?)?.to_owned());
     state.tooltip.acid_name = Some(text(field(entry, "acid_name")?)?.to_owned());

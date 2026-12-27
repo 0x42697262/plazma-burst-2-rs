@@ -197,11 +197,11 @@ fn scalar_slots<'game>(
         "tooltip_updated" => vec![Slot::Flag(&mut state.tooltip.tooltip_updated)],
         "watertotal" => vec![Slot::Number(&mut state.watertotal)],
         "wa_friction" => vec![Slot::Scripts(&mut world.water.wa_friction)],
-        "wax" => vec![Slot::Numbers(&mut world.water.wax)],
+        "wax" => vec![Slot::NumberArray(&mut world.water.wax)],
         "waw" => vec![Slot::Numbers(&mut world.water.waw)],
-        "way" => vec![Slot::Numbers(&mut world.water.way)],
+        "way" => vec![Slot::NumberArray(&mut world.water.way)],
         "wah" => vec![Slot::Numbers(&mut world.water.wah)],
-        "wadamage" => vec![Slot::Numbers(&mut world.water.wadamage)],
+        "wadamage" => vec![Slot::NumberArray(&mut world.water.wadamage)],
         "@rest_time" => vec![Slot::Number(&mut state.tooltip.rest_time)],
         "@water_name" => vec![Slot::MaybeText(&mut state.tooltip.water_name)],
         "@acid_name" => vec![Slot::MaybeText(&mut state.tooltip.acid_name)],
@@ -329,7 +329,7 @@ fn scalar_slots<'game>(
         "shnades_total" => vec![Slot::Number(&mut state.shnades_total)],
         "allow_light_break" => vec![Slot::Flag(&mut state.allow_light_break)],
         "lampstotal" => vec![Slot::Number(&mut state.lampstotal)],
-        "lamps_power2" => vec![Slot::Numbers(&mut state.lamps_power2)],
+        "lamps_power2" => vec![Slot::NumberArray(&mut state.lamps_power2)],
         "lamps_x" => vec![Slot::Numbers(&mut state.lamps_x)],
         "lamps_y" => vec![Slot::Numbers(&mut state.lamps_y)],
         "body_hit" => vec![Slot::Number(&mut state.body_hit)],
@@ -736,7 +736,7 @@ fn load_inventory(value: &Value) -> ReplayResult<Vec<InventoryItem>> {
                 .as_str()
                 .ok_or("an item's mdl is not text")?
                 .to_owned(),
-            upg: number(field(item, "upg")?)?,
+            upg: crate::whole_frame::values::script_value(field(item, "upg")?)?,
         })
     })
 }
@@ -746,7 +746,7 @@ fn dump_inventory(inventory: &[InventoryItem]) -> Value {
     Value::Array(
         inventory
             .iter()
-            .map(|item| serde_json::json!({"mdl": item.model, "upg": hex(item.upg)}))
+            .map(|item| serde_json::json!({"mdl": item.model, "upg": crate::whole_frame::values::script_json(item.upg)}))
             .collect(),
     )
 }

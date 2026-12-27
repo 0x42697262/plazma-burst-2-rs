@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/sheet.rs",
+  "items": [
+    {
+      "item": "Part::frame_graphics",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the frame change of `SpriteSheets.InstallFrameChangeLogic`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "321–433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "drawable_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a file of a part of separate files drawn into its drawable",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2162–2284",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

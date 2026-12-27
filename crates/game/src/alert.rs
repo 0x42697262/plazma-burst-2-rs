@@ -7,6 +7,7 @@ use crate::contact::{Events, State, VoiceList};
 use crate::line_trace::trace_line;
 use crate::physics::dist2_d;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use pb2_js_number::js_floor;
 
 /// Wake the character in slot `index` of `mens`: reset its contact clock
@@ -14,11 +15,7 @@ use pb2_js_number::js_floor;
 /// `clock`. A player of another team in multiplayer is left alone.
 /// `None` where the original reads a property of a missing character or
 /// a draw is missing.
-#[expect(
-    clippy::float_cmp,
-    clippy::collapsible_if,
-    reason = "Keep the original exact comparisons and nested tests"
-)]
+#[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 pub fn alerted(
     state: &mut State,
     world: &mut World,
@@ -35,6 +32,9 @@ pub fn alerted(
         let character = world.mens.get_mut(index)?;
         character.last_contact = 0.0;
         if character.hunt == -1.0 {
+            if !character.voice_held.has_lists() {
+                return crate::thrown::throw(state, Site::AlertedVoiceLines);
+            }
             if character.voice_enemy_spotted_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_enemy_spotted_lines);
                 crate::positioned_sound::say(
@@ -65,6 +65,9 @@ pub fn make_happy(
     let character = world.mens.get(index)?;
     if character.hea > 0.0 {
         if !character.dying {
+            if !character.voice_held.has_lists() {
+                return crate::thrown::throw(state, Site::HappyVoiceLines);
+            }
             if character.voice_enemy_down_lines > 0.0 {
                 let chance = character.voice_enemy_down_chance;
                 let is_cheering = state.mp_mode

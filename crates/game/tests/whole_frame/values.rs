@@ -5,6 +5,7 @@
 use pb2_game::contact::Hit;
 use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::level_variables::VariableValue;
+use pb2_game::number_array::NumberArray;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, Value, json};
@@ -101,6 +102,10 @@ pub(crate) enum Slot<'target> {
     MaybeText(&'target mut Option<String>),
     Script(&'target mut ScriptValue),
     Numbers(&'target mut Vec<f64>),
+    /// An array of numbers with holes, which a sample gives as
+    /// `undefined`; its properties that are no index are globals of their
+    /// own (`crate::whole_frame::keyed_arrays`).
+    NumberArray(&'target mut NumberArray),
     Flags(&'target mut Vec<bool>),
     Scripts(&'target mut Vec<ScriptValue>),
     Target(&'target mut UseTarget),
@@ -169,7 +174,12 @@ pub(crate) fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
     match slot {
         Slot::Number(target) if is_undefined(value) => *target = f64::from_bits(UNDEFINED_NUMBER),
         Slot::Number(target) => *target = number(value)?,
-        Slot::Flag(_) | Slot::Text(_) | Slot::Numbers(_) | Slot::Flags(_) | Slot::Scripts(_)
+        Slot::Flag(_)
+        | Slot::Text(_)
+        | Slot::Numbers(_)
+        | Slot::NumberArray(_)
+        | Slot::Flags(_)
+        | Slot::Scripts(_)
             if is_undefined(value) => {}
         Slot::Flag(target) => *target = flag(value)?,
         Slot::MaybeNumber(target) if is_undefined(value) => *target = None,
@@ -189,6 +199,17 @@ pub(crate) fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
             .clone_into(target),
         Slot::Script(target) => *target = script_value(value)?,
         Slot::Numbers(target) => *target = list(value, number)?,
+        Slot::NumberArray(target) => {
+            target.clear();
+            let items = value
+                .as_array()
+                .ok_or_else(|| format!("expected array, got {value}"))?;
+            for (index, item) in items.iter().enumerate() {
+                if !is_undefined(item) {
+                    target.store_element(u32::try_from(index)?, number(item)?);
+                }
+            }
+        }
         Slot::Flags(target) => *target = list(value, flag)?,
         Slot::Scripts(target) => *target = list(value, script_value)?,
         Slot::Target(target) => {
@@ -229,6 +250,15 @@ pub(crate) fn dump_slot(slot: Slot<'_>) -> Value {
         Slot::Text(target) => json!(target.clone()),
         Slot::Script(target) => script_json(*target),
         Slot::Numbers(target) => Value::Array(target.iter().copied().map(hex).collect()),
+        Slot::NumberArray(target) => Value::Array(
+            (0..target.len())
+                .map(|index| {
+                    target
+                        .element(index)
+                        .map_or_else(|| json!(["undefined"]), hex)
+                })
+                .collect(),
+        ),
         Slot::Flags(target) => json!(target.clone()),
         Slot::Scripts(target) => Value::Array(target.iter().copied().map(script_json).collect()),
         Slot::Target(target) => match target {

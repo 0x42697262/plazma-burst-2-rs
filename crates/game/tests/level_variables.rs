@@ -224,3 +224,25 @@ fn the_twentieth_property_makes_a_dictionary() {
     assert!(state.level_variables.is_dictionary);
     assert_eq!(bits_of(&state, "p19"), Some(COMPUTED_NAN));
 }
+
+/// A level start empties the variables but keeps the arrays and objects
+/// made before it, which a carried value may still hold (case 162).
+#[test]
+fn emptying_keeps_the_arrays_and_objects() {
+    let mut level = variables([variable("v_a", VariableValue::Number(1.0))]);
+    let array = level.new_array(vec!["one".to_owned()]);
+    let object = level.new_object(pb2_game::level_variables::PlainObject::default());
+    let emptied = level.emptied();
+    assert!(emptied.properties.is_empty());
+    assert_eq!(emptied.map, 0);
+    assert_eq!(
+        emptied
+            .arrays
+            .get(array.0)
+            .map(|found| found.elements.clone()),
+        Some(vec!["one".to_owned()])
+    );
+    assert!(emptied.objects.get(object.0).is_some());
+    let mut emptied = emptied;
+    assert_eq!(emptied.new_array(Vec::new()).0, array.0 + 1);
+}

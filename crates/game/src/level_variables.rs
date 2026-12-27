@@ -756,9 +756,9 @@ pub struct LevelVariables {
     /// `{}`, for a new object.
     pub map: u64,
     /// The arrays the variables hold or held, by [`ArrayId`]: an array
-    /// stays here while the level runs, as no variable's array can be
-    /// told from a freed one, and goes with the object at the next level
-    /// start.
+    /// stays here for the page, as no variable's array can be told from a
+    /// freed one and the carried values (case 162) may hold one past its
+    /// level ([`LevelVariables::emptied`]).
     pub arrays: Vec<ScriptArray>,
     /// The plain objects the variables hold or held, by [`ObjectId`], kept
     /// as [`LevelVariables::arrays`] are.
@@ -779,6 +779,19 @@ impl LevelVariables {
     pub fn new_object(&mut self, object: PlainObject) -> ObjectId {
         self.objects.push(object);
         ObjectId(self.objects.len().saturating_sub(1))
+    }
+
+    /// The new object `{}` a level start makes the variables, with no
+    /// property, keeping every array and plain object made before it: a
+    /// value the carried values hold (case 162) is still that array or
+    /// object at a later level (case 163), and no id names another one.
+    #[must_use]
+    pub fn emptied(self) -> Self {
+        Self {
+            arrays: self.arrays,
+            objects: self.objects,
+            ..Self::default()
+        }
     }
 }
 

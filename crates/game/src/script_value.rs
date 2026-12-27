@@ -134,6 +134,20 @@ impl ScriptValue {
         self.strictly_equals(Self::Number(number))
     }
 
+    /// `String(value)`, as `+` with a text writes it: `undefined`, `null`,
+    /// `true`, `false`, or the number as [`crate::number_text::number_to_string`]
+    /// writes it.
+    #[must_use]
+    pub fn to_text(self) -> alloc::string::String {
+        match self {
+            Self::Undefined => alloc::string::String::from(UNDEFINED_TEXT),
+            Self::Null => alloc::string::String::from(NULL_TEXT),
+            Self::Boolean(true) => alloc::string::String::from(TRUE_TEXT),
+            Self::Boolean(false) => alloc::string::String::from(FALSE_TEXT),
+            Self::Number(value) => crate::number_text::number_to_string(value),
+        }
+    }
+
     /// Truthiness, as `if (value)` and `Boolean(value)` decide it.
     #[must_use]
     pub fn is_truthy(self) -> bool {
@@ -144,6 +158,18 @@ impl ScriptValue {
         }
     }
 }
+
+/// `String(undefined)`.
+const UNDEFINED_TEXT: &str = "undefined";
+
+/// `String(null)`.
+const NULL_TEXT: &str = "null";
+
+/// `String(true)`.
+const TRUE_TEXT: &str = "true";
+
+/// `String(false)`.
+const FALSE_TEXT: &str = "false";
 
 /// `Number(flag)`.
 fn boolean_number(flag: bool) -> f64 {

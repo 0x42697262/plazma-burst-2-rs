@@ -140,6 +140,8 @@ enum Slot<'target> {
     Target(&'target mut UseTarget),
     /// A clip's scale, a number here.
     Scale(&'target mut VariableValue),
+    /// A number or `undefined`.
+    Script(&'target mut ScriptValue),
 }
 
 fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
@@ -156,6 +158,7 @@ fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
         }
         Slot::Target(target) => *target = UseTarget::Index(number(value)?),
         Slot::Scale(target) => *target = VariableValue::Number(number(value)?),
+        Slot::Script(target) => *target = script_value(value)?,
     }
     Ok(())
 }
@@ -177,6 +180,7 @@ fn dump_slot(slot: Slot<'_>) -> Value {
             VariableValue::Array(found) => json!(["array", found.0]),
             VariableValue::Object(found) => json!(["object", found.0]),
         },
+        Slot::Script(target) => script_json(*target),
     }
 }
 
@@ -269,7 +273,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "b_p2" => Slot::MaybeNumber(&mut gun.b_p2),
         "av" => Slot::Number(&mut gun.av),
         "wep" => Slot::Number(&mut gun.wep),
-        "command" => Slot::Number(&mut gun.command),
+        "command" => Slot::Script(&mut gun.command),
         "rotation" => Slot::Scale(&mut gun.rotation.0),
         "onreload" => Slot::Target(&mut gun.clip.onreload),
         "stat_averange_max" => Slot::Number(&mut gun.clip.stat_averange_max),
@@ -282,7 +286,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "zpos" => Slot::Number(&mut gun.clip.zpos),
         "fire_tim" => Slot::Number(&mut gun.clip.fire_tim),
         "attachment" => Slot::Number(&mut gun.clip.attachment),
-        "upg" => Slot::Number(&mut gun.clip.upg),
+        "upg" => Slot::Script(&mut gun.clip.upg),
         "deadtim" => Slot::Number(&mut gun.clip.deadtim),
         "nadekind" => Slot::Number(&mut gun.clip.nadekind),
         "_visible" => Slot::Flag(&mut gun.clip.visible),
@@ -693,11 +697,11 @@ fn load(
                 .map(script_value)
                 .collect::<ReplayResult<_>>()?;
         }
-        "wax" => replayed.world.water.wax = numbers(value)?,
-        "way" => replayed.world.water.way = numbers(value)?,
+        "wax" => replayed.world.water.wax = numbers(value)?.into(),
+        "way" => replayed.world.water.way = numbers(value)?.into(),
         "waw" => replayed.world.water.waw = numbers(value)?,
         "wah" => replayed.world.water.wah = numbers(value)?,
-        "wadamage" => replayed.world.water.wadamage = numbers(value)?,
+        "wadamage" => replayed.world.water.wadamage = numbers(value)?.into(),
         "barrels" => {
             replayed.world.barrels = value
                 .as_array()

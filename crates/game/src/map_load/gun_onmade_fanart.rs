@@ -1,7 +1,6 @@
 //! The `onmade` scripts of the fan-made gun classes of `lostmydollar`,
 //! `incompetence`, `thetoppestkek`, `mrjaksnes` and `boom5`, run by
 //! `crate::map_load::gun_onmade::onmade`.
-#![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::contact::State;
 use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
@@ -33,19 +32,19 @@ pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &m
     record.cost = 1200.0;
     record.costupg = 350.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.7;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.9;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_power *= 1.0;
         }
     }
@@ -104,21 +103,21 @@ pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &
     record.cost = 1300.0;
     record.costupg = 200.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.7;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.8;
             gun.stat_averange_add *= 0.9;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.9;
             gun.stat_averange_add *= 0.8;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_power *= 1.0;
             gun.stat_averange_add *= 0.7;
         }
@@ -157,19 +156,19 @@ pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &m
     record.cost = 2000.0;
     record.costupg = 650.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.4;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.25;
             gun.stat_power *= 0.65;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.0;
         }
@@ -204,19 +203,19 @@ pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut
     record.cost = 1800.0;
     record.costupg = 650.0;
     if !state.mp_mode {
-        if gun.clip.upg == 0.0 {
+        if gun.clip.upg.loosely_equals_number(0.0) {
             gun.stat_averange *= 2.0;
             gun.stat_power *= 0.7;
         }
-        if gun.clip.upg == 1.0 {
+        if gun.clip.upg.loosely_equals_number(1.0) {
             gun.stat_averange *= 1.5;
             gun.stat_power *= 0.8;
         }
-        if gun.clip.upg == 2.0 {
+        if gun.clip.upg.loosely_equals_number(2.0) {
             gun.stat_averange *= 1.0;
             gun.stat_power *= 0.9;
         }
-        if gun.clip.upg == 3.0 {
+        if gun.clip.upg.loosely_equals_number(3.0) {
             gun.stat_averange *= 0.5;
             gun.stat_power *= 1.0;
         }

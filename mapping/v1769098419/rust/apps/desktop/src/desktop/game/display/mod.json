@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/mod.rs",
+  "items": [
+    {
+      "item": "bounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the bounds of the nine-argument `Graphics.drawImage`",
+          "file": "game/scripts/flash.js",
+          "lines": "3090–3139",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enter",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the context's moves, turn, scale, blend mode and opacity in `MovieClip.renderRecursively`",
+          "file": "game/scripts/flash.js",
+          "lines": "1325–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "render_recursively",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.renderRecursively`",
+          "file": "game/scripts/flash.js",
+          "lines": "1306–1499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Graphics.drawOnto` and `_drawImage` without precaching or a filter",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2713",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}
