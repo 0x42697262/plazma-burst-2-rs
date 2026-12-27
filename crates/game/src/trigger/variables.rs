@@ -416,8 +416,9 @@ pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), 
 
 /// Cases 295 and 326: variable A becomes the text B with each level
 /// variable's value written in place of its name
-/// (`replace_with_variables`, which reads a number as its text). A method
-/// stops at the line.
+/// (`replace_with_variables`, which reads a number as its text). A method,
+/// which no map gives a target ([`TargetValue::Method`]), stops at the
+/// line.
 pub(crate) fn set_replaced_text(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == REPLACED_TEXT {
         Site::SetReplacedText1

@@ -117,10 +117,9 @@ pub fn update_walker(
     walker.position_horizontal = horizontal;
     walker.position_vertical = vertical;
     let (at_zero, half_turn) = BODY_TURN;
-    events.push(Event::VehicleBodyTurn(
-        index,
-        at_zero - state.xx / core::f64::consts::PI * half_turn,
-    ));
+    let turn = at_zero - state.xx / core::f64::consts::PI * half_turn;
+    vehicle_mut(world, index)?.carbody_rotation = turn;
+    events.push(Event::VehicleBodyTurn(index, turn));
     place_legs(state, world, events, index)
 }
 

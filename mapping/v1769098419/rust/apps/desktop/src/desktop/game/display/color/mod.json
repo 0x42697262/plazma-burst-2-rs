@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/color/mod.rs",
+  "items": [
+    {
+      "item": "ColorTransform::of_numbers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`new ColorTransform(r,g,b)`",
+          "file": "game/scripts/flash.js",
+          "lines": "320–339",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ColorTransform::apply",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`GetColorTransformedVersionOf` and its canvas",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "213–271",
+          "note": ""
+        },
+        {
+          "description": "`ColorTransform.toSVGFilter` and `toCSSFilter`",
+          "file": "game/scripts/flash.js",
+          "lines": "369–399",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

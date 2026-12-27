@@ -41,6 +41,12 @@
           "file": "game/scripts/flash.js",
           "lines": "1306–1499",
           "note": ""
+        },
+        {
+          "description": "the clip's color transform handed to its graphics",
+          "file": "game/scripts/flash.js",
+          "lines": "1432–1444",
+          "note": ""
         }
       ],
       "flash": [],
@@ -55,6 +61,12 @@
           "description": "`Graphics.drawOnto` and `_drawImage` without precaching or a filter",
           "file": "game/scripts/flash.js",
           "lines": "2676–2713",
+          "note": ""
+        },
+        {
+          "description": "`_drawImage` through a color transform",
+          "file": "game/scripts/flash.js",
+          "lines": "3140–3160",
           "note": ""
         }
       ],

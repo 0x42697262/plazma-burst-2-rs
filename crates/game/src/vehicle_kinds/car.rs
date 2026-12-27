@@ -361,9 +361,8 @@ fn place(world: &mut World, events: &mut Events, index: f64, heading: f64) -> Op
         ],
     ));
     let (at_zero, half_turn) = BODY_TURN;
-    events.push(Event::VehicleBodyTurn(
-        index,
-        at_zero - heading / core::f64::consts::PI * half_turn,
-    ));
+    let turn = at_zero - heading / core::f64::consts::PI * half_turn;
+    vehicle_mut(world, index)?.carbody_rotation = turn;
+    events.push(Event::VehicleBodyTurn(index, turn));
     Some(())
 }

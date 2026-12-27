@@ -129,6 +129,7 @@ fn break_open(
         found.position_horizontal,
         found.position_vertical,
     ));
+    found.rotation = 0.0;
     events.push(Event::VehicleRotation(index, 0.0));
     found.current_frame = BROKEN_FRAME;
     events.push(Event::VehicleFrame(index, BROKEN_FRAME));
@@ -317,10 +318,9 @@ fn place(state: &mut State, world: &mut World, events: &mut Events, index: f64) 
             number(&atoms.ay, left_bottom)? - number(&atoms.ay, right_bottom)?,
         );
         let (at_zero, half_turn) = BOX_TURN;
-        events.push(Event::VehicleRotation(
-            index,
-            at_zero - state.xx2 / core::f64::consts::PI * half_turn,
-        ));
+        let turn = at_zero - state.xx2 / core::f64::consts::PI * half_turn;
+        vehicle_mut(world, index)?.rotation = turn;
+        events.push(Event::VehicleRotation(index, turn));
     } else {
         state.n2 = 0.0;
         while state.n2 < vehicle(world, index)?.debris_count {

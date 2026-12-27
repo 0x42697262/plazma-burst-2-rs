@@ -13,9 +13,12 @@
 //! A clip's opacity below 1 replaces the opacity its parent set: a child
 //! at 0.5 of a parent at 0.2 draws at 0.5, and a child at 1 draws at the
 //! parent's 0.2 (`opacity_replaces_the_parents`).
+pub(crate) mod color;
 pub(crate) mod sheet;
+pub(crate) mod sky;
 pub(crate) mod stage;
 
+use crate::desktop::game::display::color::ColorTransform;
 use num_traits::ToPrimitive;
 use tiny_skia::{BlendMode, FilterQuality, Pixmap, PixmapPaint, Rect, Transform};
 
@@ -204,6 +207,9 @@ pub(crate) struct Clip {
     /// The draw operations of its graphics, `None` for a clip without
     /// graphics.
     pub(crate) graphics: Option<Vec<DrawImage>>,
+    /// `transform.colorTransform` where it was set, which its graphics'
+    /// images are drawn through (not its children's).
+    pub(crate) color_transform: Option<ColorTransform>,
     /// The children, drawn in order.
     pub(crate) children: Vec<Clip>,
 }
@@ -221,6 +227,7 @@ impl Default for Clip {
             round_position: false,
             blending: Blending::Normal,
             graphics: None,
+            color_transform: None,
             children: Vec::new(),
         }
     }
@@ -298,7 +305,12 @@ pub(crate) fn render_recursively(
         let is_point = left == right && top == bottom;
         if !is_point {
             for operation in operations {
-                draw_image(canvas, inside, operation, textures);
+                draw_image(
+                    canvas,
+                    inside,
+                    (operation, clip.color_transform.as_ref()),
+                    textures,
+                );
             }
         }
     }
@@ -308,11 +320,12 @@ pub(crate) fn render_recursively(
 }
 
 /// `drawImage` with nine arguments under `context`, sampled bilinearly as
-/// a canvas with image smoothing on draws it.
+/// a canvas with image smoothing on draws it; the image through the
+/// clip's color transform where it has one.
 fn draw_image(
     canvas: &mut Pixmap,
     context: Context,
-    operation: &DrawImage,
+    (operation, color_transform): (&DrawImage, Option<&ColorTransform>),
     textures: &[Option<Pixmap>],
 ) {
     let Some(Some(texture)) = textures.get(operation.texture) else {
@@ -320,9 +333,12 @@ fn draw_image(
     };
     let (source_left, source_top, source_width, source_height) = operation.source;
     let (left, top, width, height) = operation.destination;
-    let Some(part) = source_part(texture, operation.source) else {
+    let Some(mut part) = source_part(texture, operation.source) else {
         return;
     };
+    if let Some(transform) = color_transform {
+        part = transform.apply(&part);
+    }
     let placed = context
         .matrix
         .translate(left, top)

@@ -145,6 +145,9 @@ export const maps = [
   "voiceless",
   "carried_arrays",
   "partless_guns",
+  "vehicle_turns",
+  "sky_tint",
+  "sky_tint_text",
   "keyed",
   "plain_guns",
 ];
@@ -165,9 +168,9 @@ export const maps = [
  * declared at 4708 and 4709 (11265–11322). A decoration is counted by
  * decorstotal, declared at 4721 (11683–11848). A `song` element registers
  * a song in the list `custom_songs` (11945, 721–872), which has no counter.
- * A `vehicle` element (11357–11433) is counted by vehiclestotal together
- * with the hand holders the loader adds at ledges (10299–10344), so its
- * count is not checked.
+ * A `vehicle` element is not counted: some kinds add more than one vehicle
+ * (seven elements of the vehicle_turns map make vehiclestotal, declared at
+ * 4719, 11), and the loader adds hand holders at ledges (10299–10344).
  */
 const counters = {
   enemy: "$eсАeA",

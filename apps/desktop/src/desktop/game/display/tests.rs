@@ -208,3 +208,44 @@ fn a_texture_lands_where_the_clip_puts_it() -> Result<(), String> {
     }
     Ok(())
 }
+
+/// The sky follows the level start's untinted transform, a trigger's
+/// color, a trigger's multipliers and its visibility, in order.
+#[test]
+fn the_sky_follows_its_events() {
+    use crate::desktop::game::display::color::ColorTransform;
+    use crate::desktop::game::display::sky::SkyLook;
+    use pb2_game::contact::{Event, Events};
+    use pb2_game::level_variables::VariableValue;
+    use pb2_game::main_timeline::events::ScreenEvent;
+    use pb2_game::trigger::events::TriggerEvent;
+    let mut look = SkyLook::default();
+    assert_eq!(look.color_transform, None);
+    assert!(look.visible);
+    look.follow(&Events(vec![Event::Screen(ScreenEvent::SkyColorReset)]));
+    assert_eq!(
+        look.color_transform,
+        Some(ColorTransform::of_numbers([1.0, 1.0, 1.0]))
+    );
+    look.follow(&Events(vec![
+        Event::Trigger(TriggerEvent::SkyColor(0.5, 1.0, 2.0)),
+        Event::Screen(ScreenEvent::SkyVisible(false)),
+    ]));
+    assert_eq!(
+        look.color_transform,
+        Some(ColorTransform::of_numbers([0.5, 1.0, 2.0]))
+    );
+    assert!(!look.visible);
+    let multipliers = [
+        VariableValue::Text("0.25".to_owned()),
+        VariableValue::Number(1.0),
+        VariableValue::Undefined,
+    ];
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::SkyMultipliers(
+        multipliers.clone(),
+    ))]));
+    assert_eq!(
+        look.color_transform,
+        Some(ColorTransform::of_variables(&multipliers))
+    );
+}
