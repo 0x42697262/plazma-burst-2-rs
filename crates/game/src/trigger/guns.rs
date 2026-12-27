@@ -722,7 +722,7 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
         None => gun.len2 = length,
     }
     let gun = gun_mut(game, &first, Site::SetGunLength2)?;
-    if let Some(plain) = gun.plain_object {
+    if let Some(plain) = gun.plain_object.as_ref() {
         let len1 = crate::script_value::UNDEFINED_NUMBER;
         let len2 = plain.len2.unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         let rest = crate::physics::math_abs(len1 - len2);
@@ -902,7 +902,7 @@ pub(crate) fn read_gun_length(
     let (first, _) = targets;
     let index = TargetValue::Number(pb2_js_number::js_floor(first.to_number()));
     let gun = gun_mut(game, &index, Site::ReadGunLength)?;
-    let value = match gun.plain_object {
+    let value = match gun.plain_object.as_ref() {
         Some(plain) => plain
             .len2
             .map_or(VariableValue::Undefined, VariableValue::Number),

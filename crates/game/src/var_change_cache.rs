@@ -155,7 +155,7 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
     };
-    if let Some(plain) = gun.plain_object {
+    if let Some(plain) = gun.plain_object.as_ref() {
         let undefined = Summand::Number(ScriptValue::Undefined.to_number());
         let mut sum = undefined.clone();
         for _ in 2..PLAIN_GUN_SUMMANDS {

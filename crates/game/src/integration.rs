@@ -20,7 +20,7 @@ use pb2_js_number::{js_ceil, js_pow};
 /// The `new Object()` a thrown grenade leaves in a gun's slot, whose
 /// only property is `io`, `false` (the gun's [`Gun::io`]), until a
 /// trigger adds one.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct PlainObject {
     /// `len2`, which case 306 adds; `None` while the object does not
     /// have it.
@@ -35,6 +35,9 @@ pub struct PlainObject {
     /// -1 when a trigger rebuilds the object; `None` while the object
     /// does not have it.
     pub picken_by: Option<f64>,
+    /// `rotation`, which case 469 adds, a level variable's value as it
+    /// is; `None` while the object does not have it.
+    pub rotation: Option<GunRotation>,
 }
 
 /// A gun clip's `rotation`: a number of degrees, 0 for a new clip, or

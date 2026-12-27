@@ -336,8 +336,8 @@ pub fn rebuild_gun_by_class(
     let listed = gun.filter(|at| world.guns.get(*at).is_some());
     let plain = listed
         .and_then(|at| world.guns.get(at))
-        .and_then(|replaced| replaced.plain_object);
-    let reference = match (listed, plain) {
+        .and_then(|replaced| replaced.plain_object.clone());
+    let reference = match (listed, plain.as_ref()) {
         (Some(at), None) => ClipRef::Gun(at),
         (None, _) | (Some(_), Some(_)) => ClipRef::UnlistedGun,
     };
@@ -350,7 +350,7 @@ pub fn rebuild_gun_by_class(
         .get(gun)
         .ok_or(LoadError::Thrown(Site::RebuildGunByClass1))?;
     if let Some(plain) = plain {
-        rebuild_plain_object(state, world, level, gun, model, clip, plain)?;
+        rebuild_plain_object(state, world, level, gun, model, clip, &plain)?;
         return Ok(Rebuilt::AtUndefined);
     }
     let replaced_record = level
@@ -435,7 +435,7 @@ fn rebuild_plain_object(
     at: usize,
     model: &str,
     clip: (Gun, GunRecord),
-    plain: crate::integration::PlainObject,
+    plain: &crate::integration::PlainObject,
 ) -> Result<(), LoadError> {
     let undefined = crate::script_value::UNDEFINED_NUMBER;
     let (mut gun, mut record) = clip;

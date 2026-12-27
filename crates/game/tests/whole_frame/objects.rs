@@ -413,16 +413,22 @@ fn plain_object(recorded: &Value) -> ReplayResult<Option<PlainObject>> {
         stat_cursor: read("stat_cursor")?,
         upg: read("upg")?,
         picken_by: read("picken_by")?,
+        rotation: fields
+            .get("rotation")
+            .map(crate::whole_frame::values::plain)
+            .transpose()?
+            .map(pb2_game::integration::GunRotation),
     }))
 }
 
 /// The properties the plain object a thrown grenade leaves can have:
 /// `io`; `len2`, `stat_cursor` and `upg`, which cases 306, 355 and 377
-/// add; and `picken_by`, which a rebuild by case 287 or 296 adds.
-const PLAIN_OBJECT_KEYS: [&str; 5] = ["io", "len2", "stat_cursor", "upg", "picken_by"];
+/// add; `picken_by`, which a rebuild by case 287 or 296 adds; and
+/// `rotation`, which case 469 adds.
+const PLAIN_OBJECT_KEYS: [&str; 6] = ["io", "len2", "stat_cursor", "upg", "picken_by", "rotation"];
 
 /// The plain object as the sampler records it.
-fn plain_json(io: bool, plain: PlainObject) -> Value {
+fn plain_json(io: bool, plain: &PlainObject) -> Value {
     let mut fields = Map::new();
     fields.insert("io".to_owned(), json!(io));
     for (key, value) in [
@@ -434,6 +440,12 @@ fn plain_json(io: bool, plain: PlainObject) -> Value {
         if let Some(found) = value {
             fields.insert(key.to_owned(), hex(found));
         }
+    }
+    if let Some(rotation) = &plain.rotation {
+        fields.insert(
+            "rotation".to_owned(),
+            crate::whole_frame::values::plain_json(&rotation.0),
+        );
     }
     Value::Object(fields)
 }
@@ -1724,7 +1736,7 @@ pub(crate) fn dump_object_global(
                 for (position, (gun, element)) in
                     world.guns.iter().zip(elements.iter_mut()).enumerate()
                 {
-                    if let Some(plain) = gun.plain_object {
+                    if let Some(plain) = gun.plain_object.as_ref() {
                         *element = plain_json(gun.io, plain);
                     } else {
                         dump_gun_sound(gun.has_sound, element);

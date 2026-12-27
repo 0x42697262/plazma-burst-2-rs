@@ -194,11 +194,11 @@ fn parse_number(number: f64) -> f64 {
 /// B (`Number((x+(x+w))/2)`, `Number((y+(y+h))/2)`), with `to_int` of the
 /// gun's upgrade and team; the new gun goes to the runner's `var` local
 /// `mc`, not to `mc3`. A and B are the values the runner read before the
-/// `switch`, not converted: a gun or region they do not name throws.
-///
-/// # Incomplete
-/// The plain object a thrown grenade leaves, whose `model`, `upg` and
-/// `command` read `undefined`, stops.
+/// `switch`, not converted: a gun or region they do not name throws. The
+/// plain object a thrown grenade leaves has no `model` and no `command`,
+/// `undefined`, and an `upg` only where case 377 added one: the gun is
+/// made of `undefined` with an upgrade and command of NaN where they are
+/// missing.
 pub(crate) fn copy_gun_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -209,16 +209,22 @@ pub(crate) fn copy_gun_to_region(
         .and_then(|at| game.world.guns.get(at))
         .cloned()
         .ok_or(Stop::Thrown(Site::CopyGunToRegion1))?;
-    if gun.plain_object.is_some() {
-        return Err(Stop::Untranslated(Site::CopyGunToRegion1));
-    }
+    let model = match gun.plain_object {
+        Some(_) => MapText::Undefined,
+        None => MapText::Text(gun.model.clone()),
+    };
     let place = crate::trigger::characters::region(game, second, Site::CopyGunToRegion2)?;
     let horizontal =
         parse_number((place.position_horizontal + (place.position_horizontal + place.width)) / 2.0);
     let vertical =
         parse_number((place.position_vertical + (place.position_vertical + place.height)) / 2.0);
-    let upgrade = js_floor(gun.clip.upg);
-    let command = js_floor(gun.command);
+    let (upgrade, command) = match gun.plain_object {
+        Some(plain) => (
+            js_floor(plain.upg.unwrap_or(crate::script_value::UNDEFINED_NUMBER)),
+            js_floor(crate::script_value::UNDEFINED_NUMBER),
+        ),
+        None => (js_floor(gun.clip.upg), js_floor(gun.command)),
+    };
     let params = GunParams {
         position_horizontal: horizontal,
         position_vertical: vertical,
@@ -233,12 +239,7 @@ pub(crate) fn copy_gun_to_region(
     };
     let mut made = Vec::new();
     let result = make_gun_by_class(
-        game.state,
-        game.world,
-        game.level,
-        &MapText::Text(gun.model.clone()),
-        &params,
-        &mut made,
+        game.state, game.world, game.level, &model, &params, &mut made,
     );
     game.events.push(Event::LoadMap(made));
     result

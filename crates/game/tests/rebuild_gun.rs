@@ -345,7 +345,10 @@ fn a_second_rebuild_replaces_the_clip_at_undefined() {
     assert_eq!(clip.picken_by, -1.0);
     assert_eq!(clip.stat_power, 1.3);
     assert_eq!(
-        world.guns[0].plain_object.and_then(|plain| plain.picken_by),
+        world.guns[0]
+            .plain_object
+            .as_ref()
+            .and_then(|plain| plain.picken_by),
         Some(-1.0)
     );
 }

@@ -175,7 +175,7 @@ fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
     assert_eq!(ran, Some(true));
     assert!(events.0.is_empty());
     assert_eq!(
-        world.guns.first().and_then(|gun| gun.plain_object),
+        world.guns.first().and_then(|gun| gun.plain_object.clone()),
         Some(PlainObject {
             len2: Some(7.5),
             ..PlainObject::default()
