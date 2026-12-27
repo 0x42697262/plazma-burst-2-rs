@@ -60,7 +60,7 @@ pub fn key_down(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let code = press.code;
-    crate::key_start::key_down_start(state, world, events, code, clock)?;
+    crate::key_start::key_down_start(state, world, level, events, code, clock)?;
     let mut is_t_key = code == crate::chat_input::T_KEY;
     let mut is_enter = code == crate::chat_input::ENTER_KEY;
     let start = &state.main_timeline.level_start;
