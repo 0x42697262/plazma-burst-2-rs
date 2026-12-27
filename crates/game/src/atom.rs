@@ -265,6 +265,18 @@ pub struct Vehicle {
     /// `grab_position`: the number of the rope atom it grabbed, then a
     /// fraction between 0.5 and 8.
     pub grab_position: f64,
+    /// The clip's `rotation` in degrees: 0 as a new clip has it, turned
+    /// by the box (kind 3) each tick it is shown and set to 0 when it
+    /// breaks; case 437 reads it.
+    pub rotation: f64,
+    /// `carbody.rotation` in degrees, of the clip's part `carbody`: 0 as
+    /// the assembly makes it, turned by the jeep, the walker, the drone
+    /// and the corvette each tick they are shown; case 437 reads it.
+    pub carbody_rotation: f64,
+    /// `cap_t.rotation` in degrees, of the capsule's (kind 2) top cap: 0
+    /// as the assembly makes it, turned with the caps each tick the
+    /// capsule is shown; case 437 reads it.
+    pub cap_t_rotation: f64,
 }
 
 /// Projectile fields accessed by atom contact.

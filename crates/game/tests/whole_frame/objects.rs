@@ -267,6 +267,7 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
         "ecosystem" => Slot::Flag(&mut vehicle.ecosystem),
         "lastgun" => Slot::Number(&mut vehicle.lastgun),
         "hea" => Slot::Number(&mut vehicle.hea),
+        "rotation" => Slot::Number(&mut vehicle.rotation),
         "position_horizontal" => Slot::Number(&mut vehicle.position_horizontal),
         "position_vertical" => Slot::Number(&mut vehicle.position_vertical),
         "b_lt" => Slot::MaybeNumber(&mut vehicle.corners[0]),
@@ -498,6 +499,31 @@ fn variable_json(value: &VariableValue) -> Value {
 
 /// The vehicles after the frame with the properties trigger actions gave
 /// their records.
+/// The rotation of each vehicle's parts `carbody` and `cap_t` as
+/// recorded (case 437 reads them); a vehicle without the part keeps 0.
+fn load_part_rotations(world: &mut pb2_game::atom::World, value: &Value) -> ReplayResult<()> {
+    for (vehicle, recorded) in world
+        .vehicles
+        .iter_mut()
+        .zip(value.as_array().ok_or("vehicles")?)
+    {
+        let rotation_of = |part: &str| -> ReplayResult<Option<f64>> {
+            recorded
+                .get(part)
+                .and_then(|clip| clip.get("rotation"))
+                .map(number)
+                .transpose()
+        };
+        if let Some(rotation) = rotation_of("carbody")? {
+            vehicle.carbody_rotation = rotation;
+        }
+        if let Some(rotation) = rotation_of("cap_t")? {
+            vehicle.cap_t_rotation = rotation;
+        }
+    }
+    Ok(())
+}
+
 fn with_vehicle_records(
     mut dumped: Value,
     records: &[pb2_game::map_load::level::VehicleRecord],
@@ -1468,6 +1494,7 @@ pub(crate) fn load_object_global(
         }
         "vehicles" => {
             world.vehicles = load_elements(value, vehicle_slot)?;
+            load_part_rotations(world, value)?;
             crate::whole_frame::riders::load_riders(world, value)?;
             crate::whole_frame::box_debris::load_box_debris(world, value)?;
             game.level.vehicles = vehicle_names(value)?;

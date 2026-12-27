@@ -36,6 +36,12 @@ const RIDER_HEIGHT: f64 = 30.0;
 /// and degrees per half turn; the right cap's is its negated heading.
 const CAP_TURNS: ([f64; 3], f64) = ([270.0, 90.0, 180.0], 180.0);
 
+/// The place of the top cap `cap_t` among the caps `place_caps` turns.
+const TOP_CAP: usize = 1;
+
+/// The place of a cap's rotation among its position and rotation.
+const CAP_ROTATION: usize = 2;
+
 /// The corner atom `b_lt`, `b_rt`, `b_lb` or `b_rb` (0 to 3); `None`
 /// where it holds `undefined`, which a capsule never does.
 #[expect(
@@ -179,7 +185,7 @@ fn ride(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// The cap clips take the turn and the middle of their two corners,
 /// relative to the capsule. `xx2` is each turn.
 #[expect(clippy::manual_midpoint, reason = "The original halves sums")]
-fn place_caps(state: &mut State, world: &World, events: &mut Events, index: f64) -> Option<()> {
+fn place_caps(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     let capsule = vehicle(world, index)?;
     let [left_top2, right_top2, left_bottom2, right_bottom2] = capsule.corners2;
     let (left_top, right_top) = (corner(world, index, 0)?, corner(world, index, 1)?);
@@ -206,6 +212,7 @@ fn place_caps(state: &mut State, world: &World, events: &mut Events, index: f64)
         let vertical = (number(&atoms.ay, first)? + number(&atoms.ay, second)?) / 2.0 - state.yy;
         *cap = [horizontal, vertical, rotation];
     }
+    vehicle_mut(world, index)?.cap_t_rotation = caps.get(TOP_CAP)?.get(CAP_ROTATION).copied()?;
     events.push(Event::PlaceCapsuleCaps(index, caps));
     Some(())
 }

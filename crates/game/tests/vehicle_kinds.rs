@@ -143,6 +143,10 @@ fn a_driverless_car_takes_a_gun_in_reach_and_places_its_clips() {
             ),
         ]
     );
+    assert_eq!(
+        world.vehicles[0].carbody_rotation,
+        270.0 - js_atan2(40.0, 0.0) / std::f64::consts::PI * 180.0
+    );
 }
 
 /// A driver sits on the seat atom and its walk key pushes the wheel on
@@ -432,6 +436,10 @@ fn a_box_grabs_a_loose_gun_and_carries_it() {
             180.0 - js_atan2(20.0 - 30.0, 10.0 - 15.0) / std::f64::consts::PI * 180.0
         )]
     );
+    assert_eq!(
+        world.vehicles[0].rotation,
+        180.0 - js_atan2(20.0 - 30.0, 10.0 - 15.0) / std::f64::consts::PI * 180.0
+    );
 }
 
 /// A box out of health breaks: a debris atom per debris clip by two
@@ -594,6 +602,10 @@ fn a_human_drone_hovers_and_carries_its_driver() {
                 270.0 - js_atan2(-10.0, -5.0) / std::f64::consts::PI * 180.0
             ),
         ]
+    );
+    assert_eq!(
+        world.vehicles[0].carbody_rotation,
+        270.0 - js_atan2(-10.0, -5.0) / std::f64::consts::PI * 180.0
     );
 }
 

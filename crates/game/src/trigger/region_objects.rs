@@ -90,15 +90,26 @@ pub(crate) fn copy_barrel_to_region(
     .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion3))
 }
 
+/// The box's kind, whose clip turns a decoration in case 437.
+const BOX_KIND: f64 = 3.0;
+
+/// What case 437 adds to the box clip's rotation, in degrees.
+const BOX_TURN: f64 = 90.0;
+
+/// The capsule's kind, whose top cap turns a decoration in case 437.
+const CAPSULE_KIND: f64 = 2.0;
+
+/// What case 437 adds to the top cap's rotation, in degrees.
+const CAPSULE_TURN: f64 = 180.0;
+
 /// Case 437: decoration `to_int(A)` takes the place `x` and `y` of
 /// vehicle `to_int(B)`, and its `scaleY` the sign of vehicle B's facing
 /// `side` (`Math.abs`, negated where `side` is not above 0), B read as the
-/// runner read it before the `switch`, not floored. A vehicle or
-/// decoration that does not exist throws.
-///
-/// # Incomplete
-/// The turn of kinds 0 to 4 and 7, which reads a vehicle clip's rotation
-/// (`carbody`, the clip, `cap_t`) that only the display keeps, stops.
+/// runner read it before the `switch`, not floored. Between them the
+/// decoration turns as the vehicle's clip: kinds 0, 1, 4 and 7 to their
+/// `carbody`'s rotation, the box (kind 3) to its clip's plus 90 degrees,
+/// the capsule (kind 2) to its top cap's plus 180; other kinds leave it.
+/// A vehicle or decoration that does not exist throws.
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 pub(crate) fn move_to_vehicle(
     game: &mut Game,
@@ -114,10 +125,16 @@ pub(crate) fn move_to_vehicle(
     decor(game, index, Site::MoveToVehicle1)?.position_horizontal = vehicle.position_horizontal;
     decor(game, index, Site::MoveToVehicle2)?.position_vertical = vehicle.position_vertical;
     let kind = vehicle.typ;
-    let is_turned =
-        kind == 0.0 || kind == 1.0 || kind == 4.0 || kind == 7.0 || kind == 3.0 || kind == 2.0;
-    if is_turned {
-        return Err(Stop::Untranslated(Site::MoveToVehicle3));
+    let has_body = kind == 0.0 || kind == 1.0 || kind == 4.0 || kind == 7.0;
+    if has_body {
+        decor(game, index, Site::MoveToVehicle3)?.rotation =
+            VariableValue::Number(vehicle.carbody_rotation);
+    } else if kind == BOX_KIND {
+        decor(game, index, Site::MoveToVehicle3)?.rotation =
+            VariableValue::Number(vehicle.rotation + BOX_TURN);
+    } else if kind == CAPSULE_KIND {
+        decor(game, index, Site::MoveToVehicle3)?.rotation =
+            VariableValue::Number(vehicle.cap_t_rotation + CAPSULE_TURN);
     }
     let side = second
         .slot()

@@ -110,10 +110,9 @@ pub fn update_drone(
     flier.position_vertical = vertical;
     events.push(Event::VehicleBodyLift(index, -BODY_DROP));
     let (at_zero, half_turn) = BODY_TURN;
-    events.push(Event::VehicleBodyTurn(
-        index,
-        at_zero - state.xx2 / core::f64::consts::PI * half_turn,
-    ));
+    let turn = at_zero - state.xx2 / core::f64::consts::PI * half_turn;
+    vehicle_mut(world, index)?.carbody_rotation = turn;
+    events.push(Event::VehicleBodyTurn(index, turn));
     Some(())
 }
 

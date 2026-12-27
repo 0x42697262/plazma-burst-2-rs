@@ -65,11 +65,11 @@ function inspect({ fields, atoms, links }: typeof parameters) {
     pointer: [$еT0рTр, $оTО10T, game[$eТоM], game[$рHОМ], $оМMОО].map(scalar),
     drawCounter: Math.random.count(),
     player: scalars(player),
-    ledges: Array.from({ length: $TТlАM }, (unused, index) => {
-      const ledge = $сoopT[index];
-      if (ledge.$eрlсe !== 6) throw Error("Unexpected vehicle on test map");
-      return scalars(ledge);
-    }),
+    // The ledges (kind 6); the vehicle_turns map holds vehicles of other
+    // kinds, whose slots the trigger samples record.
+    ledges: Array.from({ length: $TТlАM }, (unused, index) => $сoopT[index])
+      .filter((ledge) => ledge.$eрlсe === 6)
+      .map(scalars),
     atoms: slots(atoms, get("atotal")),
     active: Object.fromEntries(
       Object.entries(get("aactive")).map(([owner, value]) => [

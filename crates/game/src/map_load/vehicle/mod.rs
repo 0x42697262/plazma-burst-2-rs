@@ -213,7 +213,8 @@ const FIRST_FRAME: f64 = 2.0;
 /// is `undefined` for every kind but the hand holder and is modeled as
 /// empty. `debris_count`, `debris` and `debris_atoms` are the clip's
 /// (see [`create_vehicle_from_clip`]); no debris atom exists before a
-/// box breaks, so `debris_atoms` is empty.
+/// box breaks, so `debris_atoms` is empty. The clip and its parts
+/// `carbody` and `cap_t` are new clips, at rotation 0.
 fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
     Vehicle {
         idd: index,
@@ -266,5 +267,8 @@ fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
         debris_count: f64::NAN,
         debris: Vec::new(),
         debris_atoms: Vec::new(),
+        rotation: 0.0,
+        carbody_rotation: 0.0,
+        cap_t_rotation: 0.0,
     }
 }
