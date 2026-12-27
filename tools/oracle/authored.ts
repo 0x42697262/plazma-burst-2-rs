@@ -138,6 +138,7 @@ export const maps = [
   "keys",
   "zones",
   "voiceless",
+  "carried_arrays",
   "keyed",
   "plain_guns",
 ];

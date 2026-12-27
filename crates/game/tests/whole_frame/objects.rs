@@ -1501,9 +1501,13 @@ pub(crate) fn load_object_global(
                 input.get(crate::whole_frame::variables::ALIASES),
             )?;
         }
-        crate::whole_frame::variables::ALIASES => {}
+        crate::whole_frame::variables::ALIASES | crate::whole_frame::variables::CARRIED_ALIASES => {
+        }
         "carried_values" => {
-            game.state.carried_values = crate::whole_frame::variables::load(value, None)?;
+            game.state.carried_values = crate::whole_frame::variables::load(
+                value,
+                input.get(crate::whole_frame::variables::CARRIED_ALIASES),
+            )?;
         }
         "carried_value_maps" => {
             game.state.carried_value_maps = crate::whole_frame::variables::load(value, None)?;
@@ -1804,7 +1808,10 @@ pub(crate) fn dump_object_global(
             Value::Object(fields)
         }
         "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
-        "carried_values" => crate::whole_frame::variables::dump(&game.state.carried_values),
+        "carried_values" => crate::whole_frame::variables::dump_in(
+            &game.state.carried_values,
+            &game.state.level_variables,
+        ),
         "carried_value_maps" => crate::whole_frame::variables::dump(&game.state.carried_value_maps),
         crate::whole_frame::variables::ALIASES => {
             crate::whole_frame::variables::dump_aliases(&game.state.level_variables)

@@ -14,6 +14,15 @@ use serde_json::{Map, Value, json};
 /// The global replay-values.ts adds beside `level_variables`.
 pub(crate) const ALIASES: &str = "level_variable_aliases";
 
+/// The global replay-values.ts adds beside `carried_values`: for each
+/// carried value holding an object, `level:<name>` with the first level
+/// variable holding the same one, else `carried:<name>` with the first
+/// carried key holding it.
+pub(crate) const CARRIED_ALIASES: &str = "carried_value_aliases";
+
+/// The prefix of a [`CARRIED_ALIASES`] entry that names a level variable.
+const LEVEL_ALIAS: &str = "level:";
+
 /// A recorded value that is no array.
 fn plain_value(value: &Value) -> ReplayResult<VariableValue> {
     if is_undefined(value) {
@@ -139,6 +148,12 @@ fn simple_value(value: &VariableValue) -> Value {
 
 /// `level_variables` after the call: an array as its texts.
 pub(crate) fn dump(variables: &LevelVariables) -> Value {
+    dump_in(variables, variables)
+}
+
+/// `carried_values` after the call, whose arrays and objects are those of
+/// the level's variables (`heap`).
+pub(crate) fn dump_in(variables: &LevelVariables, heap: &LevelVariables) -> Value {
     Value::Object(
         variables
             .properties
@@ -149,13 +164,12 @@ pub(crate) fn dump(variables: &LevelVariables) -> Value {
                     VariableValue::Number(found) => hex(*found),
                     VariableValue::Text(found) => json!(found),
                     VariableValue::Array(id) => json!(
-                        variables
-                            .arrays
+                        heap.arrays
                             .get(id.0)
                             .map(|array| array.elements.clone())
                             .unwrap_or_default()
                     ),
-                    VariableValue::Object(id) => object_value(variables, *id),
+                    VariableValue::Object(id) => object_value(heap, *id),
                 };
                 (variable.name.clone(), value)
             })
@@ -193,6 +207,99 @@ pub(crate) fn dump_aliases(variables: &LevelVariables) -> Value {
             .min()
             .unwrap_or(name);
         aliases.insert((*name).to_owned(), json!(first));
+    }
+    Value::Object(aliases)
+}
+
+/// Moves the arrays and objects the loaded `carried_values` hold into the
+/// level's variables, where the game keeps them: a carried value
+/// [`CARRIED_ALIASES`] names with a level variable holds that variable's
+/// value, the others one new array or object per group.
+pub(crate) fn share_carried(
+    carried: &mut LevelVariables,
+    level: &mut LevelVariables,
+    aliases: Option<&Value>,
+) -> ReplayResult<()> {
+    let aliases = aliases.map(object).transpose()?;
+    let mut moved: Map<String, Value> = Map::new();
+    let own_arrays = core::mem::take(&mut carried.arrays);
+    let own_objects = core::mem::take(&mut carried.objects);
+    for property in &mut carried.properties {
+        let alias = aliases
+            .and_then(|found| found.get(&property.name))
+            .and_then(Value::as_str);
+        let Some(alias) = alias else {
+            continue;
+        };
+        if let Some(name) = alias.strip_prefix(LEVEL_ALIAS) {
+            property.value = level
+                .properties
+                .iter()
+                .find(|variable| variable.name == name)
+                .map(|variable| variable.value.clone())
+                .ok_or_else(|| format!("no level variable {name} for a carried value"))?;
+            continue;
+        }
+        if let Some(Value::Number(known)) = moved.get(alias) {
+            let id = usize::try_from(known.as_u64().ok_or("moved id")?)?;
+            property.value = match property.value {
+                VariableValue::Array(_) => VariableValue::Array(ArrayId(id)),
+                VariableValue::Object(_) => VariableValue::Object(ObjectId(id)),
+                VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => {
+                    continue;
+                }
+            };
+            continue;
+        }
+        match property.value {
+            VariableValue::Array(id) => {
+                let array = own_arrays.get(id.0).ok_or("carried array")?;
+                let new_id = level.new_array(array.elements.clone());
+                moved.insert(alias.to_owned(), json!(new_id.0));
+                property.value = VariableValue::Array(new_id);
+            }
+            VariableValue::Object(id) => {
+                let found = own_objects.get(id.0).ok_or("carried object")?;
+                let new_id = level.new_object(found.clone());
+                moved.insert(alias.to_owned(), json!(new_id.0));
+                property.value = VariableValue::Object(new_id);
+            }
+            VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// [`CARRIED_ALIASES`] after the call, from the level's variables `level`.
+pub(crate) fn dump_carried_aliases(carried: &LevelVariables, level: &LevelVariables) -> Value {
+    let held = |value: &VariableValue| match value {
+        VariableValue::Array(id) => Some(Held::Array(*id)),
+        VariableValue::Object(id) => Some(Held::Object(*id)),
+        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => None,
+    };
+    let mut aliases = Map::new();
+    for property in &carried.properties {
+        let Some(id) = held(&property.value) else {
+            continue;
+        };
+        let level_name = level
+            .properties
+            .iter()
+            .filter(|variable| held(&variable.value) == Some(id))
+            .map(|variable| variable.name.as_str())
+            .min();
+        let first_carried = carried
+            .properties
+            .iter()
+            .filter(|other| held(&other.value) == Some(id))
+            .map(|other| other.name.as_str())
+            .min()
+            .unwrap_or(&property.name);
+        let alias = level_name.map_or_else(
+            || format!("carried:{first_carried}"),
+            |name| format!("{LEVEL_ALIAS}{name}"),
+        );
+        aliases.insert(property.name.clone(), json!(alias));
     }
     Value::Object(aliases)
 }

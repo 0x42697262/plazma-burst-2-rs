@@ -167,6 +167,32 @@ function variableAliases(group, graph) {
   return aliases;
 }
 
+// The carried values that hold an object (case 162, actions.js:2643–2646,
+// carries a variable's array by reference): for each, "level:<name>" with
+// the first level variable in text order holding the same object, else
+// "carried:<name>" with the first carried key holding it.
+function carriedAliases(group, graph) {
+  const globalOf = name => {
+    const slot = group.globals.findIndex(key => (names.get(key) ?? key) === name);
+    return slot < 0 ? undefined : graph.globals[slot];
+  };
+  const isRef = value => Array.isArray(value) && value[0] === "ref";
+  const carried = globalOf("carried_values");
+  if (!isRef(carried)) return undefined;
+  const variables = globalOf("level_variables");
+  const levelHolders = isRef(variables)
+    ? graph.objects[variables[1]].fields.filter(([, child]) => isRef(child)) : [];
+  const holders = graph.objects[carried[1]].fields.filter(([, child]) => isRef(child));
+  if (holders.length === 0) return undefined;
+  const aliases = {};
+  for (const [key, child] of holders) {
+    const level = levelHolders.filter(([, other]) => other[1] === child[1]).map(([name]) => name).sort();
+    const same = holders.filter(([, other]) => other[1] === child[1]).map(([name]) => name).sort();
+    aliases[key] = level.length > 0 ? `level:${level[0]}` : `carried:${same[0]}`;
+  }
+  return aliases;
+}
+
 // A sample of the whole frame keeps the globals that hold text, such as
 // the names the anti-tamper stores encode (frame2.js:38226–38247).
 function wholeSample(group, graph) {
@@ -178,6 +204,8 @@ function wholeSample(group, graph) {
   if (slots) globals.door_sound_slots = slots;
   const aliases = variableAliases(group, graph);
   if (aliases) globals.level_variable_aliases = aliases;
+  const carried = carriedAliases(group, graph);
+  if (carried) globals.carried_value_aliases = carried;
   Object.assign(globals, undefinedProperties(group, graph));
   Object.assign(globals, keyedProperties(group, graph));
   const filterAlias = colorFilterAlias(group, graph);
@@ -879,7 +907,7 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67", "target/custom-trigger68", "target/custom-trigger69", "target/custom-trigger70", "target/custom-trigger71", "target/custom-trigger72", "target/custom-trigger73", "target/custom-trigger74", "target/custom-trigger75", "target/custom-trigger76", "target/custom-trigger77", "target/custom-trigger78", "target/custom-trigger79", "target/custom-trigger80", "target/custom-trigger81", "target/custom-trigger82", "target/custom-trigger83", "target/custom-trigger84", "target/custom-trigger85", "target/custom-trigger86", "target/custom-trigger87", "target/custom-trigger88", "target/custom-trigger89", "target/custom-trigger90", "target/custom-trigger91", "target/custom-trigger92", "target/custom-trigger93", "target/custom-trigger94", "target/custom-trigger95", "target/custom-trigger96"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67", "target/custom-trigger68", "target/custom-trigger69", "target/custom-trigger70", "target/custom-trigger71", "target/custom-trigger72", "target/custom-trigger73", "target/custom-trigger74", "target/custom-trigger75", "target/custom-trigger76", "target/custom-trigger77", "target/custom-trigger78", "target/custom-trigger79", "target/custom-trigger80", "target/custom-trigger81", "target/custom-trigger82", "target/custom-trigger83", "target/custom-trigger84", "target/custom-trigger85", "target/custom-trigger86", "target/custom-trigger87", "target/custom-trigger88", "target/custom-trigger89", "target/custom-trigger90", "target/custom-trigger91", "target/custom-trigger92", "target/custom-trigger93", "target/custom-trigger94", "target/custom-trigger95", "target/custom-trigger96", "target/custom-trigger97"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

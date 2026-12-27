@@ -140,6 +140,11 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     }
     filters::load(game, input)?;
     attachments::load(game, input)?;
+    crate::whole_frame::variables::share_carried(
+        &mut game.state.carried_values,
+        &mut game.state.level_variables,
+        input.get(crate::whole_frame::variables::CARRIED_ALIASES),
+    )?;
     crate::whole_frame::objects::settle_gun_owners(&mut game.world);
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
     game.state.sound_mix.stranded_callback =
@@ -196,9 +201,24 @@ pub(crate) fn dump(
     read_undefined_key(game, &mut actual);
     array_keys::dump(game, &mut actual);
     keyed_arrays::dump(game, &mut actual);
+    dump_carried_aliases(game, input, &mut actual);
     filters::dump(game, expected, &mut actual);
     crate::whole_frame::trigger_sprites::dump(game, input, expected, &mut actual);
     Ok(actual)
+}
+
+/// The recorded [`variables::CARRIED_ALIASES`] after the call, where the
+/// sample reads `carried_values` and a carried value holds an object.
+fn dump_carried_aliases(game: &Game, input: &Map<String, Value>, actual: &mut Map<String, Value>) {
+    actual.remove(variables::CARRIED_ALIASES);
+    if !input.contains_key("carried_values") {
+        return;
+    }
+    let aliases =
+        variables::dump_carried_aliases(&game.state.carried_values, &game.state.level_variables);
+    if aliases.as_object().is_some_and(|found| !found.is_empty()) {
+        actual.insert(variables::CARRIED_ALIASES.to_owned(), aliases);
+    }
 }
 
 /// The key the sampler gives a NaN number when it writes a sample, as

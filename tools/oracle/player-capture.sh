@@ -160,6 +160,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         keys) scene_run keys keys entry 8 ;;
         zones) scene_run zones zones entry 3 ;;
         voiceless) scene_run voiceless voiceless entry 11 ;;
+        carried_arrays) scene_run carried_arrays carried_arrays entry 8 ;;
         keyed) scene_run keyed keyed entry 11 ;;
         plain_guns) scene_run plain_guns plain_guns throw 12 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
