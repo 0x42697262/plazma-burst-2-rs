@@ -22,7 +22,11 @@ pub(crate) enum TargetValue {
     Number(f64),
     /// A text.
     Text(String),
-    /// A method of the map element, copied by the loader.
+    /// A method of the map element, copied by the loader. No map gives
+    /// one to an action: the loader reads each target at a key
+    /// `#actions_<i>_targetA` or `_targetB` of its attribute object, whose
+    /// only methods are at `#name` and `#attributes`, and every later
+    /// write stores a number or a text (the proof is in the mapping).
     Method,
 }
 
