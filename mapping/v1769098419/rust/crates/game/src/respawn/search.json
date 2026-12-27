@@ -182,15 +182,9 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "42279–42723"
-        }
-      ],
+      "incomplete": [],
       "notes": [
-        "The respawn of the local player in the two reduced game modes,\nunless one is pending (`$0рAОТ1`): with the respawn model `\"v2\"` the\nserver is asked for a place in its respawn queue (42272–42278), with\nthe count of maps loaded `$pcОсlH` (42270) that its answer compares;\nelse a point is searched (42726–42811).",
-        "The answer's handler (42279–42723), which searches the points the\nserver gives and respawns the player there, is not translated: the\nrequest is an event and no answer is run."
+        "The respawn of the local player in the two reduced game modes,\nunless one is pending (`$0рAОТ1`): with the respawn model `\"v2\"` the\nserver is asked for a place in its respawn queue (42272–42278), with\nthe count of maps loaded `$pcОсlH` (42270) that its answer compares;\nelse a point is searched (42726–42811)."
       ]
     },
     {

@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$МНeТ0",
+  "rust": "is_closer_than",
+  "flash": "",
+  "script_line": 6904,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:6904-6907 returns $T0oМp(a-c)+$T0oМp(b-d)<r*r, the squared distance of two points (math_pow2, as dist2_d at 6896 takes its root) below the square of the fifth argument; the respawn search calls it with 200, 400 and 1800 (42428, 42469, 42511)"
+}

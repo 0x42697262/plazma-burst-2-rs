@@ -246,6 +246,24 @@ impl Game {
         Ok(())
     }
 
+    /// The answer of the server's respawn queue arrives, a task of the
+    /// page: its handler ([`crate::respawn::queue::answer_respawn_queue`])
+    /// runs with the request's `load_count` and the answer's first element.
+    pub fn answer_respawn_queue(
+        &mut self,
+        load_count: f64,
+        answer: Option<&str>,
+        host: &mut impl PageHost,
+    ) {
+        crate::respawn::queue::answer_respawn_queue(
+            &mut self.state,
+            &mut self.level,
+            load_count,
+            answer,
+            &mut || host.date_now(),
+        );
+    }
+
     /// Drop the pending timeouts the game cleared, then move the timeouts
     /// it set into the list, due their delay from now on the timer clock.
     pub fn take_timeouts(&mut self, host: &mut impl PageHost) {

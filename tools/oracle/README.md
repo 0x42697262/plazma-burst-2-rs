@@ -858,3 +858,44 @@ the frame asks the server's respawn queue (`v2`), the answer's handler
 respawns the player, and `replay_on_enter_frame` replays all 60 ticks bit
 for bit: the lag display and scoreboard, the anti-tamper checks of the
 protected values, the vehicles' health fix and the respawn request.
+
+The server of target/mp-whole3 ran on the wall clock while the page ran
+on virtual time, which stands still while the sampler holds it: the
+game's connection code on the server compares the client's elapsed time
+with its own (libs/flash.js:1133–1172) and disconnected the client at
+tick 12 ("Server and client time mismatch"). Since then, when
+`PB2_LOBBY_COMMAND` starts `node`, lobby.ts gives it
+`--import tools/oracle/lobby-clock-preload.ts` and an IPC channel: the
+server's `Date`, `performance.now` and timers, in its own realm and in the
+`vm` context the game's server code runs in, follow a clock
+(lobby-clock.ts) that lobby.ts sets to the page's `Date.now()` before the
+page loads and after every grant of virtual time (sample.ts
+`afterAdvance`), running the server's timers due on the way one task at a
+time. When lobby.ts closes the channel the clock follows the wall clock
+again from where it stands, so the server's shutdown runs.
+`PB2_LOBBY_CLOCK=wall` keeps the old behavior. `PB2_LOBBY_SCENE` picks
+the keys of input.ts `held` (`lobby_walk`: D from tick 20, a jump at 100,
+A from 130 to 200). The sampler keeps 200 samples a capture (a reservoir
+past that, whose samples the replays skip as incomplete), so a whole
+capture records at most 200 ticks.
+
+```sh
+PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=lobby_walk PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-clock3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper tap:276,478
+```
+
+target/mp-clock3: connected for all 200 ticks (no time mismatch, the
+server's sync and ping messages throughout); `replay_on_enter_frame`
+replays all 200 ticks bit for bit (the player respawned at tick 12,
+walking and jumping). The whole scope also records
+the lobby connection's ping (`multiplayer.lobby_connection.ping`), which
+the respawn queue's answer reads. `replay_respawn_queue_answer`
+(crates/game/tests/replay_on_enter_frame.rs) replays the respawn: from
+the globals the frame left at the last tick the player is dead, the
+answer `k` runs its handler and the timer of its search in the stage's
+timer listener with the search's draws of the trace (the network's
+handler draws in libs/flash.js too, untranslated), and the next frame's
+entry matches but for what the page's drawing and the untranslated sync
+handler write.

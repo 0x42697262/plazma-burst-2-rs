@@ -843,3 +843,177 @@ fn replay_input_scripts() -> ReplayResult<()> {
     assert!(passed > 0 || evidence::skipped(), "no input-script samples");
     Ok(())
 }
+
+/// The site prefix of the draws of the page's library: before the frame
+/// the network's handlers draw there, a handler this crate does not
+/// translate; the other draws before the frame are the search's.
+const PAGE_LIBRARY_SITE: &str = "scripts/libs/";
+
+/// The globals that the page's other tasks between the two frames write,
+/// which [`replay_respawn_queue_answer`] does not run: the drawing of the
+/// stage (the drawing starts, the global `xx` of the interpolation and the
+/// heal hint's animation) and the network's handlers of the match's sync
+/// message (`mp_ping1` and the local player's `mp_aliveping`, the
+/// message's `Date.now()`) and of the ping (the connection's `ping`),
+/// which are not translated.
+const UNRUN_TASK_PATHS: [&str; 7] = [
+    ".@render_frame_starts:",
+    ".xx:",
+    ".@heal_hint.",
+    ".multiplayer.lobby_connection.ping:",
+    ".mp_ping1:",
+    ".mens[0].mp_aliveping:",
+    ".mc2.mp_aliveping:",
+];
+
+/// The match capture whose respawn [`replay_respawn_queue_answer`] replays.
+const RESPAWN_QUEUE_ROOT: &str = "target/mp-clock3";
+
+/// The local player of a sample's globals is dead.
+fn is_local_player_dead(globals: &serde_json::Map<String, Value>) -> ReplayResult<bool> {
+    let myid = number(globals.get("mp_myid").ok_or("mp_myid")?)?;
+    let index = usize::try_from(pb2_js_number::to_int32(myid))?;
+    let mens = globals
+        .get("mens")
+        .and_then(Value::as_array)
+        .ok_or("mens")?;
+    flag(field(mens.get(index).ok_or("the local player")?, "dead")?)
+}
+
+/// The respawn of a match on a local private lobby server through the
+/// server's respawn queue (the model `"v2"`): from the globals the frame
+/// left at the last tick the local player is dead, the queue's answer
+/// `"k"` arrives (`target/mp-clock3/frames.jsonl`), the timer of its
+/// search runs in the stage's timer listener with the draws the trace
+/// holds before the next tick's frame, and the globals are those of the
+/// next tick's frame at its entry. The answer's and the timer's clock
+/// reads take the next frame's clock: virtual time stands while a task
+/// runs, and the answer came within the same tick, so its search's budget
+/// (at least 100 ms) is not spent and only the run's own reads matter.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-clock3; run with --ignored"]
+fn replay_respawn_queue_answer() -> ReplayResult<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let output = Command::new("node")
+        .current_dir(&root)
+        .env("PB2_WHOLE_ROOTS", RESPAWN_QUEUE_ROOT)
+        .arg("tools/oracle/replay-values.ts")
+        .arg("on_enter_frame")
+        .arg("whole")
+        .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(());
+    }
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let samples: Vec<Value> = String::from_utf8(output.stdout)?
+        .lines()
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
+        .collect::<ReplayResult<_>>()?;
+    let trace: Value = serde_json::from_str(&std::fs::read_to_string(
+        root.join(RESPAWN_QUEUE_ROOT).join("entry.pb2trace"),
+    )?)?;
+    let frames = std::fs::read_to_string(root.join(RESPAWN_QUEUE_ROOT).join("frames.jsonl"))?;
+    assert!(
+        frames.contains("\\\\u0002k\\\\u0002k"),
+        "no answer \"k\" of the respawn queue"
+    );
+    let mut replayed = 0;
+    for pair in samples.windows(2) {
+        let [before, after] = pair else {
+            continue;
+        };
+        let left = object(field(field(before, "output")?, "globals")?)?;
+        let entry = object(field(field(after, "input")?, "globals")?)?;
+        let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
+        if field(before, "tick")?.as_u64() != Some(tick - 1)
+            || !is_local_player_dead(left)?
+            || is_local_player_dead(entry)?
+        {
+            continue;
+        }
+        let mut game = Game::default();
+        whole_frame::load(&mut game, left)?;
+        let tick_index = usize::try_from(tick)?;
+        let traced_tick = field(&trace, "ticks")?
+            .as_array()
+            .and_then(|ticks| ticks.get(tick_index))
+            .ok_or("no traced tick")?;
+        let traced = field(field(traced_tick, "input")?, "draws")?
+            .as_array()
+            .ok_or("draws")?;
+        let origins = field(field(traced_tick, "expected")?, "origins")?
+            .as_array()
+            .ok_or("origins")?;
+        let own = field(after, "draws")?.as_array().ok_or("draws")?.len();
+        let before_frame = traced
+            .len()
+            .checked_sub(own)
+            .ok_or("fewer traced draws than the frame's")?;
+        let mut draws = std::collections::VecDeque::new();
+        for (draw, origin) in traced.iter().zip(origins).take(before_frame) {
+            if origin
+                .as_str()
+                .is_some_and(|site| !site.starts_with(PAGE_LIBRARY_SITE))
+            {
+                draws.push_back(number(draw)?);
+            }
+        }
+        let search_draws = draws.len();
+        game.state.draws = draws;
+        let clock = number(field(after, "clock")?)?;
+        let load_count = game.level.load_count;
+        pb2_game::respawn::queue::answer_respawn_queue(
+            &mut game.state,
+            &mut game.level,
+            load_count,
+            Some(pb2_game::respawn::RESPAWN_QUEUE_ACCEPTED),
+            &mut || clock,
+        );
+        let mut events = Events::default();
+        pb2_game::timeouts::run_timeouts(
+            &mut game.state,
+            &mut game.world,
+            &mut game.level,
+            &mut events,
+            &mut || clock,
+        )
+        .ok_or("the timer listener stopped")?;
+        let left_draws = game.state.draws.len();
+        let mut wanted = entry.clone();
+        wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
+        let wanted = Value::Object(wanted);
+        let mut actual = Value::Object(whole_frame::dump(&mut game, left, entry, &events)?);
+        whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
+        whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
+        whole_frame::hud::apply_trail(&game.state, &mut actual);
+        whole_frame::sound::apply_sounds(&events, left, &mut actual, &wanted)?;
+        whole_frame::mix::apply_loop_sounds(&events, left, &mut actual, &wanted)?;
+        whole_frame::subjects::apply_subjects(&game.state, &mut actual);
+        whole_frame::riders::apply_riders(&game.world, &mut actual);
+        let found: Vec<String> = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN)
+            .into_iter()
+            .filter(|difference| {
+                !UNRUN_TASK_PATHS
+                    .iter()
+                    .any(|path| difference.starts_with(path))
+            })
+            .collect();
+        eprintln!(
+            "replay_respawn_queue_answer: tick {tick}, {search_draws} draws, {left_draws} left, {} differences",
+            found.len()
+        );
+        for difference in &found {
+            eprintln!("    {difference}");
+        }
+        assert!(found.is_empty() && left_draws == 0, "the respawn differs");
+        replayed += 1;
+    }
+    assert!(replayed > 0, "no respawn through the queue");
+    Ok(())
+}

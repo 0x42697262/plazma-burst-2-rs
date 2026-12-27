@@ -598,7 +598,7 @@ game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic
 game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl automatic					
 game/scripts/frame2.js	6896	0	6899	$НOНОН	dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::dist2_d		replay_dist2_d (53 snapshots)		
 game/scripts/frame2.js	6900	0	6903	$Н1еHl	vector_dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::vector_dist2_d		replay_vector_dist2_d (2172 snapshots)		
-game/scripts/frame2.js	6904	0	6907	$МНeТ0							
+game/scripts/frame2.js	6904	0	6907	$МНeТ0	is_closer_than	names/map.jsonl manual	crates/game/src/physics.rs::is_closer_than				
 game/scripts/frame2.js	6912	0	6919	$Т0leo	atom_hash_key	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_key		replay_atom_hash_key (2653 snapshots)		
 game/scripts/frame2.js	6922	9	6922				crates/game/src/atom_hash.rs::AtomHash::delete				
 game/scripts/frame2.js	6924	0	6986	$О1р0Т	atom_hash_cell	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_cell		replay_atom_hash_cell (2647 snapshots); a NaN key re-read from atom_hash_keys after its canonical store (replay_on_enter_frame, nan_moves in target/frame-whole-nan-sounds)		

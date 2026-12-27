@@ -53,6 +53,20 @@ pub fn dist2_d(
     )
 }
 
+/// Whether two world positions are less than `distance` apart, by their
+/// squares.
+#[must_use]
+pub fn is_closer_than(
+    first_horizontal: f64,
+    first_vertical: f64,
+    second_horizontal: f64,
+    second_vertical: f64,
+    distance: f64,
+) -> bool {
+    math_pow2(first_horizontal - second_horizontal) + math_pow2(first_vertical - second_vertical)
+        < distance * distance
+}
+
 /// Length of a vector.
 #[must_use]
 pub fn vector_dist2_d(horizontal: f64, vertical: f64) -> f64 {

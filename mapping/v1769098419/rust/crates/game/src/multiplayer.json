@@ -3,6 +3,21 @@
   "file": "crates/game/src/multiplayer.rs",
   "items": [
     {
+      "item": "LobbyConnection",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the lobby connection `$ММ.$eA0рc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "155",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "RESPAWN_MODEL_V2",
       "kind": "const",
       "original": [
@@ -25,6 +40,21 @@
           "description": "the respawn model's test",
           "file": "game/scripts/frame2.js",
           "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::connection_ping",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`($ММ.$HТIeН||$ММ.$eA0рc).ping`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42294–42302",
           "note": ""
         }
       ],

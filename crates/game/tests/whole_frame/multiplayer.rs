@@ -10,7 +10,7 @@ use crate::whole_frame::values::{
 };
 use pb2_game::lag_display::ScoreboardRow;
 use pb2_game::map_load::level::TimedEntry;
-use pb2_game::multiplayer::{MatchDetails, Peer, PendingConnection};
+use pb2_game::multiplayer::{LobbyConnection, MatchDetails, Peer, PendingConnection};
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Value, json};
 
@@ -19,6 +19,10 @@ const MATCH_DETAILS: &str = "multiplayer.match_details";
 
 /// The recorded key of the pending player-hosted connection.
 const PENDING_CONNECTION: &str = "multiplayer.pending_connection";
+
+/// The recorded key of the lobby connection's ping, `null` with no
+/// connection.
+const LOBBY_CONNECTION_PING: &str = "multiplayer.lobby_connection.ping";
 
 /// The lag panel, its text field and the field's HTML text, which a
 /// write of `text` empties (the text itself, `_text`, is not recorded).
@@ -39,6 +43,9 @@ const PLACEHOLDERS: &str = "@placeholder_players";
 /// The respawn points of the model `"v2"` and an entry's expiry.
 const TIMED_ENTRIES: &str = "@timed_entries";
 const EXPIRY: &str = "respawn_expiry";
+
+/// The game's own timer list `timeouts`, each entry `{f, t}`.
+const TIMEOUTS: &str = "@timeouts";
 
 /// The peer of a connection, and its two flags.
 const PEER: &str = "peer";
@@ -89,9 +96,29 @@ pub(crate) fn load_multiplayer_global(
                     }
                     Some(_) | None => None,
                 };
-                Some(PendingConnection { peer })
+                Some(PendingConnection {
+                    peer,
+                    ping: property(value, "ping")?.to_number(),
+                })
             };
             state.multiplayer.pending_connection = pending;
+        }
+        TIMEOUTS => {
+            let is_empty = value.as_array().is_some_and(Vec::is_empty);
+            if !is_empty {
+                return Ok(false);
+            }
+            game.state.respawn.timeouts.clear();
+        }
+        LOBBY_CONNECTION_PING => {
+            let connection = if value.is_null() || is_undefined(value) {
+                None
+            } else {
+                Some(LobbyConnection {
+                    ping: number(value)?,
+                })
+            };
+            state.multiplayer.lobby_connection = connection;
         }
         LAG_PANEL => state.lag_panel_shown = flag(field(value, "visible")?)?,
         HUD_LAYER_EFFECTS => state.hud_layer_effects_shown = flag(field(value, "visible")?)?,
@@ -144,7 +171,15 @@ pub(crate) fn dump_multiplayer_global(
 ) -> ReplayResult<Option<Value>> {
     let state = &game.state;
     Ok(Some(match key {
-        MATCH_DETAILS | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
+        MATCH_DETAILS | PENDING_CONNECTION | LOBBY_CONNECTION_PING | PLACEHOLDERS => before.clone(),
+        TIMEOUTS if before.as_array().is_some_and(Vec::is_empty) => Value::Array(
+            state
+                .respawn
+                .timeouts
+                .iter()
+                .map(|timeout| json!({"f": ["function"], "t": hex(timeout.time)}))
+                .collect(),
+        ),
         TIMED_ENTRIES => Value::Array(
             game.level
                 .timed_entries

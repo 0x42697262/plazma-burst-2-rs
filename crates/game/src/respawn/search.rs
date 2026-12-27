@@ -56,11 +56,8 @@ pub fn gc_time() {}
 /// # Errors
 /// `None` where the original throws (a match without its details) or a
 /// callee stops.
-///
-/// # Incomplete
-/// The handler of the queue's answer, which searches the points the
-/// server gives and respawns the player there, is not translated: the
-/// request is an event, and no answer is run.
+/// The host gives the queue's answer to
+/// [`crate::respawn::queue::answer_respawn_queue`].
 pub fn respawn(
     state: &mut State,
     world: &mut World,

@@ -981,7 +981,11 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // PB2_TRIGGER_ROOTS=<root>,… only the trigger runner roots it names.
 // target/mp-whole3 holds 60 ticks of a match on a local private lobby
 // server (tools/oracle/lobby.ts, PB2_LOBBY_TICKS=60), the local player
-// joining dead and respawning through the server's queue.
+// joining dead and respawning through the server's queue; the server
+// disconnected it at its tick 12 (its clock ran on the wall clock).
+// target/mp-clock3 holds 200 ticks of the same match (the sampler keeps 200 samples a capture) with the server on
+// the page's clock (lobby-clock.ts), connected throughout, the player
+// walking (PB2_LOBBY_SCENE=lobby_walk), with the lobby connection's ping.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
@@ -991,7 +995,7 @@ const localRoots = triggerRunner
   : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-camera", "target/frame-whole-keys",
-    "target/mp-whole3", ...campaignWholeRoots, recordedPlayRoot]
+    "target/mp-whole3", "target/mp-clock3", ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]

@@ -37,6 +37,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "Game::answer_respawn_queue",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the answer callback of the queue request",
+          "file": "game/scripts/frame2.js",
+          "lines": "42279–42280",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

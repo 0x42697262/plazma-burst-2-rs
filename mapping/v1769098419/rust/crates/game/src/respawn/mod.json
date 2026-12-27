@@ -185,6 +185,21 @@
       ]
     },
     {
+      "item": "RESPAWN_QUEUE_ACCEPTED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еcAМ` the queue compares",
+          "file": "game/scripts/frame2.js",
+          "lines": "42288",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Timeout",
       "kind": "struct",
       "original": [],

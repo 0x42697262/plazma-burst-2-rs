@@ -11,6 +11,7 @@ use crate::map_load::level::Level;
 use alloc::vec::Vec;
 
 pub mod level_end;
+pub mod queue;
 pub mod respawn_at;
 pub mod search;
 pub mod spawn_guns;
@@ -61,7 +62,13 @@ pub enum TimeoutCall {
     /// The loop of the menu's variables panel, of the menu panel with
     /// this count ([`crate::esc_menu::variables_loop`]).
     MenuVariables(u32),
+    /// A run of the search of a respawn point with this handle
+    /// ([`crate::respawn::queue::run_search`]).
+    RespawnSearch(u32),
 }
+
+/// The answer of the server's respawn queue that lets the player respawn.
+pub const RESPAWN_QUEUE_ACCEPTED: &str = "k";
 
 /// One entry `{f,t,cancel}` of the timer list `timeouts`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -125,6 +132,11 @@ pub struct Respawn {
     /// ([`crate::esc_menu::pause_timeout`]) adds to it, and the same
     /// listener runs it after `timeouts`.
     pub menu_timeouts: Vec<Timeout>,
+    /// The closures of the answers of the respawn queue whose search
+    /// has a run pending.
+    pub searches: Vec<crate::respawn::queue::RespawnSearch>,
+    /// The handle of the next search.
+    pub next_search: u32,
 }
 
 /// The death screen and what follows it, run every tick by the frame
@@ -133,14 +145,9 @@ pub struct Respawn {
 ///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original reaches
-/// them:
-/// - the search for a respawn point in the answer of the server's queue
-///   of the respawn model `"v2"` (the request is sent, in
-///   [`crate::respawn::search::respawn`]);
-/// - in the frame change of the main timeline that each level end calls
-///   (`stage._onFrameChanged`), the screens of the campaign and the
-///   multiplayer lobby, in
-///   [`crate::respawn::level_end::goto_and_stop`];
+/// it: in the frame change of the main timeline that each level end calls
+/// (`stage._onFrameChanged`), the screens of the campaign and the
+/// multiplayer lobby, in [`crate::respawn::level_end::goto_and_stop`].
 pub fn handle_respawn_and_level_end(
     state: &mut State,
     world: &mut World,

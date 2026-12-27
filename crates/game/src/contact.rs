@@ -488,8 +488,9 @@ pub enum Event {
     /// position.
     ShakeView(f64, f64),
     /// `game.x` and `game.y` after a teleport moved the local player's
-    /// view by `u` and `v`: the view moves there, and a sound placed
-    /// after it in the frame reads this position; display only.
+    /// view by `u` and `v`, or a respawn put it on the player: the view
+    /// moves there, and a sound placed after it in the frame reads this
+    /// position; display only.
     MoveView(f64, f64),
     /// `LAST_ERROR` set to this text; read only by the alert screen and
     /// error reports.

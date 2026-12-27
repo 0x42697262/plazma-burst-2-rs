@@ -105,5 +105,8 @@ fn run_call(
             crate::esc_menu::variables_loop(state, events, panel, clock);
             Some(())
         }
+        TimeoutCall::RespawnSearch(handle) => {
+            crate::respawn::queue::run_search(state, world, level, events, handle, clock)
+        }
     }
 }

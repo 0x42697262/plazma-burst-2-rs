@@ -107,6 +107,7 @@ pub fn respawn_at(
         js_round(-element(&world.atoms.ax, toe)? * state.game_scale + state.hscreen_x);
     state.game_vertical =
         js_round(-element(&world.atoms.ay, toe)? * state.game_scale + state.hscreen_y);
+    events.push(Event::MoveView(state.game_horizontal, state.game_vertical));
     let health = me(state, world)?.hea;
     events.push(Event::SendRespawn(horizontal, vertical, health));
     me(state, world)?.respawns += 1.0;

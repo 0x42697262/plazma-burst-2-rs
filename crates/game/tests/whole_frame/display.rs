@@ -113,6 +113,7 @@ pub(crate) fn apply_display(
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
             Event::PlaceCarWheels(vehicle, ref wheels) => place_wheels(actual, vehicle, wheels),
             Event::FadeClipCopies(gspeed) => fade_clip_copies(actual, gspeed),
+            Event::CopyCharacterClip(_) => copy_character_clip(actual, expected),
             Event::VehicleBodyTurn(vehicle, rotation) => {
                 set_body(actual, vehicle, "rotation", rotation);
             }
@@ -523,6 +524,24 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
 /// copied clip's atom was in use, slow otherwise.
 const CLIP_COPIES: &str = "clip_copies";
 const COPY_FADES: (f64, f64) = (0.2, 0.01);
+
+/// `copy_character_clip`: a copy of the character's clip joins `game` and
+/// the list `clip_copies`, whose display fields the copy takes from the
+/// clip: the list is taken from the recorded globals and `game` counts one
+/// child more.
+fn copy_character_clip(actual: &mut Value, expected: &Value) {
+    take_expected(actual, expected, CLIP_COPIES);
+    let count = actual
+        .get_mut("game")
+        .and_then(|game| game.get_mut("num_children"));
+    if let Some(count) = count
+        && let Some(bits) = count
+            .as_str()
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+    {
+        *count = hex(f64::from_bits(bits) + 1.0);
+    }
+}
 
 /// `fade_clip_copies(gspeed)`: each copy's `alpha` loses `gspeed` times
 /// its fade, and a copy at no opacity leaves the list and, where it was

@@ -14,6 +14,17 @@ pub struct Multiplayer {
     /// `pending_connection`: the connection to a player-hosted match
     /// being opened; `None` for `null`, as in a match on the lobby.
     pub pending_connection: Option<PendingConnection>,
+    /// The lobby's connection; `None` for `null`, before the page
+    /// connects and after it disconnects.
+    pub lobby_connection: Option<LobbyConnection>,
+}
+
+/// The fields of the lobby's connection the game reads.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LobbyConnection {
+    /// `ping`: the connection's round trip in milliseconds (1000 until
+    /// measured).
+    pub ping: f64,
 }
 
 /// The fields of `match_details` the frame reads.
@@ -43,6 +54,18 @@ impl Multiplayer {
         Some(details.respawn_model.as_deref() == Some(RESPAWN_MODEL_V2))
     }
 
+    /// `ping` of `pending_connection||lobby_connection`, the connection
+    /// the game talks to; `None` with neither.
+    #[must_use]
+    pub fn connection_ping(&self) -> Option<f64> {
+        if let Some(pending) = &self.pending_connection {
+            return Some(pending.ping);
+        }
+        self.lobby_connection
+            .as_ref()
+            .map(|connection| connection.ping)
+    }
+
     /// `match_details.netcode`; `None` where the original throws, the
     /// details being `null`.
     #[must_use]
@@ -56,6 +79,8 @@ impl Multiplayer {
 pub struct PendingConnection {
     /// The connection's peer, `null` (`None`) for a socket connection.
     pub peer: Option<Peer>,
+    /// `ping`: its round trip in milliseconds.
+    pub ping: f64,
 }
 
 /// The peer of a player-hosted connection.
