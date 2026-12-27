@@ -112,5 +112,8 @@ export function sampleValues(args, globals, properties, inherited = false, displ
   // A replay or recording (replay-page.ts) wraps Date.now; its
   // observerClock reads the clock without moving the stream.
   const clock = Date.now.observerClock ?? Date.now;
-  return { args: args.map(encode), globals: globals.map(encode), objects, clock: clock() };
+  // The page's local time zone, which new Date(year, month, day) reads
+  // (browser.ts timeZone).
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return { args: args.map(encode), globals: globals.map(encode), objects, clock: clock(), timeZone };
 }

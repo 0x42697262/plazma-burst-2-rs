@@ -20,6 +20,14 @@ const types = new Map(
   }),
 );
 /**
+ * The page's local time zone, which `new Date(year, month, day)` reads:
+ * pinned to UTC, or the IANA name in `PB2_TIME_ZONE`. Chrome reads it from
+ * `TZ`; each sample records the zone the page reports
+ * (sample-values.ts `timeZone`), and the replay gives the Rust code that
+ * zone (crates/game/src/local_time.rs).
+ */
+export const timeZone = process.env.PB2_TIME_ZONE ?? "UTC";
+/**
  * Start Chrome. `controlFrames` adds begin-frame control and the V8 random
  * seed; `seedOnly` gives the seed alone, for a page whose frames the
  * browser produces itself.
@@ -39,6 +47,7 @@ export async function launch(controlFrames = false, seed = captureSeed, seedOnly
     executablePath,
     timeout: 30000,
     args,
+    env: { ...process.env, TZ: timeZone },
   });
   if (browser.version() !== version) {
     await browser.close();

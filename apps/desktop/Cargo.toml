@@ -6,7 +6,7 @@ publish = false
 
 [features]
 default = ["desktop"]
-desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json"]
+desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json", "dep:jiff"]
 
 [dependencies]
 pb2_game = { workspace = true, optional = true }
@@ -27,3 +27,4 @@ font8x8 = { workspace = true, optional = true }
 winit = { version = "0.30", optional = true }
 pixels = { version = "0.15", optional = true }
 getrandom = { version = "0.4", optional = true }
+jiff = { version = "1.1", optional = true, default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }

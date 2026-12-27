@@ -1373,6 +1373,9 @@ pub struct State {
     /// The time each action type took, the profile the trigger runner
     /// fills.
     pub action_times: crate::trigger::ActionTimes,
+    /// The page's local time zone, which `new Date(year, month, day)`
+    /// reads; supplied by the caller, as the draws are, UTC by default.
+    pub local_time_zone: crate::local_time::LocalTimeZone,
     /// Left side was pressed against. `pres_*` are declared without a
     /// value and `undefined` before the first physics tick; physics
     /// assigns `false` before every read and `phys_hit` only assigns

@@ -17,6 +17,7 @@ mod whole_frame;
 
 use pb2_game::contact::{Event, Events};
 use pb2_game::frame::FrameInput;
+use pb2_game::local_time::{LocalTimeZone, ZoneChange};
 use pb2_game::region::UseTarget;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -430,6 +431,52 @@ fn main_timeline_frame(label: &Value) -> ReplayResult<f64> {
     }
 }
 
+/// The local time zone of a trigger sample, by the IANA name the page
+/// reported (`time_zone`, UTC for a capture older than the field): UTC,
+/// or `America/Havana`, the zone of the zones map (maps/test/README.md),
+/// with its changes around the dates the map asks for as the IANA
+/// database lists them (`northamerica`, Zone America/Havana and Rule
+/// Cuba: local mean time -5:29:28 until 1890, Havana mean time -5:29:36
+/// until 19 July 1925 at 12:00, then -5, with daylight time, -4, from 8
+/// March 2020 at 0:00 to 1 November 2020 at 1:00). `None` for another
+/// zone.
+fn local_time_zone(sample: &Value) -> Option<LocalTimeZone> {
+    let name = sample
+        .get("time_zone")
+        .and_then(Value::as_str)
+        .unwrap_or(UTC_ZONE);
+    match name {
+        UTC_ZONE => Some(LocalTimeZone::default()),
+        HAVANA_ZONE => Some(LocalTimeZone {
+            first_offset: HAVANA_CHANGES.0,
+            changes: HAVANA_CHANGES
+                .1
+                .iter()
+                .map(|&(at, offset)| ZoneChange { at, offset })
+                .collect(),
+        }),
+        _ => None,
+    }
+}
+
+/// The IANA name of UTC.
+const UTC_ZONE: &str = "UTC";
+
+/// The IANA name of the zones map's zone.
+const HAVANA_ZONE: &str = "America/Havana";
+
+/// `America/Havana`'s first offset and its changes around the zones
+/// map's dates, as [`local_time_zone`] lists them, in milliseconds.
+const HAVANA_CHANGES: (f64, [(f64, f64); 4]) = (
+    -19_768_000.0,
+    [
+        (-2_524_501_832_000.0, -19_776_000.0),
+        (-1_402_813_824_000.0, -18_000_000.0),
+        (1_583_643_600_000.0, -14_400_000.0),
+        (1_604_206_800_000.0, -18_000_000.0),
+    ],
+);
+
 /// Replay one sample of the trigger runner: load every global the runner
 /// and its callees name, run [`pb2_game::trigger::exec_trigger`] on the
 /// recorded trigger with the recorded draws, and compare its return,
@@ -474,6 +521,10 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
     let mut events = Events::default();
     let clock_value = number(field(sample, "clock")?)?;
     game.state.performance_reads = performance_reads(sample)?;
+    let Some(zone) = local_time_zone(sample) else {
+        return Ok(Outcome::Skipped("time zone"));
+    };
+    game.state.local_time_zone = zone;
     let returned = pb2_game::trigger::exec_trigger(
         &mut pb2_game::trigger::Game {
             state: &mut game.state,

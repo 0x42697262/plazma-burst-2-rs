@@ -218,6 +218,9 @@ pub mod limb_pose;
 pub mod line_trace;
 
 #[cfg(feature = "physics")]
+pub mod local_time;
+
+#[cfg(feature = "physics")]
 pub mod main_timeline;
 
 #[cfg(feature = "physics")]

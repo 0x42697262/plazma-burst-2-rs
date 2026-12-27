@@ -159,6 +159,12 @@ PB2_SCOPE=whole PB2_PLAYER_SCENES=c2a PB2_CAMPAIGN_TICKS=24 \
   sh tools/oracle/player-capture.sh "$PWD/target/campaign-whole2" 20 full
 ```
 
+Chrome runs in UTC, or in the IANA zone `PB2_TIME_ZONE` names (browser.ts
+`timeZone`, given to Chrome as `TZ`); each sample records the zone the page
+reports (`timeZone`, from `Intl.DateTimeFormat().resolvedOptions()`), which
+the trigger runner's replay gives the game as its local time zone. The
+zones map was captured with `PB2_TIME_ZONE=America/Havana`.
+
 At rest for 180 ticks, only c31a, c34a, c37a, c40a and c41a call the
 runner (target/campaign-survey).
 

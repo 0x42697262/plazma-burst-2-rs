@@ -58,13 +58,15 @@ impl Draws {
     }
 
     /// Top the game's queue up to [`QUEUE`] values, and its
-    /// `performance.now()` reads up to [`PERFORMANCE_QUEUE`].
+    /// `performance.now()` reads up to [`PERFORMANCE_QUEUE`]; give it the
+    /// host's local time zone.
     pub(crate) fn fill(&mut self, state: &mut State) {
         while state.draws.len() < QUEUE {
             let value = self.next();
             state.draws.push_back(value);
         }
         stand_performance(state);
+        crate::desktop::game::time_zone::supply(state);
     }
 }
 

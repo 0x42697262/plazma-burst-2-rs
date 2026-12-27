@@ -32,6 +32,7 @@ mod save;
 mod start;
 mod stop;
 mod tick;
+mod time_zone;
 
 use crate::desktop::game::draw::View;
 use crate::desktop::game::draws::Draws;
