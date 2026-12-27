@@ -108,8 +108,8 @@ fn push_gun_box(
     let push = |world: &World| -> Option<(f64, f64)> {
         let flown = projectile(world, index)?;
         Some((
-            flown.spx * flown.power * BOX_PUSH * flown.knockback_multiplier,
-            flown.spy * flown.power * BOX_PUSH * flown.knockback_multiplier,
+            flown.spx * flown.power * BOX_PUSH * flown.knockback(&state.level_variables.arrays),
+            flown.spy * flown.power * BOX_PUSH * flown.knockback(&state.level_variables.arrays),
         ))
     };
     let (horizontal, vertical) = push(world)?;
@@ -254,8 +254,10 @@ fn push_flier(
         CORVETTE_PUSH
     };
     let flown = projectile(world, index)?;
-    state.horizontal_contact = flown.spx * flown.power * share * flown.knockback_multiplier;
-    state.vertical_contact = flown.spy * flown.power * share * flown.knockback_multiplier;
+    state.horizontal_contact =
+        flown.spx * flown.power * share * flown.knockback(&state.level_variables.arrays);
+    state.vertical_contact =
+        flown.spy * flown.power * share * flown.knockback(&state.level_variables.arrays);
     let driven = vehicle(state, world)?;
     let parts = [Some(center), driven.b_c1, driven.b_c2, driven.b_c3];
     for part in parts {

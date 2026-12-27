@@ -43,7 +43,7 @@ fn scene() -> (State, World, Level) {
         onshot: UseTarget::Index(-1.0),
         speed_multiplier: 1.5,
         recoil_multiplier: 1.0,
-        knockback_multiplier: 1.0,
+        knockback_multiplier: pb2_game::level_variables::VariableValue::Number(1.0),
         projectile_scale: 2.0,
         total_frames: 9.0,
         current_frame: 2.0,

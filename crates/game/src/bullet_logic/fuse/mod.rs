@@ -179,7 +179,7 @@ fn blast(
     );
     let strength = (
         size * grenade.maxpower,
-        power * grenade.maxpower * grenade.knockback_multiplier,
+        power * grenade.maxpower * grenade.knockback(&state.level_variables.arrays),
         damage * grenade.maxpower,
     );
     let (by, source) = (grenade.master, grenade.thisis);

@@ -19,7 +19,7 @@ pub(crate) fn onmade_gun_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.2;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 7.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(7.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
@@ -46,7 +46,7 @@ pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 9.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(9.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_vehcannon";
@@ -85,7 +85,7 @@ pub(crate) fn onmade_gun_vehminigl(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 8.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(8.0);
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_gl";
@@ -112,7 +112,7 @@ pub(crate) fn onmade_gun_vehminigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 1.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
@@ -142,7 +142,7 @@ pub(crate) fn onmade_gun_fttp_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 1.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
@@ -169,7 +169,7 @@ pub(crate) fn onmade_item_grenade(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 3.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
     gun.clip.stat_cursor = 1.0;
     gun.clip.nadekind = 1.0;
@@ -197,7 +197,7 @@ pub(crate) fn onmade_item_grenade_port(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 3.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
     gun.clip.stat_cursor = 1.0;
     gun.clip.nadekind = 2.0;
@@ -225,7 +225,7 @@ pub(crate) fn onmade_item_grenade_shield(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 3.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
     gun.clip.stat_cursor = 1.0;
     gun.clip.nadekind = 3.0;

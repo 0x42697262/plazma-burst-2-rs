@@ -100,7 +100,7 @@
           "done": false
         },
         {
-          "what": "Every translated case runs on every value a map can give it, with no stop of the translation (open: 176, 219, 221, 252, 383, 461)",
+          "what": "Every translated case runs on every value a map can give it, with no stop of the translation (open: 221, 252, 383, 461)",
           "done": false
         }
       ]

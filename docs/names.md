@@ -717,7 +717,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ооlcl` | `inventory_c` | inventoryC | frame2.js:2487 | MainTimeline.as:1309 | automatic | crates/game/src/campaign.rs::Campaign::inventory_c |
 | `$орcMА` | `pushstab` | pushstab | frame2.js:35967 | MainTimeline.as:32156 | manual | — |
 | `$орeМo` | `triggerstotal` | triggerstotal | frame2.js:4708 | MainTimeline.as:2373 | automatic | — |
-| `$орpТcо` | `m_shape` | mShape | frame2.js:10053 | MainTimeline.as:2637 | automatic | — |
+| `$орpТcо` | `m_shape` | mShape | frame2.js:10053 | MainTimeline.as:2637 | automatic | crates/game/src/map_load/box_edges.rs::edge_panels |
 | `$осс1Т` | `mp_kills` | MP_kills | frame2.js:4088 | MainTimeline.as:1437 | automatic | — |
 | `$р01AA` | `musch` | musch | frame2.js:4102 | MainTimeline.as:1457 | automatic | — |
 | `$р1OIe` | `sitmax` | sitmax | frame2.js:4733 | MainTimeline.as:2435 | automatic | — |
@@ -1229,7 +1229,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `dy` | `dy` | dy | — | — | automatic | — |
 | `effects` | `effects` | effects | — | — | automatic | — |
 | `enabled` | `enabled` | enabled | — | — | automatic | — |
-| `endFill` | `end_fill` | endFill | — | — | automatic | — |
+| `endFill` | `end_fill` | endFill | — | — | automatic | apps/desktop/src/desktop/game/display/mod.rs::RectangleFill |
 | `f2` | `f2` | f2 | — | — | automatic | — |
 | `f3` | `f3` | f3 | — | — | automatic | — |
 | `f4` | `f4` | f4 | — | — | automatic | — |
@@ -1255,7 +1255,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `leftToLeft` | `left_to_left` | leftToLeft | — | — | automatic | — |
 | `leftToRight` | `left_to_right` | leftToRight | — | — | automatic | — |
 | `length` | `length` | length | — | — | automatic | — |
-| `lineTo` | `line_to` | lineTo | — | — | automatic | — |
+| `lineTo` | `line_to` | lineTo | — | — | automatic | apps/desktop/src/desktop/game/display/precache.rs::bounds |
 | `load` | `load` | load | — | — | automatic | — |
 | `loop` | `r#loop` | loop | — | — | automatic | — |
 | `lower` | `lower` | lower | — | — | automatic | — |
@@ -1265,7 +1265,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `min` | `min` | min | — | — | automatic | — |
 | `model` | `model` | model | — | — | automatic | — |
 | `mouseEnabled` | `mouse_enabled` | mouseEnabled | — | — | automatic | — |
-| `moveTo` | `move_to` | moveTo | — | — | automatic | — |
+| `moveTo` | `move_to` | moveTo | — | — | automatic | apps/desktop/src/desktop/game/display/precache.rs::bounds |
 | `numChildren` | `num_children` | numChildren | — | — | automatic | — |
 | `origin` | `origin` | origin | — | — | automatic | — |
 | `parent` | `parent` | parent | — | — | automatic | — |

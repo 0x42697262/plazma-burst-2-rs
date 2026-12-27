@@ -158,7 +158,7 @@ fn push_half(
             held.b_left1,
         ];
         for atom in atoms {
-            push_atom(world, bullet, atom)?;
+            push_atom(world, &state.level_variables.arrays, bullet, atom)?;
         }
         let held = held_barrel(state, world)?;
         let atoms = [
@@ -179,7 +179,7 @@ fn push_half(
             held.b_left_bottom,
         ];
         for atom in atoms {
-            push_atom(world, bullet, atom)?;
+            push_atom(world, &state.level_variables.arrays, bullet, atom)?;
         }
         let held = held_barrel(state, world)?;
         let atoms = [

@@ -150,6 +150,8 @@ export const maps = [
   "sky_tint_text",
   "keyed",
   "plain_guns",
+  "variable_shots",
+  "walls",
 ];
 
 /**

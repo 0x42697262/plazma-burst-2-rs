@@ -379,7 +379,7 @@ fn copy_gun(game: &mut Game, source: &Player, copy_at: usize) -> Result<(), Stop
         onshot: Some(gun.onshot.clone()),
         speed_multiplier: Some(gun.speed_multiplier),
         recoil_multiplier: Some(gun.recoil_multiplier),
-        knockback_multiplier: Some(gun.knockback_multiplier),
+        knockback_multiplier: gun.knockback_multiplier.clone(),
         projectile_scale: Some(gun.projectile_scale),
         start: Some((record.startx, record.starty)),
     };
@@ -422,11 +422,11 @@ fn copy_gun(game: &mut Game, source: &Player, copy_at: usize) -> Result<(), Stop
         .guns
         .get_mut(new_gun)
         .ok_or(Stop::Thrown(Site::CopyGun7))?;
-    made.stat_bullets = gun.stat_bullets;
+    made.stat_bullets = gun.stat_bullets.clone();
     made.recoil_multiplier = gun.recoil_multiplier;
     made.speed_multiplier = gun.speed_multiplier;
     made.projectile_scale = gun.projectile_scale;
-    made.knockback_multiplier = gun.knockback_multiplier;
+    made.knockback_multiplier = gun.knockback_multiplier.clone();
     made.stat_power = gun.stat_power;
     made.stat_averange = gun.stat_averange;
     made.stat_count = gun.stat_count;

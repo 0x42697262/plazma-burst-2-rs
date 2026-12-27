@@ -147,7 +147,7 @@ fn hit_part(
         flown.spx,
         flown.spy,
         flown.power,
-        flown.knockback_multiplier,
+        flown.knockback(&state.level_variables.arrays),
     );
     let atom = slot(part)?;
     let pushed = world.atoms.atox.get_mut(atom)?;

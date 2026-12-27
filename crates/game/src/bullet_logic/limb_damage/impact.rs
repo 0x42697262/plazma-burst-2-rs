@@ -94,14 +94,18 @@ pub(crate) fn bleed_and_push(
             * PUSH
             * (found.mobility * found.mobility + 1.0)
             * CHARACTER_PUSH
-            * hit.knockback_multiplier
+            * hit
+                .knockback_multiplier
+                .to_number(&state.level_variables.arrays)
             / found.scale;
         found.toy += speed_vertical
             * js_sqrt(power)
             * PUSH
             * (found.mobility * found.mobility + 1.0)
             * CHARACTER_PUSH
-            * hit.knockback_multiplier
+            * hit
+                .knockback_multiplier
+                .to_number(&state.level_variables.arrays)
             / found.scale;
     } else {
         state.effcolor = Some(hit.character);
@@ -178,13 +182,17 @@ fn push_atoms(state: &mut State, world: &mut World, hit: &LimbHit) -> Option<()>
                         * js_sqrt(power)
                         * PUSH
                         * (js_min(mobility * mobility, 1.0) + 1.0)
-                        * hit.knockback_multiplier
+                        * hit
+                            .knockback_multiplier
+                            .to_number(&state.level_variables.arrays)
                         / scale;
                     *world.atoms.atoy.get_mut(index)? += speed_vertical
                         * js_sqrt(power)
                         * PUSH
                         * (js_min(mobility * mobility, 1.0) + 1.0)
-                        * hit.knockback_multiplier
+                        * hit
+                            .knockback_multiplier
+                            .to_number(&state.level_variables.arrays)
                         / scale;
                     state.xx2 = number_at(&world.atoms.ax, other)
                         + speed_horizontal

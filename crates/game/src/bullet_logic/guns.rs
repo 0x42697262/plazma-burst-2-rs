@@ -163,7 +163,7 @@ fn push_gun(
         flown.spx,
         flown.spy,
         flown.power,
-        flown.knockback_multiplier,
+        flown.knockback(&state.level_variables.arrays),
     );
     let front_slot = slot(front)?;
     *world.atoms.atox.get_mut(front_slot)? +=

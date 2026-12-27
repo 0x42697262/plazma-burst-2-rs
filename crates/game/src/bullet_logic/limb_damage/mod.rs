@@ -67,7 +67,7 @@ const LEAST_DAMAGE: f64 = 0.01;
 /// A projectile's hit on one part of a character, the arguments of
 /// `apply_limb_damage_to_player` in order. The first argument, the
 /// character object `mens[i2]`, is `mens[character]`.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "Each flag is an argument of the original"
@@ -83,8 +83,10 @@ pub(crate) struct LimbHit {
     /// `power` (Flash `puls_power`): the projectile's power, NaN where
     /// the caller passes `undefined`.
     pub power: f64,
-    /// `knockback_multiplier` (Flash `puls_knockback_multiplier`).
-    pub knockback_multiplier: f64,
+    /// `knockback_multiplier` (Flash `puls_knockback_multiplier`): the
+    /// projectile's value as it is, 1 where it reads as NaN, 100000 where
+    /// it reads above that.
+    pub knockback_multiplier: crate::level_variables::VariableValue,
     /// `frame` (Flash `puls_frame`): the projectile's frame.
     pub frame: f64,
     /// `position`, `puls_y` (Flash `puls_x`, `puls_y`): where it hit.
@@ -164,10 +166,17 @@ pub(crate) fn apply_limb_damage_to_player(
         vertical = 0.0;
     }
     hit.position = (horizontal, vertical);
-    if hit.knockback_multiplier.is_nan() {
-        hit.knockback_multiplier = 1.0;
-    } else if hit.knockback_multiplier > MOST_POWER {
-        hit.knockback_multiplier = MOST_POWER;
+    let knockback = hit
+        .knockback_multiplier
+        .to_number(&state.level_variables.arrays);
+    let is_undefined = matches!(
+        hit.knockback_multiplier,
+        crate::level_variables::VariableValue::Undefined
+    );
+    if knockback.is_nan() || is_undefined {
+        hit.knockback_multiplier = crate::level_variables::VariableValue::Number(1.0);
+    } else if knockback > MOST_POWER {
+        hit.knockback_multiplier = crate::level_variables::VariableValue::Number(MOST_POWER);
     }
     if hit.is_applied {
         let check = BulletCheck {

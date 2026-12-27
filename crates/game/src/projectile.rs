@@ -4,6 +4,7 @@
 use crate::atom::{ElementKey, IgnoredTarget, Projectile, World, element, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, Sound, State};
+use crate::level_variables::{ScriptArray, VariableValue};
 use crate::script_value::{ScriptValue, read, write};
 use crate::site::Site;
 use alloc::vec::Vec;
@@ -415,16 +416,37 @@ pub(crate) fn ignore_character(
 /// The part a projectile's `lazer` clip shows.
 const PROJECTILE_PART: &str = "lazer copy";
 
-/// `gotoAndStop(frame)` of a projectile's `lazer` clip: the frame within
-/// 1 and the clip's frame count, which `AssembleProjectileMovieClip`
-/// sets by installing the frame logic of its part. The frame handlers it
-/// installs with it draw the glow and the animated children, which are
-/// the display's. `None` where the part is not loaded, on which the
-/// original throws.
+/// `gotoAndStop(frame)` of a projectile's `lazer` clip for a number: the
+/// frame within 1 and the clip's frame count, which
+/// `AssembleProjectileMovieClip` sets by installing the frame logic of its
+/// part. The frame handlers it installs with it draw the glow and the
+/// animated children, which are the display's. `None` where the part is
+/// not loaded, on which the original throws.
 pub(crate) fn go_to_and_stop(bullet: &mut Projectile, frame: f64) -> Option<()> {
     let total_frames = crate::sprite_sheet::part_frames(PROJECTILE_PART)?;
     bullet.current_frame = crate::contact::js_max(1.0, crate::contact::js_min(total_frames, frame));
     Some(())
+}
+
+/// `gotoAndStop(frame)` of a projectile's `lazer` clip for any value: a
+/// text names a frame label, and the clip has no labels (its
+/// `label_to_frame` stays `null`), so the frame is left as it is, the
+/// page writes a warning and the frame handler runs; any other value goes
+/// through `Math.min` as a number ([`go_to_and_stop`]): `undefined` and a
+/// plain object give NaN, an array the number of its text. `None` where
+/// that number's part is not loaded.
+pub(crate) fn go_to_and_stop_value(
+    bullet: &mut Projectile,
+    frame: &VariableValue,
+    arrays: &[ScriptArray],
+) -> Option<()> {
+    match frame {
+        VariableValue::Text(_) => Some(()),
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_) => go_to_and_stop(bullet, frame.to_number(arrays)),
+    }
 }
 
 /// The fields a new `lazer` clip and `new_bullet` give a projectile. The
@@ -506,7 +528,7 @@ pub(crate) fn spawn_held_grenade(
     bullet.ny = tracked(state, body_vertical)?;
     bullet.power = 3.0;
     bullet.maxpower = 3.0;
-    bullet.knockback_multiplier = 1.0;
+    bullet.knockback_multiplier = VariableValue::Number(1.0);
     bullet.inwater = inwater;
     ignore_character(state, world, index, mover.idd)?;
     let boxes = state.boxestotal;

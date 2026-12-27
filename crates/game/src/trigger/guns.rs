@@ -57,6 +57,18 @@ fn variable(game: &Game, name: &TargetValue, line: Site) -> Result<VariableValue
     read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))
 }
 
+/// A target as the value a property takes: `undefined` or a number as
+/// it is, a text as a text. A method, which no target is, stops at
+/// `line`.
+fn target_value(target: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
+    match target {
+        TargetValue::Undefined => Ok(VariableValue::Undefined),
+        TargetValue::Number(number) => Ok(VariableValue::Number(*number)),
+        TargetValue::Text(text) => Ok(VariableValue::Text(text.clone())),
+        TargetValue::Method => Err(Stop::Untranslated(line)),
+    }
+}
+
 /// The number a numeric property of a gun takes from a variable; a gun
 /// property cannot hold `undefined`, a text, an array or a plain object,
 /// which stop at `line`.
@@ -103,7 +115,7 @@ pub(crate) fn make_plain(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::MakePlain1)?;
     parse_number(game.level, action, Side::Second, Site::MakePlain2)?;
     let gun = gun_mut(game, &first, Site::MakePlain3)?;
-    gun.stat_bullets = PLAIN_BULLETS;
+    gun.stat_bullets = VariableValue::Number(PLAIN_BULLETS);
     gun.stat_class = PLAIN_CLASS;
     Ok(())
 }
@@ -158,7 +170,7 @@ pub(crate) fn set_shot_kind(game: &mut Game, action: Action, case: u32) -> Resul
     let first = parse_integer(game.level, action, Side::First, first_line)?;
     parse_number(game.level, action, Side::Second, second_line)?;
     let gun = gun_mut(game, &first, write_line)?;
-    gun.stat_bullets = kind.bullets;
+    gun.stat_bullets = VariableValue::Number(kind.bullets);
     gun.stat_class = kind.class;
     Ok(())
 }
@@ -175,7 +187,7 @@ pub(crate) fn make_rocket(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::MakeRocket1)?;
     parse_number(game.level, action, Side::Second, Site::MakeRocket2)?;
     let gun = gun_mut(game, &first, Site::MakeRocket3)?;
-    gun.stat_bullets = ROCKET_BULLETS;
+    gun.stat_bullets = VariableValue::Number(ROCKET_BULLETS);
     gun.stat_class = ROCKET_CLASS;
     Ok(())
 }
@@ -417,8 +429,9 @@ pub(crate) fn set_recoil_multiplier_from_variable(
     Ok(())
 }
 
-/// Case 175: gun A's projectile becomes B. The gun goes to the global
-/// `mcc` first.
+/// Case 175: gun A's projectile becomes B as `parse_integer` leaves it,
+/// a number or `undefined` where the map gives no B. The gun goes to the
+/// global `mcc` first.
 pub(crate) fn set_projectile(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetProjectile1)?;
     let second = parse_integer(game.level, action, Side::Second, Site::SetProjectile2)?;
@@ -427,7 +440,7 @@ pub(crate) fn set_projectile(game: &mut Game, action: Action) -> Result<(), Stop
         .filter(|at| game.world.guns.get(*at).is_some())
         .map(Subject::Gun);
     gun_mut(game, &first, Site::SetProjectile3)?;
-    let bullets = second.to_held_number(Site::SetProjectile3)?;
+    let bullets = target_value(&second, Site::SetProjectile3)?;
     gun_mut(game, &first, Site::SetProjectile3)?.stat_bullets = bullets;
     Ok(())
 }
@@ -607,11 +620,8 @@ pub(crate) fn set_spread_from_variable(game: &mut Game, action: Action) -> Resul
 /// Case 219: gun A's knockback multiplier `knockback_multiplier` becomes
 /// variable B as it is, the runner's `var` local `knockback`. A is
 /// converted and written back, and the gun goes to the global `mcc`
-/// first; a gun that does not exist throws at the write.
-///
-/// # Incomplete
-/// A variable that is no number (`undefined`, a text or an array), which
-/// the multiplier cannot hold, stops at the write.
+/// first; a gun that does not exist throws at the write. A variable
+/// that is no number is kept as it is.
 pub(crate) fn set_knockback_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(
         game.level,
@@ -627,9 +637,7 @@ pub(crate) fn set_knockback_from_variable(game: &mut Game, action: Action) -> Re
     )?;
     let knockback = variable(game, &second, Site::SetKnockbackFromVariable2)?;
     take_gun(game, &first);
-    gun_mut(game, &first, Site::SetKnockbackFromVariable3)?;
-    let multiplier = held_number(&knockback, Site::SetKnockbackFromVariable3)?;
-    gun_mut(game, &first, Site::SetKnockbackFromVariable3)?.knockback_multiplier = multiplier;
+    gun_mut(game, &first, Site::SetKnockbackFromVariable3)?.knockback_multiplier = knockback;
     Ok(())
 }
 
@@ -1010,11 +1018,8 @@ const FRAMES_BEFORE_READY: f64 = 2.0;
 /// Case 176: gun A's projectile frame `stat_bullets` becomes variable B as
 /// it is, the runner's `var` local `bullets`. A is converted and written
 /// back, and the gun goes to the global `mcc` first; a gun that does not
-/// exist throws at the write.
-///
-/// # Incomplete
-/// A variable that is no number, which the frame cannot hold, stops at
-/// the write.
+/// exist throws at the write. A variable that is no number is kept as it
+/// is.
 pub(crate) fn set_projectile_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(
         game.level,
@@ -1030,9 +1035,7 @@ pub(crate) fn set_projectile_from_variable(game: &mut Game, action: Action) -> R
     )?;
     let bullets = variable(game, &second, Site::SetProjectileFromVariable2)?;
     take_gun(game, &first);
-    gun_mut(game, &first, Site::SetProjectileFromVariable3)?;
-    let frame = held_number(&bullets, Site::SetProjectileFromVariable3)?;
-    gun_mut(game, &first, Site::SetProjectileFromVariable3)?.stat_bullets = frame;
+    gun_mut(game, &first, Site::SetProjectileFromVariable3)?.stat_bullets = bullets;
     Ok(())
 }
 

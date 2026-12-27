@@ -690,7 +690,7 @@ fn swing(
     bullet.nx = tracked(state, body.0)?;
     bullet.ny = tracked(state, body.1)?;
     bullet.power = 3.5 * mover.scale * mover.sword_spam_strength;
-    bullet.knockback_multiplier = 1.0;
+    bullet.knockback_multiplier = crate::level_variables::VariableValue::Number(1.0);
     bullet.inwater = inwater;
     bullet.master = player_index;
     go_to_and_stop(bullet, 1.0)?;

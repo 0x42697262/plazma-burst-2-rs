@@ -122,7 +122,7 @@ pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop>
         .slot()
         .and_then(|at| game.world.guns.get_mut(at))
         .ok_or(Stop::Thrown(Site::SetKnockback3))?
-        .knockback_multiplier = push;
+        .knockback_multiplier = crate::level_variables::VariableValue::Number(push);
     Ok(())
 }
 

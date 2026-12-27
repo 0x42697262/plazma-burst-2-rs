@@ -246,3 +246,28 @@ fn emptying_keeps_the_arrays_and_objects() {
     let mut emptied = emptied;
     assert_eq!(emptied.new_array(Vec::new()).0, array.0 + 1);
 }
+
+/// `value==9` as the shot compares a gun's projectile frame: a text, an
+/// array and a number equal 9 by their number, `undefined` and a plain
+/// object never; `value===19` takes only the number.
+#[test]
+fn a_variable_equals_a_number_loosely_by_its_number() {
+    let mut level = LevelVariables::default();
+    let array = level.new_array(vec!["9".to_owned()]);
+    let pair = level.new_array(vec!["9".to_owned(), "1".to_owned()]);
+    let arrays = &level.arrays;
+    let nine = 9.0;
+    assert!(VariableValue::Number(nine).loosely_equals_number(nine, arrays));
+    assert!(VariableValue::Text(" 9 ".to_owned()).loosely_equals_number(nine, arrays));
+    assert!(VariableValue::Text("0x9".to_owned()).loosely_equals_number(nine, arrays));
+    assert!(VariableValue::Array(array).loosely_equals_number(nine, arrays));
+    assert!(!VariableValue::Array(pair).loosely_equals_number(nine, arrays));
+    assert!(!VariableValue::Text("9abc".to_owned()).loosely_equals_number(nine, arrays));
+    assert!(!VariableValue::Undefined.loosely_equals_number(nine, arrays));
+    assert!(VariableValue::Text(String::new()).loosely_equals_number(0.0, arrays));
+    assert!(!VariableValue::Undefined.loosely_equals_number(f64::NAN, arrays));
+    let sticky = 19.0;
+    assert!(VariableValue::Number(sticky).strictly_equals_number(sticky));
+    assert!(!VariableValue::Text("19".to_owned()).strictly_equals_number(sticky));
+    assert!(!VariableValue::Undefined.strictly_equals_number(sticky));
+}

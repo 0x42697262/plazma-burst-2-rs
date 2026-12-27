@@ -172,9 +172,9 @@ fn push_grenade(
     ignore_target(state, world, index, BULLET_KIND, other)?;
     let bullet = projectile(world, index)?;
     let push_horizontal = bullet.spx * bullet.power / number_at(&world.atoms.arad, state.i3)
-        * bullet.knockback_multiplier;
+        * bullet.knockback(&state.level_variables.arrays);
     let push_vertical = bullet.spy * bullet.power / number_at(&world.atoms.arad, state.i3)
-        * bullet.knockback_multiplier;
+        * bullet.knockback(&state.level_variables.arrays);
     *world.atoms.atox.get_mut(slot(state.i3)?)? += push_horizontal;
     *world.atoms.atoy.get_mut(slot(state.i3)?)? += push_vertical;
     if state.mp_mode && !state.mp_spectator && state.multiplayer.netcode()? >= SYNCED_NETCODE {

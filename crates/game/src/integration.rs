@@ -114,8 +114,11 @@ pub struct Gun {
     /// is unstable. Case 469 gives it a level variable's value as it is.
     pub rotation: GunRotation,
     /// Projectile frame, `stat_bullets`: `9` is a fast rocket, `14` a
-    /// bouncing grenade, `19` a sticky grenade.
-    pub stat_bullets: f64,
+    /// bouncing grenade, `19` a sticky grenade. Case 175 gives it a
+    /// target as it is and case 176 a level variable's value as it is
+    /// (`undefined`, a text, an array or a plain object too), which the
+    /// shot compares loosely and hands to the clip's `gotoAndStop`.
+    pub stat_bullets: crate::level_variables::VariableValue,
     /// Multiplier of the recoil, `recoil_multiplier`.
     pub recoil_multiplier: f64,
     /// Scale of the projectile clip and of a grenade's atom radius,
@@ -125,8 +128,11 @@ pub struct Gun {
     pub custom_life: f64,
     /// Multiplier of the projectile speed, `custom_speed`; `-1` for none.
     pub custom_speed: f64,
-    /// Push multiplier given to its projectiles, `knockback_multiplier`.
-    pub knockback_multiplier: f64,
+    /// Push multiplier given to its projectiles, `knockback_multiplier`;
+    /// case 218 gives it a number, case 219 a level variable's value as it
+    /// is (`undefined`, a text, an array or a plain object too), which the
+    /// projectiles carry and multiply by as `Number(value)`.
+    pub knockback_multiplier: crate::level_variables::VariableValue,
     /// Model name, the property `model` (such as `gun_pistol`).
     pub model: alloc::string::String,
     /// Reload speed multiplier, `speed_multiplier`.

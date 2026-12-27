@@ -134,7 +134,7 @@ pub(crate) fn explode_plasma(
                 let center = (ball.position_horizontal, ball.position_vertical);
                 let strength = (
                     size,
-                    power * ball.maxpower * step * ball.knockback_multiplier,
+                    power * ball.maxpower * step * ball.knockback(&state.level_variables.arrays),
                     damage * ball.maxpower * step,
                 );
                 let (by, source) = (ball.master, ball.thisis);
@@ -170,7 +170,7 @@ fn plasma_blast(
     let (size, power, damage) = PLASMA_BLAST;
     let strength = (
         size * ball.maxpower,
-        power * ball.maxpower * ball.knockback_multiplier,
+        power * ball.maxpower * ball.knockback(&state.level_variables.arrays),
         damage * ball.maxpower,
     );
     let (by, source) = (ball.master, ball.thisis);

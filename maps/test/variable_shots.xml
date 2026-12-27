@@ -1,0 +1,23 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<gun uid="#gun*1" x="0" y="-10" model="gun_rifle" command="-1" upg="0" />
+<barrel x="120" y="-13" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-39" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-65" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-91" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-117" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-143" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-169" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-195" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-221" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-247" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-273" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-299" model="bar_blue" tox="0" toy="0" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="-1" actions_1_type="101" actions_1_targetA="v_t" actions_1_targetB="0" actions_2_type="102" actions_2_targetA="v_t" actions_2_targetB="1" actions_3_type="123" actions_3_targetA="v_t" actions_3_targetB="1" actions_4_type="99" actions_4_targetA="#trigger*2" actions_4_targetB="-1" actions_5_type="123" actions_5_targetA="v_t" actions_5_targetB="9" actions_6_type="99" actions_6_targetA="#trigger*3" actions_6_targetB="-1" actions_7_type="123" actions_7_targetA="v_t" actions_7_targetB="15" actions_8_type="99" actions_8_targetA="#trigger*4" actions_8_targetB="-1" actions_9_type="123" actions_9_targetA="v_t" actions_9_targetB="19" actions_10_type="99" actions_10_targetA="#trigger*5" actions_10_targetB="-1" />
+<trigger uid="#trigger*2" x="0" y="-240" enabled="true" maxcalls="-1" actions_1_type="100" actions_1_targetA="v_nine" actions_1_targetB="9" actions_2_type="100" actions_2_targetA="v_two" actions_2_targetB="2" actions_3_type="176" actions_3_targetA="#gun*1" actions_3_targetB="v_nine" actions_4_type="219" actions_4_targetA="#gun*1" actions_4_targetB="v_two" actions_5_type="100" actions_5_targetA="v_after1" actions_5_targetB="1" />
+<trigger uid="#trigger*3" x="0" y="-260" enabled="true" maxcalls="-1" actions_1_type="100" actions_1_targetA="v_abc" actions_1_targetB="abc" actions_2_type="100" actions_2_targetA="v_half" actions_2_targetB="0.5" actions_3_type="176" actions_3_targetA="#gun*1" actions_3_targetB="v_abc" actions_4_type="219" actions_4_targetA="#gun*1" actions_4_targetB="v_half" actions_5_type="100" actions_5_targetA="v_after2" actions_5_targetB="1" />
+<trigger uid="#trigger*4" x="0" y="-280" enabled="true" maxcalls="-1" actions_1_type="69" actions_1_targetA="#gun*1" actions_1_targetB="0" actions_2_type="176" actions_2_targetA="#gun*1" actions_2_targetB="v_nine" actions_3_type="100" actions_3_targetA="v_after3" actions_3_targetB="1" />
+<trigger uid="#trigger*5" x="0" y="-300" enabled="true" maxcalls="-1" actions_1_type="219" actions_1_targetA="#gun*1" actions_1_targetB="v_missing" actions_2_type="176" actions_2_targetA="#gun*1" actions_2_targetB="v_missing" actions_3_type="100" actions_3_targetA="v_after4" actions_3_targetB="1" />
+<timer uid="#timer*1" x="0" y="-180" enabled="true" maxcalls="23" target="#trigger*1" delay="0" />

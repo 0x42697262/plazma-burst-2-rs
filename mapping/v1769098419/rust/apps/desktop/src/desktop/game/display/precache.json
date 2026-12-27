@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/precache.rs",
+  "items": [
+    {
+      "item": "Precached",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`Graphics.canvas` and `bounds`",
+          "file": "game/scripts/flash.js",
+          "lines": "2589–2645",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the bounds `moveTo` and `lineTo` widen",
+          "file": "game/scripts/flash.js",
+          "lines": "2945–2983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "precache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Graphics.UpdateBitmapIfNeeded` and `drawOnto`",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fill_panel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`_beginBitmapFill`, `_moveTo`, `_lineTo`, `_endFill` and `GetBitmapPattern`",
+          "file": "game/scripts/flash.js",
+          "lines": "2552–2993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

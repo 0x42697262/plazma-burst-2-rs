@@ -488,6 +488,21 @@
       "notes": []
     },
     {
+      "item": "EdgePanel",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "a fill of the box edge sprite",
+          "file": "game/scripts/frame2.js",
+          "lines": "13192–13199",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Level::protected_arrays_open",
       "kind": "field",
       "original": [],

@@ -40,10 +40,6 @@ pub(crate) fn decode_image(file: &Path) -> Result<Pixmap, String> {
 
 /// The textures the window draws with.
 pub(super) struct Assets {
-    /// The walls' texture.
-    pub(super) panel: Pixmap,
-    /// The doors' texture.
-    pub(super) slider: Pixmap,
     /// The stage's display list and its textures.
     pub(super) stage: crate::desktop::game::display::stage::Stage,
 }
@@ -51,10 +47,7 @@ pub(super) struct Assets {
 impl Assets {
     /// Decode the textures of `root`, the `assets/` directory.
     pub(super) fn load(root: &Path) -> Result<Self, String> {
-        let texture = |name: &str| decode_image(&root.join("images").join(name));
         Ok(Self {
-            panel: texture("panel_tile.jpg")?,
-            slider: texture("slider_tile.jpg")?,
             stage: crate::desktop::game::display::stage::Stage::new(root)
                 .ok_or("no game canvas")?,
         })
@@ -63,13 +56,13 @@ impl Assets {
 
 #[cfg(test)]
 mod tests {
-    /// The wall and door textures decode from `assets/`, at their sizes.
+    /// A wall texture decodes from `assets/`, at its size.
     #[test]
-    fn the_textures_load_from_assets() -> Result<(), String> {
-        let assets =
-            crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
-        assert!(assets.panel.width() > 0 && assets.panel.height() > 0);
-        assert!(assets.slider.width() > 0 && assets.slider.height() > 0);
+    fn a_texture_loads_from_assets() -> Result<(), String> {
+        let root = crate::desktop::settings::default_assets();
+        let panel =
+            crate::desktop::media::decode_image(&root.join("images").join("panel_tile.jpg"))?;
+        assert!(panel.width() > 0 && panel.height() > 0);
         Ok(())
     }
 }

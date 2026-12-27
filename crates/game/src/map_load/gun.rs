@@ -110,8 +110,9 @@ pub struct GunParams {
     pub speed_multiplier: Option<f64>,
     /// `recoil_multiplier`.
     pub recoil_multiplier: Option<f64>,
-    /// `knockback_multiplier`.
-    pub knockback_multiplier: Option<f64>,
+    /// `knockback_multiplier`, any value; `undefined` where the caller
+    /// gives none, which the constructor reads as 1.
+    pub knockback_multiplier: crate::level_variables::VariableValue,
     /// `projectile_scale`.
     pub projectile_scale: Option<f64>,
     /// `startx` and `starty`.
@@ -215,7 +216,7 @@ pub(crate) fn add_gun(
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,
-        knockback_multiplier: None,
+        knockback_multiplier: crate::level_variables::VariableValue::Undefined,
         projectile_scale: None,
         start: None,
     };
@@ -447,7 +448,7 @@ fn rebuild_plain_object(
     gun.clip.onreload = UseTarget::Index(-1.0);
     gun.speed_multiplier = 1.0;
     gun.recoil_multiplier = 1.0;
-    gun.knockback_multiplier = 1.0;
+    gun.knockback_multiplier = crate::level_variables::VariableValue::Number(1.0);
     gun.projectile_scale = 1.0;
     gun.model = String::from(model);
     gun.position_horizontal = undefined;
@@ -513,7 +514,8 @@ const GUN_LINK_KIND: f64 = 0.0;
 
 /// The properties of `params` the common part reads, read from the gun
 /// a trigger rebuilds and its record: each is set on every gun the
-/// constructor made, so none is `undefined`.
+/// constructor made, so none is `undefined` but the knockback a level
+/// variable gave (case 219), which the constructor reads as 1.
 fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
     GunParams {
         position_horizontal: gun.position_horizontal,
@@ -523,7 +525,7 @@ fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
         onshot: Some(gun.onshot.clone()),
         speed_multiplier: Some(gun.speed_multiplier),
         recoil_multiplier: Some(gun.recoil_multiplier),
-        knockback_multiplier: Some(gun.knockback_multiplier),
+        knockback_multiplier: gun.knockback_multiplier.clone(),
         projectile_scale: Some(gun.projectile_scale),
         start: Some((record.startx, record.starty)),
     }
@@ -587,7 +589,15 @@ fn set_up_clip(
     gun.clip.onreload = UseTarget::Index(-1.0);
     gun.speed_multiplier = params.speed_multiplier.unwrap_or(1.0);
     gun.recoil_multiplier = params.recoil_multiplier.unwrap_or(1.0);
-    gun.knockback_multiplier = params.knockback_multiplier.unwrap_or(1.0);
+    gun.knockback_multiplier = match &params.knockback_multiplier {
+        crate::level_variables::VariableValue::Undefined => {
+            crate::level_variables::VariableValue::Number(1.0)
+        }
+        given @ (crate::level_variables::VariableValue::Number(_)
+        | crate::level_variables::VariableValue::Text(_)
+        | crate::level_variables::VariableValue::Array(_)
+        | crate::level_variables::VariableValue::Object(_)) => given.clone(),
+    };
     gun.projectile_scale = params.projectile_scale.unwrap_or(1.0);
     gun.model = String::from(model);
     gun.position_horizontal = params.position_horizontal;

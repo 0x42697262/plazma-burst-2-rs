@@ -292,7 +292,9 @@ fn grow(list: &mut Vec<f64>, at: usize, amount: f64) -> Result<(), LoadError> {
 /// Without an open top, textures cover the map's top, bottom (always)
 /// and sides; one covers each visible door and is linked to it, and one
 /// each box. Each clip is a [`MapEvent::TextureMade`]; the global `temp`
-/// that holds it is a screen object.
+/// that holds it is a screen object. The display list keeps them:
+/// [`Level::front_textures`], [`Level::surf_lnk`] and
+/// [`Level::box_textures`].
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline passed or a door does not
@@ -313,6 +315,8 @@ pub(crate) fn add_textures(
         scale_x,
         scale_y,
     };
+    level.front_textures = Vec::new();
+    level.box_textures = Vec::new();
     if !state.open_top {
         let clip = texture(
             left,
@@ -320,6 +324,7 @@ pub(crate) fn add_textures(
             edge / SCALE_DIVISOR,
             top - edge,
         );
+        level.front_textures.push(clip.clone());
         events.push(MapEvent::TextureMade(clip));
     }
     let clip = texture(
@@ -328,12 +333,15 @@ pub(crate) fn add_textures(
         edge / SCALE_DIVISOR,
         bottom,
     );
+    level.front_textures.push(clip.clone());
     events.push(MapEvent::TextureMade(clip));
     if !state.open_top {
         let side_scale = (twice + bottom - top) / SCALE_DIVISOR;
         let clip = texture(left - edge, edge / SCALE_DIVISOR, side_scale, top - edge);
+        level.front_textures.push(clip.clone());
         events.push(MapEvent::TextureMade(clip));
         let clip = texture(right, edge / SCALE_DIVISOR, side_scale, top - edge);
+        level.front_textures.push(clip.clone());
         events.push(MapEvent::TextureMade(clip));
     }
     let mut index = 0.0;
@@ -376,6 +384,7 @@ pub(crate) fn add_textures(
             read(&spatial.boxh) / SCALE_DIVISOR,
             read(&spatial.boxy),
         );
+        level.box_textures.push(clip.clone());
         events.push(MapEvent::TextureMade(clip));
         index += 1.0;
     }

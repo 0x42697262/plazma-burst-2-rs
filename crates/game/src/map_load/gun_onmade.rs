@@ -402,7 +402,7 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 4.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 7.0;
     gun.has_sound = true;
     record.sou = "wea_defibrillator";
@@ -436,7 +436,7 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.003;
-    gun.stat_bullets = 8.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(8.0);
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_gl";
@@ -480,7 +480,7 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 3.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol";
@@ -527,7 +527,7 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol2";
@@ -574,7 +574,7 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.015;
-    gun.stat_bullets = 12.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(12.0);
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasmagun";
@@ -621,7 +621,7 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.2;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 7.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(7.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
@@ -668,7 +668,7 @@ fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 2.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_shotgun";

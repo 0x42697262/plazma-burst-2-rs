@@ -83,7 +83,7 @@ fn explode_rocket(
             );
             let strength = (
                 size * rocket.maxpower,
-                power * rocket.maxpower * rocket.knockback_multiplier,
+                power * rocket.maxpower * rocket.knockback(&state.level_variables.arrays),
                 damage * rocket.maxpower,
             );
             let (by, source) = (rocket.master, rocket.thisis);
@@ -98,7 +98,7 @@ fn explode_rocket(
             );
             let strength = (
                 size * rocket.maxpower,
-                power * rocket.maxpower * rocket.knockback_multiplier,
+                power * rocket.maxpower * rocket.knockback(&state.level_variables.arrays),
                 damage * rocket.maxpower,
             );
             let (by, source) = (rocket.master, rocket.thisis);

@@ -18,6 +18,96 @@
       "notes": []
     },
     {
+      "item": "EDGES_TEXTURE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the precache canvas of the box edge sprite",
+          "file": "game/scripts/flash.js",
+          "lines": "2624–2628",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IMAGE_EXTENSIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the library bitmaps' files",
+          "file": "game/scripts/graphics.js",
+          "lines": "62",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "StageView",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the stage's children",
+          "file": "game/scripts/ui.js",
+          "lines": "651–656",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::load_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`CreateLibraryBitmapData`",
+          "file": "game/scripts/graphics.js",
+          "lines": "155–160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::update_edges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the box edge sprite's precache",
+          "file": "game/scripts/flash.js",
+          "lines": "2751–2800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::edges_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Graphics.drawOnto` of a precached graphics",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2712",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Stage::draw",
       "kind": "fn",
       "original": [

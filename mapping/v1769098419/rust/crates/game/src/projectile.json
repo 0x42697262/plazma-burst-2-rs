@@ -255,6 +255,21 @@
       ]
     },
     {
+      "item": "go_to_and_stop_value",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop` for a text or any other value",
+          "file": "game/scripts/flash.js",
+          "lines": "993–1010",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "new_bullet",
       "kind": "fn",
       "original": [

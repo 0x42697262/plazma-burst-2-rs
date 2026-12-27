@@ -163,6 +163,9 @@ enum Slot<'object> {
     LastGun(&'object mut LastShotByGun),
     /// A gun's rotation, recorded as a number.
     Rotation(&'object mut pb2_game::integration::GunRotation),
+    /// A value a level variable can hold that is no array or object:
+    /// `undefined`, a number or a text.
+    Plain(&'object mut pb2_game::level_variables::VariableValue),
 }
 
 fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
@@ -353,7 +356,7 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
             Slot::Number(&mut gun.stat_averange_add),
         ),
         ("rotation", Slot::Rotation(&mut gun.rotation)),
-        ("stat_bullets", Slot::Number(&mut gun.stat_bullets)),
+        ("stat_bullets", Slot::Plain(&mut gun.stat_bullets)),
         (
             "recoil_multiplier",
             Slot::Number(&mut gun.recoil_multiplier),
@@ -363,7 +366,7 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
         ("custom_speed", Slot::Number(&mut gun.custom_speed)),
         (
             "knockback_multiplier",
-            Slot::Number(&mut gun.knockback_multiplier),
+            Slot::Plain(&mut gun.knockback_multiplier),
         ),
         ("model", Slot::Text(&mut gun.model)),
         ("speed_multiplier", Slot::Number(&mut gun.speed_multiplier)),
@@ -432,6 +435,21 @@ fn load_slots(
                 _ => number(value).map(|read| **target = Hit::Number(read)),
             },
             Slot::LastGun(target) => last_gun(value).map(|read| **target = read),
+            Slot::Plain(target) => match value {
+                found if is_undefined(found) => {
+                    **target = pb2_game::level_variables::VariableValue::Undefined;
+                    Ok(())
+                }
+                Value::String(text)
+                    if !text.chars().all(|digit| digit.is_ascii_hexdigit()) || text.len() != 16 =>
+                {
+                    **target = pb2_game::level_variables::VariableValue::Text(text.clone());
+                    Ok(())
+                }
+                _ => number(value).map(|read| {
+                    **target = pb2_game::level_variables::VariableValue::Number(read);
+                }),
+            },
             Slot::Rotation(target) => number(value).map(|read| {
                 **target = pb2_game::integration::GunRotation(
                     pb2_game::level_variables::VariableValue::Number(read),
@@ -463,6 +481,12 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
                     Hit::Name(name) => json!(name),
                 },
                 Slot::LastGun(target) => last_gun_json(*target),
+                Slot::Plain(target) => match &*target {
+                    pb2_game::level_variables::VariableValue::Number(found) => hex(*found),
+                    pb2_game::level_variables::VariableValue::Undefined => json!(["undefined"]),
+                    pb2_game::level_variables::VariableValue::Text(found) => json!(found),
+                    other => json!(format!("{other:?}")),
+                },
                 Slot::Rotation(target) => match &target.0 {
                     pb2_game::level_variables::VariableValue::Number(found) => hex(*found),
                     other => json!(format!("{other:?}")),
@@ -2101,7 +2125,7 @@ fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static st
         ("maxpower", Slot::Number(&mut bullet.maxpower)),
         (
             "knockback_multiplier",
-            Slot::Number(&mut bullet.knockback_multiplier),
+            Slot::Plain(&mut bullet.knockback_multiplier),
         ),
         ("inwater", Slot::Script(&mut bullet.inwater)),
         ("master", Slot::Number(&mut bullet.master)),

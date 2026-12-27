@@ -59,15 +59,21 @@ fn held_barrel_mut<'world>(state: &State, world: &'world mut World) -> Option<&'
 /// `atox[atom]=(atox[atom]*7+spx*power*knockback)/(7+power)` and the
 /// same for `atoy`: projectile `bullet` pushes the atom. `None` where the
 /// projectile is missing or the atom names no element (where the
-/// original would write a property of that name).
-pub(crate) fn push_atom(world: &mut World, bullet: f64, atom: f64) -> Option<()> {
+/// original would write a property of that name). `knockback` reads
+/// as `Number(knockback)`, its arrays in `arrays`.
+pub(crate) fn push_atom(
+    world: &mut World,
+    arrays: &[crate::level_variables::ScriptArray],
+    bullet: f64,
+    atom: f64,
+) -> Option<()> {
     let index = slot(atom)?;
     let current = projectile(world, bullet)?;
-    let (speed, power, knockback) = (current.spx, current.power, current.knockback_multiplier);
+    let (speed, power, knockback) = (current.spx, current.power, current.knockback(arrays));
     let horizontal = world.atoms.atox.get_mut(index)?;
     *horizontal = (*horizontal * SPEED_WEIGHT + speed * power * knockback) / (SPEED_WEIGHT + power);
     let current = projectile(world, bullet)?;
-    let (speed, power, knockback) = (current.spy, current.power, current.knockback_multiplier);
+    let (speed, power, knockback) = (current.spy, current.power, current.knockback(arrays));
     let vertical = world.atoms.atoy.get_mut(index)?;
     *vertical = (*vertical * SPEED_WEIGHT + speed * power * knockback) / (SPEED_WEIGHT + power);
     Some(())
@@ -214,7 +220,7 @@ fn hurt_crossed_barrel(
         held.b_left_bottom,
     ];
     for atom in corners {
-        push_atom(world, bullet, atom)?;
+        push_atom(world, &state.level_variables.arrays, bullet, atom)?;
     }
     let current = projectile(world, bullet)?;
     let (power, master) = (current.power, current.master);
