@@ -229,6 +229,8 @@ pub mod map_xml;
 #[cfg(feature = "physics")]
 pub mod motion;
 
+pub mod number_array;
+
 pub mod number_text;
 
 pub mod original_names;

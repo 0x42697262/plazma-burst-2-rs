@@ -140,12 +140,12 @@ fn a_fire_spark_in_water_is_released_and_one_on_a_box_stops() {
     state.watertotal = 1.0;
     let mut world = World::default();
     world.water = Water {
-        wax: vec![0.0],
-        way: vec![0.0],
+        wax: vec![0.0].into(),
+        way: vec![0.0].into(),
         waw: vec![200.0],
         wah: vec![200.0],
         wa_friction: vec![ScriptValue::Boolean(true)],
-        wadamage: vec![0.0],
+        wadamage: vec![0.0].into(),
     };
     let mut events = Events::default();
     assert_eq!(

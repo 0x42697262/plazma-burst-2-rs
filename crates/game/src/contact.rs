@@ -2117,7 +2117,7 @@ pub struct State {
     /// Lamp count, `lampstotal`.
     pub lampstotal: f64,
     /// Power of each lamp, `lamps_power2`; a lamp that is out has 0.
-    pub lamps_power2: Vec<f64>,
+    pub lamps_power2: crate::number_array::NumberArray,
     /// Horizontal position of each lamp, `lamps_x`.
     pub lamps_x: Vec<f64>,
     /// Vertical position of each lamp, `lamps_y`.

@@ -87,8 +87,8 @@ const LAMP_OFF_POWER: f64 = 0.0;
 /// `turn_off_lamp(lamp)`: the lamp's power drops to 0, each flare at
 /// the lamp hides and shrinks to nothing (the loop variable is the
 /// global `a_int`), and the light map is redrawn outside multiplayer
-/// or in a team match. `None` where the original throws, a missing
-/// flare, and where the power cannot be kept ([`set_lamp_power`]).
+/// or in a team match. `None` where the original throws or a flare is
+/// missing.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -102,7 +102,7 @@ pub(crate) fn turn_off_lamp(
     lamp: f64,
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
-    set_lamp_power(state, lamp, LAMP_OFF_POWER)?;
+    set_lamp_power(state, lamp, LAMP_OFF_POWER);
     state.a_int = 0.0;
     while state.a_int < world.flares.flarestotal {
         let flare = world.flares.flare.get(slot(state.a_int)?)?;
@@ -120,17 +120,11 @@ pub(crate) fn turn_off_lamp(
     Some(())
 }
 
-/// `lamps_power2[lamp]=power`: the element past the last one is added;
-/// `None` for an index that is no array index or further out, which
-/// would add a property or holes.
-fn set_lamp_power(state: &mut State, lamp: f64, power: f64) -> Option<()> {
-    let at = slot(lamp)?;
-    if at == state.lamps_power2.len() {
-        state.lamps_power2.push(power);
-        return Some(());
-    }
-    *state.lamps_power2.get_mut(at)? = power;
-    Some(())
+/// `lamps_power2[lamp]=power` for any number `lamp`: an element, past
+/// the last one leaving holes, or a property for a key that is no array
+/// index ([`crate::number_array::NumberArray`]).
+fn set_lamp_power(state: &mut State, lamp: f64, power: f64) {
+    state.lamps_power2.store(lamp, power);
 }
 
 /// A lamp's power once `turn_on_lamp` switches it on.
@@ -141,8 +135,7 @@ const LAMP_ON_POWER: f64 = 1.0;
 /// `turn_off_lamp` does; `visible` stays as a break left it; the loop
 /// variable is the global `a_int`), and the light map is redrawn
 /// outside multiplayer or in a team match. `None` where the original
-/// throws, a missing flare, and where the power cannot be kept
-/// ([`set_lamp_power`]).
+/// throws or a flare is missing.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -156,7 +149,7 @@ pub(crate) fn turn_on_lamp(
     lamp: f64,
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
-    set_lamp_power(state, lamp, LAMP_ON_POWER)?;
+    set_lamp_power(state, lamp, LAMP_ON_POWER);
     state.a_int = 0.0;
     while state.a_int < world.flares.flarestotal {
         let flare = world.flares.flare.get(slot(state.a_int)?)?;

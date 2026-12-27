@@ -25,6 +25,7 @@ mod flares;
 mod globals;
 pub(crate) mod hud;
 mod ignored;
+mod keyed_arrays;
 mod light_map;
 pub(crate) mod locate;
 pub(crate) mod mix;
@@ -103,6 +104,14 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
                 errors.push(format!("global {key}: {error}"));
             }
             continue;
+        }
+        match keyed_arrays::load(game, key, value) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(error) => {
+                errors.push(format!("global {key}: {error}"));
+                continue;
+            }
         }
         if array_keys::is_undefined_key(key) {
             match array_keys::load(game, key, value) {
@@ -186,6 +195,7 @@ pub(crate) fn dump(
     read_nan_key(&mut actual);
     read_undefined_key(game, &mut actual);
     array_keys::dump(game, &mut actual);
+    keyed_arrays::dump(game, &mut actual);
     filters::dump(game, expected, &mut actual);
     crate::whole_frame::trigger_sprites::dump(game, input, expected, &mut actual);
     Ok(actual)

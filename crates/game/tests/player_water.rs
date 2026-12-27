@@ -55,12 +55,12 @@ fn world() -> World {
             ..Player::default()
         }],
         water: Water {
-            wax: vec![0.0],
-            way: vec![50.0],
+            wax: vec![0.0].into(),
+            way: vec![50.0].into(),
             waw: vec![100.0],
             wah: vec![100.0],
             wa_friction: vec![ScriptValue::Number(0.5)],
-            wadamage: vec![2.0],
+            wadamage: vec![2.0].into(),
         },
         ..World::default()
     }

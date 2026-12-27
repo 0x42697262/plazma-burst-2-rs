@@ -693,11 +693,11 @@ fn load(
                 .map(script_value)
                 .collect::<ReplayResult<_>>()?;
         }
-        "wax" => replayed.world.water.wax = numbers(value)?,
-        "way" => replayed.world.water.way = numbers(value)?,
+        "wax" => replayed.world.water.wax = numbers(value)?.into(),
+        "way" => replayed.world.water.way = numbers(value)?.into(),
         "waw" => replayed.world.water.waw = numbers(value)?,
         "wah" => replayed.world.water.wah = numbers(value)?,
-        "wadamage" => replayed.world.water.wadamage = numbers(value)?,
+        "wadamage" => replayed.world.water.wadamage = numbers(value)?.into(),
         "barrels" => {
             replayed.world.barrels = value
                 .as_array()

@@ -10,8 +10,8 @@ const LAMP_ON: u32 = 54;
 /// Cases 54 and 55: lamp `parse_integer(A)` goes on (54, `turn_on_lamp`)
 /// or off (55, `turn_off_lamp`), with its flares and the light map; A is
 /// converted and not written back. A lamp past the last adds an element
-/// to `lamps_power2`; one that is no array index, or further out, would
-/// add a property or holes, which are not kept: it stops.
+/// to `lamps_power2`, one further out leaves holes, and one that is no
+/// array index names a property ([`crate::number_array::NumberArray`]).
 pub(crate) fn switch_lamp(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == LAMP_ON {
         Site::SwitchLamp1

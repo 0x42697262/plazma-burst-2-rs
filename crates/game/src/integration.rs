@@ -263,9 +263,9 @@ pub struct Pushers {
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Water {
     /// Left edges.
-    pub wax: Vec<f64>,
+    pub wax: crate::number_array::NumberArray,
     /// Top edges.
-    pub way: Vec<f64>,
+    pub way: crate::number_array::NumberArray,
     /// Widths.
     pub waw: Vec<f64>,
     /// Heights.
@@ -274,7 +274,7 @@ pub struct Water {
     pub wa_friction: Vec<ScriptValue>,
     /// Damage per tick to a character whose toe is in the water,
     /// `wadamage`.
-    pub wadamage: Vec<f64>,
+    pub wadamage: crate::number_array::NumberArray,
 }
 
 /// Milliseconds an emptied hash cell is kept after its last lookup.

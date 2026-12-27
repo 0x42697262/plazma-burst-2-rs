@@ -5427,12 +5427,6 @@
       "rust": "crates/game/src/trigger/water_moves.rs",
       "description": "In `move_to_region` (`crates/game/src/trigger/water_moves.rs`): where the original throws."
     },
-    "MoveToRegion24": {
-      "script": "triggers",
-      "line": 4653,
-      "rust": "crates/game/src/trigger/water_moves.rs",
-      "description": "In `move_to_region` (`crates/game/src/trigger/water_moves.rs`): a keyed store site."
-    },
     "MoveToRegion25": {
       "script": "triggers",
       "line": 4654,

@@ -118,12 +118,12 @@ fn a_shown_flake_in_a_door_or_water_hits() {
     state.flakes.flakes[0].neverhit = false;
     state.watertotal = 1.0;
     let water = Water {
-        wax: vec![0.0],
-        way: vec![0.0],
+        wax: vec![0.0].into(),
+        way: vec![0.0].into(),
         waw: vec![200.0],
         wah: vec![100.0],
         wa_friction: vec![ScriptValue::Boolean(true)],
-        wadamage: vec![0.0],
+        wadamage: vec![0.0].into(),
     };
     assert_eq!(think_of_flakes(&mut state, &water), Some(()));
     assert!(state.flakes.flakes[0].hit);
@@ -134,12 +134,12 @@ fn a_shown_flake_in_a_door_or_water_hits() {
 fn the_traces_read_boxes_doors_and_water_below_the_point() {
     let mut state = State::default();
     let water = Water {
-        wax: vec![0.0],
-        way: vec![100.0],
+        wax: vec![0.0].into(),
+        way: vec![100.0].into(),
         waw: vec![50.0],
         wah: vec![10.0],
         wa_friction: vec![ScriptValue::Boolean(true)],
-        wadamage: vec![0.0],
+        wadamage: vec![0.0].into(),
     };
     state.watertotal = 1.0;
     assert_eq!(vertical_trace(&mut state, &water, 10.0, 50.0), Some(true));

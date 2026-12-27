@@ -1757,7 +1757,7 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.unstable_weapon_drop = truthy(field(entry, "unstable_weapon_drop")?);
     state.lamps_x = numbers(field(entry, "lamps_x")?)?;
     state.lamps_y = numbers(field(entry, "lamps_y")?)?;
-    state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?;
+    state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?.into();
     level.lamps_power = numbers(field(entry, "lamps_power")?)?;
     state.tooltip.water_name = Some(text(field(entry, "@water_name")?)?.to_owned());
     state.tooltip.acid_name = Some(text(field(entry, "acid_name")?)?.to_owned());

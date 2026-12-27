@@ -91,12 +91,12 @@ fn acid_tells_its_damage() {
     let (mut state, mut world, mut level, mut locals) = resting();
     state.watertotal = 1.0;
     state.tooltip.acid_name = Some("Acid".to_owned());
-    world.water.wax = vec![50.0];
-    world.water.way = vec![50.0];
+    world.water.wax = vec![50.0].into();
+    world.water.way = vec![50.0].into();
     world.water.waw = vec![100.0];
     world.water.wah = vec![100.0];
     world.water.wa_friction = vec![ScriptValue::Boolean(true)];
-    world.water.wadamage = vec![2.0];
+    world.water.wadamage = vec![2.0].into();
     world.atoms.ax = vec![1000.0];
     world.atoms.ay = vec![1000.0];
     level.characters[0].nickname = "Me".to_owned();
@@ -123,12 +123,12 @@ fn acid_tells_its_damage() {
 fn unnamed_water_is_undefined() {
     let (mut state, mut world, level, mut locals) = resting();
     state.watertotal = 1.0;
-    world.water.wax = vec![50.0];
-    world.water.way = vec![50.0];
+    world.water.wax = vec![50.0].into();
+    world.water.way = vec![50.0].into();
     world.water.waw = vec![100.0];
     world.water.wah = vec![100.0];
     world.water.wa_friction = vec![ScriptValue::Number(1.0)];
-    world.water.wadamage = vec![0.0];
+    world.water.wadamage = vec![0.0].into();
     world.atoms.ax = vec![1000.0];
     world.atoms.ay = vec![1000.0];
     assert_eq!(

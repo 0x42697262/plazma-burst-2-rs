@@ -745,7 +745,7 @@ fn lit_game(kind: f64) -> (State, World, Level) {
     game.0.lampstotal = 1.0;
     game.0.lamps_x = vec![0.0];
     game.0.lamps_y = vec![0.0];
-    game.0.lamps_power2 = vec![1.0];
+    game.0.lamps_power2 = vec![1.0].into();
     game.0.light_map.light_base = true;
     game.0.light_map.light_bitmap = true;
     game.0.light_map.shadow_bitmap = Some(pb2_game::map_load::lighting::ShadowBitmap {
@@ -785,7 +785,7 @@ fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
     assert!(!game.0.optimalupd);
     assert!(!game.0.light_map.light_base);
     assert!(game.0.light_map.lamps_sprites.is_empty());
-    assert_eq!(game.0.lamps_power2, vec![0.0]);
+    assert_eq!(game.0.lamps_power2, vec![0.0].into());
     game.0.lite_phys = false;
     game.0.optimalupd = true;
     game.1.triggers = vec![Some(Trigger {
@@ -800,7 +800,7 @@ fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
         event,
         Event::Trigger(TriggerEvent::ActionError(_, _, Site::SwitchLamp1))
     )));
-    assert_eq!(game.0.lamps_power2, vec![1.0]);
+    assert_eq!(game.0.lamps_power2, vec![1.0].into());
     assert!(game.0.exception.is_none());
 }
 
