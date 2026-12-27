@@ -22,6 +22,7 @@
 //! these combinations for its tabs and itself, so the game never sees
 //! them; every other key, F1 to F12 and Escape among them, reaches the
 //! game's handlers ([`shortcut`]).
+pub(crate) mod display;
 mod draw;
 mod draws;
 mod host;
@@ -392,7 +393,7 @@ impl Session {
                 camera: self.host.layers.position(&page.game.state, time),
                 cursor: page.pointer.stage_mouse,
             };
-            draw::draw(&mut self.frame, &self.assets, &page.game, &view);
+            draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);
         }
         self.label();

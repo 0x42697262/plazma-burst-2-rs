@@ -281,8 +281,9 @@ fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
 
 /// Draw the whole frame. A value `tiny-skia` cannot take, such as a NaN
 /// zoom, leaves that part out.
-pub(crate) fn draw(frame: &mut Pixmap, assets: &Assets, game: &Game, view: &View) {
+pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View) {
     frame.fill(Color::BLACK);
+    assets.stage.draw(frame, view.stage, game.level.sky_frame);
     let _ = draw_level(frame, assets, game, view);
     let _ = draw_bodies(frame, game, view);
     let _ = draw_cursor(frame, view);
