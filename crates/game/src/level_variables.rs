@@ -260,6 +260,30 @@ impl VariableValue {
         }
     }
 
+    /// `value==number`: `undefined` equals no number; a text, an array
+    /// or a plain object compares as the number of its text
+    /// (`ToPrimitive`, then `ToNumber`), so `"9"` and `[9]` equal 9.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    pub fn loosely_equals_number(&self, number: f64, arrays: &[ScriptArray]) -> bool {
+        match self {
+            Self::Undefined => false,
+            Self::Number(_) | Self::Text(_) | Self::Array(_) | Self::Object(_) => {
+                self.to_number(arrays) == number
+            }
+        }
+    }
+
+    /// `value===number`: only a number equal to `number`.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    pub fn strictly_equals_number(&self, number: f64) -> bool {
+        match self {
+            Self::Number(found) => *found == number,
+            Self::Undefined | Self::Text(_) | Self::Array(_) | Self::Object(_) => false,
+        }
+    }
+
     /// `value===other`: the same type and value, a NaN equal to nothing,
     /// an array or a plain object equal to itself only.
     #[must_use]

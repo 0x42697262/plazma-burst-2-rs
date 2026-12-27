@@ -61,7 +61,7 @@ fn make_gun(
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,
-        knockback_multiplier: None,
+        knockback_multiplier: crate::level_variables::VariableValue::Undefined,
         projectile_scale: None,
         start: None,
     };
@@ -236,7 +236,7 @@ pub(crate) fn copy_gun_to_region(
         onshot: None,
         speed_multiplier: None,
         recoil_multiplier: None,
-        knockback_multiplier: None,
+        knockback_multiplier: crate::level_variables::VariableValue::Undefined,
         projectile_scale: None,
         start: None,
     };

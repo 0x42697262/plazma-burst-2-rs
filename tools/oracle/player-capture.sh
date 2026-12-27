@@ -163,6 +163,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         carried_arrays) scene_run carried_arrays carried_arrays entry 8 ;;
         partless_guns) scene_run partless_guns partless_guns entry 10 ;;
         vehicle_turns) scene_run vehicle_turns vehicle_turns entry 10 ;;
+        variable_shots) scene_run variable_shots variable_shots blade 30 ;;
         keyed) scene_run keyed keyed entry 11 ;;
         plain_guns) scene_run plain_guns plain_guns throw 12 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)

@@ -225,9 +225,11 @@ pub(crate) fn apply_sounds(
             if let Some(channel) = expected.get("hpbeepch") {
                 fields.insert("hpbeepch".to_owned(), channel.clone());
             }
+            take_master_callbacks(fields, expected);
         }
         Some(false) => {
             fields.insert("hpbeepch".to_owned(), Value::Null);
+            take_master_callbacks(fields, expected);
         }
         None => {}
     }
@@ -390,6 +392,22 @@ fn take_callbacks(fields: &mut Map<String, Value>, expected: &Value, slot: usize
         .get_mut("vol3d")
         .and_then(|channels| channels.get_mut(slot))
         .and_then(Value::as_object_mut);
+    if let (Some(wanted), Some(target)) = (wanted, target) {
+        target.insert(CALLBACKS.to_owned(), wanted);
+    }
+}
+
+/// The update callbacks of the master volume `vol`
+/// (`_proxied_update_callback`), where the capture records them: the low
+/// health beep plays on `vol` itself, which adds the channel's callback,
+/// and its stop disposes of the channel. They are the audio player's,
+/// sound only, so they take their expected value.
+fn take_master_callbacks(fields: &mut Map<String, Value>, expected: &Value) {
+    let wanted = expected
+        .get("vol")
+        .and_then(|transform| transform.get(CALLBACKS))
+        .cloned();
+    let target = fields.get_mut("vol").and_then(Value::as_object_mut);
     if let (Some(wanted), Some(target)) = (wanted, target) {
         target.insert(CALLBACKS.to_owned(), wanted);
     }

@@ -1398,7 +1398,10 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("onreload", use_target(&gun.clip.onreload)),
                     ("speed_multiplier", hex(gun.speed_multiplier)),
                     ("recoil_multiplier", hex(gun.recoil_multiplier)),
-                    ("knockback_multiplier", hex(gun.knockback_multiplier)),
+                    (
+                        "knockback_multiplier",
+                        scale_json(&gun.knockback_multiplier),
+                    ),
                     ("projectile_scale", hex(gun.projectile_scale)),
                     ("model", json!(gun.model)),
                     ("x", hex(gun.position_horizontal)),
@@ -1506,7 +1509,7 @@ fn onmade_fields(
         "stat_averange_substract",
         hex(gun.clip.stat_averange_substract),
     );
-    put("stat_bullets", hex(gun.stat_bullets));
+    put("stat_bullets", scale_json(&gun.stat_bullets));
     put("xpos1", hex(gun.xpos1));
     put("xpos2", hex(gun.xpos2));
     put("ready", json!(gun.ready));

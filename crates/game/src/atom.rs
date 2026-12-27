@@ -321,8 +321,9 @@ pub struct Projectile {
     pub power: f64,
     /// Damage at full charge.
     pub maxpower: f64,
-    /// Multiplier of the push on hit.
-    pub knockback_multiplier: f64,
+    /// Multiplier of the push on hit: the gun's value as it is, which
+    /// every use multiplies by as `Number(value)`.
+    pub knockback_multiplier: crate::level_variables::VariableValue,
     /// `ainwater[atom]&&wa_friction[...]` of the atom it started at: a
     /// boolean or the friction value.
     pub inwater: ScriptValue,
@@ -371,6 +372,15 @@ pub struct Projectile {
     pub dead: bool,
     /// The properties `bullet_logic` adds to a projectile as it flies.
     pub flight: crate::bullet_logic::flight::Flight,
+}
+
+impl Projectile {
+    /// The push multiplier as the multiplications read it,
+    /// `Number(knockback_multiplier)`.
+    #[must_use]
+    pub fn knockback(&self, arrays: &[crate::level_variables::ScriptArray]) -> f64 {
+        self.knockback_multiplier.to_number(arrays)
+    }
 }
 
 /// One entry of [`Projectile::ignored`]: `{kind, index, object, time}`.

@@ -112,6 +112,21 @@
       ]
     },
     {
+      "item": "variable_summand",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a knockback multiplier of `gun_checksum`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "gun_checksum",
       "kind": "fn",
       "original": [

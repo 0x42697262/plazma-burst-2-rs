@@ -20,7 +20,7 @@ pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_max = 0.25;
     gun.stat_averange_add = 0.08;
     gun.clip.stat_averange_substract = 0.012;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_impulse";
@@ -66,7 +66,7 @@ pub(crate) fn onmade_lostmydollar_needle(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_max = 0.5;
     gun.stat_averange_add = 0.5;
     gun.clip.stat_averange_substract = 0.1;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "silenced";
@@ -95,7 +95,7 @@ pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &
     gun.clip.stat_averange_max = 0.3;
     gun.stat_averange_add = 0.15;
     gun.clip.stat_averange_substract = 0.03;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol2";
@@ -144,7 +144,7 @@ pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_max = 0.38;
     gun.stat_averange_add = 0.15;
     gun.clip.stat_averange_substract = 0.016;
-    gun.stat_bullets = 32.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(32.0);
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_evil_shot";
@@ -191,7 +191,7 @@ pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.2;
     gun.clip.stat_averange_substract = 0.006;
-    gun.stat_bullets = 30.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(30.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
@@ -240,7 +240,7 @@ pub(crate) fn onmade_incompetence_cr30(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.03;
-    gun.stat_bullets = 26.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(26.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_real_rifle";
@@ -269,7 +269,7 @@ pub(crate) fn onmade_incompetence_archetype_27xx(gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 2.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_incompetence_archetype_27xx_fire";
@@ -306,7 +306,7 @@ pub(crate) fn onmade_incompetence_glhf(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.003;
-    gun.stat_bullets = 42.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(42.0);
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_glhf";
@@ -339,7 +339,7 @@ pub(crate) fn onmade_incompetence_glhf2(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.003;
-    gun.stat_bullets = 42.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(42.0);
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_glhf";
@@ -368,7 +368,7 @@ pub(crate) fn onmade_thetoppestkek_shotgun_nxs25(gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 1.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_thetoppestkek_shotgun_nxs25";
@@ -397,7 +397,7 @@ pub(crate) fn onmade_thetoppestkek_scavenger_sg(gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_real_shotgun";
@@ -428,7 +428,7 @@ pub(crate) fn onmade_mrjaksnes_android_sniper(gun: &mut Gun, record: &mut GunRec
     gun.clip.stat_averange_max = 0.5;
     gun.stat_averange_add = 0.5;
     gun.clip.stat_averange_substract = 0.1;
-    gun.stat_bullets = 39.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(39.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_android_sniper";
@@ -466,7 +466,7 @@ pub(crate) fn onmade_boom5_revolver(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 16.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(16.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_revolver5";

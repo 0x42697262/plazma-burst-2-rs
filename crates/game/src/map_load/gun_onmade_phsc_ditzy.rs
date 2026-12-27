@@ -19,7 +19,7 @@ pub(crate) fn onmade_phsc_aug(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.08;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
@@ -48,7 +48,7 @@ pub(crate) fn onmade_phsc_plasma_shotgun(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.1;
-    gun.stat_bullets = 46.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(46.0);
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasma_shotgun";
@@ -77,7 +77,7 @@ pub(crate) fn onmade_phsc_android_shotgun(gun: &mut Gun, record: &mut GunRecord)
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.005;
-    gun.stat_bullets = 47.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(47.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_android_shotgun";
@@ -106,7 +106,7 @@ pub(crate) fn onmade_phsc_ph01(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.08;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 48.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ph01";
@@ -135,7 +135,7 @@ pub(crate) fn onmade_phsc_ph01b(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.08;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 48.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ph01";
@@ -164,7 +164,7 @@ pub(crate) fn onmade_ditzy_energy_rifle(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_max = 0.25;
     gun.stat_averange_add = 0.2;
     gun.clip.stat_averange_substract = 0.004;
-    gun.stat_bullets = 6.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(6.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_energy_rifle";
@@ -211,7 +211,7 @@ pub(crate) fn onmade_ditzy_cs_ik(state: &State, gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 5.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_cs_ik";
@@ -257,7 +257,7 @@ pub(crate) fn onmade_ditzy_cs_ik2(state: &State, gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 1.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_cs_ik2";
@@ -305,12 +305,12 @@ pub(crate) fn onmade_ditzy_focus_beam(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 51.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(51.0);
     gun.stat_class = 2.0;
     gun.has_sound = true;
     record.sou = "beam5";
     gun.clip.stat_cursor = 2.0;
-    gun.knockback_multiplier = 0.0;
+    gun.knockback_multiplier = crate::level_variables::VariableValue::Number(0.0);
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;

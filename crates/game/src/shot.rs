@@ -4,12 +4,12 @@ use crate::atom_life::set_atom_original_position;
 use crate::contact::{Event, Events, State, js_max};
 use crate::integration::Gun;
 use crate::physics::math_abs;
-use crate::projectile::go_to_and_stop;
 use crate::projectile::{
     ChildPlace, ClipLayer, PointShape, ProjectileBatch, create_point, dispose_projectile,
     ignore_character, inwater_at, new_bullet, nextpul, projectile, projectile_mut, put,
     sync_projectile_create, tracked,
 };
+use crate::projectile::{go_to_and_stop, go_to_and_stop_value};
 use crate::script_value::{ScriptValue, write};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
 use core::f64::consts::PI;
@@ -176,8 +176,10 @@ pub fn shoot_bullet(
     let index = state.pulscur;
     dispose_projectile(state, world, events, index)?;
     let fired = gun(world, weapon)?;
-    let is_front =
-        FRONT_CLIP_CLASSES.contains(&fired.stat_class) || fired.stat_bullets == FRONT_CLIP_BULLETS;
+    let is_front = FRONT_CLIP_CLASSES.contains(&fired.stat_class)
+        || fired
+            .stat_bullets
+            .loosely_equals_number(FRONT_CLIP_BULLETS, &state.level_variables.arrays);
     let layer = if is_front {
         ClipLayer::Front
     } else {
@@ -224,7 +226,7 @@ pub fn shoot_bullet(
     let bullet = projectile_mut(world, index)?;
     bullet.power = weapon_data.stat_power;
     bullet.maxpower = weapon_data.stat_power;
-    bullet.knockback_multiplier = weapon_data.knockback_multiplier;
+    bullet.knockback_multiplier = weapon_data.knockback_multiplier.clone();
     bullet.inwater = inwater;
     if math_abs(bullet.position_horizontal - bullet.nx) > START_LIMIT
         || math_abs(bullet.position_vertical - bullet.ny) > START_LIMIT
@@ -239,7 +241,11 @@ pub fn shoot_bullet(
     bullet.lastinbox = boxes;
     bullet.master = shooter_idd;
     bullet.network_kind = ScriptValue::Number(weapon_data.idd);
-    go_to_and_stop(bullet, weapon_data.stat_bullets)?;
+    go_to_and_stop_value(
+        bullet,
+        &weapon_data.stat_bullets,
+        &state.level_variables.arrays,
+    )?;
     bullet.rotation = 90.0 - direction / PI * 180.0;
     let vertical_part = js_cos(direction);
     let horizontal_part = js_sin(direction);
@@ -443,7 +449,10 @@ fn launch(
         bullet.spx = -horizontal * 25.0 * state.rocket_speed_mult;
         bullet.spy = -vertical * 25.0 * state.rocket_speed_mult;
         bullet.maxbulletlife = maxbulletlife * 1.4;
-        if weapon.stat_bullets == FAST_ROCKET {
+        if weapon
+            .stat_bullets
+            .loosely_equals_number(FAST_ROCKET, &state.level_variables.arrays)
+        {
             bullet.spx = -horizontal * 35.0 * state.rocket_speed_mult;
             bullet.spy = -vertical * 35.0 * state.rocket_speed_mult;
             bullet.maxbulletlife = 180.0;
@@ -473,7 +482,10 @@ fn throw_grenade(
     let (index, shooter) = owners;
     let (horizontal, vertical) = direction;
     let side = world.mens.get(shooter)?.side;
-    let material = if weapon.stat_bullets == BOUNCING_GRENADE {
+    let is_bouncing = weapon
+        .stat_bullets
+        .loosely_equals_number(BOUNCING_GRENADE, &state.level_variables.arrays);
+    let material = if is_bouncing {
         let life = 300.0 + state.random()? * 60.0;
         let speed_horizontal =
             -horizontal * 19.0 * (state.random()? * 0.3 + 0.7) * state.grenade_speed_mult;
@@ -490,7 +502,7 @@ fn throw_grenade(
         bullet.spx = -horizontal * 19.0 * state.grenade_speed_mult;
         bullet.spy = -vertical * 19.0 * state.grenade_speed_mult;
         bullet.maxbulletlife = 90.0;
-        if weapon.stat_bullets == STICKY_GRENADE {
+        if weapon.stat_bullets.strictly_equals_number(STICKY_GRENADE) {
             bullet.nadekind = 3.0;
             go_to_and_stop(bullet, 19.0)?;
             bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
@@ -502,7 +514,10 @@ fn throw_grenade(
             bullet.spx = side * 0.5;
             bullet.spy = 4.0;
         }
-        if weapon.stat_bullets == LONG_GRENADE {
+        if weapon
+            .stat_bullets
+            .loosely_equals_number(LONG_GRENADE, &state.level_variables.arrays)
+        {
             let life = 30.0 * 15.0 + state.random()? * 15.0;
             projectile_mut(world, index)?.maxbulletlife = life;
         }

@@ -21,12 +21,12 @@ pub(crate) fn onmade_lazyrain_alien_laser_rifle(gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 29.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(29.0);
     gun.stat_class = 2.0;
     gun.has_sound = true;
     record.sou = "beam1";
     gun.clip.stat_cursor = 2.0;
-    gun.knockback_multiplier = 0.0;
+    gun.knockback_multiplier = crate::level_variables::VariableValue::Number(0.0);
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -54,12 +54,12 @@ pub(crate) fn onmade_lazyrain_alien_laser_rifle2(gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 29.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(29.0);
     gun.stat_class = 2.0;
     gun.has_sound = true;
     record.sou = "beam1";
     gun.clip.stat_cursor = 2.0;
-    gun.knockback_multiplier = 0.0;
+    gun.knockback_multiplier = crate::level_variables::VariableValue::Number(0.0);
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -85,7 +85,7 @@ pub(crate) fn onmade_lazyrain_cannon(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 31.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(31.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_vehcannon";
@@ -124,7 +124,7 @@ pub(crate) fn onmade_lazyrain_cannon2(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 31.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(31.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_vehcannon";
@@ -152,7 +152,7 @@ pub(crate) fn onmade_lazyrain_psi_cutter(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_max = 0.25;
     gun.stat_averange_add = 0.2;
     gun.clip.stat_averange_substract = 0.003;
-    gun.stat_bullets = 38.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(38.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_rail_alt2";
@@ -181,7 +181,7 @@ pub(crate) fn onmade_lazyrain_heal_pistol(gun: &mut Gun, record: &mut GunRecord)
     gun.clip.stat_averange_max = 0.0;
     gun.stat_averange_add = 0.0;
     gun.clip.stat_averange_substract = 0.0;
-    gun.stat_bullets = 41.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(41.0);
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "dart4";
@@ -210,7 +210,7 @@ pub(crate) fn onmade_lazyrain_gravy_rl(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 43.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(43.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_lazyrain_gravy_rl";
@@ -239,7 +239,7 @@ pub(crate) fn onmade_lazyrain_gravy_rl2(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.1;
     gun.clip.stat_averange_substract = 0.01;
-    gun.stat_bullets = 54.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(54.0);
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_lazyrain_gravy_rl";
@@ -272,7 +272,7 @@ pub(crate) fn onmade_lazyrain_acid_gl(state: &State, gun: &mut Gun, record: &mut
     gun.clip.stat_averange_max = 0.2;
     gun.stat_averange_add = 0.05;
     gun.clip.stat_averange_substract = 0.003;
-    gun.stat_bullets = 52.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(52.0);
     gun.stat_class = 6.0;
     gun.has_sound = true;
     record.sou = "wea_acid_gl3";
@@ -301,7 +301,7 @@ pub(crate) fn onmade_lazyrain_plasma_smg(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.06;
     gun.clip.stat_averange_substract = 0.03;
-    gun.stat_bullets = 53.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(53.0);
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasma_smg";
@@ -330,7 +330,7 @@ pub(crate) fn onmade_lazyrain_plasma_smg2(gun: &mut Gun, record: &mut GunRecord)
     gun.clip.stat_averange_max = 0.4;
     gun.stat_averange_add = 0.06;
     gun.clip.stat_averange_substract = 0.03;
-    gun.stat_bullets = 53.0;
+    gun.stat_bullets = crate::level_variables::VariableValue::Number(53.0);
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasma_smg";

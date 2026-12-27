@@ -4,6 +4,7 @@
 //! `VarChangeCheck` compares at the next frame's start.
 use crate::atom::{World, slot};
 use crate::contact::State;
+use crate::level_variables::{ScriptArray, VariableValue};
 use crate::map_load::level::Level;
 use crate::number_text::number_to_string;
 use crate::region::UseTarget;
@@ -168,6 +169,17 @@ fn value_summand(value: ScriptValue) -> Summand {
     }
 }
 
+/// A level variable's value as a summand: an array or a plain object
+/// adds its text, as `ToPrimitive` gives it to `+`.
+fn variable_summand(value: &VariableValue, arrays: &[ScriptArray]) -> Summand {
+    match value {
+        VariableValue::Undefined => Summand::Value(ScriptValue::Undefined),
+        VariableValue::Number(number) => Summand::Number(*number),
+        VariableValue::Text(text) => Summand::Text(text.clone()),
+        VariableValue::Array(_) | VariableValue::Object(_) => Summand::Text(value.to_text(arrays)),
+    }
+}
+
 /// A trigger target as a summand: an index or a name.
 fn target_summand(target: &UseTarget) -> Summand {
     match target {
@@ -181,8 +193,9 @@ fn target_summand(target: &UseTarget) -> Summand {
 /// taken grenade leaves ([`crate::integration::Gun::plain_object`]) is a gun
 /// too, whose first nine properties read `undefined`, each added as
 /// `Number(undefined)`, and whose `picken_by` is `undefined` until a trigger
-/// rebuilds the object.
-fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
+/// rebuilds the object. The knockback multiplier is any value a level
+/// variable holds, its arrays in `arrays`.
+fn gun_checksum(world: &World, arrays: &[ScriptArray], index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
     };
@@ -202,7 +215,7 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
         target_summand(&gun.clip.onreload),
         Summand::Number(gun.speed_multiplier),
         Summand::Number(gun.recoil_multiplier),
-        Summand::Number(gun.knockback_multiplier),
+        variable_summand(&gun.knockback_multiplier, arrays),
         Summand::Number(gun.idd),
         value_summand(gun.command),
         Summand::Number(gun.stat_power),
@@ -337,7 +350,7 @@ pub(crate) fn store_protected_values(
     }
     let mut gun = 0.0;
     while gun < state.gunstotal {
-        match gun_checksum(world, gun)? {
+        match gun_checksum(world, &state.level_variables.arrays, gun)? {
             Summand::Number(found) => var_change_cache(state, number(found), index)?,
             Summand::Text(found) => {
                 var_change_cache(state, ProtectedValue::Text(&found), index)?;
