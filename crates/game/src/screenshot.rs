@@ -57,9 +57,6 @@ const SCREENSHOT_WIDTH: f64 = 400.0;
 /// What `upload_screenshot` hands to the display and the network.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScreenshotEvent {
-    /// `setTimeout(...,delay)`: after these milliseconds the host calls
-    /// [`screenshot_ready`].
-    ReadyLater(f64),
     /// The characters' and vehicles' labels (`gui.visible`) and the hand
     /// holders (vehicles of kind 6, `visible`) are kept and hidden.
     HideLabels,
@@ -98,8 +95,9 @@ pub enum UploadAnswer {
 
 /// `upload_screenshot(kind, scale, region)`. Nothing happens unless
 /// screenshots are allowed, every requested custom image has loaded and
-/// the wait after the last one is over; then the wait starts again
-/// ([`ScreenshotEvent::ReadyLater`]). The labels are hidden, each
+/// the wait after the last one is over; then the wait starts again, a
+/// page timeout of `delay` milliseconds
+/// ([`crate::main_timeline::PageTimeoutCall::ScreenshotReady`]). The labels are hidden, each
 /// decoration's text censored (`censored(text,true)`), each flare shown at
 /// its power, each spawn text folded to scale 0; for a region the scale
 /// becomes 400 over its longer side, where a region that does not exist
@@ -126,9 +124,14 @@ pub fn upload_screenshot(
     }
     if state.screenshot.ready {
         state.screenshot.ready = false;
-        events.push(Event::Screenshot(ScreenshotEvent::ReadyLater(
-            state.screenshot.delay,
-        )));
+        let delay = state.screenshot.delay;
+        state
+            .main_timeline
+            .page_timeouts
+            .push(crate::main_timeline::PageTimeout {
+                call: crate::main_timeline::PageTimeoutCall::ScreenshotReady,
+                delay,
+            });
     } else {
         return Some(());
     }

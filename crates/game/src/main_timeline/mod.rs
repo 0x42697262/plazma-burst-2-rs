@@ -268,6 +268,10 @@ pub enum PageTimeoutCall {
     /// [`crate::custom_song::fade_tick`]. It runs again until it clears
     /// its interval.
     SongFade(u32),
+    /// The anonymous function of `upload_screenshot`, set `delay`
+    /// milliseconds ahead when a screenshot is taken, translated as
+    /// [`crate::screenshot::screenshot_ready`].
+    ScreenshotReady,
 }
 
 impl PageTimeoutCall {
@@ -281,6 +285,7 @@ impl PageTimeoutCall {
             | Self::ShrinkDarkness
             | Self::LeaveFailedLevel
             | Self::AwardLevelBadge
+            | Self::ScreenshotReady
             | Self::QuickSave
             | Self::QuickLoad => false,
         }

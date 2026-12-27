@@ -12,7 +12,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::key_handlers::key_down;
 use pb2_game::key_start::key_down_start;
-use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall};
+use pb2_game::main_timeline::{FrameLabel, PageTimeout, PageTimeoutCall};
 use pb2_game::map_load::level::Level;
 use pb2_game::screenshot::ScreenshotEvent;
 
@@ -136,10 +136,12 @@ fn screenshot_keys_take_a_screenshot_and_f2_only_in_single_player() {
     game.0.main_timeline.level_start.allow_screenshoting = true;
     let events = press(&mut game, 112).expect("f1");
     assert_eq!(drawn_scale(&events), Some(0.75));
-    assert!(
-        events
-            .0
-            .contains(&Event::Screenshot(ScreenshotEvent::ReadyLater(1000.0)))
+    assert_eq!(
+        game.0.main_timeline.page_timeouts.last(),
+        Some(&PageTimeout {
+            call: PageTimeoutCall::ScreenshotReady,
+            delay: 1000.0,
+        })
     );
     let events = press(&mut game, 113).expect("f2 during the wait");
     assert_eq!(drawn_scale(&events), None);

@@ -345,6 +345,10 @@ impl Game {
                 crate::quick_save::save_now(state, world, level, &mut events, clock)
             }
             PageTimeoutCall::QuickLoad => None,
+            PageTimeoutCall::ScreenshotReady => {
+                crate::screenshot::screenshot_ready(state);
+                Some(())
+            }
             PageTimeoutCall::SongFade(handle) => {
                 crate::custom_song::fade_tick(state, level, &mut events, handle, clock)
             }
