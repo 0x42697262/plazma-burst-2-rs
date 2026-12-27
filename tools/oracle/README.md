@@ -810,3 +810,28 @@ it prints the first differing field with one-based ticks. A missing file or
 a whitespace-only change also fails. This standalone comparison accepts
 subsets. The full repeat script separately requires six pairs per archive.
 
+
+### Joined to a local private lobby server
+
+`tools/oracle/lobby.ts` starts a local private lobby server (the command in
+`PB2_LOBBY_COMMAND`, run from its own checkout with `--config` and `--data`
+inside the output directory), maps the game's lobby host
+`vvvv.plazmaburst2.com` to 127.0.0.1 with a Chrome host rule, so the
+game's files and addresses stay as served, and plays the steps it is given
+under virtual time: clicks, the campaign nickname, the login parameters
+(`loaderInfo.parameters` `l` and `p`, given after the start screens as a
+player's page has them), typing, waits and screenshots. Every websocket
+frame sent and received goes to `frames.jsonl`.
+
+```sh
+PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-explore3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper 276,478 wait:3000 shot:joined
+```
+
+That run (target/mp-explore3) logs in (the lobby answers `ok` with the
+profile), opens the match browser, creates a match with map rotation off
+on the map `krow-sniper` from the server's map folder, receives its map in
+`MAP_CHUNK`s and the first sync, and plays in it (`currentLabel`
+`gaming`, 124 frames). The first `shot:` must come before the first click:
+without a drawn frame Chrome closes the page at the first mouse event.

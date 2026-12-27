@@ -1,0 +1,168 @@
+/**
+ * The original joined to a local private lobby server.
+ *
+ * Usage: node tools/oracle/lobby.ts <new output directory> [step …]
+ *
+ * `PB2_LOBBY_COMMAND` is the command that starts the lobby server (its
+ * own checkout, run as it is: `node <checkout>/src/server/index.ts`); this
+ * tool adds `--config` and `--data` pointing into the output directory,
+ * where it writes the server's settings (port 2053 on 127.0.0.1, the
+ * password `PB2_LOBBY_PASSWORD`, no map downloads) and the server keeps
+ * its certificate. Chrome reaches it under the game's own lobby host
+ * (`vvvv.plazmaburst2.com`, mapped to 127.0.0.1 by a host rule), so the
+ * game's files and addresses stay as served. The game's login parameters
+ * (`loaderInfo.parameters` `l` and `p`, which the site fills from its
+ * cookies, flash.js:10–13) are given the nickname and password once the
+ * start screens are past, as a player's page gets them.
+ *
+ * Each step is a click `x,y`, `name` (types the campaign nickname),
+ * `login` (gives the login parameters), `text:<text>` (types text into the
+ * focused field), `selectall` (Ctrl+A), `wait:<ms>` (advances virtual time) or `shot:<name>`
+ * (a screenshot into the output directory). Every websocket frame the
+ * page sends and receives is written to `frames.jsonl` with the game's
+ * dispatch count and the page's clock when it was seen.
+ */
+import { spawn } from "node:child_process";
+import { mkdir, writeFile, appendFile } from "node:fs/promises";
+import { once } from "node:events";
+import { resolve } from "node:path";
+import { launch, serve } from "#oracle/browser";
+import { observe, advance } from "#oracle/sample";
+import { checkNames } from "#oracle/names";
+
+const output = process.argv[2];
+if (!output) throw Error("Supply new output directory");
+const steps = process.argv.slice(3);
+const command = process.env.PB2_LOBBY_COMMAND;
+if (!command) throw Error("Set PB2_LOBBY_COMMAND");
+const password = process.env.PB2_LOBBY_PASSWORD ?? "oracle-pass";
+const nickname = process.env.PB2_LOBBY_NICKNAME ?? "Observer";
+/** The game's lobby host (net's lobby address starts, flash.js) and port. */
+const lobbyHost = "vvvv.plazmaburst2.com";
+const lobbyPort = 2053;
+await checkNames();
+await mkdir(output);
+const serverDirectory = resolve(output, "server");
+await mkdir(serverDirectory);
+await writeFile(
+  serverDirectory + "/server.json",
+  JSON.stringify({
+    name: "oracle lobby",
+    port: lobbyPort,
+    bind: "127.0.0.1",
+    password,
+    max_players: 8,
+    download_maps: false,
+    random_maps: [],
+    cheat_reports: "log",
+    welcome: "",
+  }),
+);
+const [program, ...programArgs] = command.split(" ");
+const lobby = spawn(program, [...programArgs, "--config", serverDirectory + "/server.json", "--data", serverDirectory], {
+  stdio: ["pipe", "pipe", "pipe"],
+});
+const serverLog: string[] = [];
+lobby.stderr.on("data", (chunk) => serverLog.push(String(chunk)));
+await new Promise<void>((ready, failed) => {
+  const timer = setTimeout(() => failed(Error("The lobby server did not start: " + serverLog.join(""))), 30000);
+  lobby.stdout.on("data", (chunk) => {
+    serverLog.push(String(chunk));
+    if (serverLog.join("").includes('Type "help"')) {
+      clearTimeout(timer);
+      ready();
+    }
+  });
+  lobby.once("exit", (code) => failed(Error("The lobby server ended " + code + ": " + serverLog.join(""))));
+});
+const browser = await launch(true, undefined, false, [
+  "--host-resolver-rules=MAP " + lobbyHost + " 127.0.0.1",
+]);
+const { server, origin } = await serve();
+const frames = output + "/frames.jsonl";
+try {
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    viewport: { width: 800, height: 600 },
+    serviceWorkers: "block",
+  });
+  const blocked: string[] = [];
+  await context.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin || url.hostname === lobbyHost) return route.continue();
+    blocked.push(url.origin + url.pathname);
+    await route.abort();
+  });
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  await observe(page);
+  await session.send("Network.enable");
+  const note = async (direction: string, payload: string) => {
+    await appendFile(frames, JSON.stringify({ direction, payload, seen: Date.now() }) + "\n");
+  };
+  session.on("Network.webSocketFrameReceived", (event) => void note("received", event.response.payloadData));
+  session.on("Network.webSocketFrameSent", (event) => void note("sent", event.response.payloadData));
+  const delay = (budget: number) => advance(session, budget, "advance", true);
+  await session.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: 1800000000 });
+  await page.goto(origin, { timeout: 30000, waitUntil: "commit" });
+  await delay(5000);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (await page.evaluate(() => globalThis.currentLabel === "name_prompt")) break;
+    await delay(250);
+  }
+  await delay(1000);
+  // An input event waits for a frame: virtual time moves on while it is sent.
+  const mouse = async (params: { type: "mouseMoved" | "mousePressed" | "mouseReleased"; x: number; y: number; button?: "left"; clickCount?: number }) => {
+    const sent = session.send("Input.dispatchMouseEvent", params);
+    await delay(1);
+    await sent;
+  };
+  for (const step of steps) {
+    const [horizontal, vertical] = step.split(",").map(Number);
+    if (step === "name") await session.send("Input.insertText", { text: nickname });
+    else if (step === "login")
+      await page.evaluate(
+        ({ login, secret }) => {
+          globalThis.loaderInfo.parameters.l = login;
+          globalThis.loaderInfo.parameters.p = secret;
+        },
+        { login: nickname, secret: password },
+      );
+    else if (step.startsWith("text:")) await session.send("Input.insertText", { text: step.slice(5) });
+    else if (step === "selectall") {
+      const sent = page.keyboard.press("Control+a");
+      await delay(1);
+      await sent;
+    }
+    else if (step.startsWith("wait:")) {
+      const total = Number(step.slice(5));
+      for (let spent = 0; spent < total; spent += 100) await delay(100);
+    } else if (step.startsWith("shot:")) {
+      const frame = await session.send("HeadlessExperimental.beginFrame", { screenshot: { format: "png" } });
+      if (frame.screenshotData)
+        await writeFile(output + "/" + step.slice(5) + ".png", Buffer.from(frame.screenshotData, "base64"));
+      await appendFile(output + "/labels.txt", step.slice(5) + " " + (await page.evaluate(() => globalThis.currentLabel)) + "\n");
+    } else if (Number.isFinite(horizontal) && Number.isFinite(vertical)) {
+      const position = { x: horizontal, y: vertical };
+      await mouse({ type: "mouseMoved", ...position });
+      await delay(130);
+      await mouse({ type: "mousePressed", button: "left", clickCount: 1, ...position });
+      await delay(17);
+      await mouse({ type: "mouseReleased", button: "left", clickCount: 1, ...position });
+      for (let frame = 0; frame < 4; frame++) await delay(100);
+    } else throw Error("Unknown step " + step);
+  }
+  await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  server.close();
+  if (lobby.exitCode === null && lobby.signalCode === null) {
+    const ended = once(lobby, "exit");
+    lobby.kill("SIGINT");
+    await ended;
+  }
+  await writeFile(output + "/server.log", serverLog.join(""));
+}

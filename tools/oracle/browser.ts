@@ -30,12 +30,13 @@ export const timeZone = process.env.PB2_TIME_ZONE ?? "UTC";
 /**
  * Start Chrome. `controlFrames` adds begin-frame control and the V8 random
  * seed; `seedOnly` gives the seed alone, for a page whose frames the
- * browser produces itself.
+ * browser produces itself. `extraArgs` are further Chrome switches (the
+ * lobby capture's host mapping, lobby.ts).
  */
-export async function launch(controlFrames = false, seed = captureSeed, seedOnly = false) {
+export async function launch(controlFrames = false, seed = captureSeed, seedOnly = false, extraArgs: string[] = []) {
   const executablePath = process.env.PB2_CHROMIUM;
   if (!executablePath) throw Error("Set PB2_CHROMIUM");
-  const args = ["--enable-unsafe-swiftshader"];
+  const args = ["--enable-unsafe-swiftshader", ...extraArgs];
   if (controlFrames)
     args.push(
       "--run-all-compositor-stages-before-draw",
