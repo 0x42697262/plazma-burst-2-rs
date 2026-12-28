@@ -56,6 +56,7 @@ pub(crate) fn show_light_map(
         scale_y: 1.0,
         updated: false,
     });
+    events.push(MapEvent::Light(LightEvent::ShadowBitmapMade));
     stop_address::set(&mut level.stop_address, 1334.0);
     stop_address::note("L-map 1334");
     let map_text = level.map_text.clone();
@@ -217,15 +218,13 @@ fn draw_lamps(
             if let Some(time) = deadline {
                 check_deadline(state, time, date_now, events)?;
             }
-            let has_sprite = state
-                .light_map
-                .lamps_sprites
-                .get(at)
-                .is_some_and(Option::is_some);
-            if !has_sprite {
+            let Some(Some(sprite)) = state.light_map.lamps_sprites.get(at) else {
                 return Err(LoadError::Thrown(Site::DrawLamps2));
-            }
-            events.push(MapEvent::Light(LightEvent::LampDrawn(state.i4)));
+            };
+            events.push(MapEvent::Light(LightEvent::LampDrawn(
+                state.i4,
+                sprite.clone(),
+            )));
         }
         state.i4 += 1.0;
     }

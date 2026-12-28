@@ -8,12 +8,14 @@
 //! `texture_front0` over the visible doors (`surf_lnk`, at their doors'
 //! places) and over the boxes, then the box edge sprite, whose bitmap
 //! fills are precached ([`crate::desktop::game::display::precache`]).
-//! `graphics_3d_front` holds the front backgrounds' sprites in the same
-//! order, then the textures around the map. A `texture_front0` clip draws
+//! `graphics_3d_front` holds `shadowbmp`, the light map
+//! ([`crate::desktop::game::display::lights`]), then the front
+//! backgrounds' sprites in the same order, then the textures around the
+//! map. A `texture_front0` clip draws
 //! a black square of 100 units, scaled to its box.
 //!
 //! # Incomplete
-//! The door clips (hidden), the snow sprite and lights of `graphics_3d`,
+//! The door clips (hidden), the snow sprite and the lamps' decorations of `graphics_3d`,
 //! and the lens flares and front decorations of `graphics_3d_front` are
 //! not drawn.
 use crate::desktop::game::display::backgrounds::LayerBackgrounds;
@@ -65,12 +67,13 @@ fn background_children(backgrounds: LayerBackgrounds) -> Vec<Clip> {
 /// `graphics_3d` and `graphics_3d_front` of `game` with the `game` clip
 /// at `camera`; `edges` is the box edge sprite's precached canvas as the
 /// clip draws it, `None` where it draws nothing; `backgrounds` the
-/// background clips of each.
+/// background clips of each; `light_map` is `shadowbmp`, the first child
+/// of `graphics_3d_front`, once it is on screen.
 pub(crate) fn layers(
     game: &Game,
     camera: (f64, f64),
     edges: Option<DrawImage>,
-    backgrounds: (LayerBackgrounds, LayerBackgrounds),
+    (backgrounds, light_map): ((LayerBackgrounds, LayerBackgrounds), Option<Clip>),
 ) -> (Clip, Clip) {
     let level = &game.level;
     let state = &game.state;
@@ -99,7 +102,8 @@ pub(crate) fn layers(
         graphics: edges.map(|image| vec![Operation::Image(image)]),
         ..Clip::default()
     });
-    let mut front = background_children(front_backgrounds);
+    let mut front: Vec<Clip> = light_map.into_iter().collect();
+    front.extend(background_children(front_backgrounds));
     front.extend(level.front_textures.iter().map(|texture| {
         texture_clip(
             texture,

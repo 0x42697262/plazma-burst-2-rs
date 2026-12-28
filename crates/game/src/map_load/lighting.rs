@@ -137,6 +137,9 @@ pub enum LightEvent {
     /// A snow sprite of round rectangles, each its left, top and size, is
     /// precached and added to the front edge shape `box_edges_sprite`.
     Snow(Vec<(f64, f64, f64)>),
+    /// `lightmap_ma` is made: the matrix the shadows and the lamps'
+    /// sprites are drawn into the light map through.
+    MatrixMade(LightmapMatrix),
     /// The light map `light_bitmap` is made with this width and height.
     LightBitmapMade(f64, f64),
     /// A background's shadow rectangle, its left, top, width and height,
@@ -147,8 +150,9 @@ pub enum LightEvent {
     ShadowsDrawn,
     /// The light map starts again from `light_base`.
     LightMapCleared,
-    /// The sprite of lamp `i4` is drawn into the light map.
-    LampDrawn(f64),
+    /// The sprite of lamp `i4`, as it is then, is drawn into the light
+    /// map.
+    LampDrawn(f64, LampSprite),
     /// The light map is inverted and shown by `shadowbmp`.
     LightMapShown,
     /// The light map is copied to the cache `lightmap_cache`.
@@ -158,7 +162,9 @@ pub enum LightEvent {
     /// `trace("Gave up updating lightmap, calculation took …")` with the
     /// milliseconds, and `light_base` disposed.
     LightMapAbandoned(f64),
-    /// `shadowbmp` is made and added to `graphics_3d_front`.
+    /// `shadowbmp` is made, showing the light map `light_bitmap` is then.
+    ShadowBitmapMade,
+    /// `shadowbmp` is added to `graphics_3d_front` with these properties.
     ShadowBitmapShown(ShadowBitmap),
     /// The front edge shape `box_edges_sprite` with the snow is
     /// added to `graphics_3d`.
@@ -406,6 +412,7 @@ fn make_light_map(
         translate_y: -state.g_miny / step,
     };
     level.lighting.lightmap_ma = Some(matrix);
+    events.push(MapEvent::Light(LightEvent::MatrixMade(matrix)));
     stop_address::set(&mut level.stop_address, 1304.0);
     stop_address::note("L-map 1304");
     let width = js_max((state.g_maxx - state.g_minx) / step, MIN_BITMAP_SIZE);

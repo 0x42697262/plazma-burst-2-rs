@@ -425,6 +425,7 @@ impl Session {
                 cursor: page.pointer.stage_mouse,
                 sky: self.host.sky,
                 backgrounds: self.host.backgrounds.clone(),
+                lights: &self.host.lights,
             };
             draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);
@@ -468,7 +469,7 @@ fn game_status(state: &pb2_game::contact::State) -> String {
 }
 
 /// Black outside the stage, which the page clips its drawing to.
-fn letterbox(frame: &mut Pixmap, view: &View) {
+fn letterbox(frame: &mut Pixmap, view: &View<'_>) {
     let size = (STAGE_WIDTH.to_f32(), STAGE_HEIGHT.to_f32());
     let (Some(stage_width), Some(stage_height)) = size else {
         return;

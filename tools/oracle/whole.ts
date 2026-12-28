@@ -308,6 +308,18 @@ try {
       };
     });
     await writeFile(output + "/layer.json", JSON.stringify(layer) + "\n", { flag: "wx" });
+    // The light map shadowbmp shows (frame2.js:14201, 10189), as its
+    // canvas's PNG, read without running game code; none where the map
+    // made none (low graphics).
+    const rows = (await readFile("names/map.jsonl", "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+    const shadowbmp = rows.find((row) => row.rust === "shadowbmp")?.obfuscated;
+    if (!shadowbmp) throw Error("No identifier for shadowbmp");
+    const lightMap = await page.evaluate((name) => {
+      const bitmap = (globalThis as unknown as Record<string, { bitmap_data?: { canvas?: HTMLCanvasElement } }>)[name];
+      return bitmap?.bitmap_data?.canvas?.toDataURL("image/png") ?? null;
+    }, shadowbmp);
+    if (lightMap)
+      await writeFile(output + "/lightmap.png", Buffer.from(lightMap.split(",")[1], "base64"), { flag: "wx" });
   } else if (loadMap) {
     await loadMap.finish();
   } else if (campaign && map && readLoad && !campaignPlay) {

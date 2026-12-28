@@ -188,6 +188,7 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
         cursor: page.pointer.stage_mouse,
         sky: host.sky,
         backgrounds: host.backgrounds.clone(),
+        lights: &host.lights,
     };
     crate::desktop::game::draw::draw(&mut frame, &mut assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
@@ -356,6 +357,7 @@ fn stage_and_screenshot_of(
         camera,
         sky: &host.sky,
         backgrounds: &host.backgrounds,
+        lights: &host.lights,
     };
     let _ = assets.stage.draw(
         &mut frame,
@@ -365,6 +367,11 @@ fn stage_and_screenshot_of(
     frame
         .save_png(root.join("app.png"))
         .map_err(|error| error.to_string())?;
+    if let (Some(light_map), _) = host.lights.pixels() {
+        light_map
+            .save_png(root.join("app-lightmap.png"))
+            .map_err(|error| error.to_string())?;
+    }
     Ok((frame, original))
 }
 
@@ -555,12 +562,6 @@ fn the_walls_match_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The grass of the backgrounds map's floor under the backgrounds, which
-/// the screenshot shows up to 9 darker where the backgrounds cast shadows
-/// (up to 3 under the one that does not, `s="false"`, and 1 where none
-/// is behind): the lights' drawing, which the stage does not draw yet.
-const BACKGROUND_SHADOWS: Area = (0, 300, 800, 325);
-
 /// The largest difference of a channel between the app's backgrounds and
 /// the oracle's: `ffmpeg` and the pinned Chrome decode the drawn files up
 /// to 35 apart (`tools/oracle/image-decode.ts`: `panel3_tile.jpg` 35,
@@ -570,7 +571,8 @@ const BACKGROUNDS_TOLERANCE: u8 = 35;
 
 /// The backgrounds map's fills in the shared background sprites (twelve
 /// library bitmaps, two tinted, one tiled from an offset, one in front),
-/// precached at one pixel a unit, with the floor and walls match the
+/// precached at one pixel a unit, with the floor, the walls and the
+/// shadows the light map casts under them match the
 /// oracle's screenshot (`target/screens/backgrounds`) outside what the
 /// stage does not draw yet, within [`BACKGROUNDS_TOLERANCE`]. Ignored: it
 /// needs the local screenshot.
@@ -579,9 +581,7 @@ const BACKGROUNDS_TOLERANCE: u8 = 35;
 fn the_backgrounds_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) =
         stage_and_screenshot("backgrounds", "screens/backgrounds", SCREENSHOT_FRAMES)?;
-    let mut excluded = NOT_DRAWN.to_vec();
-    excluded.push(BACKGROUND_SHADOWS);
-    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!(
         "backgrounds: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -697,5 +697,67 @@ fn the_boxes_of_campaign_level_24_match_the_oracle_screenshot() -> Result<(), St
     }
     eprintln!("c24a: {count} black pixels, largest channel there {largest}");
     assert!(count > 0 && largest <= SKY_TOLERANCE, "largest {largest}");
+    Ok(())
+}
+
+/// The largest difference of a light map's alpha between the app's and
+/// the oracle's (`lightmap.png`, whole.ts): pixels on the outline of a
+/// lamp's rays, which tiny-skia covers in sixteen steps a pixel and Skia
+/// analytically. On the lights map 91% are equal, 99.3% within 1, three
+/// pixels 9 to 11 apart.
+const LIGHT_MAP_TOLERANCE: u8 = 11;
+
+/// The largest difference of a channel between the app's stage and the
+/// oracle's over the lights map: the light map's edge pixels
+/// ([`LIGHT_MAP_TOLERANCE`]) enlarged twenty times over the darkened
+/// textures, measured 8 (255 values above 4, none above 8).
+const LIGHTS_TOLERANCE: u8 = 8;
+
+/// The largest difference of the alpha of `app` and `original`, of the
+/// same size.
+fn alpha_difference(app: &tiny_skia::Pixmap, original: &tiny_skia::Pixmap) -> Result<u8, String> {
+    if (app.width(), app.height()) != (original.width(), original.height()) {
+        return Err(format!(
+            "light maps of {}x{} and {}x{}",
+            app.width(),
+            app.height(),
+            original.width(),
+            original.height()
+        ));
+    }
+    Ok(app
+        .pixels()
+        .iter()
+        .zip(original.pixels())
+        .map(|(one, other)| one.alpha().abs_diff(other.alpha()))
+        .max()
+        .unwrap_or_default())
+}
+
+/// The lights map's light map (`shadowbmp` in `graphics_3d_front`: the
+/// shadow of a background over the view lit by two lamps whose rays the
+/// boxes cut, and a third off the view) equals the oracle's light map
+/// (`target/screens/lights/lightmap.png`) within [`LIGHT_MAP_TOLERANCE`],
+/// and the stage with it over the walls and backgrounds matches the
+/// oracle's screenshot outside what the stage does not draw yet, within
+/// [`LIGHTS_TOLERANCE`]. Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("lights", "screens/lights", SCREENSHOT_FRAMES)?;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/screens/lights");
+    let load = |file: &str| {
+        tiny_skia::Pixmap::load_png(root.join(file)).map_err(|error| error.to_string())
+    };
+    let light_map = alpha_difference(&load("app-lightmap.png")?, &load("lightmap.png")?)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "lights: light map largest alpha difference {light_map}; stage largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        light_map <= LIGHT_MAP_TOLERANCE,
+        "light map difference {light_map}"
+    );
+    assert!(largest <= LIGHTS_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
