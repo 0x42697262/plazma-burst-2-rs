@@ -144,8 +144,10 @@ const GLOBAL_HOLDERS: [&str; 2] = ["globalThis", "root"];
 
 /// The display writes of the frame change's screen events:
 /// [`ScreenEvent::LayersVisible`] shows or hides `graphics_3d` and
-/// `graphics_3d_front` (and `game`, whose flag is state), and
-/// [`ScreenEvent::RemoveGameHud`] removes the HUD's clips from the stage.
+/// `graphics_3d_front` (and `game`, whose flag is state),
+/// [`ScreenEvent::RemoveGameHud`] removes the HUD's clips from the stage,
+/// and [`ScreenEvent::ShowLevelTitle`] and [`ScreenEvent::HideLevelTitle`]
+/// show and hide the level title banner.
 pub(crate) fn apply_screens(events: &Events, state: &State, actual: &mut Value, expected: &Value) {
     for event in &events.0 {
         match event {
@@ -155,11 +157,20 @@ pub(crate) fn apply_screens(events: &Events, state: &State, actual: &mut Value, 
                 }
             }
             Event::Screen(ScreenEvent::RemoveGameHud) => remove_game_hud(actual, expected),
+            Event::Screen(ScreenEvent::ShowLevelTitle) => {
+                set_visible(actual.get_mut(LEVEL_TITLE), true);
+            }
+            Event::Screen(ScreenEvent::HideLevelTitle) => {
+                set_visible(actual.get_mut(LEVEL_TITLE), false);
+            }
             _ => {}
         }
     }
     set_visible(actual.get_mut("game"), state.main_timeline.game_visible);
 }
+
+/// The recorded name of the level title banner `mission_failed_clip`.
+const LEVEL_TITLE: &str = "@mission_failed_clip";
 
 /// A clip's `visible`, which the sampler records as `visible` and
 /// `_visible`.

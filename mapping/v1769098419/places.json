@@ -149,6 +149,7 @@
     "sim_hit_sound": "frame2.js:6880",
     "size_grid": "frame2.js:11446",
     "snap_bone.end": "frame2.js:17881",
+    "song_fade_run": "frame2.js:886",
     "spawn_held_grenade": "frame2.js:32052",
     "spawn_player_immediately": "frame2.js:24126",
     "start": "frame2.js:10561",

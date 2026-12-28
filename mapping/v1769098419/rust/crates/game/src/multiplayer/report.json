@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/report.rs",
+  "items": [
+    {
+      "item": "ReportEntry",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the report's entry of a character",
+          "file": "game/scripts/frame2.js",
+          "lines": "31173–31189",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "entry_for",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31173–31189",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "existing_entry",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the entry read",
+          "file": "game/scripts/frame2.js",
+          "lines": "31319",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "atom_for",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31201–31202",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -21,7 +21,9 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
     let mut events = Events::default();
     let mut locals = FrameLocals::default();
     pb2_game::frame::take_pressed_buttons(state);
-    let Some(started) = pb2_game::frame::start_frame(state, &mut events, input, clock) else {
+    let Some(started) =
+        pb2_game::frame::start_frame(state, world, level, &mut events, input, clock)
+    else {
         return "start_frame";
     };
     let Some(frame_time) = started else {

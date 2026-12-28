@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$сc1оc",
+  "rust": "peer",
+  "flash": "",
+  "script_line": 242,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: a connection's SimplePeer, null where a connection is made (connection.js:242), a new SimplePeer for a player-hosted one (connection.js:261) and null again when it closes (connection.js:133); the lag display reads its connected and _connecting (frame2.js:38358)"
+}

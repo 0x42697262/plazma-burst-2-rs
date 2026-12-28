@@ -225,6 +225,36 @@
       ]
     },
     {
+      "item": "PageTimeoutCall::SongFade",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "882",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageTimeoutCall::ScreenshotReady",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "the timer of `upload_screenshot`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1505",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::previous_frame",
       "kind": "field",
       "original": [],

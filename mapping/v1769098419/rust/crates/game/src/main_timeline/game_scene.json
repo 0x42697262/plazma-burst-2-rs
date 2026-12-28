@@ -75,6 +75,21 @@
       ]
     },
     {
+      "item": "create_chat_input_box",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "chat input box and its label in `HUD.build_game_screen`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "646–673",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "create_pause_panels",
       "kind": "fn",
       "original": [

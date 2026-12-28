@@ -108,6 +108,36 @@
       ]
     },
     {
+      "item": "Campaign::inventory_c",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$ооlcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2487",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Campaign::inventory_d",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$рlААН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2488",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "add_item_to_hero1",
       "kind": "fn",
       "original": [
@@ -130,6 +160,36 @@
           "description": "`$OОМHН`",
           "file": "game/scripts/frame2.js",
           "lines": "2504–2510",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_item_to_hero3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OpАеM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2511–2517",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_item_to_hero4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oIH1H`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2518–2524",
           "note": ""
         }
       ],

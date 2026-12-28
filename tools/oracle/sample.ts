@@ -207,6 +207,16 @@ export async function checkBootAnchor(page: Page, deadlineBits = BOOT_DEADLINE_B
 }
 
 /**
+ * Called after each grant of virtual time with its budget, policy and
+ * frame control, before the frame `advance` begins: lobby.ts moves the
+ * local private lobby server's clock to the page's (lobby-clock.ts) and
+ * gives a second client the same grant.
+ */
+export const afterAdvance: Array<
+  (budget: number, policy: "advance" | "pauseIfNetworkFetchesPending", controlFrames: boolean) => Promise<void>
+> = [];
+
+/**
  * Give virtual time a budget, then begin one frame when `controlFrames`.
  * `displayUpdates` draws that frame: with `noDisplayUpdates` the
  * compositor stops starting main frames once a page draws new content
@@ -244,6 +254,7 @@ export async function advance(
     budget,
   });
   await finished;
+  for (const hook of afterAdvance) await hook(budget, policy, controlFrames);
   if (controlFrames)
     await session.send("HeadlessExperimental.beginFrame", {
       noDisplayUpdates: !displayUpdates,

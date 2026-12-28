@@ -210,6 +210,141 @@
       "notes": []
     },
     {
+      "item": "ChatInput::box_mode_frame",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$АcсAТ.$lНlMp.currentFrame`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "664–673",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChatInput::clipboard_calls",
+      "kind": "field",
+      "original": [
+        {
+          "description": "the pending promises",
+          "file": "game/scripts/frame2.js",
+          "lines": "27146–27163",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ClipboardCall",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`navigator.clipboard` calls of the chat",
+          "file": "game/scripts/frame2.js",
+          "lines": "27144–27170",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ClipboardResult",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the promises of `navigator.clipboard`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27146",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_clipboard_calls",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the calls made",
+          "file": "game/scripts/frame2.js",
+          "lines": "27146–27163",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clipboard_settled",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `then` callbacks",
+          "file": "game/scripts/frame2.js",
+          "lines": "27146–27169",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor's `currentFrame`",
+          "file": "game/scripts/flash.js",
+          "lines": "676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_TOTAL_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor's `totalFrames`",
+          "file": "game/scripts/flash.js",
+          "lines": "677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "label_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`gotoAndStop` of a number",
+          "file": "game/scripts/flash.js",
+          "lines": "1011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "chat_actions",
       "kind": "fn",
       "original": [
@@ -298,12 +433,7 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "26772–26797"
-        }
-      ],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -363,12 +493,52 @@
         }
       ],
       "flash": [],
-      "incomplete": [
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reskin",
+      "kind": "fn",
+      "original": [
         {
+          "description": "`skin enemies` and `skin` bodies",
           "file": "game/scripts/frame2.js",
-          "lines": "26500–26560"
+          "lines": "26503–26560",
+          "note": ""
         }
       ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PALETTE_ENTRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Нр01I[0]…[3]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal `$соТО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -488,12 +658,7 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "27144–27170"
-        }
-      ],
+      "incomplete": [],
       "notes": []
     },
     {

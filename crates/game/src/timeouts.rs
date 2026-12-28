@@ -45,7 +45,7 @@ pub fn run_timeouts(
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::frame::var_change_prevent_start(state, world)?;
+    crate::frame::var_change_prevent_start(state, world, level)?;
     let ran = run_due(state, world, level, events, clock);
     if ran.is_none() {
         crate::thrown::catch(state)?;
@@ -104,6 +104,9 @@ fn run_call(
         TimeoutCall::MenuVariables(panel) => {
             crate::esc_menu::variables_loop(state, events, panel, clock);
             Some(())
+        }
+        TimeoutCall::RespawnSearch(handle) => {
+            crate::respawn::queue::run_search(state, world, level, events, handle, clock)
         }
     }
 }

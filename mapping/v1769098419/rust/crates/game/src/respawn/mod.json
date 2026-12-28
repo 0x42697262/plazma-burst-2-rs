@@ -165,23 +165,6 @@
       "notes": []
     },
     {
-      "item": "RESPAWN_MODEL_V2",
-      "kind": "const",
-      "original": [
-        {
-          "description": "`$НОНАМ`",
-          "file": "game/scripts/frame2.js",
-          "lines": "42272",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The value `$ММ.match_details.respawn_model` takes for the respawn\nmodel with a server queue."
-      ]
-    },
-    {
       "item": "TimeoutCall",
       "kind": "enum",
       "original": [],
@@ -200,6 +183,21 @@
       "notes": [
         "The anonymous function of frame2.js:42930–42960, translated as\n[`crate::respawn::respawn_at::spawn_guns_later`]."
       ]
+    },
+    {
+      "item": "RESPAWN_QUEUE_ACCEPTED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еcAМ` the queue compares",
+          "file": "game/scripts/frame2.js",
+          "lines": "42288",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "Timeout",
@@ -269,16 +267,6 @@
       "incomplete": [],
       "notes": [
         "`$HHcМlH`: other players listed in the room (frame2.js:20909–\n20932); 0 where it is declared (20587)."
-      ]
-    },
-    {
-      "item": "Respawn::respawn_model",
-      "kind": "field",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`$ММ.match_details.respawn_model`, sent by the server; empty for\n`undefined`."
       ]
     },
     {

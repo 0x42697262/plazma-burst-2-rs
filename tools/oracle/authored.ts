@@ -98,6 +98,11 @@ export const maps = [
   "nudges",
   "recast",
   "chat",
+  "page_values",
+  "songs",
+  "songs_none",
+  "quicksave_vehicle",
+  "next_map",
   "plain_rebuild",
   "starters",
   "lamps",
@@ -172,9 +177,11 @@ export const maps = [
  * and neither has a `bg` element, a background (10787–10946).
  * A trigger and a timer are counted by triggerstotal and timerstotal,
  * declared at 4708 and 4709 (11265–11322). A decoration is counted by
- * decorstotal, declared at 4721 (11683–11848). A `vehicle` element is
- * not counted: some kinds add more than one vehicle (seven elements of the
- * vehicle_turns map make vehiclestotal, declared at 4719, 11).
+ * decorstotal, declared at 4721 (11683–11848). A `song` element registers
+ * a song in the list `custom_songs` (11945, 721–872), which has no counter.
+ * A `vehicle` element is not counted: some kinds add more than one vehicle
+ * (seven elements of the vehicle_turns map make vehiclestotal, declared at
+ * 4719, 11), and the loader adds hand holders at ledges (10299–10344).
  */
 const counters = {
   enemy: "$eсАeA",
@@ -189,7 +196,7 @@ const counters = {
   timer: "$p0lIе",
   decor: "$OОоНo",
 };
-const elements = ["box", "player", "inf", "bg", "vehicle", ...Object.keys(counters)];
+const elements = ["box", "player", "inf", "bg", "song", "vehicle", ...Object.keys(counters)];
 
 export async function authored(name: string) {
   if (/^c(?:[0-9]|[123][0-9]|4[01])a$/.test(name)) {

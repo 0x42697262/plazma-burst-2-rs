@@ -1763,6 +1763,36 @@
       ]
     },
     {
+      "item": "Event::SongSizeZero",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$е10Oс(new Error($lHро),$lНОA)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "928",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Event::MapRequest",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$TcpеТ.load($eАОо)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19982–20002",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::StopTalker",
       "kind": "variant",
       "original": [],
@@ -2310,16 +2340,6 @@
       "incomplete": [],
       "notes": [
         "The laser `ray` of this gun index is hidden (frame2.js:41068)."
-      ]
-    },
-    {
-      "item": "Event::AprilRayDamage",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "Damage of the April 2025 ray to this character index, `4` times\nthis tick speed, by this gun index, added to the network damage\nreport `$АсM10` (frame2.js:41000–41029); only the network reads\nthe report."
       ]
     },
     {
@@ -4243,6 +4263,81 @@
       ]
     },
     {
+      "item": "State::render_frame_starts",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$еОTсM`",
+          "file": "game/scripts/main.js",
+          "lines": "57",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::song_player",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$oМoe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "873",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::cached_maps",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$poToНA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19857–19949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::next_map_temp",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$АcММp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4888",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::chat_lastid",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$оepТA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2471",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "State::fun_damage_made",
       "kind": "field",
       "original": [],
@@ -4500,16 +4595,6 @@
       "incomplete": [],
       "notes": [
         "The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,\nui.js:117)."
-      ]
-    },
-    {
-      "item": "State::match_details_present",
-      "kind": "field",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`match_details` of the multiplayer session (`$ММ[$OpНpp]`) is\nset: then [`State::netcode`] is its `netcode`."
       ]
     },
     {

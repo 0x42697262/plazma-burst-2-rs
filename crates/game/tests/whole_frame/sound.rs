@@ -68,6 +68,9 @@ pub(crate) fn apply_sounds(
                 | Event::HpBeep(_)
         )
     });
+    if let Some(fields) = actual.as_object_mut() {
+        take_master_callbacks(fields, expected);
+    }
     if !is_played {
         return Ok(());
     }
@@ -398,9 +401,10 @@ fn take_callbacks(fields: &mut Map<String, Value>, expected: &Value, slot: usize
 }
 
 /// The update callbacks of the master volume `vol`
-/// (`_proxied_update_callback`), where the capture records them: the low
-/// health beep plays on `vol` itself, which adds the channel's callback,
-/// and its stop disposes of the channel. They are the audio player's,
+/// (`_proxied_update_callback`), where the capture records them: a full
+/// sound plays with `vol` and adds one, which goes when the audio ends, and
+/// the low health beep plays on `vol` itself, which adds the channel's
+/// callback, and its stop disposes of the channel. They are the audio player's,
 /// sound only, so they take their expected value.
 fn take_master_callbacks(fields: &mut Map<String, Value>, expected: &Value) {
     let wanted = expected

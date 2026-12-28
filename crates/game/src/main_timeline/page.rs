@@ -41,6 +41,7 @@ pub fn declare_page(
 ) -> Option<()> {
     level.trigger_pair = alloc::vec![-1.0, -1.0];
     declare_settings(state, level, clock);
+    declare_inventories(state);
     declare_world(state, world, level, clock)?;
     declare_level(state, world, level);
     state.main_debug_mode = false;
@@ -50,6 +51,67 @@ pub fn declare_page(
         .map(|model| crate::map_load::character::CharacterValue::number(*model))
         .collect();
     Some(())
+}
+
+/// The guns of the two full lists, each at upgrade 3.
+const FULL_LIST_UPGRADE: f64 = 3.0;
+
+/// The guns of `inventory_c`, in the order the page adds them.
+const FIRST_FULL_LIST: [&str; 15] = [
+    "gun_pistol",
+    "gun_pistol2",
+    "gun_apistol",
+    "gun_rifle",
+    "gun_real_rifle",
+    "gun_arifle",
+    "gun_shotgun",
+    "gun_arifle2",
+    "gun_rl",
+    "gun_raygun",
+    "gun_plasmagun",
+    "gun_railgun",
+    "gun_bfg",
+    "gun_defibrillator",
+    "item_grenade",
+];
+
+/// The guns of `inventory_d`, in the order the page adds them.
+const SECOND_FULL_LIST: [&str; 12] = [
+    "gun_pistol2",
+    "gun_apistol",
+    "gun_real_rifle",
+    "gun_arifle",
+    "gun_real_shotgun",
+    "gun_arifle2",
+    "gun_rl",
+    "gun_plasmagun",
+    "gun_railgun",
+    "gun_railgun2",
+    "gun_defibrillator",
+    "item_grenade",
+];
+
+/// The heroes' gun lists, empty, and the two full lists the page gives.
+fn declare_inventories(state: &mut State) {
+    let campaign = &mut state.campaign;
+    campaign.inventory_a.clear();
+    campaign.inventory_b.clear();
+    campaign.inventory_c.clear();
+    campaign.inventory_d.clear();
+    for model in FIRST_FULL_LIST {
+        crate::campaign::add_item_to_hero3(
+            campaign,
+            model,
+            crate::script_value::ScriptValue::Number(FULL_LIST_UPGRADE),
+        );
+    }
+    for model in SECOND_FULL_LIST {
+        crate::campaign::add_item_to_hero4(
+            campaign,
+            model,
+            crate::script_value::ScriptValue::Number(FULL_LIST_UPGRADE),
+        );
+    }
 }
 
 /// The declarations up to the settings and the network state.
@@ -151,6 +213,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.wspeed = 0.5;
     state.frame_rate.mp_fps = 30.0;
     state.mp_app = false;
+    state.chat_lastid = crate::next_map::NO_CHAT_LINE;
 }
 
 /// The declarations of the world, the physics and the effects.
@@ -310,4 +373,6 @@ fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     state.fun_time_spend = 0.0;
     state.fun_eliminated = 0.0;
     state.force_custom_map = false;
+    state.cached_maps = alloc::vec::Vec::new();
+    state.next_map_temp = None;
 }

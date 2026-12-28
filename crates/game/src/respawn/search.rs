@@ -5,11 +5,10 @@
 //! of enemies or guns near it and of water, pushers or enemies that see
 //! it set it again.
 use crate::atom::{World, element, slot};
-use crate::contact::{Events, FIRST_REDUCED_MODE, SECOND_REDUCED_MODE, State};
+use crate::contact::{Event, Events, FIRST_REDUCED_MODE, SECOND_REDUCED_MODE, State};
 use crate::line_trace::trace_line;
 use crate::map_load::level::Level;
 use crate::physics::math_abs;
-use crate::respawn::RESPAWN_MODEL_V2;
 use crate::trace::trace_point_no_ragdolls;
 
 /// Tries of the search, and the tries below which it tests enemies or
@@ -48,12 +47,17 @@ const SEEN_DISTANCE: f64 = 1500.0;
 pub fn gc_time() {}
 
 /// The respawn of the local player in the two reduced game modes,
-/// unless one is pending. The copy `loaded_maps_copy` of the maps
-/// loaded only the model `"v2"` reads.
+/// unless one is pending: with the respawn model `"v2"` the server is
+/// asked for a place in its respawn queue
+/// ([`Event::EnterRespawnQueue`], with the count of maps loaded, which its
+/// answer compares); else a point is searched and the player respawns
+/// there.
 ///
-/// # Incomplete
-/// The respawn model `"v2"`, its server queue request and the search in
-/// its answer, is not translated: this returns `None` there.
+/// # Errors
+/// `None` where the original throws (a match without its details) or a
+/// callee stops.
+/// The host gives the queue's answer to
+/// [`crate::respawn::queue::answer_respawn_queue`].
 pub fn respawn(
     state: &mut State,
     world: &mut World,
@@ -68,8 +72,22 @@ pub fn respawn(
             return Some(());
         }
         level.frame_guard = true;
-        if state.respawn.respawn_model == RESPAWN_MODEL_V2 {
-            return None;
+        let load_count = level.load_count;
+        if state.multiplayer.is_respawn_queued()? {
+            events.push(Event::EnterRespawnQueue(load_count));
+            crate::multiplayer::request(
+                state,
+                &[
+                    crate::multiplayer::SendPart::Number(
+                        crate::multiplayer::MessageType::EnterRespawnQueue.number(),
+                    ),
+                    crate::multiplayer::SendPart::CallbackSlot,
+                ],
+                Some(crate::multiplayer::connection::ReplyCallback::RespawnQueue { load_count }),
+                &mut crate::multiplayer::SendClock(date_now),
+            )
+            .ok()?;
+            return Some(());
         }
         let (horizontal, vertical) = search_point(state, world)?;
         crate::respawn::respawn_at::respawn_at(

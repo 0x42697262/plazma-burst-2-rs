@@ -1082,6 +1082,10 @@
       "name": "\"#00000088\"",
       "source": "game/_strings.js"
     },
+    "$0о0Hро": {
+      "name": "respawn_expiry",
+      "source": "names/map.jsonl"
+    },
     "$0оAIT": {
       "name": "\"gr0\"",
       "source": "game/_strings.js"
@@ -10234,6 +10238,10 @@
       "name": "\"MULTIPLAYER\"",
       "source": "game/_strings.js"
     },
+    "$cpО1Iо": {
+      "name": "clip_copies",
+      "source": "names/map.jsonl"
+    },
     "$cpОlТ": {
       "name": "action_player_loop",
       "source": "names/map.jsonl"
@@ -12802,6 +12810,10 @@
       "name": "\"ditzy_flag_empty\"",
       "source": "game/_strings.js"
     },
+    "$lНlMp": {
+      "name": "mode_label",
+      "source": "manual"
+    },
     "$lНo1p": {
       "name": "\"Map \\\"\"",
       "source": "game/_strings.js"
@@ -13873,6 +13885,10 @@
     "$oМeор": {
       "name": "\"MOUSE WHEEL DOWN\"",
       "source": "game/_strings.js"
+    },
+    "$oМoe1": {
+      "name": "current_song",
+      "source": "manual"
     },
     "$oМНIА": {
       "name": "\"civilian_male\"",
@@ -16701,6 +16717,10 @@
     "$АсOоН": {
       "name": "\"profile\"",
       "source": "game/_strings.js"
+    },
+    "$АсcМll": {
+      "name": "scoreboard_order",
+      "source": "names/map.jsonl"
     },
     "$Асlоe": {
       "name": "\", player-hosted</font>\"",
@@ -22266,6 +22286,10 @@
       "name": "\"sounds/t_door1_start.mp3\"",
       "source": "game/_strings.js"
     },
+    "$еОTсM": {
+      "name": "render_frame_starts",
+      "source": "manual"
+    },
     "$еОeНо": {
       "name": "\"Set ping limit...\"",
       "source": "game/_strings.js"
@@ -25573,6 +25597,10 @@
     "$сTс0eс": {
       "name": "target_frame",
       "source": "prose"
+    },
+    "$сc1оc": {
+      "name": "peer",
+      "source": "names/map.jsonl"
     },
     "$сcAOО": {
       "name": "\"$\"#2",

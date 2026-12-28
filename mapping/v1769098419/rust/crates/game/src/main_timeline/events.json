@@ -133,6 +133,21 @@
       ]
     },
     {
+      "item": "ScreenEvent::CustomSongVolume",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "986",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::RemoveStickerPanel",
       "kind": "variant",
       "original": [],
@@ -221,6 +236,36 @@
       "notes": [
         "`$То0He.ttt.gotoAndStop(1)` (frame17.js:15, MissionFailed.js:65),\nthe banner's animation; display only."
       ]
+    },
+    {
+      "item": "ScreenEvent::ShowLevelTitle",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "19972",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::PlayLevelTitle",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "19973",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "ScreenEvent::StageQualityHigh",
@@ -340,16 +385,6 @@
       "incomplete": [],
       "notes": [
         "`$АcсAТ.visible=false` (frame18.js:269), the chat input box;\ndisplay only."
-      ]
-    },
-    {
-      "item": "ScreenEvent::ClearDamageReport",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The network damage report `$АсM10` becomes a new empty object\n(frame18.js:336); only the network reads it, as\n[`crate::contact::Event::AprilRayDamage`] adds to it."
       ]
     },
     {

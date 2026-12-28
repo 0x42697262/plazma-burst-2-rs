@@ -65,11 +65,9 @@ function inspect({ fields, atoms, links }: typeof parameters) {
     pointer: [$еT0рTр, $оTО10T, game[$eТоM], game[$рHОМ], $оМMОО].map(scalar),
     drawCounter: Math.random.count(),
     player: scalars(player),
-    // The ledges (kind 6); the vehicle_turns map holds vehicles of other
-    // kinds, whose slots the trigger samples record.
-    ledges: Array.from({ length: $TТlАM }, (unused, index) => $сoopT[index])
-      .filter((ledge) => ledge.$eрlсe === 6)
-      .map(scalars),
+    // Every vehicle: the ledges (kind 6) and a map's own vehicles
+    // (frame2.js:11357–11433).
+    ledges: Array.from({ length: $TТlАM }, (unused, index) => scalars($сoopT[index])),
     atoms: slots(atoms, get("atotal")),
     active: Object.fromEntries(
       Object.entries(get("aactive")).map(([owner, value]) => [
@@ -156,13 +154,14 @@ export async function watchLoad(session: CDPSession, campaign: "test" | "invento
   // the first task the scheduler gives it, which input and frames can put
   // off past its due time (target/frame-whole-keys: the badge due at a
   // frame's clock ran after the next frame when a key came before).
-  const timerRuns: { place: string; clock: number; counter: number }[] = [];
+  const timerRuns: { place: string; clock: number; counter: number; id?: number | null }[] = [];
   const timerPoints = new Map<string, string>();
   if (process.env.PB2_TIMER_RUNS === "1") {
     const timers: [string, number | string][] = [
       ["quick_save_timer", placeOf("quick_save_timer")],
       ["quick_load_timer", placeOf("quick_load_timer")],
       ["level_badge_timer_run", placeOf("level_badge_timer_run")],
+      ["song_fade_run", placeOf("song_fade_run")],
     ];
     for (const [name, found] of timers) {
       const [script, line] = typeof found === "number" ? ["frame2.js", found] : found.split(":");
@@ -183,11 +182,15 @@ export async function watchLoad(session: CDPSession, campaign: "test" | "invento
       try {
         const noted = await session.send("Debugger.evaluateOnCallFrame", {
           callFrameId: event.callFrames[0].callFrameId,
-          expression: "[Date.now(), Math.random.dispatches()]",
+          // The fade of custom_song_play (frame2.js:886) also notes its
+          // closure's song number, which tells its intervals apart.
+          expression: timer === "song_fade_run"
+            ? "[Date.now(), Math.random.dispatches(), typeof id === 'number' ? id : null]"
+            : "[Date.now(), Math.random.dispatches()]",
           returnByValue: true,
         });
-        const [clock, counter] = noted.result.value;
-        timerRuns.push({ place: timer, clock, counter });
+        const [clock, counter, id] = noted.result.value;
+        timerRuns.push({ place: timer, clock, counter, ...(timer === "song_fade_run" ? { id } : {}) });
       } catch (error) {
         failure = error;
       } finally {

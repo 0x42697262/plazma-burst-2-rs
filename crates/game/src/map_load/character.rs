@@ -173,8 +173,13 @@ pub struct CharacterRecord {
     pub sync_owner: f64,
     /// `mp_packets`.
     pub mp_packets: f64,
-    /// `mp_aliveping`.
+    /// `mp_aliveping`: the `getTimer()` of the last state of this player
+    /// the server sent.
     pub mp_aliveping: f64,
+    /// `skill`, as the server's state gives it.
+    pub skill: f64,
+    /// `reputation`, as the server's state gives it.
+    pub reputation: f64,
     /// `login_name`.
     pub login_name: String,
     /// `auth_id`: -1 at creation.

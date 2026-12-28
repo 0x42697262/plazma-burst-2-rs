@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/sync.rs",
+  "items": [
+    {
+      "item": "handle_sync",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "869–885, 1199–1340, 1373–1375, 1713–1729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "886–1198"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "other_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1341–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_FALL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the fall that hurts",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1350",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

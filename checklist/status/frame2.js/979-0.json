@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/custom_song.rs::update_song_volumes",
+  "function_checked": "the_page_replays_the_key_scenes (target/logic-whole1: every run of the fade that ends calls it, with channels that play nothing; 986, a playing channel's volume, needs a loaded song)"
+}

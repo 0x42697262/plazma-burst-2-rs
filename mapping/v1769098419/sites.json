@@ -513,6 +513,12 @@
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
     },
+    "AnswerTwice": {
+      "script": "multiplayer",
+      "line": 1875,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a second answer, or one with no callback number, throws"
+    },
     "AppendVariable1": {
       "script": "triggers",
       "line": 2593,
@@ -1203,6 +1209,12 @@
       "rust": "crates/game/src/trigger/status_effects.rs",
       "description": "In `clear_starter_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
     },
+    "ClientMessage": {
+      "script": "multiplayer",
+      "line": 1982,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a message type whose handler is not translated"
+    },
     "CloseFrameStart": {
       "script": "game",
       "line": 42028,
@@ -1244,6 +1256,12 @@
       "line": 380,
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `complete_level` (`crates/game/src/trigger/level_end.rs`): where the original throws."
+    },
+    "ConnectionRun": {
+      "script": "connection",
+      "line": 877,
+      "rust": "crates/game/src/multiplayer/connection.rs",
+      "description": "In `run` (`crates/game/src/multiplayer/connection.rs`): the connection's per-frame work, where a server's part or a disconnection is not translated"
     },
     "ContinueIfEqual1": {
       "script": "triggers",
@@ -1851,6 +1869,12 @@
       "rust": "crates/game/src/map_load/third_pass.rs",
       "description": "In `decode_trigger` (`crates/game/src/map_load/third_pass.rs`): where the original writes a value the types cannot hold."
     },
+    "DecodeUndefined": {
+      "script": "multiplayer",
+      "line": 5292,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "In the number decoder: an undefined field (read past a message's end) throws"
+    },
     "DestroyVehiclesInRegion1": {
       "script": "triggers",
       "line": 466,
@@ -2252,6 +2276,12 @@
       "line": 4198,
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
+    },
+    "FadeTick1": {
+      "script": "game",
+      "line": 912,
+      "rust": "crates/game/src/custom_song.rs",
+      "description": "In `fade_tick` (`crates/game/src/custom_song.rs`): where the original throws (a song number that names no song)."
     },
     "FailMission": {
       "script": "triggers",
@@ -3141,6 +3171,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
+    "LagPeer": {
+      "script": "game",
+      "line": 38358,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the lag display reads connected on a pending connection's null peer"
+    },
     "Lamp": {
       "script": "game",
       "line": 12206,
@@ -3560,6 +3596,24 @@
       "line": 12770,
       "rust": "crates/game/tests/replay_load_map.rs",
       "description": "Where the observer samples `LoadMap` for the checkpoint `Vehicles` (`crates/game/tests/replay_load_map.rs`)."
+    },
+    "LoadNextMap1": {
+      "script": "triggers",
+      "line": 1418,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): in a match, where the connection closes (not translated)."
+    },
+    "LoadNextMap2": {
+      "script": "triggers",
+      "line": 1429,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): where the mission sound throws."
+    },
+    "LoadNextMap3": {
+      "script": "triggers",
+      "line": 1431,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): the call of `goto_map` with A."
     },
     "LocalCharacter1": {
       "script": "game",
@@ -5853,6 +5907,24 @@
       "rust": "crates/game/src/trigger/sounds.rs",
       "description": "In `play_named_sound` (`crates/game/src/trigger/sounds.rs`): where the original throws."
     },
+    "PlaySong1": {
+      "script": "triggers",
+      "line": 3197,
+      "rust": "crates/game/src/trigger/songs.rs",
+      "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the target A made an integer."
+    },
+    "PlaySong2": {
+      "script": "triggers",
+      "line": 3198,
+      "rust": "crates/game/src/trigger/songs.rs",
+      "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the call with A read again."
+    },
+    "PlayerHostedConnection": {
+      "script": "multiplayer",
+      "line": 430,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "A player-hosted match's connection, whose handling is not translated"
+    },
     "PlayerLogicStart": {
       "script": "game",
       "line": 33269,
@@ -5937,6 +6009,24 @@
       "rust": "crates/game/src/trigger/game_values.rs",
       "description": "In `read_character_state` (`crates/game/src/trigger/game_values.rs`): given to `variable_of`."
     },
+    "ReadChatInput1": {
+      "script": "triggers",
+      "line": 5107,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
+    "ReadChatInput2": {
+      "script": "triggers",
+      "line": 5111,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
+    "ReadChatInput3": {
+      "script": "triggers",
+      "line": 5115,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_chat_input` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
+    },
     "ReadDanger1": {
       "script": "triggers",
       "line": 3700,
@@ -5978,6 +6068,12 @@
       "line": 3375,
       "rust": "crates/game/src/trigger/character_flags.rs",
       "description": "In `read_fire_key` (`crates/game/src/trigger/character_flags.rs`): given to `parse_integer`."
+    },
+    "ReadFrameCount": {
+      "script": "triggers",
+      "line": 5575,
+      "rust": "crates/game/src/trigger/page_values.rs",
+      "description": "In `read_frame_count` (`crates/game/src/trigger/page_values.rs`): the store into the level variables."
     },
     "ReadGunLength": {
       "script": "triggers",
@@ -6195,6 +6291,36 @@
       "rust": "crates/game/src/trigger/projectile_regions.rs",
       "description": "In `regions_see_each_other` (`crates/game/src/trigger/projectile_regions.rs`): where it throws or writes."
     },
+    "RelayedMatchDetails": {
+      "script": "multiplayer",
+      "line": 1839,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message with no match details throws"
+    },
+    "RelayedMessage": {
+      "script": "multiplayer",
+      "line": 4095,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message whose handling is not translated"
+    },
+    "RelayedRespawn": {
+      "script": "multiplayer",
+      "line": 4107,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: another player's relayed respawn, where a translated callee stops"
+    },
+    "RelayedRespawnAtom": {
+      "script": "multiplayer",
+      "line": 4118,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: another player's respawn writes the atom arrays at an atom of -1 or undefined"
+    },
+    "RelayedSender": {
+      "script": "multiplayer",
+      "line": 4084,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message with no sender or a sender with no player throws"
+    },
     "RemainderNumber": {
       "script": "triggers",
       "line": 2424,
@@ -6266,6 +6392,12 @@
       "line": 4807,
       "rust": "crates/game/src/main_timeline/start_game/reset.rs",
       "description": "In `reset_projectile_slots` (`crates/game/src/main_timeline/start_game/reset.rs`): where the original writes a value the types cannot hold."
+    },
+    "Reskin": {
+      "script": "game",
+      "line": 26507,
+      "rust": "crates/game/src/chat_input.rs",
+      "description": "In `reskin` (`crates/game/src/chat_input.rs`): where the original throws (a character that does not exist)."
     },
     "RestartTimer1": {
       "script": "triggers",
@@ -6435,6 +6567,12 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `round_variable` (`crates/game/src/trigger/variables.rs`): given to `variable_at`."
     },
+    "RunConnections": {
+      "script": "multiplayer",
+      "line": 387,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "In `run_connections`: a connection that asks to be disconnected, or a callee that stops"
+    },
     "RunStartTriggers1": {
       "script": "game",
       "line": 14436,
@@ -6452,6 +6590,12 @@
       "line": 1318,
       "rust": "crates/game/src/trigger/messages.rs",
       "description": "In `say` (`crates/game/src/trigger/messages.rs`): given to `read`."
+    },
+    "SayAsCharacter": {
+      "script": "triggers",
+      "line": 4864,
+      "rust": "crates/game/src/trigger/character_chat.rs",
+      "description": "In `say_as_character` (`crates/game/src/trigger/character_chat.rs`): where the original throws (no character, a chat name that is no text)."
     },
     "ScaleHealth1": {
       "script": "triggers",
@@ -6591,11 +6735,95 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_vehicle_health` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "ScoreboardKills": {
+      "script": "game",
+      "line": 20631,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard reads the kills of a local row without a player"
+    },
+    "ScoreboardRow": {
+      "script": "game",
+      "line": 20622,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the order key of a slot without its row clip"
+    },
+    "ScoreboardRowClosed": {
+      "script": "game",
+      "line": 20629,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the order key 0 of a slot without its row clip"
+    },
+    "ScoreboardRowRatio": {
+      "script": "game",
+      "line": 20631,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard writes the kill ratio of a slot without its row clip"
+    },
+    "ScoreboardSlots": {
+      "script": "game",
+      "line": 20628,
+      "rust": "crates/game/src/lag_display.rs",
+      "description": "the scoreboard reads `players_max` of a missing `match_details`"
+    },
     "ScreenshotRegion": {
       "script": "triggers",
       "line": 3341,
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
+    },
+    "SendCallbackSlot": {
+      "script": "connection",
+      "line": 697,
+      "rust": "crates/game/src/multiplayer/connection.rs",
+      "description": "In `send`: a request with a callback but no place for its number throws"
+    },
+    "SendState": {
+      "script": "multiplayer",
+      "line": 421,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the server's branch or a stopped callee"
+    },
+    "SendStateAtom": {
+      "script": "multiplayer",
+      "line": 468,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: a fallen body's missing atom throws"
+    },
+    "SendStateBotVoice": {
+      "script": "multiplayer",
+      "line": 768,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: a bot the client sends (its `stop_voice`), not translated; a pick of no character throws"
+    },
+    "SendStateFlags": {
+      "script": "multiplayer",
+      "line": 486,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the flags of a slot whose gun is missing throw"
+    },
+    "SendStateProjectile": {
+      "script": "multiplayer",
+      "line": 561,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the player's projectiles, not translated"
+    },
+    "SendStateQueued": {
+      "script": "multiplayer",
+      "line": 627,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: queued messages, not translated"
+    },
+    "ServerMessage": {
+      "script": "multiplayer",
+      "line": 1914,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: the server's branch, not translated"
+    },
+    "ServerSync": {
+      "script": "multiplayer",
+      "line": 885,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: the server's branch, not translated"
     },
     "Set1": {
       "script": "triggers",
@@ -10311,6 +10539,12 @@
       "rust": "crates/game/src/part_clip.rs",
       "description": "`SKIN_ID_LINE` (`crates/game/src/part_clip.rs`): The line where the replaced `gotoAndStop` reads a custom skin's id, `frame_label.substring(1)`, which throws on a value with no `substring` method: `undefined`, `null` or a boolean."
     },
+    "SkinSnapshot": {
+      "script": "game",
+      "line": 7389,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `skin_snapshot`: an undefined part throws; a fractional one is not translated"
+    },
     "SkipByProjectiles1": {
       "script": "triggers",
       "line": 5413,
@@ -10683,6 +10917,18 @@
       "rust": "crates/game/src/trigger/lamps.rs",
       "description": "In `switch_lamp` (`crates/game/src/trigger/lamps.rs`)."
     },
+    "SyncBody": {
+      "script": "multiplayer",
+      "line": 1376,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a player's body, where a translated callee stops or a slot's gun is missing (which throws)"
+    },
+    "SyncBodyAtom": {
+      "script": "multiplayer",
+      "line": 1394,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a limb's atom of -1 or undefined, whose arrays' properties of that name the original writes"
+    },
     "SyncKinds1": {
       "script": "triggers",
       "line": 3109,
@@ -10862,6 +11108,36 @@
       "line": 3128,
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `SYNC_KINDS` (`crates/game/src/trigger/var_sync.rs`)."
+    },
+    "SyncMissingField": {
+      "script": "multiplayer",
+      "line": 1280,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: a field read past the state's end, which throws"
+    },
+    "SyncPlayer": {
+      "script": "multiplayer",
+      "line": 1339,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: another player's state or a placeholder's, not translated"
+    },
+    "SyncPlayerSlot": {
+      "script": "multiplayer",
+      "line": 1368,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: another player that is not the character its number names throws"
+    },
+    "SyncProjectiles": {
+      "script": "multiplayer",
+      "line": 1656,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a player's projectiles, not translated"
+    },
+    "SyncScoreboard": {
+      "script": "multiplayer",
+      "line": 1720,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: the scoreboard's refresh, not translated"
     },
     "TakeCarriedValue": {
       "script": "triggers",

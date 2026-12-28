@@ -70,10 +70,18 @@ export async function record(
   let settling = Boolean(
     map &&
     map.name !== "rebound" &&
-    !["entry", "fall", "blade", "throw"].includes(scene) &&
+    !["entry", "fall", "blade", "blade_quicksave", "drive_quicksave", "throw", "lobby_walk"].includes(scene) &&
     !initial.grounded,
   );
   let neutralTicks = 0;
+  // PB2_END_AT_LEAVE=1 ends the scene at the tick after which the stage
+  // has left the level (a trigger that loads the next map restarts the
+  // level within its tick, frame2.js:20079 and 42163): that tick's samples
+  // are kept, its state is not read (the tick counter lives only in play).
+  const endsAtLeave = process.env.PB2_END_AT_LEAVE === "1";
+  let leftPlay = false;
+  // blade_quicksave is blade's button with F5 and F9 (input.ts).
+  const isBlade = scene === "blade" || scene === "blade_quicksave";
   const policy = map ? "pauseIfNetworkFetchesPending" : "advance";
   for (let poll = 0; ticks.length - neutralTicks < count; poll++) {
     if (poll > count * 100) throw Error("Clock stalled at tick " + ticks.length + " of the scene " + (ticks.length - neutralTicks));
@@ -97,10 +105,10 @@ export async function record(
       if (index >= 10 && index < 37) interval = 1;
     }
     const pressing =
-      (scene === "blade" && ticks.length >= 5 && ticks.length < 24) ||
+      (isBlade && ticks.length >= 5 && ticks.length < 24) ||
       (scene === "jump_nan" && ticks.length >= JUMP_NAN_PRESS);
     const toggles =
-      (scene === "blade" && (ticks.length === 5 || ticks.length === 24)) ||
+      (isBlade && (ticks.length === 5 || ticks.length === 24)) ||
       (scene === "jump_nan" && ticks.length === JUMP_NAN_PRESS);
     let button;
     if (budget === 0 && toggles) {
@@ -123,6 +131,11 @@ export async function record(
         y: 0,
       });
     await advance(session, interval, policy, Boolean(map), Boolean(snapshots));
+    if (endsAtLeave && (await page.evaluate(() => currentLabel)) !== "gaming") {
+      await snapshots?.afterTick?.();
+      leftPlay = true;
+      break;
+    }
     if (move) await move;
     if (button) await button;
     budget += interval;
@@ -137,7 +150,7 @@ export async function record(
       keys,
       draws: pending.map((draw) => draw.bits),
     };
-    if (scene === "blade" || scene === "jump_nan")
+    if (isBlade || scene === "jump_nan")
       Object.assign(input, { primary: pressing });
     if (tap) Object.assign(input, { released: ["W"] });
     const state = expected({ ...next, draws: pending });
@@ -190,6 +203,7 @@ export async function record(
     initial,
     count: ticks.length,
     neutralTicks: map && neutralTicks,
+    ...(leftPlay ? { leftPlay } : {}),
     keyClocks,
     ticks,
   };

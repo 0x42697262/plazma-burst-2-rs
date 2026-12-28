@@ -559,6 +559,10 @@
       "name": "am_base",
       "evidence": "game/scripts/sounds.js:42: var $lНc0l:am_base=new am_base();"
     },
+    "$lНlMp": {
+      "name": "mode_label",
+      "evidence": "game/scripts/screens/GameScene.js:673: globalThis.$АcсAТ.$lНlMp=$MpIсОl; the chat input box's \"Say:\" or \"Team:\" label, whose frame frame2.js:3947 sets to the chat mode"
+    },
     "$lТ0Ol": {
       "name": "wind_channel",
       "evidence": "game/scripts/actions.js:5292: $lТ0Ol=$pОpIO.play(0,0,$TоМрO);"
@@ -594,6 +598,10 @@
     "$oАpеeМ": {
       "name": "box_edges_sprite",
       "evidence": "game/scripts/frame2.js:13150: var $oАpеeМ=new Sprite();"
+    },
+    "$oМoe1": {
+      "name": "current_song",
+      "evidence": "game/scripts/frame2.js:873: var $oМoe1=null; frame2.js:878 $oМoe1=$peс1e[id] in custom_song_play, frame2.js:955 compares the ending song with it"
     },
     "$oНоeH1": {
       "name": "unpack_xml",
@@ -985,6 +993,10 @@
     "$еАlIHO": {
       "name": "blood_leg_arm",
       "evidence": "game/scripts/sounds.js:286: var $еАlIHO:blood_leg_arm=new blood_leg_arm();"
+    },
+    "$еОTсM": {
+      "name": "render_frame_starts",
+      "evidence": "game/scripts/main.js:57: let $еОTсM=[]; main.js:382–384 push the start of each drawing and shift those older than a second; main.js:648 shows its length as the fps"
     },
     "$еТMТН": {
       "name": "animated_parts",

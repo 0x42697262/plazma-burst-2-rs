@@ -7,7 +7,7 @@
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
-use pb2_game::main_timeline::FrameLabel;
+use pb2_game::main_timeline::{FrameLabel, PageTimeout, PageTimeoutCall};
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Region, Trigger, UseTarget};
 use pb2_game::screenshot::{ScreenshotEvent, UploadAnswer, answer_screenshot_upload};
@@ -88,9 +88,15 @@ fn a_region_screenshot_is_drawn_and_sent_once() {
     let events = screenshot(&mut state, "0");
     assert_eq!(stop_of(&events), None);
     assert_eq!(
+        state.main_timeline.page_timeouts,
+        vec![PageTimeout {
+            call: PageTimeoutCall::ScreenshotReady,
+            delay: 1000.0,
+        }]
+    );
+    assert_eq!(
         screenshot_events(&events),
         vec![
-            ScreenshotEvent::ReadyLater(1000.0),
             ScreenshotEvent::HideLabels,
             ScreenshotEvent::Draw {
                 scale: 2.0,
@@ -118,4 +124,55 @@ fn the_answer_sets_the_next_wait() {
     assert_eq!(state.screenshot.delay.to_bits(), 30000.0_f64.to_bits());
     answer_screenshot_upload(&mut state, &mut events, UploadAnswer::InputError);
     assert_eq!(state.screenshot.delay.to_bits(), 10000.0_f64.to_bits());
+}
+
+/// A host whose timer clock is `now`.
+#[derive(Debug, Default)]
+struct TimerHost {
+    now: f64,
+}
+
+impl pb2_game::page::PageHost for TimerHost {
+    fn date_now(&mut self) -> f64 {
+        self.now
+    }
+
+    fn timer_now(&mut self) -> f64 {
+        self.now
+    }
+
+    fn supply(&mut self, _state: &mut State) {}
+
+    fn frame_handler_starts(&mut self, _game: &pb2_game::page::Game) {}
+
+    fn frame_handler_ended(&mut self, _events: Events) {}
+
+    fn draw(&mut self, _game: &pb2_game::page::Game, _time: f64) {}
+}
+
+/// The page runs the wait's timer once its delay has passed: a screenshot
+/// may be taken again then, not before.
+#[test]
+fn the_page_ends_the_wait_after_its_delay() -> Result<(), String> {
+    let mut page = pb2_game::page::Page::default();
+    page.game.state.screenshot.ready = false;
+    page.game
+        .state
+        .main_timeline
+        .page_timeouts
+        .push(PageTimeout {
+            call: PageTimeoutCall::ScreenshotReady,
+            delay: 1000.0,
+        });
+    let mut host = TimerHost { now: 50.0 };
+    page.game.take_timeouts(&mut host);
+    page.run_page_timeouts(1049.0, &mut host)
+        .map_err(|stop| format!("{stop:?}"))?;
+    assert!(!page.game.state.screenshot.ready);
+    host.now = 1050.0;
+    page.run_page_timeouts(1050.0, &mut host)
+        .map_err(|stop| format!("{stop:?}"))?;
+    assert!(page.game.state.screenshot.ready);
+    assert!(page.game.timeouts.is_empty());
+    Ok(())
 }

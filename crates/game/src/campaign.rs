@@ -40,6 +40,11 @@ pub struct Campaign {
     pub inventory_a: Vec<InventoryItem>,
     /// `inventory_b`: Noir Lime's guns.
     pub inventory_b: Vec<InventoryItem>,
+    /// `inventory_c`: every gun of the first list the page gives, which
+    /// the chat's `give all` makes.
+    pub inventory_c: Vec<InventoryItem>,
+    /// `inventory_d`: every gun of the second list the page gives.
+    pub inventory_d: Vec<InventoryItem>,
 }
 
 impl Default for Campaign {
@@ -53,6 +58,8 @@ impl Default for Campaign {
             game_beaten: false,
             inventory_a: Vec::new(),
             inventory_b: Vec::new(),
+            inventory_c: Vec::new(),
+            inventory_d: Vec::new(),
         }
     }
 }
@@ -76,6 +83,30 @@ pub(crate) fn add_item_to_hero2(
     level: crate::script_value::ScriptValue,
 ) {
     campaign.inventory_b.push(InventoryItem {
+        model: String::from(model),
+        upg: level,
+    });
+}
+
+/// A gun of the first full list: a new item at the end of `inventory_c`.
+pub(crate) fn add_item_to_hero3(
+    campaign: &mut Campaign,
+    model: &str,
+    level: crate::script_value::ScriptValue,
+) {
+    campaign.inventory_c.push(InventoryItem {
+        model: String::from(model),
+        upg: level,
+    });
+}
+
+/// A gun of the second full list: a new item at the end of `inventory_d`.
+pub(crate) fn add_item_to_hero4(
+    campaign: &mut Campaign,
+    model: &str,
+    level: crate::script_value::ScriptValue,
+) {
+    campaign.inventory_d.push(InventoryItem {
         model: String::from(model),
         upg: level,
     });

@@ -262,6 +262,34 @@ pub enum PageTimeoutCall {
     /// The anonymous function of `QuickSave.load`, set 500 milliseconds
     /// ahead, translated as [`crate::page::quick_load::load_now`].
     QuickLoad,
+    /// The function `custom_song_play` gives `setInterval` every 16
+    /// milliseconds, with the closure of this handle
+    /// ([`crate::custom_song::SongFade`]), translated as
+    /// [`crate::custom_song::fade_tick`]. It runs again until it clears
+    /// its interval.
+    SongFade(u32),
+    /// The anonymous function of `upload_screenshot`, set `delay`
+    /// milliseconds ahead when a screenshot is taken, translated as
+    /// [`crate::screenshot::screenshot_ready`].
+    ScreenshotReady,
+}
+
+impl PageTimeoutCall {
+    /// Whether the page runs it again every `delay` milliseconds
+    /// (`setInterval`) instead of once.
+    #[must_use]
+    pub fn is_interval(self) -> bool {
+        match self {
+            Self::SongFade(_) => true,
+            Self::StartLevelAfterLoading
+            | Self::ShrinkDarkness
+            | Self::LeaveFailedLevel
+            | Self::AwardLevelBadge
+            | Self::ScreenshotReady
+            | Self::QuickSave
+            | Self::QuickLoad => false,
+        }
+    }
 }
 
 /// One pending `setTimeout(f, delay)` of the page. The page runs `f` as

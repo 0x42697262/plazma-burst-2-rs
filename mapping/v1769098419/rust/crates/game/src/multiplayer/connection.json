@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/connection.rs",
+  "items": [
+    {
+      "item": "Message",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the message class",
+          "file": "game/scripts/connection.js",
+          "lines": "1257–1268",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Connection",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the connection's constructor",
+          "file": "game/scripts/connection.js",
+          "lines": "235–469",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "send",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OMeTо`",
+          "file": "game/scripts/connection.js",
+          "lines": "677–761",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "receive",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AoH1e`",
+          "file": "game/scripts/connection.js",
+          "lines": "763–853",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AОAcc`",
+          "file": "game/scripts/connection.js",
+          "lines": "877–1087",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "send_packet",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AОAcc`",
+          "file": "game/scripts/connection.js",
+          "lines": "1088–1244",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -108,6 +108,21 @@
       "notes": []
     },
     {
+      "item": "forget_kept_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Нo1MО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2274–2283",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "apply_lowered_hp",
       "kind": "fn",
       "original": [
@@ -129,6 +144,81 @@
       "notes": [
         "Lower the kept health of character `character` to `hea`, raise its\nfloor to `min_hp` but not above `hea`, and keep a dying flag; add an\nentry when it has none. `clock` is `getTimer()`, read at the write\n(frame2.js:2233, 2250)."
       ]
+    },
+    {
+      "item": "KEPT_HEALTH_LIFE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the kept health's life",
+          "file": "game/scripts/frame2.js",
+          "lines": "2262",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KEPT_HEALTH_PINGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the round trips' factor",
+          "file": "game/scripts/frame2.js",
+          "lines": "2263–2264",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kept_health_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ррТcе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2256–2273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "adjust_to_player_allowed_hp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TlpНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2285–2305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "get_player_allow_limb_hp_stab_change",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НАHpН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2315–2323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "make_dying",

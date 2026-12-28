@@ -92,6 +92,8 @@ export function pointerForAim(
 /** The key code of a key name: letters, digits and the named keys of input.ts. */
 function keyEvent(key: string) {
   if (key === "Escape") return { key, code: key, windowsVirtualKeyCode: 27 };
+  if (key === "Enter") return { key, code: key, windowsVirtualKeyCode: 13 };
+  if (key === "Space") return { key: " ", code: key, windowsVirtualKeyCode: 32 };
   if (/^\d$/u.test(key)) return { key, code: "Digit" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
   return { key: key.toLowerCase(), code: "Key" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
 }

@@ -47,6 +47,24 @@ pub struct KeptHealth {
     pub dying: bool,
 }
 
+/// Forget every kept health of character `character`: each entry of
+/// [`State::temp_keep_dmg_belows`] for it leaves the list, in order.
+#[expect(clippy::float_cmp, reason = "The original compares objects strictly")]
+pub fn forget_kept_health(state: &mut State, character: f64) {
+    let mut index = 0;
+    while index < state.temp_keep_dmg_belows.len() {
+        let is_its = state
+            .temp_keep_dmg_belows
+            .get(index)
+            .is_some_and(|entry| entry.character == character);
+        if is_its {
+            state.temp_keep_dmg_belows.remove(index);
+            continue;
+        }
+        index += 1;
+    }
+}
+
 /// Lower the kept health of character `character` to `hea`, raise its
 /// floor to `min_hp` but not above `hea`, and keep a dying flag; add an
 /// entry when it has none. `clock` is `getTimer()`, read at the write.
@@ -79,6 +97,88 @@ pub fn apply_lowered_hp(
         min_hp,
         dying,
     });
+}
+
+/// How long a kept health lasts past its last update, in milliseconds,
+/// before the round trips are added.
+const KEPT_HEALTH_LIFE: f64 = 150.0;
+
+/// The times each round trip (the character's and the local player's)
+/// lengthens a kept health's life.
+const KEPT_HEALTH_PINGS: f64 = 3.0;
+
+/// The place in [`State::temp_keep_dmg_belows`] of the kept health of
+/// character `character` while it lasts; one that has run out leaves the
+/// list. `clock` is `getTimer()`, read once per entry of the character.
+/// `None` (outer) where the original throws: the character is missing.
+#[expect(clippy::float_cmp, reason = "The original compares objects strictly")]
+pub fn kept_health_of(
+    state: &mut State,
+    world: &World,
+    character: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<Option<usize>> {
+    let mut index = 0;
+    while index < state.temp_keep_dmg_belows.len() {
+        let entry = state.temp_keep_dmg_belows.get(index)?;
+        if entry.character == character {
+            let own_ping = world.mens.get(slot(character)?)?.ping;
+            let my_ping = slot(state.mp_myid)
+                .and_then(|me| world.mens.get(me))
+                .map_or(0.0, |me| me.ping);
+            let lasts_until = entry.timer
+                + KEPT_HEALTH_LIFE
+                + own_ping * KEPT_HEALTH_PINGS
+                + my_ping * KEPT_HEALTH_PINGS;
+            if clock() < lasts_until {
+                return Some(Some(index));
+            }
+            state.temp_keep_dmg_belows.remove(index);
+            break;
+        }
+        index += 1;
+    }
+    Some(None)
+}
+
+/// `current` held within the kept health of character `character`
+/// (at most its `hea`, at least its `min_hp`) while one lasts.
+///
+/// # Errors
+/// `None` where the original throws: the character is missing.
+pub fn adjust_to_player_allowed_hp(
+    state: &mut State,
+    world: &World,
+    character: f64,
+    current: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<f64> {
+    let Some(index) = kept_health_of(state, world, character, clock)? else {
+        return Some(current);
+    };
+    let kept = state.temp_keep_dmg_belows.get(index)?;
+    let mut current = current;
+    if current > kept.hea {
+        current = kept.hea;
+    }
+    if current < kept.min_hp {
+        current = kept.min_hp;
+    }
+    Some(current)
+}
+
+/// Whether the server's limb health and stability may change character
+/// `character`: only while it has no kept health.
+///
+/// # Errors
+/// `None` where the original throws: the character is missing.
+pub fn get_player_allow_limb_hp_stab_change(
+    state: &mut State,
+    world: &World,
+    character: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<bool> {
+    Some(kept_health_of(state, world, character, clock)?.is_none())
 }
 
 /// A living character that is not dying yet starts dying, with a dying

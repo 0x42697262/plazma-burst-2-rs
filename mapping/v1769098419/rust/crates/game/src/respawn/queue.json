@@ -1,0 +1,558 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/queue.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [
+        {
+          "description": "block of `$АрH0рс` for the model \"v2\": the answer of the respawn queue and its search",
+          "file": "game/scripts/frame2.js",
+          "lines": "42279–42723",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUDGET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс` and `$ММ.$OоАoOp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42302",
+          "note": ""
+        },
+        {
+          "description": "the respawn delay static",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "20",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HASH_CELL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42304",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1сHooО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42593–42594",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POINTS_PER_RUN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1сHooО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42591–42620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RUN_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1сHooО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42660–42720",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EYE_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "local `$AAМHlc` of `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42314",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DOWNWARD_STRETCH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "local `$oT0сoО` of `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAY_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "local `$рНАllА` of `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42317",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAY_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO` and its locals",
+          "file": "game/scripts/frame2.js",
+          "lines": "42318",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DIRECTIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "local `$ТеoTee` of `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42382–42390",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ABOVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO` and its locals",
+          "file": "game/scripts/frame2.js",
+          "lines": "42382",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42383–42385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BELOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO` and its locals",
+          "file": "game/scripts/frame2.js",
+          "lines": "42389",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AREA_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42403–42421",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RECENT_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42428",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROJECTILE_STEPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42467",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROJECTILE_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO` and its locals",
+          "file": "game/scripts/frame2.js",
+          "lines": "42469",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIGHT_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42511–42524",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIGHT_BASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO` and its locals",
+          "file": "game/scripts/frame2.js",
+          "lines": "42524",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOT_STANDING_SIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42555",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WEIGHTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42558–42566",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RespawnOption",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the point object of `$1сHooО` and the fields `$ННcMOO` stores",
+          "file": "game/scripts/frame2.js",
+          "lines": "42606–42613",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42568–42580",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RespawnSearch",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the closure of the answer in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42270–42320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "answer_respawn_queue",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the answer handler in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42279–42340",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "recent_point_time",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the property `time` of `$рp1cAс` entries",
+          "file": "game/scripts/frame2.js",
+          "lines": "42324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_search",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1сHooО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42342–42352",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42591–42723",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "respawn_at_option",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the calls of `$eМОAOН` in `$1сHooО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42623–42712",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "has_hash",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `Set` of hashes `$сAHMlc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42598",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "delete_hash",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42640–42650",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "score_point",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42353–42461",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42485",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42537–42589",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "projectiles_reaching",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the projectile loop of `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42462–42484",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enemies_seeing",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the enemy loop of `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42486–42494",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "42535–42536",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enemy_sight",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the labeled loop `both` of `$ННcMOO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42495–42534",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

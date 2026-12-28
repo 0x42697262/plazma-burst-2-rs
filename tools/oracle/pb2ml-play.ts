@@ -247,7 +247,7 @@ const usage = () => {
   console.error(
     "Usage: node tools/oracle/pb2ml-play.ts record <dir> <map> <fps> <full|lite> <frames> <" +
       Object.keys(scripts).join("|") +
-      "> [--path standard|detour] [--difficulty <name>]\n" +
+      "> [--path standard|detour] [--difficulty <name>] [--save-json <json>]\n" +
       "       node tools/oracle/pb2ml-play.ts replay <file.pb2ml> <dir> [--difficulty <name>] [--save fresh|<file.json>] [--settings-inert] [--from-restart] [--pause-key P|Escape] [--probe] [--random-index <n>] [--time-shift <ms>]",
   );
   process.exit(2);
@@ -349,7 +349,9 @@ if (mode === "replay") {
     rate: RATES.indexOf(Number(fps)) + 1,
     lite: quality === "lite",
     difficulty: typeof options.difficulty === "string" ? options.difficulty : "normal",
-    save: {},
+    // --save-json adds to the save a campaign level's recording starts
+    // with (every level passed, for the chat's commands).
+    save: typeof options["save-json"] === "string" ? JSON.parse(options["save-json"]) : {},
     saveText: null,
     view: null,
     keepSettings: false,

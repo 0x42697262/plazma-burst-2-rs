@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$cpО1Iо",
+  "rust": "clip_copies",
+  "flash": null,
+  "script_line": 16954,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:16954 var $cpО1Iо=[]; interpolate_trigger_clips pushes [copy, aio of the clip's atom] for each copy it adds beside a clip (17017), fade_clip_copies lowers each copy's alpha by 0.2 or 0.01 times gspeed and removes it at 0 (17036–17051)"
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/mod.rs",
+  "items": [
+    {
+      "item": "MessageType",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the message types",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "79–134",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_allowed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eоОHHO`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1730–1753",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_main_server_type",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the main server's types",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1754–1774",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "event",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Event`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1775–1787",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "request",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$p1MТlе`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1788–1801",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_connections",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AОAcc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "387–420",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RESPAWN_MODEL_V2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НОНАМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::is_respawn_queued",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the respawn model's test",
+          "file": "game/scripts/frame2.js",
+          "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::connection_ping",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`($ММ.$HТIeН||$ММ.$eA0рc).ping`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42294–42302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Multiplayer::netcode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ММ[$OpНpp][$M0сМТ]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

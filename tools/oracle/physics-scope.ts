@@ -254,7 +254,14 @@ const scopes = {
     // The weapon slot order (frame2.js:4136), which no frame reads, is
     // what the Q key walks: the page replay (crates/game/tests/page_replay.rs)
     // takes it from its first sample.
-    extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", ...objectPrototypeGlobals] },
+    // The statics of the multiplayer class the lag display reads
+    // (function-samples.ts accessorGlobals) and the HUD layer it shows,
+    // `globalThis.$I1ТеH0` (frame2.js:38354–38389); the network's state
+    // (function-samples.ts `multiplayer.network`) and `mp_level_started`
+    // (frame2.js:10514), which the sent state reads (libs/flash.js:441).
+    extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
+      "multiplayer.pending_connection", "multiplayer.lobby_connection.ping", "multiplayer.network", "$I1ТеH0",
+      "$1IHOН", ...objectPrototypeGlobals] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
     closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],
@@ -267,8 +274,11 @@ const scopes = {
       // can set to 0 (since the input-script captures).
       // The kind and target index of a projectile's ignored targets
       // (frame2.js:31528), which the closures $AМ1clр and $сOо01Т name.
+      // A voice's `_name`, which the sent skin (frame2.js:7394) reads, and
+      // the weapon slots `_slot0`–`_slot9` the sent state's properties read
+      // through the getters `slot0`–`slot9` (frame2.js:7477–7480).
       [place("on_enter_frame")]: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
-        ...soundCallbackFields, "$T1c1lT", "$0AАеeA"],
+        ...soundCallbackFields, "$T1c1lT", "$0AАеeA", "_name", ...weaponSlotProperties],
       [placeOf("exec_trigger")]: [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields],

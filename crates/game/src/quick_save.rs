@@ -16,6 +16,7 @@ use crate::contact::{Event, Events, LevelEnd, Sound, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::{FrameLabel, PageTimeout, PageTimeoutCall};
 use crate::map_load::level::Level;
+use crate::map_load::song::SongChannel;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
@@ -171,7 +172,7 @@ pub fn save_now(
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::frame::var_change_prevent_start(state, world)?;
+    crate::frame::var_change_prevent_start(state, world, level)?;
     let is_gaming = FrameLabel::from_frame(state.main_timeline_frame) == Some(FrameLabel::Gaming);
     if state.mp_mode {
         crate::chat_message::chat_new_message(state, events, text::SAVE_IN_MATCH)?;
@@ -348,6 +349,18 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
     state.esc_menu.settings_kind = before.esc_menu.settings_kind;
     state.chat.chat_boxes.clone_from(&before.chat.chat_boxes);
     state
+        .render_frame_starts
+        .clone_from(&before.render_frame_starts);
+    state
+        .song_player
+        .fades
+        .clone_from(&before.song_player.fades);
+    state
+        .chat_input
+        .clipboard_calls
+        .clone_from(&before.chat_input.clipboard_calls);
+    state.song_player.next_handle = before.song_player.next_handle;
+    state
         .interpolated_decors
         .clone_from(&before.interpolated_decors);
     state.lightmap_cache = before.lightmap_cache;
@@ -428,8 +441,10 @@ fn keep_channels(state: &mut State, level: &mut Level, kept: &Kept) {
             .level
             .custom_songs
             .get(index)
-            .is_some_and(|earlier| earlier.has_channel);
-        song.has_channel = song.has_channel && had_channel;
+            .is_some_and(|earlier| earlier.channel == SongChannel::Playing);
+        if !had_channel {
+            song.channel = SongChannel::Silent;
+        }
     }
 }
 

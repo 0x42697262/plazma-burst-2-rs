@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/page_values.rs",
+  "items": [
+    {
+      "item": "CHAT_HIDDEN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in case 463",
+          "file": "game/scripts/actions.js",
+          "lines": "5107",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_TO_EVERYONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in case 463",
+          "file": "game/scripts/actions.js",
+          "lines": "5111",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_TO_TEAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in case 463",
+          "file": "game/scripts/actions.js",
+          "lines": "5115",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EVERYONE_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in case 463",
+          "file": "game/scripts/actions.js",
+          "lines": "5109",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "read_chat_input",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "case 463",
+          "file": "game/scripts/actions.js",
+          "lines": "5104–5117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "read_frame_count",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "case 510",
+          "file": "game/scripts/actions.js",
+          "lines": "5573–5577",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

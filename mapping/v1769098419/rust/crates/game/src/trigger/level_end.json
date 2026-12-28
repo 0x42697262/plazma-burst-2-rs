@@ -328,6 +328,36 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "NEXT_MAP_FPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in case 50",
+          "file": "game/scripts/actions.js",
+          "lines": "1424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load_next_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "case 50",
+          "file": "game/scripts/actions.js",
+          "lines": "1413–1432",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

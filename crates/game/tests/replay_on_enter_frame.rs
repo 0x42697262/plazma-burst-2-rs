@@ -844,3 +844,635 @@ fn replay_input_scripts() -> ReplayResult<()> {
     assert!(passed > 0 || evidence::skipped(), "no input-script samples");
     Ok(())
 }
+
+/// The globals that the page's other tasks between two frames write,
+/// which the replays of the time between two ticks do not run: the
+/// drawing (its starts, the global `xx` of the interpolation and the heal
+/// hint's animation), the end of a sound (its channel and transform) and
+/// the key handlers of the scene's input.
+const UNRUN_TASK_PATHS: [&str; 10] = [
+    ".@render_frame_starts",
+    ".xx:",
+    ".trans:",
+    ".minus_trans:",
+    ".@heal_hint.",
+    ".s_channel[",
+    ".vol3d[",
+    ".key_",
+    ".@key_",
+    ".@keys_down",
+];
+
+/// The globals the level badge's timer (a page timeout of the level
+/// start) writes when it runs: the badge, its chat line (`str` and the
+/// chat clip) and sound (`last_channel`).
+const BADGE_TIMER_PATHS: [&str; 8] = [
+    ".badge_",
+    ".@chat_clip.",
+    ".globalThis.@chat_clip.",
+    ".root.@chat_clip.",
+    ".@last_badge",
+    ".last_badge",
+    ".last_channel:",
+    ".str:",
+];
+
+/// The badge the level badge's timer gives in a match.
+const BADGE_GIVEN: &str = ".badge_reached[";
+
+/// The network's fields the page keeps besides it: the loop's
+/// `connection_due` and the observed `performance.now()`.
+const PAGE_FIELDS: [&str; 2] = ["connection_due", "performance_now"];
+
+/// The fields of a gun's clip the drawing places from its atoms between
+/// two frames (`place_from_atoms`), under the names the samples reach the
+/// guns by.
+const DRAWN_GUN_FIELDS: [&str; 4] = [
+    ".position_horizontal:",
+    ".position_vertical:",
+    ".rotation:",
+    ".@atom_",
+];
+
+/// The prefixes the samples reach a gun's clip by: the list `guns`, the
+/// vehicles' list and the last gun placed, `mc`.
+const DRAWN_GUN_OWNERS: [&str; 7] = [
+    ".vehicles[",
+    ".guns[",
+    ".globalThis.guns[",
+    ".root.guns[",
+    ".mc.",
+    ".globalThis.mc.",
+    ".root.mc.",
+];
+
+/// The clips of a character's parts, whose place and turn the drawing
+/// sets from the atoms between two frames (`redraw_character`), under
+/// the names the samples reach them by.
+const DRAWN_PARTS: [&str; 9] = [
+    ".gui.",
+    ".@animated_parts[",
+    ".arm1.",
+    ".arm2.",
+    ".leg1.",
+    ".leg2.",
+    ".head.",
+    ".body.",
+    ".toe.",
+];
+
+/// The result of the last occlusion test of a clip, which the drawing
+/// writes as it culls the clips off the view.
+const OCCLUSION_RESULT: &str = ".last_occlusion_result:";
+
+/// A difference the drawing between two frames makes.
+fn is_drawn(difference: &str) -> bool {
+    if difference.contains(OCCLUSION_RESULT) {
+        return true;
+    }
+    let is_part = DRAWN_PARTS.iter().any(|part| difference.contains(part))
+        && DRAWN_GUN_FIELDS
+            .iter()
+            .any(|field| difference.contains(field));
+    if is_part {
+        return true;
+    }
+    let is_unrun = UNRUN_TASK_PATHS
+        .iter()
+        .any(|path| difference.starts_with(path));
+    let is_gun = DRAWN_GUN_OWNERS
+        .iter()
+        .any(|owner| difference.starts_with(owner))
+        && DRAWN_GUN_FIELDS
+            .iter()
+            .any(|field| difference.contains(field));
+    is_unrun || is_gun
+}
+
+/// The match capture of one client on a local private lobby server whose
+/// samples record the network ([`whole_frame::network`]).
+const MATCH_NETWORK_ROOT: &str = "target/mp-net1";
+
+/// The local player of a sample's globals is dead.
+fn is_local_player_dead(globals: &serde_json::Map<String, Value>) -> ReplayResult<bool> {
+    let myid = number(globals.get("mp_myid").ok_or("mp_myid")?)?;
+    let index = usize::try_from(pb2_js_number::to_int32(myid))?;
+    let mens = globals
+        .get("mens")
+        .and_then(Value::as_array)
+        .ok_or("mens")?;
+    flag(field(mens.get(index).ok_or("the local player")?, "dead")?)
+}
+
+/// A frame of `frames.jsonl`: its direction, its tick and the packet of a
+/// socket.io message event (`42["m", packet]`), `None` for the
+/// transport's own frames. A sent frame's tick is the tick count when it
+/// was seen; a received one's is that of the next packet sent after it,
+/// as the connection handles what arrived before it sends (a packet that
+/// arrived after a tick's dispatch began is handled by the next).
+struct SocketFrame {
+    /// It was received.
+    received: bool,
+    /// The ticks recorded when it was seen.
+    ticks: u64,
+    /// The packet.
+    packet: Option<String>,
+}
+
+/// The frames of a match capture.
+fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
+    let text = std::fs::read_to_string(root.join("frames.jsonl"))?;
+    let mut frames = Vec::new();
+    for line in text.lines() {
+        let row: Value = serde_json::from_str(line)?;
+        let payload = field(&row, "payload")?.as_str().ok_or("payload")?;
+        let packet = match payload.strip_prefix("42") {
+            Some(event) => {
+                let event: Value = serde_json::from_str(event)?;
+                event
+                    .as_array()
+                    .and_then(|parts| parts.get(1))
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            }
+            None => None,
+        };
+        frames.push(SocketFrame {
+            received: field(&row, "direction")?.as_str() == Some("received"),
+            ticks: field(&row, "ticks")?.as_u64().ok_or("ticks")?,
+            packet,
+        });
+    }
+    let mut handled = None;
+    for frame in frames.iter_mut().rev() {
+        if !frame.received && frame.packet.is_some() {
+            handled = Some(frame.ticks);
+        } else if frame.received {
+            frame.ticks = handled.unwrap_or(frame.ticks);
+        }
+    }
+    Ok(frames)
+}
+
+/// The clock of the time between two ticks: virtual time stands while a
+/// task runs, so every read of a task gives its time; `performance.now()`
+/// is the recorded one of the frame that follows.
+struct TaskClock {
+    /// `Date.now()` and `getTimer()`.
+    now: f64,
+    /// `performance.now()`.
+    performance: f64,
+    /// The `Date.now()` of each message received, in order, which the
+    /// receiving task read.
+    arrivals: std::collections::VecDeque<f64>,
+}
+
+impl pb2_game::multiplayer::NetworkClock for TaskClock {
+    fn date_now(&mut self) -> f64 {
+        self.arrivals.pop_front().unwrap_or(self.now)
+    }
+    fn timer(&mut self) -> f64 {
+        self.now
+    }
+    fn performance_now(&mut self) -> f64 {
+        self.performance
+    }
+}
+
+/// The recorded network of a sample's globals, parsed.
+fn recorded_network(globals: &serde_json::Map<String, Value>) -> ReplayResult<Value> {
+    whole_frame::network::parsed(
+        globals
+            .get(whole_frame::network::NETWORK)
+            .ok_or("no recorded network")?,
+    )
+}
+
+/// The `time` the recorded network keeps for each received message of
+/// `numbers`, in order: the receiving task's `Date.now()`.
+fn arrival_times(network: &Value, numbers: &[f64]) -> ReplayResult<Vec<f64>> {
+    let received = network
+        .get("connections")
+        .and_then(Value::as_array)
+        .and_then(|list| list.first())
+        .and_then(|connection| connection.get("received"))
+        .and_then(Value::as_array)
+        .ok_or("received")?;
+    let mut times = Vec::new();
+    for wanted in numbers {
+        let mut time = f64::NAN;
+        for pair in received {
+            let pair = pair.as_array().ok_or("pair")?;
+            let bits = |value: &Value| -> ReplayResult<f64> {
+                let text = value.get("bits").and_then(Value::as_str).ok_or("bits")?;
+                Ok(f64::from_bits(u64::from_str_radix(text, 16)?))
+            };
+            let key = bits(pair.first().ok_or("key")?)?;
+            if key.to_bits() == wanted.to_bits() {
+                time = bits(field(pair.get(1).ok_or("message")?, "time")?)?;
+            }
+        }
+        times.push(time);
+    }
+    Ok(times)
+}
+
+/// The numbers of the reliable messages of a packet.
+fn packet_numbers(packet: &str) -> Vec<f64> {
+    packet
+        .split('\u{1}')
+        .skip(2)
+        .step_by(2)
+        .map(pb2_game::script_text::parse_int)
+        .collect()
+}
+
+/// What the replay of the time between two ticks found.
+struct Between {
+    /// The tick that follows.
+    tick: u64,
+    /// The differences of the globals, the network's field by field.
+    differences: Vec<String>,
+    /// The packets sent that differ from the recorded ones.
+    packets: Vec<String>,
+    /// Draws taken before the frame, and left.
+    draws: (usize, usize),
+}
+
+/// The page between tick `before` and the next tick `after` of a match:
+/// from the globals tick `before` left, the connections run after the
+/// frame at its clock (the page loop's last call), the packets the
+/// capture received before the next tick's arrive, the next animation
+/// frame runs the connections (once when the loop's `connection_due` has
+/// passed, once before its dispatch) at the next clock with the draws
+/// the trace holds before
+/// the next frame, then the stage's timer listener runs; the globals must
+/// equal those at the next frame's entry and the packets those sent.
+///
+/// `None` where the game's own timer list holds an entry due by the next
+/// tick: its closures are not recorded, so the time cannot be replayed.
+fn replay_between(
+    before: &Value,
+    after: &Value,
+    trace: &Value,
+    frames: &[SocketFrame],
+) -> ReplayResult<Option<Between>> {
+    let left = object(field(field(before, "output")?, "globals")?)?;
+    let entry = object(field(field(after, "input")?, "globals")?)?;
+    let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
+    let clock = number(field(after, "clock")?)?;
+    if has_due_game_timer(left, clock)? {
+        return Ok(None);
+    }
+    let mut game = Game::default();
+    whole_frame::load(&mut game, left)?;
+    let tick_index = usize::try_from(tick)?;
+    let traced_tick = field(trace, "ticks")?
+        .as_array()
+        .and_then(|ticks| ticks.get(tick_index))
+        .ok_or("no traced tick")?;
+    let traced = field(field(traced_tick, "input")?, "draws")?
+        .as_array()
+        .ok_or("draws")?;
+    let own = field(after, "draws")?.as_array().ok_or("draws")?.len();
+    let before_frame = traced
+        .len()
+        .checked_sub(own)
+        .ok_or("fewer traced draws than the frame's")?;
+    let mut draws = std::collections::VecDeque::new();
+    for draw in traced.iter().take(before_frame) {
+        draws.push_back(number(draw)?);
+    }
+    game.state.draws = draws;
+    let left_clock = number(field(before, "clock")?)?;
+    let wanted_network = recorded_network(entry)?;
+    let left_network = recorded_network(left)?;
+    let performance_of = |network: &Value| -> ReplayResult<f64> {
+        let text = network
+            .get("performance_now")
+            .and_then(|found| found.get("bits"))
+            .and_then(Value::as_str)
+            .ok_or("performance_now")?;
+        Ok(f64::from_bits(u64::from_str_radix(text, 16)?))
+    };
+    let mut events = Events::default();
+    let mut task = TaskClock {
+        now: left_clock,
+        performance: performance_of(&left_network)?,
+        arrivals: std::collections::VecDeque::new(),
+    };
+    let stop = |stop: pb2_game::multiplayer::NetworkStop| {
+        format!("the network stopped ({:?} at {})", stop.kind, stop.site)
+    };
+    pb2_game::multiplayer::run_connections(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut events,
+        left_clock,
+        &mut task,
+    )
+    .map_err(stop)?;
+    let lobby = game
+        .state
+        .multiplayer
+        .lobby_connection
+        .ok_or("no lobby connection")?;
+    for frame in frames
+        .iter()
+        .filter(|frame| frame.received && frame.ticks == tick)
+    {
+        let Some(packet) = &frame.packet else {
+            continue;
+        };
+        let arrivals = arrival_times(&wanted_network, &packet_numbers(packet))?;
+        task.arrivals = arrivals.into();
+        pb2_game::multiplayer::connection::receive(&mut game.state, lobby, packet, &mut task)
+            .map_err(stop)?;
+        task.arrivals.clear();
+    }
+    let [due_field, _] = PAGE_FIELDS;
+    let connection_due = left_network
+        .get(due_field)
+        .and_then(|found| found.get("bits"))
+        .and_then(Value::as_str)
+        .map(|text| u64::from_str_radix(text, 16).map(f64::from_bits))
+        .transpose()?
+        .unwrap_or(f64::NAN);
+    task.now = clock;
+    task.performance = performance_of(&wanted_network)?;
+    let mut runs = 1;
+    if clock >= connection_due {
+        runs += 1;
+    }
+    for _ in 0..runs {
+        pb2_game::multiplayer::run_connections(
+            &mut game.state,
+            &mut game.world,
+            &mut game.level,
+            &mut events,
+            clock,
+            &mut task,
+        )
+        .map_err(stop)?;
+    }
+    pb2_game::timeouts::run_timeouts(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut events,
+        &mut || clock,
+    )
+    .ok_or("the timer listener stopped")?;
+    let left_draws = game.state.draws.len();
+    let sent: Vec<String> = game
+        .state
+        .multiplayer
+        .socket_outbox
+        .drain(..)
+        .map(|(_, packet)| packet)
+        .collect();
+    let recorded_sent: Vec<String> = frames
+        .iter()
+        .filter(|frame| !frame.received && frame.ticks == tick)
+        .filter_map(|frame| frame.packet.clone())
+        .collect();
+    let mut packets = Vec::new();
+    if sent != recorded_sent {
+        packets.push(format!("sent {sent:?}, recorded {recorded_sent:?}"));
+    }
+    let mut wanted = entry.clone();
+    wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
+    let mut actual_globals = whole_frame::dump(&mut game, left, entry, &events)?;
+    let actual_network = actual_globals
+        .remove(whole_frame::network::NETWORK)
+        .map(|found| whole_frame::network::parsed(&found))
+        .transpose()?;
+    wanted.remove(whole_frame::network::NETWORK);
+    let wanted = Value::Object(wanted);
+    let mut actual = Value::Object(actual_globals);
+    whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
+    whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
+    whole_frame::hud::apply_trail(&game.state, &mut actual);
+    whole_frame::sound::apply_sounds(&events, left, &mut actual, &wanted)?;
+    whole_frame::mix::apply_loop_sounds(&events, left, &mut actual, &wanted)?;
+    whole_frame::subjects::apply_subjects(&game.state, &mut actual);
+    whole_frame::riders::apply_riders(&game.world, &mut actual);
+    let mut differences: Vec<String> =
+        whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN)
+            .into_iter()
+            .filter(|difference| !is_drawn(difference))
+            .collect();
+    let badge_given = differences
+        .iter()
+        .any(|difference| difference.starts_with(BADGE_GIVEN));
+    if badge_given {
+        differences.retain(|difference| {
+            !BADGE_TIMER_PATHS
+                .iter()
+                .any(|path| difference.starts_with(path))
+        });
+    }
+    let mut wanted_network = wanted_network;
+    if let (Some(mut actual_network), Some(fields)) =
+        (actual_network, wanted_network.as_object_mut())
+    {
+        for page_field in PAGE_FIELDS {
+            fields.remove(page_field);
+            if let Some(found) = actual_network.as_object_mut() {
+                found.remove(page_field);
+            }
+        }
+        for difference in
+            whole_frame::differences(&wanted_network, &actual_network, DIFFERENCES_SHOWN)
+        {
+            differences.push(format!("network{difference}"));
+        }
+    } else {
+        differences.push(String::from("network: not dumped"));
+    }
+    Ok(Some(Between {
+        tick,
+        differences,
+        packets,
+        draws: (before_frame, left_draws),
+    }))
+}
+
+/// The game's own timer list `timeouts` of the globals holds an entry due
+/// at `clock`.
+fn has_due_game_timer(globals: &serde_json::Map<String, Value>, clock: f64) -> ReplayResult<bool> {
+    let Some(entries) = globals.get("@timeouts").and_then(Value::as_array) else {
+        return Ok(false);
+    };
+    for entry in entries {
+        if number(field(entry, "t")?)? <= clock {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// The samples of a match capture, its trace and its frames.
+type MatchCapture = (Vec<Value>, Value, Vec<SocketFrame>);
+
+/// The samples of the match capture with the network, its trace and its
+/// frames, from the capture folder `capture`; `None` without it.
+fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let output = Command::new("node")
+        .current_dir(&root)
+        .env("PB2_WHOLE_ROOTS", capture)
+        .arg("tools/oracle/replay-values.ts")
+        .arg("on_enter_frame")
+        .arg("whole")
+        .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(None);
+    }
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let samples: Vec<Value> = String::from_utf8(output.stdout)?
+        .lines()
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
+        .collect::<ReplayResult<_>>()?;
+    let trace: Value = serde_json::from_str(&std::fs::read_to_string(
+        root.join(capture).join("entry.pb2trace"),
+    )?)?;
+    let frames = socket_frames(&root.join(capture))?;
+    Ok(Some((samples, trace, frames)))
+}
+
+/// The time between every two recorded ticks of a match on a local
+/// private lobby server ([`replay_between`]): the connections' work, the
+/// received packets' handlers and the packets the page sends, compared
+/// with the next tick's entry and the captured frames.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
+fn replay_match_network() -> ReplayResult<()> {
+    replay_network(MATCH_NETWORK_ROOT, "replay_match_network")
+}
+
+/// The capture of two clients in one match on a local private lobby
+/// server, the first sampled: every state the server sends carries the
+/// other player's health and body.
+const TWO_CLIENTS_ROOT: &str = "target/mp-two5";
+
+/// [`replay_match_network`] on the first client of two in one match
+/// (`target/mp-two5`): the other player's health, body, guns and keys
+/// from the server's state.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-two5; run with --ignored"]
+fn replay_two_clients_network() -> ReplayResult<()> {
+    replay_network(TWO_CLIENTS_ROOT, "replay_two_clients_network")
+}
+
+/// The time between every two recorded ticks of the match capture
+/// `capture` ([`replay_between`]), reported under `name`.
+fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
+    let Some((samples, trace, frames)) = match_network(capture)? else {
+        return Ok(());
+    };
+    let mut replayed = 0;
+    let mut failed = 0;
+    let mut skipped = 0;
+    for pair in samples.windows(2) {
+        let [before, after] = pair else {
+            continue;
+        };
+        let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
+        if field(before, "tick")?.as_u64() != Some(tick - 1) {
+            continue;
+        }
+        let found = replay_between(before, after, &trace, &frames);
+        match found {
+            Ok(None) => {
+                skipped += 1;
+                continue;
+            }
+            Ok(Some(between)) => {
+                let is_same = between.differences.is_empty()
+                    && between.packets.is_empty()
+                    && between.draws.1 == 0;
+                if !is_same {
+                    failed += 1;
+                    if failed <= FAILED_TICKS_SHOWN {
+                        eprintln!("{name}: tick {}, draws {:?}", between.tick, between.draws);
+                        for difference in between.differences.iter().chain(&between.packets) {
+                            eprintln!("    {difference}");
+                        }
+                    }
+                }
+            }
+            Err(error) => {
+                failed += 1;
+                eprintln!("{name}: tick {tick}: {error}");
+            }
+        }
+        replayed += 1;
+    }
+    eprintln!("{name}: {replayed} replayed, {failed} differ, {skipped} skipped (a game timer due)");
+    assert_eq!(failed, 0, "the time between two ticks differs");
+    assert!(replayed > 0 || evidence::skipped(), "no ticks");
+    Ok(())
+}
+
+/// The respawn of a match on a local private lobby server through the
+/// server's respawn queue (the model `"v2"`): from the globals the frame
+/// left at the last tick the local player is dead, the queue's answer
+/// `"k"` arrives in the next tick's packets (`target/mp-net1/frames.jsonl`),
+/// the connection handles it, the timer of its search runs in the stage's
+/// timer listener with the draws the trace holds before the next tick's
+/// frame, and the globals are those of the next tick's frame at its entry
+/// ([`replay_between`]).
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
+fn replay_respawn_queue_answer() -> ReplayResult<()> {
+    let Some((samples, trace, frames)) = match_network(MATCH_NETWORK_ROOT)? else {
+        return Ok(());
+    };
+    let mut replayed = 0;
+    for pair in samples.windows(2) {
+        let [before, after] = pair else {
+            continue;
+        };
+        let left = object(field(field(before, "output")?, "globals")?)?;
+        let entry = object(field(field(after, "input")?, "globals")?)?;
+        let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
+        if field(before, "tick")?.as_u64() != Some(tick - 1)
+            || !is_local_player_dead(left)?
+            || is_local_player_dead(entry)?
+        {
+            continue;
+        }
+        let between =
+            replay_between(before, after, &trace, &frames)?.ok_or("a game timer is due")?;
+        eprintln!(
+            "replay_respawn_queue_answer: tick {tick}, draws {:?}, {} differences",
+            between.draws,
+            between.differences.len()
+        );
+        for difference in between.differences.iter().chain(&between.packets) {
+            eprintln!("    {difference}");
+        }
+        assert!(
+            between.differences.is_empty() && between.packets.is_empty() && between.draws.1 == 0,
+            "the respawn differs"
+        );
+        replayed += 1;
+    }
+    assert!(
+        replayed > 0 || evidence::skipped(),
+        "no respawn through the queue"
+    );
+    Ok(())
+}

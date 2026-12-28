@@ -955,9 +955,24 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
             *kept = number(recorded)?;
         }
     }
+    if let Some(name) = element
+        .get("voice")
+        .and_then(|voice| voice.get("_name"))
+        .and_then(Value::as_str)
+    {
+        record.voice = pb2_game::map_load::voices::VOICES
+            .iter()
+            .find(|voice| voice.name == name)
+            .map_or("", |voice| voice.name);
+    }
     for (key, kept) in [
         ("startx", &mut record.startx),
         ("starty", &mut record.starty),
+        ("kills", &mut record.kills),
+        ("deaths", &mut record.deaths),
+        ("mp_aliveping", &mut record.mp_aliveping),
+        ("skill", &mut record.skill),
+        ("reputation", &mut record.reputation),
     ] {
         if let Some(recorded) = element.get(key) {
             *kept = number(recorded)?;
@@ -1002,6 +1017,15 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
             }
             if fields.contains_key("palette") {
                 fields.insert("palette".to_owned(), json!(record.palette));
+            }
+            for (key, value) in [
+                ("mp_aliveping", record.mp_aliveping),
+                ("skill", record.skill),
+                ("reputation", record.reputation),
+            ] {
+                if fields.contains_key(key) {
+                    fields.insert(key.to_owned(), hex(value));
+                }
             }
         }
     }
@@ -1514,12 +1538,13 @@ pub(crate) fn load_object_global(
         }
         "timers" => crate::whole_frame::triggers::load_timers(game, value)?,
         "flakes" => crate::whole_frame::flakes::load_flakes(game, value)?,
-        "custom_songs" => {
-            if !value.as_array().ok_or("custom_songs")?.is_empty() {
-                return Err("recorded custom songs are not loaded yet".into());
-            }
-            game.level.custom_songs.clear();
+        crate::whole_frame::songs::CUSTOM_SONGS => {
+            crate::whole_frame::songs::load_songs(&mut game.level, value)?;
         }
+        crate::whole_frame::songs::CURRENT_SONG => {
+            crate::whole_frame::songs::load_current_song(&mut game.state, value, input)?;
+        }
+        crate::whole_frame::songs::CURRENT_SONG_SLOT => {}
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
@@ -1857,12 +1882,14 @@ pub(crate) fn dump_object_global(
         crate::whole_frame::variables::ALIASES => {
             crate::whole_frame::variables::dump_aliases(&game.state.level_variables)
         }
-        "custom_songs" => {
-            let recorded = before.as_array().ok_or("custom_songs")?;
-            if recorded.len() != game.level.custom_songs.len() {
-                return Err("custom_songs changed length".into());
-            }
-            Value::Array(recorded.clone())
+        crate::whole_frame::songs::CUSTOM_SONGS => {
+            crate::whole_frame::songs::dump_songs(&game.level, before, after)?
+        }
+        crate::whole_frame::songs::CURRENT_SONG => {
+            crate::whole_frame::songs::dump_current_song(&game.state, &game.level, before, after)?
+        }
+        crate::whole_frame::songs::CURRENT_SONG_SLOT => {
+            crate::whole_frame::songs::dump_current_slot(&game.state)
         }
         "near_box_bsp" => Value::Array(
             game.state

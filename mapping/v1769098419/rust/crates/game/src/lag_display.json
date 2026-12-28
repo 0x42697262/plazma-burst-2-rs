@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/lag_display.rs",
+  "items": [
+    {
+      "item": "APP_SILENCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the silence of an app",
+          "file": "game/scripts/frame2.js",
+          "lines": "38356",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SILENCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the silence of the page",
+          "file": "game/scripts/frame2.js",
+          "lines": "38356",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PANEL_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the lag panel's delay",
+          "file": "game/scripts/frame2.js",
+          "lines": "38371",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "text::PING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$HMАо0`, the text before the ping",
+          "file": "game/scripts/frame2.js",
+          "lines": "38375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "text::MILLISECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АеeНI`, the text after the ping",
+          "file": "game/scripts/frame2.js",
+          "lines": "38375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScoreboardRow",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the row clip",
+          "file": "game/scripts/frame2.js",
+          "lines": "20610",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ABSENT_ORDER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLOSED_ORDER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLOSED_SHIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAINTEST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPAQUE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEATHS_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20622–20638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_lag_display",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the lag display in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38354–38389",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_connecting",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the connecting test",
+          "file": "game/scripts/frame2.js",
+          "lines": "38358",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "row_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the row's player",
+          "file": "game/scripts/frame2.js",
+          "lines": "20612–20614",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_scoreboard",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$loHTсT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20604–20641",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "players_max",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the match's slots",
+          "file": "game/scripts/frame2.js",
+          "lines": "20628",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

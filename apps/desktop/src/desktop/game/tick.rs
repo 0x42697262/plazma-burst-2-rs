@@ -45,7 +45,9 @@ pub(crate) fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'stat
     let mut events = Events::default();
     let mut locals = FrameLocals::default();
     pb2_game::frame::take_pressed_buttons(state);
-    let Some(started) = pb2_game::frame::start_frame(state, &mut events, input, clock) else {
+    let Some(started) =
+        pb2_game::frame::start_frame(state, world, level, &mut events, input, clock)
+    else {
         return ("start_frame", Site::StartFrameStart);
     };
     if let Some(frame_time) = started {

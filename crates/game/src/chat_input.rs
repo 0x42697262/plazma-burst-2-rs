@@ -175,6 +175,67 @@ pub struct ChatInput {
     pub dev_mode: bool,
     /// `chat_input_box.visible`.
     pub box_shown: bool,
+    /// `chat_input_box.mode_label.currentFrame`, the frame of the box's
+    /// "Say:" or "Team:" label: 1 where the label is made.
+    pub box_mode_frame: f64,
+    /// The clipboard calls of Ctrl+X, Ctrl+C and Ctrl+V whose promises
+    /// the page has not settled yet, in the order they were made: the
+    /// host takes them ([`take_clipboard_calls`]) and settles each later
+    /// ([`clipboard_settled`]).
+    pub clipboard_calls: alloc::vec::Vec<ClipboardCall>,
+}
+
+/// A call of `navigator.clipboard` the chat made.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClipboardCall {
+    /// `writeText(text)` of Ctrl+X: once written, the line is emptied.
+    Cut(String),
+    /// `writeText(text)` of Ctrl+C: once written, nothing more.
+    Copy(String),
+    /// `readText()` of Ctrl+V: once read, the text is added to the line.
+    Paste,
+}
+
+/// How the clipboard settled a call's promise.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClipboardResult {
+    /// Fulfilled: written, or read with this text (empty for a write).
+    Done(String),
+    /// Rejected (no permission, no focus): the `then` callback does not
+    /// run, and the page reports the unhandled rejection.
+    Refused,
+}
+
+/// The clipboard calls made since the last take, oldest first.
+pub fn take_clipboard_calls(state: &mut State) -> alloc::vec::Vec<ClipboardCall> {
+    core::mem::take(&mut state.chat_input.clipboard_calls)
+}
+
+/// The `then` callback of a settled clipboard call, its own task: a cut
+/// empties the line, a copy does nothing, a paste adds the text read;
+/// the box shows the line ([`ScreenEvent::ChatInputText`]). A refused
+/// call runs nothing.
+pub fn clipboard_settled(
+    state: &mut State,
+    events: &mut Events,
+    call: &ClipboardCall,
+    result: ClipboardResult,
+) {
+    let ClipboardResult::Done(text) = result else {
+        return;
+    };
+    let start = &mut state.main_timeline.level_start;
+    match call {
+        ClipboardCall::Cut(_) => {
+            start.gamechat_input_text = String::new();
+            update_input_text(state, events);
+        }
+        ClipboardCall::Copy(_) => {}
+        ClipboardCall::Paste => {
+            start.gamechat_input_text.push_str(&text);
+            update_input_text(state, events);
+        }
+    }
 }
 
 impl Default for ChatInput {
@@ -185,8 +246,26 @@ impl Default for ChatInput {
             t_key_action: OPENS_CHAT,
             dev_mode: false,
             box_shown: false,
+            box_mode_frame: LABEL_FIRST_FRAME,
+            clipboard_calls: alloc::vec::Vec::new(),
         }
     }
+}
+
+/// The first frame of a clip, which a new clip shows.
+pub const LABEL_FIRST_FRAME: f64 = 1.0;
+
+/// The frames of the chat input's label, a text field, which has the 30
+/// frames of every clip.
+const LABEL_TOTAL_FRAMES: f64 = 30.0;
+
+/// The frame `gotoAndStop(frame)` of the chat input's label shows: the
+/// number kept between the first and the last frame.
+fn label_frame(frame: f64) -> f64 {
+    crate::contact::js_max(
+        LABEL_FIRST_FRAME,
+        crate::contact::js_min(LABEL_TOTAL_FRAMES, frame),
+    )
 }
 
 /// A key that went down, as the handler reads it.
@@ -348,11 +427,9 @@ fn user_says(
 /// A command of single player outside a forced custom map: each known
 /// command runs (`ok` false after it); an unknown one gives the line
 /// `bash: … : command not found`, a known one turns the badges off; a
-/// cheat shows the warning and saves; then the line is said.
-///
-/// # Incomplete
-/// `give all`, which makes every gun of the list `inventory_c` (not
-/// translated), stops; so do the skin commands ([`skin_commands`]).
+/// cheat shows the warning and saves; then the line is said. `give all`
+/// makes every gun of the list `inventory_c`, the loop variable `i` a
+/// `var` local of the handler.
 #[expect(
     clippy::too_many_lines,
     reason = "One branch per command, as the original"
@@ -409,11 +486,17 @@ fn run_command(
         state.ok = false;
     }
     if let Some(model) = text.strip_prefix(commands::GIVE) {
-        give_gun(state, world, level, model, GIVEN_UPGRADE)?;
+        give_gun(
+            state,
+            world,
+            level,
+            model,
+            crate::script_value::ScriptValue::Number(GIVEN_UPGRADE),
+        )?;
         state.main_timeline.load_input.im_a_cheater = true;
         state.ok = false;
     }
-    skin_commands(text)?;
+    skin_commands(state, world, level, events, text)?;
     if text == commands::QUICK_START {
         state.campaign.cmpg_money = QUICK_START_MONEY;
         if state.campaign.levels_passed < LEVELS_TOTAL {
@@ -463,7 +546,16 @@ fn run_command(
         }
     }
     if text == commands::GIVE_ALL {
-        return None;
+        let mut index = 0;
+        while index < state.campaign.inventory_c.len() {
+            let item = state.campaign.inventory_c.get(index)?.clone();
+            give_gun(state, world, level, &item.model, item.upg)?;
+            index += 1;
+        }
+        if !state.force_custom_map {
+            state.main_timeline.load_input.im_a_cheater = true;
+        }
+        state.ok = false;
     }
     if state.ok {
         let (start, end) = UNKNOWN_COMMAND;
@@ -558,13 +650,13 @@ fn give_gun(
     world: &mut World,
     level: &mut Level,
     model: &str,
-    upgrade: f64,
+    upgrade: crate::script_value::ScriptValue,
 ) -> Option<()> {
     let player = world.mens.get(slot(state.mp_myid)?)?;
     let params = crate::map_load::gun::GunParams {
         position_horizontal: player.position_horizontal,
         position_vertical: player.position_vertical,
-        upg: crate::script_value::ScriptValue::Number(upgrade),
+        upg: upgrade,
         command: crate::script_value::ScriptValue::Number(NO_COMMAND),
         onshot: None,
         speed_multiplier: None,
@@ -590,19 +682,97 @@ fn give_gun(
     Some(())
 }
 
-/// `skin enemies <model>` and `skin <model>`.
-///
-/// # Incomplete
-/// Not translated: the skin and parts every model field takes and the
-/// redraw of the character (`update_char_props`,
-/// `spawn_player_immediately` on it); these commands stop.
-fn skin_commands(text: &str) -> Option<()> {
+/// `skin enemies <model>`: every character but the local player (the loop
+/// variable `i` a `var` local of the handler); else `skin <model>`: the
+/// local player. Each becomes character `int(model)` ([`reskin`]); the
+/// command leaves `ok` as it is.
+#[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
+fn skin_commands(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    text: &str,
+) -> Option<()> {
     let (enemies, own) = commands::SKINS;
-    if text.starts_with(enemies) || text.starts_with(own) {
-        return None;
+    if let Some(model) = text.strip_prefix(enemies) {
+        let mut index = 0.0;
+        while index < state.playerstotal {
+            if index != state.mp_myid {
+                reskin(state, world, level, events, index, model)?;
+            }
+            index += 1.0;
+        }
+    } else if let Some(model) = text.strip_prefix(own) {
+        let index = state.mp_myid;
+        reskin(state, world, level, events, index, model)?;
     }
     Some(())
 }
+
+/// `mdl=int(model)`, `mc=mens[index]`: its palette is cleared, its
+/// character and every part become `mdl`, it shows, its properties are
+/// set again and it spawns at once. A character that does not exist
+/// throws at its palette.
+fn reskin(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    index: f64,
+    model: &str,
+) -> Option<()> {
+    let model = match crate::map_load::second_pass::int_of_text(model) {
+        crate::map_load::second_pass::CharacterNumber::Number(number) => {
+            crate::map_load::character::CharacterValue::number(number)
+        }
+        crate::map_load::second_pass::CharacterNumber::Custom(text) => {
+            crate::map_load::character::CharacterValue::Text(text)
+        }
+    };
+    let Some(at) = slot(index).filter(|at| world.mens.get(*at).is_some()) else {
+        state.mc = ClipRef::Undefined;
+        return crate::thrown::throw(state, Site::Reskin);
+    };
+    state.mc = ClipRef::Character(at);
+    let record = level.characters.get_mut(at)?;
+    for entry in (0..PALETTE_ENTRIES).rev() {
+        *record.palette.get_mut(entry)? = String::from(NO_COLOR);
+    }
+    let character = world.mens.get_mut(at)?;
+    crate::map_load::character::set_character_value(character, model);
+    character.models = crate::map_load::character::PartModels::all(
+        &crate::map_load::character::character_value(character),
+    );
+    character.alpha = 1.0;
+    let input = &state.main_timeline.load_input;
+    let skin = crate::map_load::char_props::CharPropsInput {
+        skin_model: [
+            input.skin_model.first().cloned().unwrap_or_default(),
+            input.skin_model.get(1).cloned().unwrap_or_default(),
+        ],
+    };
+    let mut map_events = alloc::vec::Vec::new();
+    crate::map_load::char_props::update_char_props(
+        state,
+        world,
+        level,
+        at,
+        false,
+        &skin,
+        &mut map_events,
+    )
+    .ok()?;
+    events.push(Event::LoadMap(map_events));
+    crate::spawn::spawn_player_immediately(state, world, events, index)
+}
+
+/// The entries of `palette` the skin commands set, `palette[0]` to
+/// `palette[3]`.
+const PALETTE_ENTRIES: usize = 4;
+
+/// The palette text that leaves a part its own colors.
+const NO_COLOR: &str = "-";
 
 /// `hero1skin <n>` and `hero2skin <n>`: the hero's model is the number
 /// after the first space, which is traced.
@@ -675,13 +845,10 @@ fn headshot(
     Some(())
 }
 
-/// `friends`, `dm` and `kill enemies`; the loop variable is the global
-/// `i` ([`State::loop_index`]).
-#[expect(
-    clippy::float_cmp,
-    clippy::collapsible_if,
-    reason = "The original compares with `!==` in nested tests"
-)]
+/// `friends`, `dm` and `kill enemies`; the loop variable `i` is a `var`
+/// local of the handler (it declares `var i` for `skin enemies`), so the
+/// global `i` stays as it is.
+#[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 fn team_commands(
     state: &mut State,
     world: &mut World,
@@ -691,41 +858,39 @@ fn team_commands(
 ) -> Option<()> {
     let (friends, deathmatch, kill_enemies) = commands::TEAMS;
     if text == friends {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let player = world.mens.get_mut(slot(state.loop_index)?)?;
+        let mut index = 0.0;
+        while index < state.playerstotal {
+            let player = world.mens.get_mut(slot(index)?)?;
             if player.io {
                 player.team = 0.0;
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
     if text == deathmatch {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let index = state.loop_index;
+        let mut index = 0.0;
+        while index < state.playerstotal {
             let player = world.mens.get_mut(slot(index)?)?;
             if player.io {
                 player.team = index;
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
     if text == kill_enemies {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let index = state.loop_index;
-            let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
-            let player = world.mens.get_mut(slot(index)?)?;
-            if player.io {
+        let mut index = 0.0;
+        while index < state.playerstotal {
+            if world.mens.get(slot(index)?)?.io {
+                let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
+                let player = world.mens.get_mut(slot(index)?)?;
                 if player.team != own_team {
                     player.hea = 0.0;
                     crate::limb_break::hurt_nopain(state, world, events, index, clock)?;
                 }
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
@@ -802,16 +967,18 @@ pub fn open_chat(state: &mut State, events: &mut Events, text: &str, team_only: 
     events.push(Event::Screen(ScreenEvent::ChatInputMode(
         state.chat_input.chat_mode,
     )));
+    state.chat_input.box_mode_frame = label_frame(state.chat_input.chat_mode);
     state.chat_input.box_shown = true;
 }
 
 /// A key while the chat is open: Backspace takes the last character back;
 /// with Ctrl, X, C and V cut, copy and paste through the clipboard, whose
-/// promises the page resolves later (not translated: these stop); any
-/// other key whose text is a chat character is added. The box shows the
-/// text ([`ScreenEvent::ChatInputText`]). `None` where the original throws
-/// (one character outside the list, whose test reads an undeclared
-/// `code`), where the page gave no key text, or at the clipboard.
+/// promises the page settles later ([`ClipboardCall`],
+/// [`clipboard_settled`]); any other key whose text is a chat character
+/// is added. The box shows the text ([`ScreenEvent::ChatInputText`]).
+/// `None` where the original throws (one character outside the list,
+/// whose test reads an undeclared `code`) or where the page gave no key
+/// text.
 pub fn type_key(state: &mut State, events: &mut Events, press: &KeyPress) -> Option<()> {
     let start = &mut state.main_timeline.level_start;
     if press.code == BACKSPACE_KEY {
@@ -822,8 +989,20 @@ pub fn type_key(state: &mut State, events: &mut Events, press: &KeyPress) -> Opt
         return Some(());
     }
     let (cut, copy, paste) = CLIPBOARD_KEYS;
-    if press.ctrl && (press.code == cut || press.code == copy || press.code == paste) {
-        return None;
+    let line = &state.main_timeline.level_start.gamechat_input_text;
+    if press.ctrl && press.code == cut {
+        let call = ClipboardCall::Cut(line.clone());
+        state.chat_input.clipboard_calls.push(call);
+        return Some(());
+    }
+    if press.ctrl && press.code == copy {
+        let call = ClipboardCall::Copy(line.clone());
+        state.chat_input.clipboard_calls.push(call);
+        return Some(());
+    }
+    if press.ctrl && press.code == paste {
+        state.chat_input.clipboard_calls.push(ClipboardCall::Paste);
+        return Some(());
     }
     let key = press.key.as_deref()?;
     if is_chat_character(state, key)? {

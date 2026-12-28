@@ -54,7 +54,13 @@ fn load_body(
     events: &mut Events,
 ) -> Result<Option<()>, PageStop> {
     page.game.state.quick_save.is_load_pending = false;
-    if crate::frame::var_change_prevent_start(&mut page.game.state, &page.game.world).is_none() {
+    if crate::frame::var_change_prevent_start(
+        &mut page.game.state,
+        &page.game.world,
+        &page.game.level,
+    )
+    .is_none()
+    {
         return Ok(None);
     }
     if page.game.state.mp_mode {

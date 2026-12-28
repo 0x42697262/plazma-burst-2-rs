@@ -29,19 +29,24 @@ pub fn stop_game(state: &mut State, level: &mut Level, events: &mut Events) -> O
     update_pointer_lock(state, events)
 }
 
-/// The custom songs that have a channel stop, and the list is emptied; the
-/// frame handler and the right button's listener are removed. Every entry
-/// of `custom_songs` is an object (`custom_song_register` pushes only
-/// objects), so the `if(custom_songs[i])` test always holds.
+/// Each custom song's channel stops, and the list is emptied; the frame
+/// handler and the right button's listener are removed. Every entry of
+/// `custom_songs` is an object (`custom_song_register` pushes only
+/// objects) with a channel from its registration on, so both tests hold;
+/// a channel that plays nothing stops nothing.
 pub fn drop_game_timer(state: &mut State, level: &mut Level, events: &mut Events) {
     let mut index = 0.0;
     for song in &level.custom_songs {
-        if song.has_channel {
-            events.push(Event::Screen(ScreenEvent::StopCustomSong(index)));
+        match song.channel {
+            crate::map_load::song::SongChannel::Silent => {}
+            crate::map_load::song::SongChannel::Playing => {
+                events.push(Event::Screen(ScreenEvent::StopCustomSong(index)));
+            }
         }
         index += 1.0;
     }
     level.custom_songs.clear();
+    crate::custom_song::forget_songs(state);
     state.main_timeline.listeners.enter_frame = false;
     state.main_timeline.listeners.right_mouse_down = false;
 }

@@ -184,10 +184,11 @@ fn a_throwing_action_ends_its_trigger() {
     );
 }
 
-/// An unknown type is traced once; an untranslated case stops the runner
-/// with its line.
+/// An unknown type is traced once. Every case label of the `switch` is
+/// translated, so none stops at its line
+/// (`trigger_cases::every_case_label_is_translated`).
 #[test]
-fn unknown_and_untranslated_types() {
+fn unknown_types_are_traced_once() {
     let mut game = game_with(vec![record(&[
         (900.0, number(0.0), number(0.0)),
         (900.0, number(0.0), number(0.0)),
@@ -200,13 +201,6 @@ fn unknown_and_untranslated_types() {
         .filter(|event| matches!(event, Event::Trigger(TriggerEvent::UnknownAction(_))))
         .count();
     assert_eq!(traced, 1);
-    let mut game = game_with(vec![record(&[(50.0, number(0.0), text("a"))])]);
-    let (ran, events) = run(&mut game, 0.0);
-    assert_eq!(ran, None);
-    assert_eq!(
-        pb2_game::trigger::stop_of(&events),
-        Some((Some(50), Site::Case50))
-    );
 }
 
 /// Case 34: a decoration goes to a frame label it has and hides its

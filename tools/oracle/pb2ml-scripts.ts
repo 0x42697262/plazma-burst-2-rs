@@ -108,6 +108,22 @@ export const scripts: Record<string, Script> = {
     if (step(index, 110, 118)) input.keys = ["A", "W"];
     return input;
   },
+  /**
+   * The chat's commands on a campaign level with every level passed
+   * (`--save-json '{"lvls_passed":42}'`): from frame 10 one key every
+   * third frame, each command opened and sent with Enter: god, give all,
+   * skin 5, skin enemies 3, grow.
+   */
+  cheats: (index) => {
+    const input = idleInput();
+    const typed = [..."Egod.", ..."Egive_all.", ..."Eskin_5.", ..."Eskin_enemies_3.", ..."Egrow."];
+    const at = (index - 10) / 3;
+    const letter = Number.isInteger(at) && at >= 0 ? typed[at] : undefined;
+    if (letter === "E" || letter === ".") input.press = ["Enter"];
+    else if (letter === "_") input.press = ["Space"];
+    else if (letter) input.press = [letter.toUpperCase()];
+    return input;
+  },
   /** A campaign start: walk, jump, aim and fire. */
   campaign: (index) => {
     const input = idleInput();

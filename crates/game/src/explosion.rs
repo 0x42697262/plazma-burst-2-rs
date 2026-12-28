@@ -338,6 +338,8 @@ fn push_character_atom(
             let atom_horizontal = number_at(&world.atoms.ax, atom);
             let atom_vertical = number_at(&world.atoms.ay, atom);
             let strength = state.xx;
+            #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+            let is_reported = state.mp_mode && by == state.mp_myid && !state.mp_spectator;
             apply_wave_damage_to_player_atom(
                 state,
                 world,
@@ -355,6 +357,7 @@ fn push_character_atom(
                     origin: (horizontal, vertical),
                     source,
                     time: -1.0,
+                    report: is_reported,
                 },
                 clock,
             )?;

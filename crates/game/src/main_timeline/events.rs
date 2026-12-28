@@ -47,6 +47,9 @@ pub enum ScreenEvent {
     /// `custom_songs[index].channel.stop()` where that entry and its
     /// channel exist; sound only.
     StopCustomSong(f64),
+    /// `custom_songs[index].channel.soundTransform.volume=volume`: the
+    /// volume of a playing custom song; sound only.
+    CustomSongVolume(f64, f64),
     /// `MovieClip.RemoveIfPossible(globalThis.sticker_panel)`: the
     /// sticker panel leaves the stage. Its existence is
     /// [`crate::main_timeline::MainTimeline::sticker_panel`].
@@ -79,6 +82,12 @@ pub enum ScreenEvent {
     /// `mission_failed_clip.ttt.gotoAndStop(1)`, the banner's animation;
     /// display only.
     RewindLevelTitle,
+    /// `mission_failed_clip.visible=true`, the level title banner of
+    /// `goto_map`; display only.
+    ShowLevelTitle,
+    /// `mission_failed_clip.ttt.gotoAndPlay(1)`, the banner's animation
+    /// from its start; display only.
+    PlayLevelTitle,
     /// `stage.quality="HIGH"`: a property of the stage clip nothing
     /// reads.
     StageQualityHigh,
@@ -126,10 +135,6 @@ pub enum ScreenEvent {
     /// `chat_input_box.visible=false`, the chat input box; display
     /// only.
     HideChatInput,
-    /// The network damage report `network_report` becomes a new
-    /// empty object; only the network reads it, as
-    /// [`crate::contact::Event::AprilRayDamage`] adds to it.
-    ClearDamageReport,
     /// `weapon_bar["gi"+index].gotoAndStop(1)`, a weapon icon of the
     /// weapon bar; display only.
     RewindWeaponIcon(f64),

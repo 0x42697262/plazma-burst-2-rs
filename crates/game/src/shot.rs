@@ -377,7 +377,7 @@ fn announce_clear_shot(
 ) -> Option<()> {
     let (index, shooter_idd) = bullet;
     if state.mp_mode && state.mp_favor_the_shooter && shooter_idd == state.mp_myid {
-        if state.netcode < SYNCED_NETCODE {
+        if state.multiplayer.netcode()? < SYNCED_NETCODE {
             if clock() > state.mp_last_clear_shot_time + CLEAR_SHOT_INTERVAL {
                 state.mp_last_clear_shot_time = clock();
                 let bullet = projectile(world, index)?;

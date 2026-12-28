@@ -27,7 +27,7 @@ pub(crate) fn start_pass(
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = pass.index;
-    if state.mp_mode && state.netcode < SYNCED_NETCODE {
+    if state.mp_mode && state.multiplayer.netcode()? < SYNCED_NETCODE {
         register_possible_bullet(state, world, events, index, clock)?;
     }
     if projectile(world, index)?.cclass == RAIL {

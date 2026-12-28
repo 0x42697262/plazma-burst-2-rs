@@ -32,9 +32,30 @@ pub(crate) fn load<Clock: FnMut() -> f64>(
         nickname: NICKNAME.into(),
         save,
         window,
+        cached_maps: campaign_maps(),
     };
     Page::start(start, host).map_err(|stop| stop_of(stop, host, FrameInput::default()))
 }
+
+/// The campaign's levels in `maps/campaign`, which the page's script
+/// holds by name (`c0a` to `c41a`, the texts `tools/fetch_campaign`
+/// checks against the pinned build); a level whose file is missing is
+/// left out.
+fn campaign_maps() -> Vec<(String, String)> {
+    (0..CAMPAIGN_LEVELS)
+        .filter_map(|level| {
+            let name = format!("c{level}a");
+            let path = std::path::Path::new(CAMPAIGN_FOLDER).join(format!("{name}.map"));
+            std::fs::read_to_string(path).ok().map(|text| (name, text))
+        })
+        .collect()
+}
+
+/// The campaign's levels.
+const CAMPAIGN_LEVELS: u32 = 42;
+
+/// The folder of the campaign's levels, from the working directory.
+const CAMPAIGN_FOLDER: &str = "maps/campaign";
 
 /// Where the page stopped. `input` is the frame input of the tick, for a
 /// stop in the frame handler.
@@ -54,7 +75,9 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
             | PageTimeoutCall::LeaveFailedLevel
             | PageTimeoutCall::AwardLevelBadge
             | PageTimeoutCall::QuickSave
-            | PageTimeoutCall::QuickLoad,
+            | PageTimeoutCall::QuickLoad
+            | PageTimeoutCall::SongFade(_)
+            | PageTimeoutCall::ScreenshotReady,
             _,
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,

@@ -108,6 +108,21 @@
       "notes": []
     },
     {
+      "item": "is_closer_than",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МНeТ0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6904–6907",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "vector_dist2_d",
       "kind": "fn",
       "original": [

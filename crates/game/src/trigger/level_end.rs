@@ -7,7 +7,7 @@ use crate::campaign::{add_item_to_hero1, add_item_to_hero2, update_cur_gun};
 use crate::contact::{Event, LevelEnd, Sound};
 use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
-use crate::trigger::target::{Side, parse_integer};
+use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Stop};
 use pb2_js_number::js_ceil;
 
@@ -352,4 +352,38 @@ pub(crate) fn leave_level(game: &mut Game, leaver: Leaver) {
             game.state.mp_mode = false;
         }
     }
+}
+
+/// `mp_fps` while the next map loads.
+const NEXT_MAP_FPS: f64 = 1.0;
+
+/// Case 50: the next map is a custom map (`force_custom_map`), the
+/// frame rate drops to 1, the mission sound plays and the map named A
+/// loads ([`crate::next_map::goto_map`]).
+///
+/// # Incomplete
+/// In a match the connection closes first (`multiplayer.close_connection`,
+/// not translated): it stops. A name that is no text (a number, or the
+/// index a `#` name decodes to) stops, as `cur_loading` holds a text.
+pub(crate) fn load_next_map(game: &mut Game, action: Action) -> Result<(), Stop> {
+    game.state.force_custom_map = true;
+    if game.state.mp_mode {
+        return Err(Stop::Untranslated(Site::LoadNextMap1));
+    }
+    game.state.frame_rate.mp_fps = NEXT_MAP_FPS;
+    crate::positioned_sound::play_sound_full(game.state, game.events, Sound::MissionDone)
+        .ok_or(Stop::Thrown(Site::LoadNextMap2))?;
+    let TargetValue::Text(name) = read(game.level, action, Side::First, Site::LoadNextMap3)? else {
+        return Err(Stop::Untranslated(Site::LoadNextMap3));
+    };
+    let clock = game.clock.0;
+    crate::next_map::goto_map(
+        game.state,
+        game.world,
+        game.level,
+        game.events,
+        &name,
+        &mut || clock(),
+    )
+    .ok_or(Stop::Untranslated(Site::LoadNextMap3))
 }

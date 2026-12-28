@@ -446,12 +446,10 @@
       "incomplete": [
         {
           "file": "game/scripts/frame2.js",
-          "lines": "31120–31144, 31169–31209, 31211–31215, 31275, 31317–31324, 31381–31394, 31399–31414"
+          "lines": "31120–31144, 31275, 31399–31414"
         }
       ],
-      "notes": [
-        "The hit list `$АсM10` of multiplayer, which the only caller passes as\n`null` (frame2.js:31169–31209, 31211–31215, 31317–31324, 31381–31394),\nthe retry of a hit the server would refuse (31120–31144) and the\nmultiplayer branches that read the server's state (31275) or apply a\nfavored shooter's hit (31399–31414) are not translated: there this\nreturns `None`."
-      ]
+      "notes": []
     },
     {
       "item": "hurt_character",

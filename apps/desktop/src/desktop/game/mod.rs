@@ -133,6 +133,9 @@ struct Session {
     visibility: Visibility,
     scale_factor: f64,
     is_ctrl_held: bool,
+    /// The text the chat last cut or copied, which a paste reads: the
+    /// window's own clipboard.
+    clipboard: String,
     frame: Pixmap,
     assets: Assets,
 }
@@ -160,6 +163,7 @@ impl Session {
             visibility: Visibility::Visible,
             scale_factor: 1.0,
             is_ctrl_held: false,
+            clipboard: String::new(),
             frame: Pixmap::new(WIDTH, HEIGHT).ok_or(RENDER_ERROR)?,
             assets,
         };
@@ -301,6 +305,33 @@ impl Session {
             self.with_host(|page, host| pb2_game::page::input::key_up(page, host, code))
         };
         self.follow(result);
+        self.settle_clipboard();
+    }
+
+    /// The chat's clipboard calls, settled at once on the window's own
+    /// clipboard: a cut or a copy keeps its text, a paste reads it.
+    fn settle_clipboard(&mut self) {
+        let Some(page) = &mut self.page else {
+            return;
+        };
+        let calls = pb2_game::chat_input::take_clipboard_calls(&mut page.game.state);
+        for call in calls {
+            let result = match &call {
+                pb2_game::chat_input::ClipboardCall::Cut(text)
+                | pb2_game::chat_input::ClipboardCall::Copy(text) => {
+                    self.clipboard.clone_from(text);
+                    String::new()
+                }
+                pb2_game::chat_input::ClipboardCall::Paste => self.clipboard.clone(),
+            };
+            let mut events = pb2_game::contact::Events::default();
+            pb2_game::chat_input::clipboard_settled(
+                &mut page.game.state,
+                &mut events,
+                &call,
+                pb2_game::chat_input::ClipboardResult::Done(result),
+            );
+        }
     }
 
     /// The settings screen closes: the settings go into the save.

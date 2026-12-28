@@ -43,11 +43,15 @@ fn scalar_slots<'game>(
         "allow_unlag_fps" => vec![Slot::Flag(&mut state.allow_unlag_fps)],
         "mp_get_done_hap" => vec![Slot::Flag(&mut state.mp_get_done_hap)],
         "mp_mode" => vec![Slot::Flag(&mut state.mp_mode)],
+        "mp_level_started" => vec![Slot::Flag(&mut state.main_timeline.mp_level_started)],
         "mp_force_disconnect" => vec![Slot::Flag(&mut state.mp_force_disconnect)],
         "@reconnect_on_lost_connection" => {
             vec![Slot::Flag(&mut state.reconnect_on_lost_connection)]
         }
         "mp_ping1" => vec![Slot::Number(&mut state.mp_ping1)],
+        "mp_ping_last" => vec![Slot::Number(&mut state.mp_ping_last)],
+        "@frame_guard" => vec![Slot::Flag(&mut level.frame_guard)],
+        "mp_ping_rl" => vec![Slot::Number(&mut state.mp_ping_rl)],
         "mouse_x" => vec![Slot::Number(&mut state.mouse_x)],
         "mouse_y" => vec![Slot::Number(&mut state.mouse_y)],
         "c_sim_rt" => vec![Slot::Number(&mut state.c_sim_rt)],
@@ -498,6 +502,14 @@ fn scalar_slots<'game>(
         "user_says_id" => vec![Slot::Plain(&mut state.user_says_id)],
         "user_says_text" => vec![Slot::Plain(&mut state.user_says_text)],
         "mp_map_name" => vec![Slot::Text(&mut state.mp_map_name)],
+        "chat_lastid" | "@chat_lastid" => vec![Slot::Number(&mut state.chat_lastid)],
+        "next_map_temp" | "@next_map_temp" => vec![Slot::MaybeText(&mut state.next_map_temp)],
+        "cur_loading" | "@cur_loading" => {
+            vec![Slot::Text(&mut state.main_timeline.load_input.cur_loading)]
+        }
+        "packed_text" | "@packed_text" => {
+            vec![Slot::Text(&mut state.main_timeline.load_input.map_text)]
+        }
         "main_debug_mode" => vec![Slot::Flag(&mut state.main_debug_mode)],
         "vs_salt" => vec![Slot::Number(&mut state.vs_salt)],
         _ => Vec::new(),
@@ -622,6 +634,14 @@ pub(crate) fn load_global(
         load_character_text(&mut game.state, value)?;
         return Ok(true);
     }
+    if key == crate::whole_frame::chat_box::CHAT_INPUT_BOX {
+        crate::whole_frame::chat_box::load_box(&mut game.state, value)?;
+        return Ok(true);
+    }
+    if key == crate::whole_frame::chat_box::RENDER_FRAME_STARTS {
+        crate::whole_frame::chat_box::load_starts(&mut game.state, value)?;
+        return Ok(true);
+    }
     if key == LIGHTMAP_CACHE {
         game.state.lightmap_cache = !value.is_null();
         return Ok(true);
@@ -685,6 +705,9 @@ pub(crate) fn load_global(
         return Ok(true);
     }
     if crate::whole_frame::screens::load_screen_global(game, key, value)? {
+        return Ok(true);
+    }
+    if crate::whole_frame::multiplayer::load_multiplayer_global(game, key, value)? {
         return Ok(true);
     }
     objects::load_object_global(game, key, value, input)
@@ -883,6 +906,15 @@ pub(crate) fn dump_global(
     if key == CHARACTER_TEXT {
         return Ok(Some(dump_character_text(&game.state)));
     }
+    if key == crate::whole_frame::chat_box::CHAT_INPUT_BOX {
+        return Ok(Some(crate::whole_frame::chat_box::dump_box(
+            &game.state,
+            before,
+        )));
+    }
+    if key == crate::whole_frame::chat_box::RENDER_FRAME_STARTS {
+        return Ok(Some(crate::whole_frame::chat_box::dump_starts(&game.state)));
+    }
     if let Some(binds) = key_binds(&mut game.state, key) {
         return Ok(Some(dump_key_binds(binds)));
     }
@@ -927,6 +959,11 @@ pub(crate) fn dump_global(
     }
     if let Some(screen) = crate::whole_frame::screens::dump_screen_global(game, key, before)? {
         return Ok(Some(screen));
+    }
+    if let Some(found) =
+        crate::whole_frame::multiplayer::dump_multiplayer_global(game, key, before, events)?
+    {
+        return Ok(Some(found));
     }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
     if key == GLOBAL_THIS || key == ROOT {

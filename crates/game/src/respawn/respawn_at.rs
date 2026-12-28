@@ -6,7 +6,7 @@ use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, Player, State};
 use crate::last_shot_by_gun::LastShotByGun;
 use crate::map_load::level::Level;
-use crate::respawn::{RESPAWN_MODEL_V2, Timeout, TimeoutCall};
+use crate::respawn::{Timeout, TimeoutCall};
 use pb2_js_number::js_round;
 
 /// `lastshotbygun` of a respawned player, `no_gun`, which
@@ -23,10 +23,13 @@ const NO_GUN: f64 = -1.0;
 const RESPAWN_TNDS: f64 = 10.0;
 
 /// The effect a respawn shows, and its two arguments.
-const RESPAWN_EFFECT: (f64, f64, f64) = (14.0, 0.0, 0.0);
+pub(crate) const RESPAWN_EFFECT: (f64, f64, f64) = (14.0, 0.0, 0.0);
 
 /// Milliseconds after which each timer gives guns again.
 const GUN_TIMERS: [f64; 4] = [500.0, 1000.0, 1500.0, 2000.0];
+
+/// Milliseconds a respawn point of the model `"v2"` is remembered.
+const REMEMBERED_FOR: f64 = 7000.0;
 
 /// The local player.
 fn me<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
@@ -37,10 +40,9 @@ fn me<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Pla
 /// when there is none. `clock` is `getTimer()`, `date_now` is
 /// `Date.now()` for `hurt_nopain`.
 ///
-/// # Incomplete
-/// A remembered respawn point of the model `"v2"`, an object
-/// `timed_entries` ([`Level::timed_entries`]) cannot hold, is not
-/// translated: this returns `None` there.
+/// With the respawn model `"v2"` the point is remembered for seven
+/// seconds in [`Level::timed_entries`].
+///
 pub fn respawn_at(
     state: &mut State,
     world: &mut World,
@@ -61,8 +63,14 @@ pub fn respawn_at(
         (0.0, 0.0)
     };
     level.frame_guard = false;
-    if state.respawn.respawn_model == RESPAWN_MODEL_V2 {
-        return None;
+    if state.multiplayer.is_respawn_queued()? {
+        level
+            .timed_entries
+            .push(crate::map_load::level::TimedEntry {
+                position_horizontal: horizontal,
+                position_vertical: vertical,
+                respawn_expiry: date_now() + REMEMBERED_FOR,
+            });
     }
     state.respawn.grenade_refill_calls = 0.0;
     events.push(Event::CopyCharacterClip(state.mp_myid));
@@ -99,8 +107,20 @@ pub fn respawn_at(
         js_round(-element(&world.atoms.ax, toe)? * state.game_scale + state.hscreen_x);
     state.game_vertical =
         js_round(-element(&world.atoms.ay, toe)? * state.game_scale + state.hscreen_y);
+    events.push(Event::MoveView(state.game_horizontal, state.game_vertical));
     let health = me(state, world)?.hea;
     events.push(Event::SendRespawn(horizontal, vertical, health));
+    crate::multiplayer::event(
+        state,
+        &[
+            crate::multiplayer::SendPart::Number(crate::multiplayer::MessageType::Respawn.number()),
+            crate::multiplayer::encoded(horizontal),
+            crate::multiplayer::encoded(vertical),
+            crate::multiplayer::encoded(health),
+        ],
+        &mut crate::multiplayer::SendClock(date_now),
+    )
+    .ok()?;
     me(state, world)?.respawns += 1.0;
     let (kind, first, second) = RESPAWN_EFFECT;
     crate::effect::effect(

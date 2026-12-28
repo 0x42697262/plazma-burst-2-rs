@@ -144,6 +144,27 @@
       ]
     },
     {
+      "item": "protected_values",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the values `$oеeес` stores",
+          "file": "game/scripts/frame2.js",
+          "lines": "38160–38253",
+          "note": ""
+        },
+        {
+          "description": "the values `$pМоcT` checks",
+          "file": "game/scripts/frame2.js",
+          "lines": "38030–38121",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "store_protected_values",
       "kind": "fn",
       "original": [
@@ -151,6 +172,96 @@
           "description": "block in `$oеeес`",
           "file": "game/scripts/frame2.js",
           "lines": "38160–38253",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_protected_values",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the checks of `$pМоcT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38030–38121",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "var_unhash",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1МOpАс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37895–37911",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "strictly_equals",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the strict equality of `$cАрlHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37977–37980",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOLERANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$cАрlHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "a literal of `$cАрlHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37986–37991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "var_change_check",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cАрlHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37968–37994",
           "note": ""
         }
       ],

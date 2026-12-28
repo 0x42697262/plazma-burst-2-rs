@@ -65,6 +65,17 @@ pub(crate) fn apply_display(
                     }
                 }
             }
+            Event::ScaleLayers(scale) => {
+                for layer in ["graphics_3d", "graphics_3d_front"] {
+                    if let Some(fields) = actual.get_mut(layer).and_then(Value::as_object_mut) {
+                        for key in ["scale_x", "scale_y"] {
+                            if fields.contains_key(key) {
+                                fields.insert(key.to_owned(), hex(scale));
+                            }
+                        }
+                    }
+                }
+            }
             Event::InterpolateTriggerClips(time)
             | Event::FlareInterpolation(_, time)
             | Event::InterpolateEffect(_, time) => {
@@ -100,6 +111,16 @@ pub(crate) fn apply_display(
             Event::Bullet(BulletEvent::HideFlare(flare)) => scale_flare(actual, flare, 0.0),
             Event::Bullet(BulletEvent::ShowFlare(flare)) => scale_flare(actual, flare, 1.0),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
+            Event::PlaceCarWheels(vehicle, ref wheels) => place_wheels(actual, vehicle, wheels),
+            Event::FadeClipCopies(gspeed) => fade_clip_copies(actual, gspeed),
+            Event::CopyCharacterClip(_) => copy_character_clip(actual, expected),
+            Event::VehicleBodyTurn(vehicle, rotation) => {
+                set_body(actual, vehicle, "rotation", rotation);
+            }
+            Event::VehicleBodyLift(vehicle, vertical) => {
+                set_body(actual, vehicle, "position_vertical", vertical);
+            }
+            Event::VehicleBodyScale(vehicle, scale) => set_body(actual, vehicle, "scale_y", scale),
             Event::UpdateWeps => take_expected(actual, expected, WEAPON_BAR),
             Event::UpdateVehicleHealthBar(vehicle, health, most, gspeed) => {
                 update_vehicle_health_bar(actual, vehicle, (health, most), gspeed);
@@ -496,6 +517,122 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
             clip.insert("position_vertical".to_owned(), hex(*vertical));
             clip.insert("rotation".to_owned(), hex(*rotation));
         }
+    }
+}
+
+/// The clip copies' global and their fade per `gspeed`: fast where the
+/// copied clip's atom was in use, slow otherwise.
+const CLIP_COPIES: &str = "clip_copies";
+const COPY_FADES: (f64, f64) = (0.2, 0.01);
+
+/// `copy_character_clip`: a copy of the character's clip joins `game` and
+/// the list `clip_copies`, whose display fields the copy takes from the
+/// clip: the list is taken from the recorded globals and `game` counts one
+/// child more.
+fn copy_character_clip(actual: &mut Value, expected: &Value) {
+    take_expected(actual, expected, CLIP_COPIES);
+    let count = actual
+        .get_mut("game")
+        .and_then(|game| game.get_mut("num_children"));
+    if let Some(count) = count
+        && let Some(bits) = count
+            .as_str()
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+    {
+        *count = hex(f64::from_bits(bits) + 1.0);
+    }
+}
+
+/// `fade_clip_copies(gspeed)`: each copy's `alpha` loses `gspeed` times
+/// its fade, and a copy at no opacity leaves the list and, where it was
+/// not removed yet, its parent: the copies in the list are those
+/// `interpolate_trigger_clips` adds beside a character's clip, in `game`.
+fn fade_clip_copies(actual: &mut Value, gspeed: f64) {
+    let Some(copies) = actual.get_mut(CLIP_COPIES).and_then(Value::as_array_mut) else {
+        return;
+    };
+    let mut removed = 0.0;
+    let (fast, slow) = COPY_FADES;
+    copies.retain_mut(|entry| {
+        let is_fast = entry.get(1).is_some_and(|flag| match flag {
+            Value::Bool(found) => *found,
+            Value::String(text) => u64::from_str_radix(text, 16)
+                .map(f64::from_bits)
+                .is_ok_and(|found| found != 0.0 && !found.is_nan()),
+            Value::Null | Value::Number(_) | Value::Array(_) | Value::Object(_) => false,
+        });
+        let Some(clip) = entry.get_mut(0).and_then(Value::as_object_mut) else {
+            return true;
+        };
+        let Some(alpha) = clip
+            .get("alpha")
+            .and_then(Value::as_str)
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+            .map(f64::from_bits)
+        else {
+            return true;
+        };
+        let fade = if is_fast {
+            fast
+        } else {
+            slow
+        };
+        let faded = alpha - gspeed * fade;
+        clip.insert("alpha".to_owned(), hex(faded));
+        let is_kept = faded > 0.0;
+        let was_removed = clip.get("isRemoved").and_then(Value::as_bool) == Some(true);
+        if !is_kept && !was_removed {
+            removed += 1.0;
+        }
+        is_kept
+    });
+    let count = actual
+        .get_mut("game")
+        .and_then(|game| game.get_mut("num_children"));
+    if let Some(count) = count
+        && removed > 0.0
+        && let Some(bits) = count
+            .as_str()
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+    {
+        *count = hex(f64::from_bits(bits) - removed);
+    }
+}
+
+/// A car's wheel clips `w1` and `w2`.
+const CAR_WHEELS: [&str; 2] = ["w1", "w2"];
+
+/// The car's wheel clips placed and turned: position, then rotation, of
+/// each.
+fn place_wheels(actual: &mut Value, vehicle: f64, wheels: &[f64; 6]) {
+    let fields = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    for (name, placed) in CAR_WHEELS.iter().zip(wheels.chunks(3)) {
+        let (Some(clip), [horizontal, vertical, rotation]) =
+            (fields.get_mut(*name).and_then(Value::as_object_mut), placed)
+        else {
+            continue;
+        };
+        clip.insert("position_horizontal".to_owned(), hex(*horizontal));
+        clip.insert("position_vertical".to_owned(), hex(*vertical));
+        clip.insert("rotation".to_owned(), hex(*rotation));
+    }
+}
+
+/// A field of the vehicle's `carbody` clip, where the sample holds it.
+fn set_body(actual: &mut Value, vehicle: f64, key: &str, value: f64) {
+    let body = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(|fields| fields.get_mut("carbody"))
+        .and_then(Value::as_object_mut);
+    if let Some(body) = body
+        && body.contains_key(key)
+    {
+        body.insert(key.to_owned(), hex(value));
     }
 }
 

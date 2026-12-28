@@ -25,7 +25,7 @@ use pb2_game::main_timeline::{
 };
 use pb2_game::map_load::character::CharacterValue;
 use pb2_game::map_load::level::Level;
-use pb2_game::map_load::song::CustomSong;
+use pb2_game::map_load::song::{CustomSong, SongChannel, SongSound};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 
@@ -72,7 +72,8 @@ fn playing_song() -> CustomSong {
         callback: UseTarget::default(),
         registered: 0.0,
         looping: false,
-        has_channel: true,
+        channel: SongChannel::Playing,
+        sound: SongSound::default(),
     }
 }
 
@@ -143,7 +144,7 @@ fn a_failure_stops_the_game_and_shows_the_mission_failed_screen() {
     state.draws.push_back(0.37);
     let mut level = Level::default();
     let unplayed = CustomSong {
-        has_channel: false,
+        channel: SongChannel::Silent,
         ..playing_song()
     };
     level.custom_songs = vec![playing_song(), unplayed, playing_song()];

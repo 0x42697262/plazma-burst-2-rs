@@ -32,6 +32,7 @@ pub mod filters;
 pub(crate) mod array_keys;
 mod barrel_actions;
 mod carried;
+mod character_chat;
 mod character_copies;
 mod character_flags;
 mod character_hits;
@@ -59,6 +60,7 @@ mod match_values;
 mod messages;
 mod mirror_teleport;
 mod models;
+mod page_values;
 mod placements;
 mod projectile_regions;
 mod pushers;
@@ -70,6 +72,7 @@ mod revive;
 mod seats;
 mod settings;
 mod sight;
+mod songs;
 mod sounds;
 mod spawn;
 mod spawn_texts;
@@ -511,7 +514,11 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 393 and 394
 /// ([`crate::trigger::dates`]); 380 and 508
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
-/// 280 and 281 ([`crate::trigger::hunted`]); 13 and 320
+/// 280 and 281 ([`crate::trigger::hunted`]); 422
+/// ([`crate::trigger::character_chat`]); 463 and 510
+/// ([`crate::trigger::page_values`]); 229 ([`crate::trigger::songs`]); 50
+/// (the level end's module);
+/// 13 and 320
 /// ([`crate::trigger::seats`]); 516, 540 and 542
 /// ([`crate::trigger::character_variables`]); 371 and 556
 /// ([`crate::trigger::placements`]); 557
@@ -1340,6 +1347,11 @@ fn run_action(
         469 => gun_turns::set_gun_rotation(game, targets),
         280 => hunted::read_danger(game, action),
         281 => hunted::add_starter_damage_over_time(game, action),
+        50 => level_end::load_next_map(game, action),
+        229 => songs::play_song(game, action),
+        422 => character_chat::say_as_character(game, targets),
+        463 => page_values::read_chat_input(game, targets),
+        510 => page_values::read_frame_count(game, targets),
         13 => seats::drive_vehicle(game, action),
         320 => seats::become_character(game, action),
         516 => character_variables::hunt_in_region_by_variable(game, targets),
@@ -1422,7 +1434,7 @@ fn unknown(game: &mut Game, kind: f64) {
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn may_set_health(state: &State, line: Site) -> Result<bool, Stop> {
     if state.mp_mode {
-        if state.match_details_present {
+        if state.multiplayer.match_details.is_some() {
             return Err(Stop::Untranslated(line));
         }
     }

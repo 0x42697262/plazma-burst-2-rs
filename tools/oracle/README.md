@@ -168,6 +168,12 @@ zones map was captured with `PB2_TIME_ZONE=America/Havana`.
 At rest for 180 ticks, only c31a, c34a, c37a, c40a and c41a call the
 runner (target/campaign-survey).
 
+A trigger that loads the next map (case 50) restarts the level within its
+tick, after which the stage is on `loading` and the tick counter, which
+lives in play, cannot be read: `PB2_END_AT_LEAVE=1` ends the scene at that
+tick, keeping its samples and marking the trace `leftPlay` with fewer ticks
+than asked (`check-recording.ts` accepts that).
+
 A tick may hold NaN: the trace records any number's bits and refuses only
 a value that is no number. The game loop catches what its `try` body
 throws (frame2.js:42075–42079) and the dispatch counts as any other; an
@@ -689,8 +695,10 @@ go down or up (`keyClocks`), and two switches of `whole.ts` note what the
 page does between ticks. `PB2_BADGE_TIMER=1` notes the clock where the
 level start sets the level badge's timer (`start.loaded.badgeTimerClock`,
 frame2.js:10597); `PB2_TIMER_RUNS=1` notes, for each run of the timers of the
-quick save, the quick load and the level badge, the clock and the dispatch
-count when its body starts (`timerRuns`): under virtual time a timer may run
+quick save, the quick load and the level badge and of the song fade interval
+of `custom_song_play` (with its closure's song number `id`, which tells its
+intervals apart), the clock and the dispatch count when its body starts
+(`timerRuns`): under virtual time a timer may run
 past its due time (a 0 ms timer set by a key ran after the next frame; the
 badge's timer, due at a frame's clock, ran after the following frame when a
 key came before it). The breakpoints of these notes resume themselves; the
@@ -778,6 +786,23 @@ and matched on a second run. V8 coverage of `player_logic`
 1,464 with the six runs (1,312 in the six alone); `physics` 291 → 293 of
 330, `phys_hit` 281 → 311 of 341, `collision` 171 → 175 of 197.
 
+**The keys of an input script through the page.** A recording made with
+`pb2ml-play.ts record` from a scripted input reaches its level through the
+campaign menus (not as a custom map), so the chat's commands run:
+`--save-json '{"lvls_passed":42}'` adds to the save the levels passed, and
+the script `cheats` types `god`, `give all`, `skin 5`, `skin enemies 3` and
+`grow`, each sent with Enter. `tools/oracle/script-keys.ts <file.pb2ml>`
+prints the key events the input script gives before each tick, and
+`the_page_replays_the_keys_of_an_input_script` (crates/game/tests/page_replay.rs)
+runs them through the page's key handlers between the ticks of the
+script's samples (target/logic-cheats: 169 of 169 ticks):
+
+```sh
+node tools/oracle/pb2ml-play.ts record "$PWD/target/logic-cheats/rec" c1a 30 full 170 cheats --save-json '{"lvls_passed":42}'
+sh tools/oracle/input-script-capture.sh "$PWD/target/logic-cheats/rec/recording.pb2ml" "$PWD/target/logic-cheats/script" 100
+cargo test -p pb2_game --test page_replay the_page_replays_the_keys_of_an_input_script -- --ignored
+```
+
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.
 The command compares matching relative paths and raw bytes. For a mismatch
@@ -785,6 +810,118 @@ it prints the first differing field with one-based ticks. A missing file or
 a whitespace-only change also fails. This standalone comparison accepts
 subsets. The full repeat script separately requires six pairs per archive.
 
+
+### Joined to a local private lobby server
+
+`tools/oracle/lobby.ts` starts a local private lobby server (the command in
+`PB2_LOBBY_COMMAND`, run from its own checkout with `--config` and `--data`
+inside the output directory), maps the game's lobby host
+`vvvv.plazmaburst2.com` to 127.0.0.1 with a Chrome host rule, so the
+game's files and addresses stay as served, and plays the steps it is given
+under virtual time: clicks, the campaign nickname, the login parameters
+(`loaderInfo.parameters` `l` and `p`, given after the start screens as a
+player's page has them), typing, waits and screenshots. Every websocket
+frame sent and received goes to `frames.jsonl`.
+
+```sh
+PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-explore3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper 276,478 wait:3000 shot:joined
+```
+
+That run (target/mp-explore3) logs in (the lobby answers `ok` with the
+profile), opens the match browser, creates a match with map rotation off
+on the map `krow-sniper` from the server's map folder, receives its map in
+`MAP_CHUNK`s and the first sync, and plays in it (`currentLabel`
+`gaming`, 124 frames). The first `shot:` must come before the first click:
+without a drawn frame Chrome closes the page at the first mouse event.
+
+`PB2_LOBBY_TICKS=<count>` then waits for the match's first dispatch and
+records that many ticks, each sampled whole with `PB2_SCOPE=whole` and
+`PB2_SAMPLE_RANGE` (one run: the samples need no window plan). The frame's
+samples record their own draws (function-samples.ts `drawRecorded`): in a
+match the trace's tick also holds the draws of the network's handlers and
+the timers' listener that run before it, such as the search for a respawn
+point in the answer of the server's respawn queue. The whole scope records
+the statics of the multiplayer class the frame reads as
+`multiplayer.match_details` and `multiplayer.pending_connection`.
+
+```sh
+PB2_LOBBY_TICKS=60 PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-120 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-whole3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper tap:276,478
+```
+
+target/mp-whole3: the local player joins dead, the death screen darkens,
+the frame asks the server's respawn queue (`v2`), the answer's handler
+respawns the player, and `replay_on_enter_frame` replays all 60 ticks bit
+for bit: the lag display and scoreboard, the anti-tamper checks of the
+protected values, the vehicles' health fix and the respawn request.
+
+The server of target/mp-whole3 ran on the wall clock while the page ran
+on virtual time, which stands still while the sampler holds it: the
+game's connection code on the server compares the client's elapsed time
+with its own (libs/flash.js:1133–1172) and disconnected the client at
+tick 12 ("Server and client time mismatch"). Since then, when
+`PB2_LOBBY_COMMAND` starts `node`, lobby.ts gives it
+`--import tools/oracle/lobby-clock-preload.ts` and an IPC channel: the
+server's `Date`, `performance.now` and timers, in its own realm and in the
+`vm` context the game's server code runs in, follow a clock
+(lobby-clock.ts) that lobby.ts sets to the page's `Date.now()` before the
+page loads and after every grant of virtual time (sample.ts
+`afterAdvance`), running the server's timers due on the way one task at a
+time. When lobby.ts closes the channel the clock follows the wall clock
+again from where it stands, so the server's shutdown runs.
+`PB2_LOBBY_CLOCK=wall` keeps the old behavior. `PB2_LOBBY_SCENE` picks
+the keys of input.ts `held` (`lobby_walk`: D from tick 20, a jump at 100,
+A from 130 to 200). The sampler keeps 200 samples a capture (a reservoir
+past that, whose samples the replays skip as incomplete), so a whole
+capture records at most 200 ticks.
+
+```sh
+PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=lobby_walk PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-clock3" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 \
+  600,246 390,330 selectall text:krow-sniper tap:276,478
+```
+
+target/mp-clock3: connected for all 200 ticks (no time mismatch, the
+server's sync and ping messages throughout); `replay_on_enter_frame`
+replays all 200 ticks bit for bit (the player respawned at tick 12,
+walking and jumping). The whole scope also records
+the lobby connection's ping (`multiplayer.lobby_connection.ping`), which
+the respawn queue's answer reads. `replay_respawn_queue_answer`
+(crates/game/tests/replay_on_enter_frame.rs) replays the respawn: from
+the globals the frame left at the last tick the player is dead, the
+answer `k` runs its handler and the timer of its search in the stage's
+timer listener with the search's draws of the trace (the network's
+handler draws in libs/flash.js too, untranslated), and the next frame's
+entry matches but for what the page's drawing and the untranslated sync
+handler write.
+
+Two clients in one match: `PB2_LOBBY_SECOND="<step> …"` starts a second
+client (its own browser context, nickname `Second`) before the first's
+steps, at the first page's virtual time, and from then on gives it every
+grant of virtual time right after the first page's (sample.ts
+`afterAdvance`), so both pages and the server keep one clock. It plays its
+steps first, so it creates the match; the first then joins from the match
+browser (the match's row at 370,187) and records from its first dispatch.
+Its websocket frames go to `frames-second.jsonl`; only the first page is
+sampled.
+
+```sh
+PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=lobby_walk PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_SECOND="shot:b-start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 600,246 390,330 selectall text:krow-sniper tap:276,478 wait:3000 shot:b-joined" \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-two5" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 shot:a-list tap:370,187
+```
+
+target/mp-two5: Second creates the match on `krow-sniper`, Observer joins
+it and records 200 ticks with both players in the match (every state the
+server sends carries both); the whole scope also records the weapon slots
+`_slot0`–`_slot9` the sent state's properties read (target/mp-two4 lacks
+them). `replay_two_clients_network` replays the time between its ticks.
 
 ### Screenshots for the desktop app's drawing
 

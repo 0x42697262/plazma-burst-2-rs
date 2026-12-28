@@ -488,8 +488,9 @@ pub enum Event {
     /// position.
     ShakeView(f64, f64),
     /// `game.x` and `game.y` after a teleport moved the local player's
-    /// view by `u` and `v`: the view moves there, and a sound placed
-    /// after it in the frame reads this position; display only.
+    /// view by `u` and `v`, or a respawn put it on the player: the view
+    /// moves there, and a sound placed after it in the frame reads this
+    /// position; display only.
     MoveView(f64, f64),
     /// `LAST_ERROR` set to this text; read only by the alert screen and
     /// error reports.
@@ -581,6 +582,15 @@ pub enum Event {
     /// ([`crate::timeouts::run_timeouts`]); they write only the error
     /// list `error_log` the error screen reads.
     TimeoutError,
+    /// `spawn_level_logic_error_if_needed(new Error("Song file size is 0
+    /// bytes, …"), "Song")` with level logic errors off: a song played by
+    /// a trigger has a sound of size 0 ([`crate::custom_song::fade_tick`]);
+    /// it writes only the error list `error_log` the error screen reads.
+    SongSizeZero,
+    /// `loader.load(request)` of `goto_map`: the page asks the server for
+    /// the map of this name (`rq=cmap`, with the saved login); its answer
+    /// is a task of the page.
+    MapRequest(String),
     /// `talkerch.stop()`: the talker's sound channel stops; only sound
     /// code reads it.
     StopTalker,
@@ -647,6 +657,12 @@ pub enum Event {
     VehicleNameColor(f64, crate::vehicle_kinds::NameColor),
     /// `vehhp.visible`, the HUD's vehicle health bar; display only.
     VehicleHealthShown(bool),
+    /// `lag_panel.val.text`, the lag panel's line; display only.
+    LagPanelText(alloc::string::String),
+    /// `RELIABLE_ENTER_RESPAWN_QUEUE` sent with a reply id: the server is
+    /// asked for a place in its respawn queue; the answer's handler
+    /// compares this count of maps loaded with the page's.
+    EnterRespawnQueue(f64),
     /// A looping sound's channel of `update_gravitator_vol` stops,
     /// plays or takes a mix.
     LoopSound(
@@ -759,10 +775,6 @@ pub enum Event {
     ShowGunRay(f64, f64, f64),
     /// The laser `ray` of this gun index is hidden.
     HideGunRay(f64),
-    /// Damage of the April 2025 ray to this character index, `4` times
-    /// this tick speed, by this gun index, added to the network damage
-    /// report `network_report`; only the network reads the report.
-    AprilRayDamage(f64, f64, f64),
     /// What the main timeline's frame change shows, plays or asks of the
     /// page (its callees).
     Screen(crate::main_timeline::events::ScreenEvent),
@@ -1862,8 +1874,6 @@ pub struct State {
     pub nextpulf: bool,
     /// Loop variable of `nextpul`.
     pub nextpuli: f64,
-    /// `match_details.netcode` of the multiplayer session.
-    pub netcode: f64,
     /// Slot of `mp_myspecials` a new special is assigned to.
     pub mp_assigning_special: f64,
     /// Next network id of a projectile, `projectile_sync_counter`.
@@ -2015,6 +2025,21 @@ pub struct State {
     pub reconnect_on_lost_connection: bool,
     /// `getTimer()` of the last server answer, `mp_ping1`.
     pub mp_ping1: f64,
+    /// `getTimer()` of the last ping, `mp_ping_last`, after which the lag
+    /// panel waits half a second.
+    pub mp_ping_last: f64,
+    /// The last ping in milliseconds, `mp_ping_rl`, which the lag panel
+    /// shows.
+    pub mp_ping_rl: f64,
+    /// The statics of the multiplayer class the frame reads.
+    pub multiplayer: crate::multiplayer::Multiplayer,
+    /// `globalThis.hud_layer_effects.visible`: the HUD layer the lag
+    /// display shows while a player-hosted connection is being opened.
+    pub hud_layer_effects_shown: bool,
+    /// `lag_panel.visible`, the lag panel shows.
+    pub lag_panel_shown: bool,
+    /// `hero`, the scoreboard's row clips by slot.
+    pub hero: Vec<crate::lag_display::ScoreboardRow>,
     /// `getTimer()` when the simulation of the frame started, then the
     /// milliseconds it took, `c_sim_rt`.
     pub c_sim_rt: f64,
@@ -2065,6 +2090,20 @@ pub struct State {
     pub overlay_alpha: f64,
     /// The overlay `globalThis.damage_overlay` is shown.
     pub overlay_visible: bool,
+    /// The explosion damage report `network_report` (an object keyed by
+    /// character): empty at a level start and after each report sent.
+    pub network_report: Vec<crate::multiplayer::report::ReportEntry>,
+    /// `TRACK_MP_LOGS`: the received reliable messages are logged too
+    /// while it is truthy; 0 where it is declared.
+    pub track_mp_logs: f64,
+    /// The HUD layer the network shows over the overlay while the server
+    /// says the match is not listed (`globalThis.hud_layer_chat`): `None`
+    /// before the game scene makes it, else whether it is shown.
+    pub hud_layer_chat_shown: Option<bool>,
+    /// The HUD layer the network shows while the server pauses the match
+    /// (`globalThis.hud_layer_bars`): `None` before the game scene makes
+    /// it, else whether it is shown.
+    pub hud_layer_bars_shown: Option<bool>,
     /// Flake count, `flakes_total`.
     pub flakes_total: f64,
     /// Pull of the camera toward a region, `lock_camera_intensity`:
@@ -2184,6 +2223,22 @@ pub struct State {
     pub quick_save: crate::quick_save::QuickSave,
     /// The chat input's globals.
     pub chat_input: crate::chat_input::ChatInput,
+    /// `render_frame_starts`, a top-level `let` of the page: the start of
+    /// each drawing of the last second, which the frame counter shows and
+    /// a trigger action reads.
+    pub render_frame_starts: VecDeque<f64>,
+    /// The global `current_song` and the intervals of `custom_song_play`.
+    pub song_player: crate::custom_song::SongPlayer,
+    /// `cached_maps`: the maps the page holds, by name (the campaign's
+    /// levels), which `goto_map` takes without a request. An array with
+    /// named properties only: its texts are the host's, as the page's
+    /// script gives them.
+    pub cached_maps: Vec<(String, String)>,
+    /// `next_map_temp`: the name `goto_map` was last given, `None` for
+    /// `undefined` where it is declared.
+    pub next_map_temp: Option<String>,
+    /// `chat_lastid`: the last chat line of the match seen, -1 for none.
+    pub chat_lastid: f64,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash
@@ -2273,9 +2328,6 @@ pub struct State {
     pub mp_map_name: String,
     /// The debug switch of the menus, `main_debug_mode`.
     pub main_debug_mode: bool,
-    /// `match_details` of the multiplayer session is set: then
-    /// [`State::netcode`] is its `netcode`.
-    pub match_details_present: bool,
 }
 
 /// One entry of [`State::possible_bullet_data`]:

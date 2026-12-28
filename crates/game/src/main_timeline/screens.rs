@@ -77,7 +77,7 @@ pub fn start_level_after_loading(
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::frame::var_change_prevent_start(state, world)?;
+    crate::frame::var_change_prevent_start(state, world, level)?;
     crate::main_timeline::go_to_and_stop(state, world, level, events, FrameLabel::Gaming, clock)?;
     crate::frame::var_change_prevent_end(state, world, level, events)
 }

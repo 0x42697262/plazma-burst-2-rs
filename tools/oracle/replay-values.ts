@@ -167,6 +167,24 @@ function variableAliases(group, graph) {
   return aliases;
 }
 
+// The song of custom_songs the global current_song ($oМoe1, frame2.js:873)
+// is: custom_song_play sets it to custom_songs[id] (878). Decoding copies
+// every object, which drops that identity; this reads it from the graph:
+// the song's index, null where it holds no song of the list.
+function currentSongSlot(group, graph) {
+  const globalOf = name => {
+    const slot = group.globals.findIndex(key => (names.get(key) ?? key) === name);
+    return slot < 0 ? undefined : graph.globals[slot];
+  };
+  const current = globalOf("$oМoe1");
+  if (current === undefined) return undefined;
+  const songs = globalOf("custom_songs");
+  const list = Array.isArray(songs) && songs[0] === "ref" ? graph.objects[songs[1]] : undefined;
+  if (!Array.isArray(current) || current[0] !== "ref" || !list || list.length === undefined) return null;
+  const found = list.fields.find(([, song]) => Array.isArray(song) && song[0] === "ref" && song[1] === current[1]);
+  return found ? Number(found[0]) : null;
+}
+
 // The carried values that hold an object (case 162, actions.js:2643–2646,
 // carries a variable's array by reference): for each, "level:<name>" with
 // the first level variable in text order holding the same object, else
@@ -204,6 +222,8 @@ function wholeSample(group, graph) {
   if (slots) globals.door_sound_slots = slots;
   const aliases = variableAliases(group, graph);
   if (aliases) globals.level_variable_aliases = aliases;
+  const songSlot = currentSongSlot(group, graph);
+  if (songSlot !== undefined) globals.current_song_slot = songSlot;
   const carried = carriedAliases(group, graph);
   if (carried) globals.carried_value_aliases = carried;
   Object.assign(globals, undefinedProperties(group, graph));
@@ -903,11 +923,12 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // the speech map into custom-trigger86, the dates and dangers maps into custom-trigger87, the seats map into
 // custom-trigger88, the places map into custom-trigger89, the objects map into
 // custom-trigger90, the displays and screens maps into custom-trigger91, the keys map into
-// custom-trigger92,
+// custom-trigger92, the page_values map into logic-trigger1, the songs maps with the
+// whole scope into logic-whole1, the next_map map into logic-trigger2,
 // the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67", "target/custom-trigger68", "target/custom-trigger69", "target/custom-trigger70", "target/custom-trigger71", "target/custom-trigger72", "target/custom-trigger73", "target/custom-trigger74", "target/custom-trigger75", "target/custom-trigger76", "target/custom-trigger77", "target/custom-trigger78", "target/custom-trigger79", "target/custom-trigger80", "target/custom-trigger81", "target/custom-trigger82", "target/custom-trigger83", "target/custom-trigger84", "target/custom-trigger85", "target/custom-trigger86", "target/custom-trigger87", "target/custom-trigger88", "target/custom-trigger89", "target/custom-trigger90", "target/custom-trigger91", "target/custom-trigger92", "target/custom-trigger93", "target/custom-trigger94", "target/custom-trigger95", "target/custom-trigger96", "target/custom-trigger97", "target/custom-trigger98", "target/custom-trigger99", "target/custom-trigger100", "target/custom-trigger101", "target/custom-trigger102", "target/custom-trigger103", "target/custom-trigger104", "target/custom-trigger105", "target/custom-trigger106"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67", "target/custom-trigger68", "target/custom-trigger69", "target/custom-trigger70", "target/custom-trigger71", "target/custom-trigger72", "target/custom-trigger73", "target/custom-trigger74", "target/custom-trigger75", "target/custom-trigger76", "target/custom-trigger77", "target/custom-trigger78", "target/custom-trigger79", "target/custom-trigger80", "target/custom-trigger81", "target/custom-trigger82", "target/custom-trigger83", "target/custom-trigger84", "target/custom-trigger85", "target/custom-trigger86", "target/custom-trigger87", "target/custom-trigger88", "target/custom-trigger89", "target/custom-trigger90", "target/custom-trigger91", "target/custom-trigger92", "target/custom-trigger93", "target/custom-trigger94", "target/custom-trigger95", "target/custom-trigger96", "target/custom-trigger97", "target/custom-trigger98", "target/custom-trigger99", "target/custom-trigger100", "target/custom-trigger101", "target/custom-trigger102", "target/custom-trigger103", "target/custom-trigger104", "target/custom-trigger105", "target/custom-trigger106", "target/logic-trigger1", "target/logic-whole1", "target/logic-trigger2"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
@@ -958,6 +979,17 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // casual Tab keys (tools/oracle/input.ts `menu`, `quicksave`, `tab`), every
 // tick; PB2_WHOLE_ROOTS=<root>,… reads only the roots it names, and
 // PB2_TRIGGER_ROOTS=<root>,… only the trigger runner roots it names.
+// target/mp-whole3 holds 60 ticks of a match on a local private lobby
+// server (tools/oracle/lobby.ts, PB2_LOBBY_TICKS=60), the local player
+// joining dead and respawning through the server's queue; the server
+// disconnected it at its tick 12 (its clock ran on the wall clock).
+// target/mp-clock3 holds 200 ticks of the same match (the sampler keeps 200 samples a capture) with the server on
+// the page's clock (lobby-clock.ts), connected throughout, the player
+// walking (PB2_LOBBY_SCENE=lobby_walk), with the lobby connection's ping.
+// target/mp-net1 holds the same 200 ticks with the network's state
+// (function-samples.ts `multiplayer.network`) and `mp_level_started`; its
+// network snapshots make the whole list exceed the reader's heap, so only
+// the replays of the time between ticks read it (PB2_WHOLE_ROOTS).
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
@@ -967,7 +999,7 @@ const localRoots = triggerRunner
   : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-variable-shots", "target/frame-whole-variable-scales", "target/frame-whole-inherited-values", "target/frame-whole-prototype-values", "target/frame-whole-camera", "target/frame-whole-keys",
-    ...campaignWholeRoots, recordedPlayRoot]
+    "target/mp-whole3", "target/mp-clock3", ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
@@ -1083,10 +1115,15 @@ for (const directory of [...fixtures, ...local.complete]) {
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
+      // Since target/mp-whole3 the frame records its own draws (sample.ts
+      // drawRecorded): a tick's trace also holds those of the timers'
+      // listener and of the network's handlers before the frame.
+      const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
       emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
-        draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
-        draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,
+        draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
+        draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
+          : draws?.[pair.tick]?.map(([, site]) => site) ?? null,
         clocks: clocks?.[pair.tick] ?? null,
         performance: performances?.[pair.tick] ?? null,
         clock: callClock(inputs, pair),

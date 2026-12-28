@@ -101,13 +101,16 @@ pub fn update_fire(
 }
 
 /// `!mp_mode||netcode<3||!isplayer||(idd===mp_myid&&!mp_spectator)`:
-/// the shot is simulated here, as the original tests it.
+/// the shot is simulated here, as the original tests it. `None` where
+/// the original throws: a match without its details.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
-fn is_simulated_here(state: &State, mover: &Player) -> bool {
-    !state.mp_mode
-        || state.netcode < SYNCED_NETCODE
-        || !mover.isplayer
-        || (mover.idd == state.mp_myid && !state.mp_spectator)
+fn is_simulated_here(state: &State, mover: &Player) -> Option<bool> {
+    Some(
+        !state.mp_mode
+            || state.multiplayer.netcode()? < SYNCED_NETCODE
+            || !mover.isplayer
+            || (mover.idd == state.mp_myid && !state.mp_spectator),
+    )
 }
 
 /// The held gun `guns[curwea]`, now `mc2`, fires when it is ready, its
@@ -138,7 +141,7 @@ fn fire_gun(
             let suits =
                 (gun.forcars && mover.incar != -1.0) || (!gun.forcars && mover.incar == -1.0);
             if suits {
-                if is_simulated_here(state, mover) || is_fast_firing(state, gun) {
+                if is_simulated_here(state, mover)? || is_fast_firing(state, gun) {
                     let holder_lives = slot(gun.picken_by)
                         .and_then(|holder| world.mens.get(holder))
                         .is_some_and(|holder| !holder.dead);
@@ -252,7 +255,7 @@ fn shoot(
     if is_synced {
         events.push(Event::SendProjectileBatch(batch.values));
     }
-    if is_simulated_here(state, &mover) {
+    if is_simulated_here(state, &mover)? {
         let angle = state.xx;
         apply_recoil(world, shooter, weapon, angle)?;
     }
@@ -499,7 +502,7 @@ fn heal_one(
     if state.mp_mode && state.mp_favor_the_shooter && is_mine {
         let me_dying = world.mens.get(slot(state.mp_myid)?)?.dying;
         if state.i3 != state.mp_myid || me_dying {
-            if state.netcode < SYNCED_NETCODE {
+            if state.multiplayer.netcode()? < SYNCED_NETCODE {
                 events.push(Event::AnnounceHeal(state.i3, gun.stat_power, gun.idd));
             } else {
                 let respawns = world.mens.get(slot(state.i3)?)?.respawns;

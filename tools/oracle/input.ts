@@ -21,6 +21,9 @@ export const scenarios = [
   "quicksave",
   "tab",
   "chat",
+  "chat_open",
+  "blade_quicksave",
+  "drive_quicksave",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -73,10 +76,31 @@ export function held(scene: string, step: number, count: number) {
     if (step === 32 || step === 36 || step === 60) keys.push("F9");
     return keys;
   }
+  // A match on a local private lobby server (lobby.ts): the player,
+  // respawned by then, walks right, jumps, then walks left.
+  if (scene === "lobby_walk") {
+    if (step >= 20 && step < 100) return ["D"];
+    if (step >= 100 && step < 104) return ["D", "W"];
+    if (step >= 130 && step < 200) return ["A"];
+    return [];
+  }
   if (scene === "tab" && step === 5) return ["Tab"];
   if (scene === "chat") {
     const typed: Record<number, string> = { 5: "Enter", 7: "K", 9: "I", 11: "L", 13: "L", 15: "Enter" };
     return typed[step] ? [typed[step]] : [];
+  }
+  if (scene === "chat_open" && (step === 5 || step === 14)) return ["Enter"];
+  // blade's button (trace.ts), then F5 while its shots and debris fly and
+  // F9 later.
+  if (scene === "blade_quicksave" && step === 28) return ["F5"];
+  if (scene === "blade_quicksave" && step === 40) return ["F9"];
+  // D drives the car the player sits in; F5 while it rolls and a timer's
+  // delay is half counted, F9 later.
+  if (scene === "drive_quicksave") {
+    const keys = (step >= 3 && step < 22) || (step >= 26 && step < 34) || step >= 42 ? ["D"] : [];
+    if (step === 14) keys.push("F5");
+    if (step === 36) keys.push("F9");
+    return keys;
   }
   if (scene === "wall") {
     if (phase < 4) return ["D"];

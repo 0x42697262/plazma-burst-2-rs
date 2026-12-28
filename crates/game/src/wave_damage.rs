@@ -73,6 +73,10 @@ pub struct ExplosionHit {
     /// When the hit was first tried, the parameter `time`: -1 for a
     /// first try, which takes `getTimer()`.
     pub time: f64,
+    /// The hit is added to the damage report
+    /// [`State::network_report`] (the parameter `network_report` is the
+    /// report, not `null`).
+    pub report: bool,
 }
 
 /// The number of an atom on character `character`: 0 toe, 1 and 2 legs,
@@ -195,7 +199,7 @@ pub fn is_bullet_here_possible(
     if !state.mp_mode {
         return Some(true);
     }
-    if state.netcode >= SERVER_CHECKED_NETCODE {
+    if state.multiplayer.netcode()? >= SERVER_CHECKED_NETCODE {
         return Some(true);
     }
     if !state.mp_favor_the_shooter {
@@ -329,11 +333,15 @@ fn subject_ping(state: &State, world: &World) -> Option<f64> {
 /// the original reads it. `None` where the original throws, a draw is
 /// missing, or it reaches code not translated.
 ///
+/// A hit of the local player's explosion in a match adds to the damage
+/// report [`State::network_report`] ([`ExplosionHit::report`]): the
+/// pushes, the stability, health and limb damage, the atom's pushes and
+/// its blood's speed.
+///
 /// # Incomplete
-/// The hit list `network_report` of multiplayer, which the only caller
-/// passes as `null`, the retry of a hit the server would refuse and the
-/// multiplayer branches that read the server's state or apply a favored
-/// shooter's hit are not translated: there this returns `None`.
+/// The retry of a hit the server would refuse and the multiplayer
+/// branches that read the server's state or apply a favored shooter's
+/// hit are not translated: there this returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -415,6 +423,36 @@ pub fn apply_wave_damage_to_player_atom(
         *world.atoms.atox.get_mut(index)? += atom_push_horizontal;
         *world.atoms.atoy.get_mut(index)? += atom_push_vertical;
     }
+    if hit.report {
+        let respawns = world.mens.get(character)?.respawns;
+        let entry = crate::multiplayer::report::entry_for(
+            &mut state.network_report,
+            character_id,
+            respawns,
+        )?;
+        let (origin_horizontal, origin_vertical) = hit.origin;
+        entry.explosion_x = Some(origin_horizontal);
+        entry.explosion_y = Some(origin_vertical);
+        entry.tox += push_horizontal;
+        entry.toy += push_vertical;
+        entry.stability_damage += stability_loss;
+        entry.thisis = Some(hit.source);
+        if atom_push_horizontal != 0.0 || atom_push_vertical != 0.0 {
+            let pushed = crate::multiplayer::report::atom_for(entry, hit.local)?;
+            pushed.tox += atom_push_horizontal;
+            pushed.toy += atom_push_vertical;
+        }
+    }
+    let before = {
+        let found = world.mens.get(character)?;
+        (
+            found.hea,
+            found.hp_head,
+            found.hp_arms,
+            found.hp_legs,
+            found.hp_body,
+        )
+    };
     let mut hurt_now = false;
     let mut bleeds = false;
     if hit.strength < hit.size * HURT_SHARE {
@@ -442,6 +480,27 @@ pub fn apply_wave_damage_to_player_atom(
                     }
                 }
             }
+        }
+    }
+    if hit.report {
+        let found = world.mens.get(character)?;
+        let (hea, hp_head, hp_arms, hp_legs, hp_body) = before;
+        let after = (
+            found.hea,
+            found.hp_head,
+            found.hp_arms,
+            found.hp_legs,
+            found.hp_body,
+        );
+        let entry =
+            crate::multiplayer::report::existing_entry(&mut state.network_report, character_id)?;
+        entry.hea_damage += hea - after.0;
+        entry.hp_head_damage += hp_head - after.1;
+        entry.hp_arms_damage += hp_arms - after.2;
+        entry.hp_legs_damage += hp_legs - after.3;
+        entry.hp_body_damage += hp_body - after.4;
+        if character_id == state.mp_myid {
+            entry.hea_damage = 0.0;
         }
     }
     if hurt_now {
@@ -499,6 +558,16 @@ fn hurt_character(
             if !state.mp_mode || !isplayer || state.mp_favor_the_shooter {
                 if bleeds {
                     bleed(state, world, events, (flow_horizontal, flow_vertical))?;
+                    if hit.report {
+                        let character_id = world.mens.get(character)?.idd;
+                        let entry = crate::multiplayer::report::existing_entry(
+                            &mut state.network_report,
+                            character_id,
+                        )?;
+                        let atom = crate::multiplayer::report::atom_for(entry, hit.local)?;
+                        atom.particles_tox += flow_horizontal;
+                        atom.particles_toy += flow_vertical;
+                    }
                 }
             }
         }

@@ -8,10 +8,10 @@
 use crate::atom::{World, slot};
 use crate::contact::{Events, FIRST_REDUCED_MODE, LevelEnd, SECOND_REDUCED_MODE, State, js_min};
 use crate::map_load::level::Level;
-use alloc::string::String;
 use alloc::vec::Vec;
 
 pub mod level_end;
+pub mod queue;
 pub mod respawn_at;
 pub mod search;
 pub mod spawn_guns;
@@ -52,10 +52,6 @@ const NO_PLAYER: f64 = -1.0;
 /// The death screen's step per tick of `wspeed` as it lightens.
 const LIGHTEN: f64 = 0.1;
 
-/// The value `multiplayer.match_details.respawn_model` takes for the
-/// respawn model with a server queue.
-pub const RESPAWN_MODEL_V2: &str = "v2";
-
 /// A pending call of `set_timeout` that
 /// [`crate::respawn::respawn_at`] schedules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,7 +62,13 @@ pub enum TimeoutCall {
     /// The loop of the menu's variables panel, of the menu panel with
     /// this count ([`crate::esc_menu::variables_loop`]).
     MenuVariables(u32),
+    /// A run of the search of a respawn point with this handle
+    /// ([`crate::respawn::queue::run_search`]).
+    RespawnSearch(u32),
 }
+
+/// The answer of the server's respawn queue that lets the player respawn.
+pub const RESPAWN_QUEUE_ACCEPTED: &str = "k";
 
 /// One entry `{f,t,cancel}` of the timer list `timeouts`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -103,9 +105,6 @@ pub struct Respawn {
     /// `room_players`: other players listed in the room; 0 where it
     /// is declared.
     pub room_players: f64,
-    /// `multiplayer.match_details.respawn_model`, sent by the server;
-    /// empty for `undefined`.
-    pub respawn_model: String,
     /// `grenade_refill_calls`: timer calls since the last grenade
     /// refill, an implicit global first written at 14320.
     pub grenade_refill_calls: f64,
@@ -133,6 +132,11 @@ pub struct Respawn {
     /// ([`crate::esc_menu::pause_timeout`]) adds to it, and the same
     /// listener runs it after `timeouts`.
     pub menu_timeouts: Vec<Timeout>,
+    /// The closures of the answers of the respawn queue whose search
+    /// has a run pending.
+    pub searches: Vec<crate::respawn::queue::RespawnSearch>,
+    /// The handle of the next search.
+    pub next_search: u32,
 }
 
 /// The death screen and what follows it, run every tick by the frame
@@ -141,16 +145,9 @@ pub struct Respawn {
 ///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original reaches
-/// them:
-/// - the respawn model `"v2"` of a multiplayer match, its server queue
-///   request and the search for a respawn point in its answer, in
-///   [`crate::respawn::search::respawn`];
-/// - in the frame change of the main timeline that each level end calls
-///   (`stage._onFrameChanged`), the screens of the campaign and the
-///   multiplayer lobby, in
-///   [`crate::respawn::level_end::goto_and_stop`];
-/// - a remembered respawn point of the model `"v2"`, in
-///   [`crate::respawn::respawn_at::respawn_at`].
+/// it: in the frame change of the main timeline that each level end calls
+/// (`stage._onFrameChanged`), the screens of the campaign and the
+/// multiplayer lobby, in [`crate::respawn::level_end::goto_and_stop`].
 pub fn handle_respawn_and_level_end(
     state: &mut State,
     world: &mut World,
