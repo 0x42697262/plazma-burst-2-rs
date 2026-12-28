@@ -108,5 +108,6 @@ fn run_call(
         TimeoutCall::RespawnSearch(handle) => {
             crate::respawn::queue::run_search(state, world, level, events, handle, clock)
         }
+        TimeoutCall::GrenadeRefill => crate::frag_report::refill_grenade(state, world, events),
     }
 }

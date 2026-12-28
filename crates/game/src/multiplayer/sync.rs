@@ -156,11 +156,11 @@ pub fn handle_sync(
         }
         let skill = rating(1)? / SKILL_SCALE;
         if let Some(record) = level.characters.get_mut(player_index) {
-            record.skill = skill;
+            record.skill = Some(skill);
         }
         let reputation = rating(2)?;
         if let Some(record) = level.characters.get_mut(player_index) {
-            record.reputation = reputation;
+            record.reputation = Some(reputation);
         }
         let is_other = player_slot != state.mp_myid || state.mp_spectator;
         if is_other {

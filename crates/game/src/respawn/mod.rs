@@ -65,6 +65,9 @@ pub enum TimeoutCall {
     /// A run of the search of a respawn point with this handle
     /// ([`crate::respawn::queue::run_search`]).
     RespawnSearch(u32),
+    /// The anonymous function of `frag_report`, translated as
+    /// [`crate::frag_report::refill_grenade`].
+    GrenadeRefill,
 }
 
 /// The answer of the server's respawn queue that lets the player respawn.

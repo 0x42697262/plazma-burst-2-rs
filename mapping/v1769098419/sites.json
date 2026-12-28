@@ -2199,6 +2199,12 @@
       "rust": "crates/game/src/map_load/third_pass.rs",
       "description": "In `enter_vehicle` (`crates/game/src/map_load/third_pass.rs`): where the original writes a value the types cannot hold."
     },
+    "ExpSourceValue": {
+      "script": "game",
+      "line": 44135,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `give_potential_exp_source_value`: a character that does not exist throws"
+    },
     "ExplodeByVariable1": {
       "script": "triggers",
       "line": 2432,
@@ -2391,6 +2397,54 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `finish_character` (`crates/game/src/map_load/second_pass.rs`): given to `character_at`."
     },
+    "FirstSync": {
+      "script": "multiplayer",
+      "line": 3421,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a player's first state the server sends, where a translated callee stops"
+    },
+    "FirstSyncDetails": {
+      "script": "multiplayer",
+      "line": 1839,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In the check of which connection sends a message: no match details throws"
+    },
+    "FirstSyncJson": {
+      "script": "multiplayer",
+      "line": 3459,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a first state whose properties are no JSON throws"
+    },
+    "FirstSyncParts": {
+      "script": "multiplayer",
+      "line": 3431,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a first state with its properties or its announcement missing throws (their length is read)"
+    },
+    "FirstSyncPlaceholder": {
+      "script": "multiplayer",
+      "line": 3440,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a first state of a slot past the players, a stand-in spectator (`placeholder_players`), which is not translated"
+    },
+    "FirstSyncPlayer": {
+      "script": "multiplayer",
+      "line": 3450,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a first state of a slot with no character throws"
+    },
+    "FirstSyncProperty": {
+      "script": "multiplayer",
+      "line": 3463,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: a property of a first state this crate keeps no field of (which throws where the character has none), or a value of another type than its field"
+    },
+    "FirstSyncTrigger": {
+      "script": "multiplayer",
+      "line": 3491,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `handle_message`: the connection trigger `undefined` or an object, which no use target holds"
+    },
     "FloorVariable": {
       "script": "triggers",
       "line": 2311,
@@ -2457,6 +2511,12 @@
       "rust": "crates/game/src/trigger/decor_looks.rs",
       "description": "In `follow_gun` (`crates/game/src/trigger/decor_looks.rs`): given to `run_on_move`."
     },
+    "ForgetPlayerInfo": {
+      "script": "game",
+      "line": 44538,
+      "rust": "crates/game/src/experience.rs",
+      "description": "In the timeout of `maybe_info_update_for`: a slot with no character throws"
+    },
     "FrameChangedCall": {
       "script": "flash_api",
       "line": 943,
@@ -2522,6 +2582,18 @@
       "line": 14371,
       "rust": "crates/game/src/map_load/finish.rs",
       "description": "In `greet_server` (`crates/game/src/map_load/finish.rs`): where the original throws."
+    },
+    "GrenadeRefillPortSound": {
+      "script": "game",
+      "line": 4426,
+      "rust": "crates/game/src/frag_report.rs",
+      "description": "In the timeout of `frag_report`: the portal grenade refill's sound with no local player throws"
+    },
+    "GrenadeRefillSound": {
+      "script": "game",
+      "line": 4419,
+      "rust": "crates/game/src/frag_report.rs",
+      "description": "In the timeout of `frag_report`: the hand grenade refill's sound with no local player throws"
     },
     "Grow": {
       "script": "game",
@@ -5925,6 +5997,48 @@
       "rust": "crates/game/src/trigger/songs.rs",
       "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the call with A read again."
     },
+    "PlayerDies": {
+      "script": "multiplayer",
+      "line": 2082,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a player's death the server reports, where a translated callee stops"
+    },
+    "PlayerDiesAcid": {
+      "script": "multiplayer",
+      "line": 2396,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: an acid death's line that names the acid throws where `acid_name` is undefined"
+    },
+    "PlayerDiesKillerName": {
+      "script": "multiplayer",
+      "line": 2242,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a killer slot with no player throws (its nick is read)"
+    },
+    "PlayerDiesKillerTeam": {
+      "script": "multiplayer",
+      "line": 2407,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a killer slot with no player throws (its team is read for the line)"
+    },
+    "PlayerDiesKillerTeamAgain": {
+      "script": "multiplayer",
+      "line": 2450,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a killer slot with no player throws (its team is read for the killer's part)"
+    },
+    "PlayerDiesTeam": {
+      "script": "multiplayer",
+      "line": 2160,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a death with no local player throws (its team is read)"
+    },
+    "PlayerDiesVoice": {
+      "script": "multiplayer",
+      "line": 2121,
+      "rust": "crates/game/src/multiplayer/player_dies.rs",
+      "description": "In `handle_message`: a dying player's voice with no lists throws"
+    },
     "PlayerHostedConnection": {
       "script": "multiplayer",
       "line": 430,
@@ -6297,6 +6411,18 @@
       "rust": "crates/game/src/trigger/projectile_regions.rs",
       "description": "In `regions_see_each_other` (`crates/game/src/trigger/projectile_regions.rs`): where it throws or writes."
     },
+    "RelayedDamage": {
+      "script": "multiplayer",
+      "line": 4386,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a relayed damage report, where a translated callee stops or the sender has no character (which throws)"
+    },
+    "RelayedDamageAtom": {
+      "script": "multiplayer",
+      "line": 4475,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a damage report's atom of -1 or undefined, whose arrays' properties of that name the original writes"
+    },
     "RelayedMatchDetails": {
       "script": "multiplayer",
       "line": 1839,
@@ -6308,6 +6434,18 @@
       "line": 4095,
       "rust": "crates/game/src/multiplayer/reliable.rs",
       "description": "In `handle_message`: a relayed message whose handling is not translated"
+    },
+    "RelayedProjectile": {
+      "script": "multiplayer",
+      "line": 4177,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a relayed projectile made, where a translated callee stops"
+    },
+    "RelayedProperties": {
+      "script": "multiplayer",
+      "line": 3562,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a player's changed properties, where the original throws (a value that is not JSON, a property the player does not have) or a translated callee stops"
     },
     "RelayedRespawn": {
       "script": "multiplayer",
@@ -6806,12 +6944,6 @@
       "line": 486,
       "rust": "crates/game/src/multiplayer/outgoing.rs",
       "description": "In `send_state`: the flags of a slot whose gun is missing throw"
-    },
-    "SendStateProjectile": {
-      "script": "multiplayer",
-      "line": 561,
-      "rust": "crates/game/src/multiplayer/outgoing.rs",
-      "description": "In `send_state`: the player's projectiles, not translated"
     },
     "SendStateQueued": {
       "script": "multiplayer",
@@ -9033,6 +9165,30 @@
       "rust": "crates/game/src/trigger/models.rs",
       "description": "In `set_palette_floored` (`crates/game/src/trigger/models.rs`): where it throws, reads or stores."
     },
+    "SetPartModels": {
+      "script": "game",
+      "line": 7413,
+      "rust": "crates/game/src/part_models.rs",
+      "description": "In `set_part_models`: the skin's length of `null` or `undefined` throws; where a callee stops"
+    },
+    "SetPartModelsPalette": {
+      "script": "game",
+      "line": 7425,
+      "rust": "crates/game/src/part_models.rs",
+      "description": "In `set_part_models`: a palette of fewer than four code units becomes the text `----`, which this crate cannot hold"
+    },
+    "SetPartModelsPart": {
+      "script": "game",
+      "line": 7432,
+      "rust": "crates/game/src/part_models.rs",
+      "description": "In `set_part_models`: a part missing from the skin throws at its `charAt`"
+    },
+    "SetPartModelsSplit": {
+      "script": "game",
+      "line": 7419,
+      "rust": "crates/game/src/part_models.rs",
+      "description": "In `set_part_models`: a skin that is no text throws at its `split`"
+    },
     "SetPower1": {
       "script": "triggers",
       "line": 1725,
@@ -11132,6 +11288,12 @@
       "line": 1368,
       "rust": "crates/game/src/multiplayer/sync.rs",
       "description": "In `handle_sync`: another player that is not the character its number names throws"
+    },
+    "SyncProjectileAtom": {
+      "script": "multiplayer",
+      "line": 1690,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a projectile riding an atom of -1 or undefined, whose arrays' properties of that name the original writes"
     },
     "SyncProjectiles": {
       "script": "multiplayer",

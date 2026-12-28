@@ -255,6 +255,21 @@
       "notes": []
     },
     {
+      "item": "PageTimeoutCall::ForgetPlayerInfo",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "call in `$ОOAlАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44537–44539",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::previous_frame",
       "kind": "field",
       "original": [],

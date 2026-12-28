@@ -1303,6 +1303,21 @@
       ]
     },
     {
+      "item": "Event::UpdatePlayerColorMp",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "call in the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::FragReport",
       "kind": "variant",
       "original": [],
@@ -3563,6 +3578,21 @@
       ]
     },
     {
+      "item": "State::mp_kills_in_a_row_top",
+      "kind": "field",
+      "original": [
+        {
+          "description": "global",
+          "file": "game/scripts/frame2.js",
+          "lines": "2389",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "State::fun_eliminated",
       "kind": "field",
       "original": [],
@@ -3641,6 +3671,21 @@
       "notes": [
         "Playing in the multiplayer app, `$IHТcc`, Flash `MP_app`; `false`\nat frame2.js:2459."
       ]
+    },
+    {
+      "item": "State::show_exp_bar",
+      "kind": "field",
+      "original": [
+        {
+          "description": "global",
+          "file": "game/scripts/frame2.js",
+          "lines": "2432",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "State::plazma_game",

@@ -198,6 +198,54 @@ pub fn parse_int_decimal(text: &str) -> f64 {
     magnitude
 }
 
+/// The radix of [`parse_int_base36`].
+const BASE36: u32 = 36;
+
+/// The largest multiplier of a part of [`parse_int_base36`]: a part's
+/// multiplier times the radix stays within 32 bits.
+const PART_MULTIPLIER_LIMIT: u32 = u32::MAX / BASE36;
+
+/// `parseInt(text, 36)`: the digits `0`–`9`, `a`–`z` and `A`–`Z` after the
+/// leading white space and an optional sign; NaN without digits. As V8
+/// reads a radix that is not a power of two, the digits are read in
+/// parts whose multiplier stays within 32 bits, each part added to the
+/// value so far times its multiplier in double precision.
+#[must_use]
+pub fn parse_int_base36(text: &str) -> f64 {
+    let trimmed = text.trim_start_matches(is_string_space);
+    let bytes = trimmed.as_bytes();
+    let is_negative = bytes.first() == Some(&b'-');
+    let sign = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let rest = bytes.get(sign..).unwrap_or_default();
+    let digits: Vec<u32> = rest
+        .iter()
+        .map_while(|byte| char::from(*byte).to_digit(BASE36))
+        .collect();
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let mut value = 0.0;
+    let mut position = 0;
+    while position < digits.len() {
+        let mut part: u32 = 0;
+        let mut multiplier: u32 = 1;
+        while let Some(digit) = digits.get(position) {
+            let next = multiplier.saturating_mul(BASE36);
+            if next > PART_MULTIPLIER_LIMIT {
+                break;
+            }
+            part = part.wrapping_mul(BASE36).wrapping_add(*digit);
+            multiplier = next;
+            position += 1;
+        }
+        value = value * f64::from(multiplier) + f64::from(part);
+    }
+    if is_negative {
+        return -value;
+    }
+    value
+}
+
 /// `parseInt(text, 16)`: as [`parse_int`], with every digit read as
 /// hexadecimal, after an optional `0x` or `0X`.
 #[must_use]

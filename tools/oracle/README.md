@@ -922,8 +922,42 @@ PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=lobby_walk PB2_SCOPE=whole PB2_SAMPLE_RANGE=
 target/mp-two5: Second creates the match on `krow-sniper`, Observer joins
 it and records 200 ticks with both players in the match (every state the
 server sends carries both); the whole scope also records the weapon slots
-`_slot0`–`_slot9` the sent state's properties read (target/mp-two4 lacks
-them). `replay_two_clients_network` replays the time between its ticks.
+`_slot0`–`_slot9` the sent state's properties read.
+`replay_two_clients_network` replays the time between its ticks.
+
+A duel: `PB2_LOBBY_DUEL="b20,b45"` makes the second client (`b`) or the
+first (`a`) fire at the other at those recorded ticks: from the first
+recorded tick each client that has a shot aims at the other's body on
+every grant (its page position from `mens`, the game layer and the
+canvas, main.js:1309–1310 inverted), takes its rocket launcher's slot at
+tick 5 and holds the left button for 4 ticks at each shot; `duel.jsonl`
+records what each client holds at its shots. A client with no shot gets
+no input: the first page's input handlers run between its ticks, which
+the replays of that time do not run.
+
+```sh
+PB2_LOBBY_DUEL=b20,b45,b70,b95,b120,b145,b170 PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=entry PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_SECOND="shot:b-start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 600,246 390,330 selectall text:orinslc-nyove-rocket tap:276,478 wait:3000 shot:b-joined" \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-duel5" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 shot:a-list tap:370,187
+```
+
+target/mp-duel5: on `orinslc-nyove-rocket` Second fires two rockets
+(ticks 22 and 173, its launcher reloading between), which explode near
+it and kill it at 173; Observer receives the projectiles made and
+removed, the damage reports, Second's changed weapon properties and its
+death. `replay_duel_network` replays its intervals; the first sync (tick
+1) and the death (173) stop where the translation ends.
+
+Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
+maps of that folder. The server reads its maps from `data/maps` of the
+checkout its code lives in and has no option for it, so lobby.ts runs it
+from `<output>/root`: a link to each entry of the checkout but `data`,
+a new folder that holds only `maps` (links to the given maps; no
+credentials or other local data), with node keeping the links' paths
+(`--preserve-symlinks`). target/mp-maps1 played `maps/test/floor.xml`
+this way (`text:floor` in the create steps); the checkout's own
+`data/maps` is not touched.
 
 ### Screenshots for the desktop app's drawing
 

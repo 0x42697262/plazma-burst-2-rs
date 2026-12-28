@@ -99,15 +99,31 @@ fn index(value: &Value) -> ReplayResult<Option<usize>> {
     Ok(value.as_u64().map(usize::try_from).transpose()?)
 }
 
+std::thread_local! {
+    /// The data of the reliable messages the page sent before the sample
+    /// being loaded (from the capture's frames), which a replay of the
+    /// time between two ticks sets: a request acknowledged before the
+    /// sample left the queue of messages not yet acknowledged, while its
+    /// callback still waits.
+    pub(crate) static SENT_REQUESTS: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// The callback of a reply number waiting at the load, whose closure the
 /// samples do not record: the one the game passes with the request that
-/// carries the number, found among the messages not yet acknowledged. A
-/// request to the respawn queue keeps the count of maps loaded when it
-/// was made, the count at the load (a capture plays one level).
+/// carries the number, found among the messages not yet acknowledged,
+/// else among those sent before ([`SENT_REQUESTS`]). A request to the
+/// respawn queue keeps the count of maps loaded when it was made, the
+/// count at the load (a capture plays one level).
 fn callback_of(number: f64, outgoing: &[Message], load_count: f64) -> ReplayResult<ReplyCallback> {
     let wanted = pb2_game::multiplayer::codec::encode_number(number, false);
-    for found in outgoing {
-        let fields: Vec<&str> = found.data.split('\u{2}').collect();
+    let sent: Vec<String> = SENT_REQUESTS.with(|requests| requests.borrow().clone());
+    let datas = outgoing
+        .iter()
+        .map(|found| found.data.as_str())
+        .chain(sent.iter().map(String::as_str));
+    for data in datas {
+        let fields: Vec<&str> = data.split('\u{2}').collect();
         let kind = pb2_game::multiplayer::codec::decode_number(
             fields.first().copied().unwrap_or_default(),
         );
@@ -228,6 +244,7 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
             kind: f64::NAN,
             parts: Vec::new(),
             time: f64::NAN,
+            details: Vec::new(),
         })
         .collect();
     state.hud_layer_chat_shown = get(&value, "hud_layer_chat")?.as_bool();

@@ -556,8 +556,8 @@ game/scripts/frame2.js	4137	0	4147	$AeАIр
 game/scripts/frame2.js	4370	0	4378	lib	lib	names/map.jsonl automatic					
 game/scripts/frame2.js	4379	0	4385	$ceНсМ							
 game/scripts/frame2.js	4387	0	4393	$орOeТ	damage_report	names/map.jsonl automatic					
-game/scripts/frame2.js	4394	0	4448	$сpНеH	frag_report	names/map.jsonl automatic					
-game/scripts/frame2.js	4407	7	4429								
+game/scripts/frame2.js	4394	0	4448	$сpНеH	frag_report	names/map.jsonl automatic	crates/game/src/frag_report.rs::frag_report				
+game/scripts/frame2.js	4407	7	4429				crates/game/src/frag_report.rs::refill_grenade				
 game/scripts/frame2.js	4453	0	4491	$ОМсIp	damage_sound_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	4468	11	4471								
 game/scripts/frame2.js	4641	0	4648	$Нер1с	set_atom_original_position	names/map.jsonl manual	crates/game/src/atom_life.rs::set_atom_original_position		replay_update_fire (grenade launcher shots)		
@@ -617,8 +617,8 @@ game/scripts/frame2.js	7328	0	7331
 game/scripts/frame2.js	7332	0	7349								
 game/scripts/frame2.js	7389	11	7405	$еНеOo							
 game/scripts/frame2.js	7406	14	7410	$ООMМН							
-game/scripts/frame2.js	7411	14	7456	$pАрН1							
-game/scripts/frame2.js	7459	0	7462								
+game/scripts/frame2.js	7411	14	7456	$pАрН1			crates/game/src/part_models.rs::set_part_models				
+game/scripts/frame2.js	7459	0	7462				crates/game/src/part_models.rs::set_part_models				
 game/scripts/frame2.js	7478	0	7481								
 game/scripts/frame2.js	7482	0	7515								
 game/scripts/frame2.js	7577	14	7590	$Hpc1е							
@@ -630,9 +630,9 @@ game/scripts/frame2.js	8153	14	8202	$Нc0eМ
 game/scripts/frame2.js	8204	14	8226	$pHсоH							
 game/scripts/frame2.js	8211	14	8225								
 game/scripts/frame2.js	8239	0	8258	$OHlIlA							
-game/scripts/frame2.js	8261	0	8268	$AО1оОА							
+game/scripts/frame2.js	8261	0	8268	$AО1оОА			crates/game/src/multiplayer/relayed.rs::is_valid_gun				
 game/scripts/frame2.js	8269	0	8295	$oОHМp	destroy_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::destroy_gun		gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)		
-game/scripts/frame2.js	8342	0	8362	$lcpHl							
+game/scripts/frame2.js	8342	0	8362	$lcpHl			crates/game/src/multiplayer/player_dies.rs::source_name				
 game/scripts/frame2.js	8363	0	8558	$еMpll	gun_model_to_gun_name	names/map.jsonl automatic					
 game/scripts/frame2.js	8568	0	8573	$MО1ОНA	create_gun	names/map.jsonl manual					
 game/scripts/frame2.js	8574	0	9134	$еАеО1	make_gun_by_class	names/map.jsonl manual					
@@ -861,8 +861,8 @@ game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl aut
 game/scripts/frame2.js	43927	0	43936	$ОоpOoO							
 game/scripts/frame2.js	43937	0	43940	$1HH1оH							
 game/scripts/frame2.js	43955	20	44119								
-game/scripts/frame2.js	44133	0	44136	$рMo1oH	give_potential_exp_source_value	names/map.jsonl automatic					
-game/scripts/frame2.js	44137	0	44145	$еТ11Мl	player_can_give_exp	names/map.jsonl automatic					
+game/scripts/frame2.js	44133	0	44136	$рMo1oH	give_potential_exp_source_value	names/map.jsonl automatic	crates/game/src/experience.rs::give_potential_exp_source_value				
+game/scripts/frame2.js	44137	0	44145	$еТ11Мl	player_can_give_exp	names/map.jsonl automatic	crates/game/src/experience.rs::player_can_give_exp				
 game/scripts/frame2.js	44146	0	44213	$ОpOc0	exp_task	names/map.jsonl automatic	crates/game/src/limb_break.rs::exp_task				branch only: every statement after the unconditional return at frame2.js:44149 (44153-44212) never runs
 game/scripts/frame2.js	44172	20	44192								
 game/scripts/frame2.js	44214	0	44449	$оHеTоc	exp_handle_tasks	names/map.jsonl automatic					
@@ -879,8 +879,8 @@ game/scripts/frame2.js	44460	0	44475	$НoIеТ	exp_track_my_healing	names/map.js
 game/scripts/frame2.js	44466	11	44473								
 game/scripts/frame2.js	44480	1	44517								
 game/scripts/frame2.js	44484	12	44515								
-game/scripts/frame2.js	44530	0	44541	$ОOAlАT	maybe_info_update_for	names/map.jsonl automatic					
-game/scripts/frame2.js	44537	11	44539								
+game/scripts/frame2.js	44530	0	44541	$ОOAlАT	maybe_info_update_for	names/map.jsonl automatic	crates/game/src/experience.rs::maybe_info_update_for				
+game/scripts/frame2.js	44537	11	44539				crates/game/src/experience.rs::forget_player_info				
 game/scripts/frame2.js	44542	0	44675	$Т0оорA	check_if_player_info_update_needed	names/map.jsonl automatic	crates/game/src/spawn.rs::check_if_player_info_update_needed				branch only: every statement after the unconditional return at frame2.js:44545 (44547-44674) never runs
 game/scripts/frame2.js	44632	0	44641	$IOlсеc							
 game/scripts/frame2.js	44637	11	44640								

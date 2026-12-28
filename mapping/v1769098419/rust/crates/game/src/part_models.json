@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/part_models.rs",
+  "items": [
+    {
+      "item": "PALETTE_ENTRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_SIGN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7432",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the parts list",
+          "file": "game/scripts/frame2.js",
+          "lines": "7370–7385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_empty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block of the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7413–7414",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_part_models",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the skin setter in `$Т0TpA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7411–7463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_part",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block of the skin setter",
+          "file": "game/scripts/frame2.js",
+          "lines": "7429–7439",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

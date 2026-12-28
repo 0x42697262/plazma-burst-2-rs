@@ -46,9 +46,9 @@
  * the wall clock, as target/mp-whole3 ran.
  */
 import { spawn } from "node:child_process";
-import { mkdir, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, readdir, symlink } from "node:fs/promises";
 import { once } from "node:events";
-import { resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch, serve } from "#oracle/browser";
 import { observe, advance, afterAdvance, readState } from "#oracle/sample";
@@ -67,6 +67,60 @@ const nickname = process.env.PB2_LOBBY_NICKNAME ?? "Observer";
 /** The steps of a second client, which joins after the first's steps (space-separated). */
 const secondSteps = (process.env.PB2_LOBBY_SECOND ?? "").split(" ").filter(Boolean);
 const secondNickname = process.env.PB2_LOBBY_SECOND_NICKNAME ?? "Second";
+/**
+ * `PB2_LOBBY_DUEL="b40,a100"`: the ticks at which the second (`b`) or the
+ * first (`a`) client fires at the other, each aiming at the other's body
+ * on every grant while ticks are recorded.
+ */
+const duel = (process.env.PB2_LOBBY_DUEL ?? "").split(",").filter(Boolean)
+  .map((shot) => ({ client: shot[0], tick: Number(shot.slice(1)) }));
+/** The ticks a duel's press lasts. */
+const duelPress = 4;
+const pressed = new Set<string>();
+const released = new Set<string>();
+/** The tick at which each client of a duel takes its rocket launcher. */
+const duelSwitch = 5;
+
+/** The weapon slot that holds a client's rocket launcher, or `null`. */
+const rocketSlot = () => {
+  if (typeof $0Ме1А === "undefined") return null;
+  const me = $0Ме1А[$НAlНc];
+  if (!me) return null;
+  for (let slot = 0; slot <= 9; slot++) {
+    const gun = $ОpMрс[me[$ОT1Iр + slot]];
+    if (gun && gun.model === "gun_rl") return slot;
+  }
+  return null;
+};
+
+/** What a client holds and where the players are, for `duel.jsonl`. */
+const duelView = () => {
+  if (typeof $0Ме1А === "undefined") return null;
+  const me = $0Ме1А[$НAlНc];
+  const gun = me && $ОpMрс[me[$МАТОе]];
+  return {
+    myid: $НAlНc, label: globalThis.currentLabel,
+    players: $0Ме1А.filter((player) => player && player.$HМ0М1).map((player) => [player[$eТоM], player[$рHОМ], player[$МIIро], player.io]),
+    held: me ? me[$МАТОе] : null, gun: gun ? [gun.model, gun.ready] : null,
+    game: [game.x, game.y, $оМMОО],
+  };
+};
+
+/**
+ * The page position of the other player's body in a client's page: the
+ * other of the slots 0 and 1 (the two clients), its place 30 above its position
+ * through the game's scale and layer (`mouseX` is that stage position,
+ * main.js:1309–1310, inverted), or `null`.
+ */
+const aimAtOther = () => {
+  if (typeof $0Ме1А === "undefined" || globalThis.currentLabel !== "gaming") return null;
+  const other = $0Ме1А[$НAlНc === 0 ? 1 : 0];
+  if (!other || !other.io) return null;
+  const stageX = other[$eТоM] * $оМMОО + game.x;
+  const stageY = (other[$рHОМ] - 30) * $оМMОО + game.y;
+  const factor = game_canvas.width / 800 * $pHсOТc;
+  return { x: stageX * factor + $TpplАТ, y: stageY * factor + $HlсMАТ };
+};
 /** The game's lobby host (net's lobby address starts, flash.js) and port. */
 const lobbyHost = "vvvv.plazmaburst2.com";
 const lobbyPort = 2053;
@@ -88,7 +142,34 @@ await writeFile(
     welcome: "",
   }),
 );
-const [program, ...programArgs] = command.split(" ");
+const [program, ...commandArgs] = command.split(" ");
+/**
+ * `PB2_LOBBY_MAPS=<folder>`: the server plays the maps of that folder
+ * (`<id>.xml`) instead of its checkout's own. The server reads its maps
+ * from `data/maps` of the folder its code lives in, with no option, so
+ * it runs from `<output>/root`: a link to each entry of its checkout but
+ * `data`, which is a new folder holding only `maps`, a link to each map
+ * given (no credentials or other local data); node keeps the links'
+ * paths (`--preserve-symlinks`), so the code finds that folder.
+ */
+const mapsFolder = process.env.PB2_LOBBY_MAPS;
+let programArgs = commandArgs;
+if (mapsFolder) {
+  const script = commandArgs.find((arg) => arg.endsWith(".ts") || arg.endsWith(".js"));
+  if (!script) throw Error("PB2_LOBBY_MAPS needs the server's script in PB2_LOBBY_COMMAND");
+  const checkout = resolve(dirname(script), "../..");
+  const root = resolve(output, "root");
+  await mkdir(resolve(root, "data", "maps"), { recursive: true });
+  for (const entry of await readdir(checkout)) {
+    if (entry === "data") continue;
+    await symlink(resolve(checkout, entry), resolve(root, entry));
+  }
+  for (const map of await readdir(resolve(mapsFolder))) {
+    if (map.endsWith(".xml")) await symlink(resolve(mapsFolder, map), resolve(root, "data", "maps", map));
+  }
+  programArgs = ["--preserve-symlinks", "--preserve-symlinks-main",
+    ...commandArgs.map((arg) => arg === script ? resolve(root, relative(checkout, resolve(script))) : arg)];
+}
 const onPageClock = process.env.PB2_LOBBY_CLOCK !== "wall" && /(^|\/)node$/.test(program);
 const preload = fileURLToPath(new URL("lobby-clock-preload.ts", import.meta.url));
 const clockArgs = onPageClock ? ["--import", preload] : [];
@@ -233,15 +314,64 @@ try {
     const now = await page.evaluate(() => Date.now());
     await secondSession.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: now / 1000 });
     let granting = false;
+    /** The input events sent to the first page, awaited after its next grant. */
+    let firstPending: Promise<unknown>[] = [];
     afterAdvance.push(async (budget, policy, controlFrames) => {
       if (granting) return;
       granting = true;
       try {
+        await Promise.all(firstPending);
+        firstPending = [];
+        const secondEvents = duel ? await duelEvents(page, secondPage, firstPending) : [];
         await advance(secondSession, budget, policy, controlFrames);
+        await Promise.all(secondEvents);
       } finally {
         granting = false;
       }
     });
+    /**
+     * While ticks are recorded, each client aims at the other's body, and
+     * presses the left button for `duelPress` ticks at each tick of the
+     * duel that names it (`b40` the second, `a100` the first). The first
+     * page's events go out now and run in its next grant; the second's
+     * run in the grant that follows.
+     */
+    const duelEvents = async (firstPage: typeof page, otherPage: typeof page, pending: Promise<unknown>[]) => {
+      const sent: Promise<unknown>[] = [];
+      if (ticksRecorded === 0) return sent;
+      for (const [client, clientSession, mark] of [[firstPage, session, "a"], [otherPage, secondSession, "b"]] as const) {
+        // A client with no shot gets no input: the first page's input
+        // handlers run between its ticks, which its replays do not run.
+        if (!duel.some((shot) => shot.client === mark)) continue;
+        const target = await client.evaluate(aimAtOther);
+        if (duel.some((shot) => shot.client === mark && shot.tick === ticksRecorded))
+          await appendFile(output + "/duel.jsonl", JSON.stringify({ tick: ticksRecorded, client: mark, target,
+            seen: await client.evaluate(duelView) }) + "\n");
+        if (!target) continue;
+        const events: Promise<unknown>[] = [];
+        if (ticksRecorded === duelSwitch || ticksRecorded === duelSwitch + 1) {
+          const slot = await client.evaluate(rocketSlot);
+          if (slot !== null) {
+            const key = { windowsVirtualKeyCode: 48 + slot, code: "Digit" + slot, key: String(slot) };
+            const type = ticksRecorded === duelSwitch ? "keyDown" : "keyUp";
+            events.push(clientSession.send("Input.dispatchKeyEvent", { type, ...key }));
+          }
+        }
+        events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...target }));
+        for (const shot of duel) {
+          if (shot.client !== mark) continue;
+          if (ticksRecorded === shot.tick && !pressed.has(mark + shot.tick))
+            events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...target }));
+          if (ticksRecorded === shot.tick) pressed.add(mark + shot.tick);
+          if (ticksRecorded === shot.tick + duelPress && !released.has(mark + shot.tick))
+            events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...target }));
+          if (ticksRecorded === shot.tick + duelPress) released.add(mark + shot.tick);
+        }
+        if (mark === "a") pending.push(...events);
+        else sent.push(...events);
+      }
+      return sent;
+    };
     await secondPage.goto(origin, { timeout: 30000, waitUntil: "commit" });
     await delay(5000);
     for (let attempt = 0; attempt < 100; attempt++) {

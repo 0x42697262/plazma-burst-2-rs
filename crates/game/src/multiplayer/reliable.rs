@@ -60,7 +60,10 @@ impl Answer {
 /// on a client: its fields are unescaped and its type read; the message
 /// is logged while the game tracks the log. A reply runs and forgets its
 /// callback; the server's ping is answered; a player-hosted match's
-/// disconnection does nothing on a client. The other messages the
+/// disconnection does nothing on a client; a player's first state
+/// ([`crate::multiplayer::first_sync::first_sync_response`]) and a
+/// player's death ([`crate::multiplayer::player_dies::player_dies`]) are
+/// applied. The other messages the
 /// server relays from a player wait while the level is not shown; then
 /// their player is the slot they carry, and a respawn or resurrection
 /// sets its player's count of respawns; another player's also places
@@ -106,6 +109,7 @@ pub fn handle_message(
         kind,
         parts: parts.clone(),
         time,
+        details: Vec::new(),
     };
     let is_tracked = state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan();
     if is_tracked {
@@ -137,11 +141,18 @@ pub fn handle_message(
             answer.answer(state, index, callback.as_deref(), &[], clock)
         }
         Some(MessageType::P2pDisconnect) => Ok(()),
+        Some(MessageType::FirstSyncResponse) => {
+            crate::multiplayer::first_sync::first_sync_response(
+                state, world, level, events, &parts, is_tracked, clock,
+            )
+        }
+        Some(MessageType::PlayerDies) => crate::multiplayer::player_dies::player_dies(
+            state, world, level, events, &parts, is_tracked, clock,
+        ),
         Some(
             MessageType::Authenticate
             | MessageType::ServiceMessage
             | MessageType::PlayerScoreUpdate
-            | MessageType::PlayerDies
             | MessageType::GetMatchList
             | MessageType::CreateMatch
             | MessageType::ReportUser
@@ -157,9 +168,7 @@ pub fn handle_message(
             | MessageType::PlaySound
             | MessageType::MatchJoinResponse
             | MessageType::ClientReadyForFirstSync
-            | MessageType::FirstSyncResponse
             | MessageType::YouAreStillDead
-            | MessageType::MyPlayerPropertiesChanged
             | MessageType::P2pChatAdminCommand
             | MessageType::P2pMapChanged
             | MessageType::Task
@@ -170,7 +179,8 @@ pub fn handle_message(
             Site::ClientMessage,
         )),
         Some(
-            MessageType::ExecTrigger
+            MessageType::MyPlayerPropertiesChanged
+            | MessageType::ExecTrigger
             | MessageType::Respawn
             | MessageType::GrenadeThrow
             | MessageType::HitPlayer
@@ -194,6 +204,7 @@ pub fn handle_message(
         | None => relayed(
             state,
             world,
+            level,
             events,
             message,
             (index, kind),
@@ -228,6 +239,18 @@ fn run_callback(
     }
 }
 
+/// The sender's part of a relayed message: `parts.splice(1,1)[0]`, or
+/// `parts[1]` where the message keeps it (a player's properties).
+fn sender_part(parts: &mut Vec<String>, is_kept: bool) -> Option<String> {
+    if is_kept {
+        return parts.get(1).cloned();
+    }
+    if parts.len() > 1 {
+        return Some(parts.remove(1));
+    }
+    None
+}
+
 /// The messages the server relays from a player, on a client. A
 /// player-hosted match's own messages are not checked (one cannot be
 /// open: [`crate::multiplayer::Multiplayer::pending_connection`] stops
@@ -236,6 +259,7 @@ fn run_callback(
 fn relayed(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     message: &Message,
     (index, kind): (usize, f64),
@@ -266,11 +290,8 @@ fn relayed(
             .push((message.clone(), index));
         return Ok(());
     }
-    let removed = if parts.len() > 1 {
-        Some(parts.remove(1))
-    } else {
-        None
-    };
+    let is_properties = kind == MessageType::MyPlayerPropertiesChanged.number();
+    let removed = sender_part(parts, is_properties);
     let sender = decode_field(removed.as_deref())?;
     let is_placeholder = slot(sender)
         .and_then(|found| {
@@ -291,13 +312,46 @@ fn relayed(
     let Some(player_index) = slot(sender).filter(|found| *found < world.mens.len()) else {
         return Err(NetworkStop::new(StopKind::Throws, Site::RelayedSender));
     };
+    if is_properties {
+        return crate::multiplayer::relayed::properties_changed(
+            state,
+            world,
+            level,
+            events,
+            player_index,
+            parts,
+            clock,
+        );
+    }
     let is_respawn =
         kind == MessageType::Respawn.number() || kind == MessageType::Resurrect.number();
     if !is_respawn {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::RelayedMessage,
-        ));
+        let sender_idd = world
+            .mens
+            .get(player_index)
+            .map_or(f64::NAN, |player| player.idd);
+        return match MessageType::of(kind) {
+            Some(MessageType::ProjectileCreate) => crate::multiplayer::relayed::projectile_create(
+                state,
+                world,
+                events,
+                (sender, player_index),
+                parts,
+                clock,
+            ),
+            Some(MessageType::ProjectileRemove) => {
+                crate::multiplayer::relayed::projectile_remove(state, world, sender_idd, parts)
+            }
+            Some(MessageType::DamagePlayersViaExplosion) => {
+                crate::multiplayer::relayed::damage_via_explosion(
+                    state, world, events, sender, parts, clock,
+                )
+            }
+            _ => Err(NetworkStop::new(
+                StopKind::Untranslated,
+                Site::RelayedMessage,
+            )),
+        };
     }
     let field = |at: usize| decode_field(parts.get(at).map(String::as_str));
     let horizontal = field(1)?;

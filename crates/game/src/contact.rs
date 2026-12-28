@@ -387,6 +387,9 @@ pub enum Event {
     /// `damage_report`: damage for the hit sound's accumulator, which only
     /// the sound reads.
     DamageReport(f64),
+    /// `update_player_color_mp` of this character: its part clips take
+    /// the filters of its palette's colors; display only.
+    UpdatePlayerColorMp(f64),
     /// `frag_report`: whether the victim was of the local player's team,
     /// and its index; display and sound only.
     FragReport(bool, f64),
@@ -1863,6 +1866,9 @@ pub struct State {
     pub mp_gbd: f64,
     /// Kills since the last death.
     pub mp_kills_in_a_row: f64,
+    /// The longest streak of kills, `mp_kills_in_a_row_top`, Flash
+    /// `MP_kills_in_a_row_top`: 1 where it is declared.
+    pub mp_kills_in_a_row_top: f64,
     /// Enemies eliminated, `fun_eliminated`, Flash `FUN_ELEMINATED`;
     /// read by the trigger runner.
     pub fun_eliminated: f64,
@@ -1930,6 +1936,10 @@ pub struct State {
     /// Playing in the multiplayer app, `mp_app`, Flash `MP_app`;
     /// `false`.
     pub mp_app: bool,
+    /// The setting `SHOW_EXP_BAR`, how the experience shows: 2 where it is
+    /// declared, saved with the settings; 1 hides the health bar's info
+    /// text.
+    pub show_exp_bar: f64,
     /// Names are hidden, `anonymous_mode`.
     pub anonymous_mode: bool,
     /// The Plazma Burst 2 game itself rather than another game on its

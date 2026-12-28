@@ -6,7 +6,10 @@
 //! the state the page sends ([`outgoing`]).
 pub mod codec;
 pub mod connection;
+pub mod first_sync;
 pub mod outgoing;
+pub mod player_dies;
+pub mod relayed;
 pub mod reliable;
 pub mod remote_body;
 pub mod report;
@@ -14,6 +17,7 @@ pub mod sync;
 
 use crate::atom::World;
 use crate::contact::{Events, State};
+use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::connection::{Connection, ReplyCallback};
 use crate::script_value::ScriptValue;
@@ -113,6 +117,20 @@ pub struct MessageLogEntry {
     pub parts: Vec<String>,
     /// `time`.
     pub time: f64,
+    /// The details a handler adds to a received message (`JSON.parse`
+    /// values, texts and numbers), by key in the order written; a sent
+    /// message has none.
+    pub details: Vec<(String, SkinValue)>,
+}
+
+impl MessageLogEntry {
+    /// `details[key]=value`: a key written before keeps its place.
+    pub fn set_detail(&mut self, key: &str, value: SkinValue) {
+        match self.details.iter_mut().find(|(found, _)| found == key) {
+            Some((_, kept)) => *kept = value,
+            None => self.details.push((String::from(key), value)),
+        }
+    }
 }
 
 /// Which handler threw an error the connection caught.

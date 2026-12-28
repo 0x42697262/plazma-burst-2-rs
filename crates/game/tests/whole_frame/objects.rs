@@ -970,13 +970,21 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
         ("starty", &mut record.starty),
         ("kills", &mut record.kills),
         ("deaths", &mut record.deaths),
+        ("exp_potential", &mut record.exp_potential),
         ("mp_aliveping", &mut record.mp_aliveping),
-        ("skill", &mut record.skill),
-        ("reputation", &mut record.reputation),
     ] {
         if let Some(recorded) = element.get(key) {
             *kept = number(recorded)?;
         }
+    }
+    for (key, kept) in [
+        ("skill", &mut record.skill),
+        ("reputation", &mut record.reputation),
+    ] {
+        *kept = element.get(key).map(number).transpose()?;
+    }
+    if let Some(recorded) = element.get("auth_id") {
+        record.auth_id = number(recorded)?;
     }
     Ok(record)
 }
@@ -1019,12 +1027,32 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
                 fields.insert("palette".to_owned(), json!(record.palette));
             }
             for (key, value) in [
+                ("kills", record.kills),
+                ("deaths", record.deaths),
+                ("exp_potential", record.exp_potential),
                 ("mp_aliveping", record.mp_aliveping),
-                ("skill", record.skill),
-                ("reputation", record.reputation),
             ] {
                 if fields.contains_key(key) {
                     fields.insert(key.to_owned(), hex(value));
+                }
+            }
+            let voice = fields.get_mut("voice").and_then(Value::as_object_mut);
+            if let Some(voice) = voice
+                && voice.contains_key("_name")
+            {
+                voice.insert("_name".to_owned(), json!(record.voice));
+            }
+            if fields.contains_key("auth_id") {
+                fields.insert("auth_id".to_owned(), hex(record.auth_id));
+            }
+            for (key, value) in [("skill", record.skill), ("reputation", record.reputation)] {
+                match value {
+                    Some(found) => {
+                        fields.insert(key.to_owned(), hex(found));
+                    }
+                    None => {
+                        fields.remove(key);
+                    }
                 }
             }
         }

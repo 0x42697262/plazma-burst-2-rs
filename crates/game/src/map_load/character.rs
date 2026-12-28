@@ -176,10 +176,13 @@ pub struct CharacterRecord {
     /// `mp_aliveping`: the `getTimer()` of the last state of this player
     /// the server sent.
     pub mp_aliveping: f64,
-    /// `skill`, as the server's state gives it.
-    pub skill: f64,
-    /// `reputation`, as the server's state gives it.
-    pub reputation: f64,
+    /// `skill`, as the server's state gives it: `None` while the
+    /// character has no such property (`undefined`), before the first
+    /// state.
+    pub skill: Option<f64>,
+    /// `reputation`, as the server's state gives it: `None` while the
+    /// character has no such property.
+    pub reputation: Option<f64>,
     /// `login_name`.
     pub login_name: String,
     /// `auth_id`: -1 at creation.

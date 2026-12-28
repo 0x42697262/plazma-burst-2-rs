@@ -75,14 +75,11 @@ const PROPERTY_COUNT: usize = 13;
 /// # Errors
 /// [`NetworkStop`] where the original throws (a fallen body with a
 /// missing atom) or the translation ends: the server's state, a queued
-/// message, a damage report, a projectile of the player's, a bot the
-/// client sends and a custom fractional skin part.
+/// message, a bot the client sends and a custom fractional skin part.
 ///
 /// # Incomplete
 /// Not translated, so this stops where the original runs them: the
-/// entries of the player's own projectiles (one that may need its entry
-/// stops, also one off the stage, which the original skips), the queued
-/// messages, a bot's voice stopping and the server's state.
+/// queued messages, a bot's voice stopping and the server's state.
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -260,18 +257,8 @@ pub fn send_state(
         (false, false) => neither,
     };
     parts.push(SendPart::Text(String::from(fall)));
-    for projectile in world.puls.iter().flatten() {
-        let is_candidate = projectile.network_id != ScriptValue::Undefined
-            && projectile.visible
-            && projectile.master == myid;
-        if is_candidate {
-            return Err(NetworkStop::new(
-                StopKind::Untranslated,
-                Site::SendStateProjectile,
-            ));
-        }
-    }
-    parts.push(SendPart::Text(String::new()));
+    let entries = projectile_entries(world, myid, speed_scale);
+    parts.push(SendPart::Text(entries.join(&String::from(PART_SEPARATOR))));
     let clock_now = clock.performance_now();
     parts.push(text(clock_now - state.multiplayer.sync_clock_base));
     parts.push(text(me.respawns));
@@ -357,6 +344,63 @@ pub fn send_state(
     }
     crate::multiplayer::connection::send(state, index, false, &parts, None, clock)
 }
+
+/// The entries of the local player's projectiles, at most 16: each
+/// projectile of the list that is on the stage (a slot that holds one: a
+/// projectile leaves the stage as its slot empties), numbered for the
+/// network, shown and fired by the local player gives its number, its
+/// place and speed (its atom's for one riding an atom), its turn and ten
+/// times its power.
+fn projectile_entries(world: &World, myid: f64, speed_scale: f64) -> Vec<String> {
+    let mut entries: Vec<String> = Vec::new();
+    let mut count = 0.0;
+    for projectile in world.puls.iter().flatten() {
+        let is_skipped = projectile.network_id == ScriptValue::Undefined
+            || !projectile.visible
+            || !same_number(projectile.master, myid);
+        if is_skipped {
+            continue;
+        }
+        entries.push(encode_number(projectile.network_id.to_number(), false));
+        let attached = projectile.attached;
+        if same_number(attached, -1.0) {
+            entries.push(encode_number(projectile.position_horizontal, false));
+            entries.push(encode_number(projectile.position_vertical, false));
+            entries.push(encode_number(projectile.spx * speed_scale, true));
+            entries.push(encode_number(projectile.spy * speed_scale, true));
+        } else {
+            let at = slot(attached);
+            let value = |list: &[f64]| {
+                at.and_then(|found| list.get(found).copied())
+                    .unwrap_or(f64::NAN)
+            };
+            let atoms = &world.atoms;
+            entries.push(encode_number(value(&atoms.ax), false));
+            entries.push(encode_number(value(&atoms.ay), false));
+            entries.push(encode_number(value(&atoms.atox) * speed_scale, false));
+            entries.push(encode_number(value(&atoms.atoy) * speed_scale, false));
+        }
+        entries.push(encode_number(projectile.rotation, false));
+        entries.push(encode_number(projectile.power * POWER_SCALE, false));
+        count += 1.0;
+        if count >= PROJECTILE_ENTRIES {
+            break;
+        }
+    }
+    entries
+}
+
+/// `first === second` of two numbers.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn same_number(first: f64, second: f64) -> bool {
+    first == second
+}
+
+/// The projectiles a state sends at most (`multiplayer.max_projectiles_per_sync`).
+pub(crate) const PROJECTILE_ENTRIES: f64 = 16.0;
+
+/// The factor of a projectile's power in its entry.
+pub(crate) const POWER_SCALE: f64 = 10.0;
 
 /// The message of the damage report: its type, the reply callback's
 /// place, then for each character in key order its key, the explosion's

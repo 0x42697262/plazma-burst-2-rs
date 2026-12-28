@@ -1,0 +1,432 @@
+//! The server's first state of a player of the match, on a client
+//! (`RELIABLE_FIRST_SYNC_RESPONSE`): a connected player's character comes
+//! in, takes the properties the server keeps of it (its skin through the
+//! skin setter, its weapon slots through their setters) and spawns; a
+//! disconnected one goes out.
+use crate::atom::{World, slot};
+use crate::contact::{Events, State};
+use crate::level_variables::VariableValue;
+use crate::map_load::first_pass::skin_properties::SkinValue;
+use crate::map_load::level::Level;
+use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
+use crate::region::UseTarget;
+use crate::site::Site;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+/// The keys the handler adds to the logged message's details.
+mod details {
+    /// `login`, the player's login.
+    pub(super) const LOGIN: &str = "login";
+    /// `nickname`, the player's name.
+    pub(super) const NICKNAME: &str = "nickname";
+    /// `sync_type`.
+    pub(super) const SYNC_TYPE: &str = "sync_type";
+    /// The login and name before they are known.
+    pub(super) const UNKNOWN: &str = "?";
+    /// The sync type of a connected player.
+    pub(super) const CONNECTED: &str = "connected";
+    /// The sync type of a disconnected player.
+    pub(super) const DISCONNECTED: &str = "disconnected";
+}
+
+/// The chat lines of the handler.
+mod lines {
+    /// A player connects into a character that is no player.
+    pub(super) const ACTOR_SLOT: &str =
+        "Error: Player connects into actor slot. Converting actor into player";
+    /// The start of a line about a player.
+    pub(super) const START: &str = "<font color=\"#929292\">";
+    /// A player is spectating.
+    pub(super) const SPECTATING: &str = " is spectating</font>";
+    /// A player connected.
+    pub(super) const CONNECTED: &str = " connected</font>";
+    /// A player stopped spectating.
+    pub(super) const NO_LONGER_SPECTATING: &str = " is no longer spectating</font>";
+    /// A player left.
+    pub(super) const LEFT: &str = " left the game</font>";
+}
+
+/// The weapon slots a player owns, `slot0` to `slot9`
+/// (`first_owned_slot` to `last_owned_slot`).
+const OWNED_SLOTS: usize = 10;
+
+/// The start of a weapon slot's property name.
+const SLOT_PREFIX: &str = "slot";
+
+/// The trigger initiator of a spectator's connection.
+const NO_INITIATOR: f64 = -1.0;
+
+/// The trigger of none.
+const NO_TRIGGER: f64 = -1.0;
+
+/// Where the handler stopped: the exception a callee recorded (the
+/// original throws there), else a callee that stopped.
+fn stopped(state: &mut State) -> NetworkStop {
+    match crate::thrown::catch(state) {
+        Some(exception) => NetworkStop::new(StopKind::Throws, exception.site),
+        None => NetworkStop::new(StopKind::Callee, Site::FirstSync),
+    }
+}
+
+/// A callee that found no value it needs.
+const CALLEE: NetworkStop = NetworkStop::new(StopKind::Callee, Site::FirstSync);
+
+/// A property of a player the server keeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Property {
+    /// `respawns`.
+    Respawns,
+    /// `kills`.
+    Kills,
+    /// `deaths`.
+    Deaths,
+    /// `nickname`, the name.
+    Nickname,
+    /// `login`.
+    Login,
+    /// `auth_id`.
+    AuthId,
+    /// `team`.
+    Team,
+    /// `skin_snapshot`, whose setter is the skin setter.
+    SkinSnapshot,
+    /// `slot<n>`, whose setter is the weapon slot's.
+    Slot(usize),
+    /// `curwea`, the gun in hand.
+    Curwea,
+}
+
+/// The property a key names, `None` for a key this crate keeps no field
+/// of.
+fn property(key: &str) -> Option<Property> {
+    let found = match key {
+        "respawns" => Property::Respawns,
+        "kills" => Property::Kills,
+        "deaths" => Property::Deaths,
+        "nickname" => Property::Nickname,
+        "login" => Property::Login,
+        "auth_id" => Property::AuthId,
+        "team" => Property::Team,
+        "skin_snapshot" => Property::SkinSnapshot,
+        "curwea" => Property::Curwea,
+        _ => {
+            let owned = key.strip_prefix(SLOT_PREFIX)?;
+            let index = owned_slot(owned)?;
+            Property::Slot(index)
+        }
+    };
+    Some(found)
+}
+
+/// The slot a slot property's digits name: `0` to `9`, written as
+/// `String(i)` writes them.
+fn owned_slot(digits: &str) -> Option<usize> {
+    (0..OWNED_SLOTS).find(|index| format!("{index}") == digits)
+}
+
+/// The keys `for (prop in obj)` gives of a parsed value with its values:
+/// an object's array indices in ascending order, then its other keys in
+/// the order written; an array's and a text's indices; none of the
+/// others.
+fn enumerated(value: SkinValue) -> Vec<(String, SkinValue)> {
+    match value {
+        SkinValue::Object(entries) => {
+            let (mut indices, names): (Vec<_>, Vec<_>) = entries
+                .into_iter()
+                .partition(|(key, _)| array_index(key).is_some());
+            indices.sort_by_key(|(key, _)| array_index(key));
+            indices.into_iter().chain(names).collect()
+        }
+        SkinValue::Array(elements) => elements
+            .into_iter()
+            .enumerate()
+            .map(|(index, element)| (format!("{index}"), element))
+            .collect(),
+        SkinValue::Text(text) => text
+            .encode_utf16()
+            .enumerate()
+            .map(|(index, unit)| {
+                let unit_text = String::from_utf16_lossy(&[unit]);
+                (format!("{index}"), SkinValue::Text(unit_text))
+            })
+            .collect(),
+        SkinValue::Undefined | SkinValue::Null | SkinValue::Boolean(_) | SkinValue::Number(_) => {
+            Vec::new()
+        }
+    }
+}
+
+/// The array index a key is: the canonical text of an integer below
+/// 2^32 - 1.
+fn array_index(key: &str) -> Option<u32> {
+    let number: u32 = key.parse().ok()?;
+    let is_canonical = format!("{number}") == key && number != u32::MAX;
+    is_canonical.then_some(number)
+}
+
+/// `RELIABLE_FIRST_SYNC_RESPONSE` on a client: the slot, the player's
+/// properties as JSON (empty for a player that left) and whether to
+/// announce it. The logged message gets the login, the name and the sync
+/// type. A connected player's character is in the game and shown, made a
+/// player (with a chat line) where it was none, takes each property
+/// ([`assign`]) and spawns; announced, it is the trigger initiator (not
+/// a spectator), a chat line says so and the map's connection trigger
+/// runs. A player that left is out of the game, hidden and dead, with a
+/// chat line.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a field missing, no match
+/// details, a slot with no character, a value that is not JSON, a
+/// property the character does not have) or a callee stops.
+///
+/// # Incomplete
+/// A player-hosted match's check of which connection may send the
+/// message, a slot past the players (a stand-in spectator of
+/// `placeholder_players`), a property this crate keeps no field of and a
+/// value of another type than its field stop.
+#[expect(
+    clippy::neg_cmp_op_on_partial_ord,
+    reason = "A NaN slot is not below the players"
+)]
+pub(crate) fn first_sync_response(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    parts: &[String],
+    is_logged: bool,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let is_hosted_match = if state.multiplayer.pending_connection.is_some() {
+        true
+    } else {
+        let Some(found) = state.multiplayer.match_details.as_ref() else {
+            return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails));
+        };
+        found.p2p.is_truthy()
+    };
+    if is_hosted_match {
+        return Err(NetworkStop::new(
+            StopKind::Untranslated,
+            Site::PlayerHostedConnection,
+        ));
+    }
+    let index = decode_field(parts.get(1).map(String::as_str))?;
+    let missing = NetworkStop::new(StopKind::Throws, Site::FirstSyncParts);
+    let is_connected = !parts.get(2).ok_or(missing)?.is_empty();
+    let is_announced = !parts.get(3).ok_or(missing)?.is_empty();
+    let players_max = state
+        .multiplayer
+        .match_details
+        .as_ref()
+        .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails))?
+        .players_max
+        .to_number();
+    if !(index < players_max) {
+        return Err(NetworkStop::new(
+            StopKind::Untranslated,
+            Site::FirstSyncPlaceholder,
+        ));
+    }
+    let player = slot(index).filter(|at| *at < world.mens.len());
+    if is_logged {
+        let sync_type = if is_connected {
+            details::CONNECTED
+        } else {
+            details::DISCONNECTED
+        };
+        let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+        entry.set_detail(
+            details::LOGIN,
+            SkinValue::Text(String::from(details::UNKNOWN)),
+        );
+        entry.set_detail(
+            details::NICKNAME,
+            SkinValue::Text(String::from(details::UNKNOWN)),
+        );
+        entry.set_detail(details::SYNC_TYPE, SkinValue::Text(String::from(sync_type)));
+    }
+    let Some(at) = player else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncPlayer));
+    };
+    if !is_connected {
+        return leave(state, world, level, events, at, is_logged);
+    }
+    let character = world.mens.get_mut(at).ok_or(CALLEE)?;
+    character.io = true;
+    character.visible = true;
+    if !character.isplayer {
+        crate::chat_message::chat_new_message(state, events, lines::ACTOR_SLOT)
+            .ok_or_else(|| stopped(state))?;
+        world.mens.get_mut(at).ok_or(CALLEE)?.isplayer = true;
+    }
+    let text = parts.get(2).ok_or(missing)?;
+    let parsed = crate::map_load::first_pass::skin_properties::parse_json(text)
+        .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncJson))?;
+    for (key, value) in enumerated(parsed) {
+        let Some(found) = property(&key) else {
+            return Err(NetworkStop::new(
+                StopKind::Untranslated,
+                Site::FirstSyncProperty,
+            ));
+        };
+        if is_logged {
+            let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+            entry.set_detail(&key, value.clone());
+        }
+        assign(state, world, level, events, (at, found), &value, clock)?;
+    }
+    crate::spawn::spawn_player_immediately(state, world, events, index)
+        .ok_or_else(|| stopped(state))?;
+    if is_announced {
+        announce(state, world, level, events, (index, at), clock)?;
+    }
+    Ok(())
+}
+
+/// The character takes the property `found` as `player[prop]=value`
+/// writes it: the skin through the skin setter (with the custom check),
+/// a weapon slot through its setter, any other the value itself.
+///
+/// # Errors
+/// [`NetworkStop`] where a setter stops; a value of another type than
+/// the field holds stops as untranslated.
+fn assign(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    (at, found): (usize, Property),
+    value: &SkinValue,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let untyped = NetworkStop::new(StopKind::Untranslated, Site::FirstSyncProperty);
+    let number = || match value {
+        SkinValue::Number(number) => Ok(*number),
+        SkinValue::Undefined
+        | SkinValue::Null
+        | SkinValue::Boolean(_)
+        | SkinValue::Text(_)
+        | SkinValue::Array(_)
+        | SkinValue::Object(_) => Err(untyped),
+    };
+    let text = || match value {
+        SkinValue::Text(text) => Ok(text.clone()),
+        SkinValue::Undefined
+        | SkinValue::Null
+        | SkinValue::Boolean(_)
+        | SkinValue::Number(_)
+        | SkinValue::Array(_)
+        | SkinValue::Object(_) => Err(untyped),
+    };
+    match found {
+        Property::Respawns => world.mens.get_mut(at).ok_or(CALLEE)?.respawns = number()?,
+        Property::Kills => level.characters.get_mut(at).ok_or(CALLEE)?.kills = number()?,
+        Property::Deaths => level.characters.get_mut(at).ok_or(CALLEE)?.deaths = number()?,
+        Property::Nickname => level.characters.get_mut(at).ok_or(CALLEE)?.nickname = text()?,
+        Property::Login => level.characters.get_mut(at).ok_or(CALLEE)?.login_name = text()?,
+        Property::AuthId => level.characters.get_mut(at).ok_or(CALLEE)?.auth_id = number()?,
+        Property::Team => world.mens.get_mut(at).ok_or(CALLEE)?.team = number()?,
+        Property::Curwea => world.mens.get_mut(at).ok_or(CALLEE)?.curwea = number()?,
+        Property::SkinSnapshot => {
+            crate::part_models::set_part_models(state, world, level, events, (at, value), true)?;
+        }
+        Property::Slot(owned) => {
+            crate::multiplayer::relayed::set_weapon_slot(
+                state,
+                world,
+                events,
+                (at, owned),
+                number()?,
+                clock,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// An announced connection: a spectator's leaves no trigger initiator, a
+/// player's makes it the initiator; a chat line names it; the map's
+/// connection trigger runs where it is set.
+fn announce(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    (index, at): (f64, usize),
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    state.trigger_player_initiator = NO_INITIATOR;
+    let name = level.characters.get(at).ok_or(CALLEE)?.nickname.clone();
+    if world.mens.get(at).ok_or(CALLEE)?.list_only {
+        let line = format!("{}{name}{}", lines::START, lines::SPECTATING);
+        crate::chat_message::chat_new_message(state, events, &line)
+            .ok_or_else(|| stopped(state))?;
+    } else {
+        let line = format!("{}{name}{}", lines::START, lines::CONNECTED);
+        crate::chat_message::chat_new_message(state, events, &line)
+            .ok_or_else(|| stopped(state))?;
+        state.trigger_player_initiator = index;
+    }
+    let target = match &level.on_user_connected_trigger {
+        VariableValue::Number(number) if *number == NO_TRIGGER => return Ok(()),
+        VariableValue::Number(number) => UseTarget::Index(*number),
+        VariableValue::Text(text) => UseTarget::Name(text.clone()),
+        _ => {
+            return Err(NetworkStop::new(
+                StopKind::Untranslated,
+                Site::FirstSyncTrigger,
+            ));
+        }
+    };
+    let shared = core::cell::RefCell::new(clock);
+    let read = || shared.borrow_mut().timer();
+    let ran = crate::trigger::exec_trigger(
+        &mut crate::trigger::Game {
+            state,
+            world,
+            level,
+            events,
+            clock: crate::trigger::Clock(&read),
+        },
+        &target,
+    );
+    if ran.is_none() {
+        return Err(stopped(state));
+    }
+    Ok(())
+}
+
+/// A player that left: its character is out of the game, hidden and
+/// dead; the logged message gets its login and name; a chat line says
+/// it stopped spectating or left.
+fn leave(
+    state: &mut State,
+    world: &mut World,
+    level: &Level,
+    events: &mut Events,
+    at: usize,
+    is_logged: bool,
+) -> Result<(), NetworkStop> {
+    let character = world.mens.get_mut(at).ok_or(CALLEE)?;
+    character.io = false;
+    character.visible = false;
+    character.hea = 0.0;
+    character.dead = true;
+    let list_only = character.list_only;
+    let record = level.characters.get(at).ok_or(CALLEE)?;
+    if is_logged {
+        let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+        entry.set_detail(details::LOGIN, SkinValue::Text(record.login_name.clone()));
+        entry.set_detail(details::NICKNAME, SkinValue::Text(record.nickname.clone()));
+    }
+    let name = &record.nickname;
+    let line = if list_only {
+        format!("{}{name}{}", lines::START, lines::NO_LONGER_SPECTATING)
+    } else {
+        format!("{}{name}{}", lines::START, lines::LEFT)
+    };
+    crate::chat_message::chat_new_message(state, events, &line).ok_or_else(|| stopped(state))
+}

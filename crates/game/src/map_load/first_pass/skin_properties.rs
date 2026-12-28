@@ -273,7 +273,7 @@ fn hidden_text(pixels: &[u8]) -> Option<String> {
 }
 
 /// `JSON.parse(text)`; `None` where it throws.
-fn parse_json(text: &str) -> Option<SkinValue> {
+pub(crate) fn parse_json(text: &str) -> Option<SkinValue> {
     let characters: Vec<char> = text.chars().collect();
     let mut reader = JsonReader {
         characters: &characters,

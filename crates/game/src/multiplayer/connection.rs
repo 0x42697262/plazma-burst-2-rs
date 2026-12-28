@@ -275,6 +275,7 @@ pub fn send(
             kind: parse_int(texts.first().map_or("", String::as_str)),
             parts: texts.clone(),
             time: clock.date_now(),
+            details: Vec::new(),
         });
     }
     let connection = connection_mut(state, index)?;

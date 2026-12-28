@@ -17,7 +17,7 @@
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "567–590, 629–647, 777, 790–868"
+          "lines": "629–647, 777, 790–868"
         }
       ],
       "notes": []
@@ -45,6 +45,21 @@
           "description": "the skin snapshot",
           "file": "game/scripts/frame2.js",
           "lines": "7370–7410",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "projectile_entries",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ТеeАp`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "557–590",
           "note": ""
         }
       ],

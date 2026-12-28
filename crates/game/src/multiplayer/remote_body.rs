@@ -83,10 +83,6 @@ impl Fields<'_> {
 /// slot that does not exist) or a translated callee stops; where an atom
 /// written is `-1` or `undefined`.
 ///
-/// # Incomplete
-/// The player's projectiles (the last field) are not translated: where
-/// it is not empty this stops.
-///
 /// # Quirk
 /// The connection class's debug state recording is off (its static is
 /// never set), so its trace of the body is not made.
@@ -207,12 +203,114 @@ pub(crate) fn apply_remote_body(
         }
     }
     if !fields.text(18)?.is_empty() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::SyncProjectiles,
-        ));
+        let owner = world.mens.get(player_index).ok_or(callee)?.idd;
+        move_projectiles(world, owner, fields.text(18)?)?;
     }
     Ok(())
+}
+
+/// The projectiles' field: each entry (number, place, speed, turn and
+/// power) moves the shown projectile of that number the player fired
+/// (its atom for one riding an atom, and its stay of a shield grenade),
+/// at most 16 entries; an entry with a part that is not a number ends
+/// the list.
+fn move_projectiles(world: &mut World, owner: f64, field: &str) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncProjectiles);
+    let entries: Vec<&str> = field.split(PART_SEPARATOR).collect();
+    let mut count = 0.0;
+    let mut offset = 0;
+    while offset < entries.len() {
+        let mut next = || {
+            let part = entries.get(offset).copied();
+            offset += 1;
+            decode_field(part)
+        };
+        let number = next()?;
+        let horizontal = next()?;
+        let vertical = next()?;
+        let speed_horizontal = next()? / NETWORK_SPEED_SCALE;
+        let speed_vertical = next()? / NETWORK_SPEED_SCALE;
+        let rotation = next()?;
+        let power = next()? / crate::multiplayer::outgoing::POWER_SCALE;
+        let has_nan = horizontal.is_nan()
+            || vertical.is_nan()
+            || speed_horizontal.is_nan()
+            || speed_vertical.is_nan()
+            || rotation.is_nan()
+            || power.is_nan();
+        if has_nan {
+            break;
+        }
+        let mut found = None;
+        for (index, projectile) in world.puls.iter().enumerate() {
+            let Some(projectile) = projectile else {
+                continue;
+            };
+            let is_it = same(projectile.master, owner)
+                && projectile.network_id == ScriptValue::Number(number)
+                && !number.is_nan();
+            if is_it {
+                found = Some(index);
+                break;
+            }
+        }
+        if let Some(index) = found {
+            let projectile = world
+                .puls
+                .get(index)
+                .and_then(Option::as_ref)
+                .ok_or(callee)?;
+            if projectile.visible {
+                let attached = projectile.attached;
+                if same(attached, -1.0) {
+                    let projectile = world
+                        .puls
+                        .get_mut(index)
+                        .and_then(Option::as_mut)
+                        .ok_or(callee)?;
+                    projectile.position_horizontal = horizontal;
+                    projectile.position_vertical = vertical;
+                    projectile.spx = speed_horizontal;
+                    projectile.spy = speed_vertical;
+                } else {
+                    let Some(atom) = slot(attached).filter(|found| *found < world.atoms.ax.len())
+                    else {
+                        return Err(NetworkStop::new(
+                            StopKind::Untranslated,
+                            Site::SyncProjectileAtom,
+                        ));
+                    };
+                    let atoms = &mut world.atoms;
+                    *atoms.ax.get_mut(atom).ok_or(callee)? = horizontal;
+                    *atoms.ay.get_mut(atom).ok_or(callee)? = vertical;
+                    *atoms.atox.get_mut(atom).ok_or(callee)? = speed_horizontal;
+                    *atoms.atoy.get_mut(atom).ok_or(callee)? = speed_vertical;
+                }
+                let projectile = world
+                    .puls
+                    .get_mut(index)
+                    .and_then(Option::as_mut)
+                    .ok_or(callee)?;
+                projectile.rotation = rotation;
+                projectile.power = power;
+                if projectile.flight.stuckx.is_some() {
+                    projectile.flight.stuckx = Some(horizontal);
+                    projectile.flight.stucky = Some(vertical);
+                }
+            }
+        }
+        count += 1.0;
+        if count >= crate::multiplayer::outgoing::PROJECTILE_ENTRIES {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// `first === second` of two numbers.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn same(first: f64, second: f64) -> bool {
+    first == second
 }
 
 /// A vehicle of `index` exists and has the hand holder's methods.
