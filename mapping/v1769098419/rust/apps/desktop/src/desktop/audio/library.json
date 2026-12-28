@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/audio/library.rs",
+  "items": [
+    {
+      "item": "Voice",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the voice table",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Voice::lines",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the five voice lists",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_VOLUMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the custom_volume assignments",
+          "file": "game/scripts/sounds.js",
+          "lines": "115–116",
+          "note": ""
+        },
+        {
+          "description": "the custom_volume assignments",
+          "file": "game/scripts/sounds.js",
+          "lines": "191–269",
+          "note": ""
+        },
+        {
+          "description": "the custom_volume assignments",
+          "file": "game/scripts/sounds.js",
+          "lines": "354–359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the custom_volume reads",
+          "file": "game/scripts/sounds.js",
+          "lines": "115–359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sound_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the named sound declarations",
+          "file": "game/scripts/sounds.js",
+          "lines": "4–434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "vehicle_sound_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the vehicle sound declarations",
+          "file": "game/scripts/sounds.js",
+          "lines": "72–75",
+          "note": ""
+        },
+        {
+          "description": "the vehicle sound declarations",
+          "file": "game/scripts/sounds.js",
+          "lines": "331–334",
+          "note": ""
+        },
+        {
+          "description": "the vehicle sound declarations",
+          "file": "game/scripts/sounds.js",
+          "lines": "427–431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "loop_sound_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the looping sound declarations",
+          "file": "game/scripts/sounds.js",
+          "lines": "35–43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sound_path",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the library sound paths",
+          "file": "game/scripts/graphics.js",
+          "lines": "54–59",
+          "note": ""
+        },
+        {
+          "description": "the library sound entries",
+          "file": "game/scripts/graphics.js",
+          "lines": "114–138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOICES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the voice table",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4368",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "voice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the voice table lookup",
+          "file": "game/scripts/frame2.js",
+          "lines": "4364–4368",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

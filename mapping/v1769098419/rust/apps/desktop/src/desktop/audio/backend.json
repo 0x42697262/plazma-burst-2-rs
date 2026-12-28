@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/audio/backend.rs",
+  "items": [
+    {
+      "item": "OUTPUT_CHANNELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the two-channel panner",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "18–27",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OUTPUT_SAMPLE_RATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the audio context",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "53–54",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VISIBILITY_RAMP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the visibility gain ramp",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "82–84",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIDDEN_GAIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the hidden-page gain",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "78–79",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "fetching and decoding a sound file",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "157–179",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChannelMix",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the three live gain values",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "225–230",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChannelMix::from_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the update callback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "225–234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "StereoGain",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the custom stereo panner",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "10–47",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "StereoGain::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the panner connections",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "12–28",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalVolume",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the page-visibility master gain",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "66–85",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalVolume::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the initial master gain",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "66–69",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalVolume::set_visible",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the visibility update",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "71–85",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalVolume::gain",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the linear gain ramp",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "82–84",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalGain",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the global gain node",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "66–87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GlobalGain::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the global gain connection",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Channel",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the sound channel object",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "236–346",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Channel::set_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the transform update callback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "225–234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Channel::stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "channel disposal",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "266–302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Playback",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the audio context and sound library",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "49–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Playback::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "audio initialization",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "51–87",
+          "note": ""
+        },
+        {
+          "description": "visibility initialization",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "185–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Playback::start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "starting sound playback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "215–374",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Playback::set_visible",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the visibility change",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "71–85",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

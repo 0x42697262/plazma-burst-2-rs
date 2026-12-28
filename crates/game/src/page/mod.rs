@@ -184,6 +184,9 @@ pub trait PageHost {
     fn frame_handler_starts(&mut self, game: &Game);
     /// The game's frame handler finished with these events.
     fn frame_handler_ended(&mut self, events: Events);
+    /// Events from a page task that is not the frame handler, in source
+    /// order. Hosts that do not consume them can leave this empty.
+    fn events(&mut self, _game: &Game, _events: &Events) {}
     /// Draw the stage, the moving objects placed as at `time`.
     fn draw(&mut self, game: &Game, time: f64);
 }
@@ -234,6 +237,7 @@ impl Game {
         let changed = go_to_and_stop(state, world, level, &mut events, label, &mut || {
             host.date_now()
         });
+        host.events(self, &events);
         if changed.is_none() {
             return Err(PageStop::FrameChange(label, Box::new(before)));
         }
@@ -324,6 +328,7 @@ impl Game {
             PageTimeoutCall::QuickLoad => None,
         };
         let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();
+        host.events(self, &events);
         if ran.is_none() && !is_page_error {
             return Err(PageStop::Timeout(pending.call, Box::new(before)));
         }

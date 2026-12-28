@@ -43,6 +43,7 @@ pub fn key_press(
         press,
         &mut || host.date_now(),
     );
+    host.events(&page.game, &events);
     let is_page_error = handled.is_none() && crate::thrown::catch(&mut page.game.state).is_some();
     if handled.is_none() && !is_page_error {
         return Err(PageStop::KeyHandler(press.code, events));
@@ -67,6 +68,7 @@ pub fn key_up(page: &mut Page, host: &mut impl PageHost, key_code: u32) -> Resul
         key_code,
         &mut || host.date_now(),
     );
+    host.events(&page.game, &events);
     if handled.is_none() {
         return Err(PageStop::KeyHandler(key_code, events));
     }

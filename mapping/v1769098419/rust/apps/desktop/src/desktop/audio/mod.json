@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/audio/mod.rs",
+  "items": [
+    {
+      "item": "SLOT_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the sound channel ring",
+          "file": "game/scripts/frame2.js",
+          "lines": "3600–3612",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCREEN_MIDDLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the screen middle",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EAR_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the ear offsets",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EAR_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the ear height",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOICE_GAIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the voice gain",
+          "file": "game/scripts/frame2.js",
+          "lines": "6868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BEEP_REGEN_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the low-health beep regeneration delay",
+          "file": "game/scripts/frame2.js",
+          "lines": "4932–4933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GunSoundOverride",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "a trigger-defined sound source",
+          "file": "game/scripts/flash.js",
+          "lines": "87–124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PendingSound",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the sound completion callback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "238–285",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LowHealthState",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the low-health beep callback",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LowHealthState::from_game",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the low-health beep state",
+          "file": "game/scripts/frame2.js",
+          "lines": "4922–4933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LowHealthState::should_repeat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the low-health beep condition",
+          "file": "game/scripts/frame2.js",
+          "lines": "4922–4933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MixView",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the view values used by positioned sounds",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        },
+        {
+          "description": "the view values used by voices",
+          "file": "game/scripts/frame2.js",
+          "lines": "6860–6868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MixView::from_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the view values used by positioned sounds",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MixView::positioned",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the positional volume calculation",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        },
+        {
+          "description": "the positional transform writes",
+          "file": "game/scripts/frame2.js",
+          "lines": "3678–3682",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the game audio adapter",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "49–376",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "audio initialization",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "51–87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::set_visible",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the visibility gain update",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "71–85",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::update",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "delayed sound playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3763",
+          "note": ""
+        },
+        {
+          "description": "the low-health beep completion callback",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::follow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "named sound playback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "195–374",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::decoded",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "lazy sound loading",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "105–113",
+          "note": ""
+        },
+        {
+          "description": "sound decoding",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "157–179",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_slot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the sound channel ring",
+          "file": "game/scripts/frame2.js",
+          "lines": "3600–3612",
+          "note": ""
+        },
+        {
+          "description": "positioned playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "3652–3720",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_full",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "full playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3763",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_named_full",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a named source play",
+          "file": "game/scripts/flash.js",
+          "lines": "95–116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_positioned",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "positioned playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "3652–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_loop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "looping sound playback and mixes",
+          "file": "game/scripts/frame2.js",
+          "lines": "43282–43517",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_door",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the door sound channel",
+          "file": "game/scripts/frame2.js",
+          "lines": "3684–3715",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_voice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "character voice playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "6811–6878",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::gun_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a gun's sound source",
+          "file": "game/scripts/flash.js",
+          "lines": "87–124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_talker",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "dialog voice playback",
+          "file": "game/scripts/frame2.js",
+          "lines": "43689–43716",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Audio::play_beep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the health warning channel",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4940",
+          "note": ""
+        },
+        {
+          "description": "the health warning channel",
+          "file": "game/scripts/frame2.js",
+          "lines": "15691–15700",
+          "note": ""
+        },
+        {
+          "description": "the low-health beep completion callback",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

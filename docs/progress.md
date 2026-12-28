@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 53523 of 93111 (57.5%) |
+| Original lines translated (all game scripts) | 53700 of 93111 (57.7%) |
 | Functions checked against the original | 91 of 3694 |
 
 ## Milestones
