@@ -185,6 +185,21 @@
       ]
     },
     {
+      "item": "TimeoutCall::GrenadeRefill",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "call in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4407–4429",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "RESPAWN_QUEUE_ACCEPTED",
       "kind": "const",
       "original": [

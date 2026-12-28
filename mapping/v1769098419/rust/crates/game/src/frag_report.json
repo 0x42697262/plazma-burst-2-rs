@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/frag_report.rs",
+  "items": [
+    {
+      "item": "REFILL_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4429",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAGS_PER_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4411",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "frag_report",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4394–4448",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "refill_grenade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4407–4429",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "refilled",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4418–4419",
+          "note": ""
+        },
+        {
+          "description": "block in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4425–4426",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

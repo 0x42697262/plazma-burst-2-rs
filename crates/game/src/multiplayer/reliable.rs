@@ -60,7 +60,10 @@ impl Answer {
 /// on a client: its fields are unescaped and its type read; the message
 /// is logged while the game tracks the log. A reply runs and forgets its
 /// callback; the server's ping is answered; a player-hosted match's
-/// disconnection does nothing on a client. The other messages the
+/// disconnection does nothing on a client; a player's first state
+/// ([`crate::multiplayer::first_sync::first_sync_response`]) and a
+/// player's death ([`crate::multiplayer::player_dies::player_dies`]) are
+/// applied. The other messages the
 /// server relays from a player wait while the level is not shown; then
 /// their player is the slot they carry, and a respawn or resurrection
 /// sets its player's count of respawns; another player's also places
@@ -106,6 +109,7 @@ pub fn handle_message(
         kind,
         parts: parts.clone(),
         time,
+        details: Vec::new(),
     };
     let is_tracked = state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan();
     if is_tracked {
@@ -137,11 +141,18 @@ pub fn handle_message(
             answer.answer(state, index, callback.as_deref(), &[], clock)
         }
         Some(MessageType::P2pDisconnect) => Ok(()),
+        Some(MessageType::FirstSyncResponse) => {
+            crate::multiplayer::first_sync::first_sync_response(
+                state, world, level, events, &parts, is_tracked, clock,
+            )
+        }
+        Some(MessageType::PlayerDies) => crate::multiplayer::player_dies::player_dies(
+            state, world, level, events, &parts, is_tracked, clock,
+        ),
         Some(
             MessageType::Authenticate
             | MessageType::ServiceMessage
             | MessageType::PlayerScoreUpdate
-            | MessageType::PlayerDies
             | MessageType::GetMatchList
             | MessageType::CreateMatch
             | MessageType::ReportUser
@@ -157,7 +168,6 @@ pub fn handle_message(
             | MessageType::PlaySound
             | MessageType::MatchJoinResponse
             | MessageType::ClientReadyForFirstSync
-            | MessageType::FirstSyncResponse
             | MessageType::YouAreStillDead
             | MessageType::P2pChatAdminCommand
             | MessageType::P2pMapChanged
@@ -194,6 +204,7 @@ pub fn handle_message(
         | None => relayed(
             state,
             world,
+            level,
             events,
             message,
             (index, kind),
@@ -248,6 +259,7 @@ fn sender_part(parts: &mut Vec<String>, is_kept: bool) -> Option<String> {
 fn relayed(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     message: &Message,
     (index, kind): (usize, f64),
@@ -304,6 +316,7 @@ fn relayed(
         return crate::multiplayer::relayed::properties_changed(
             state,
             world,
+            level,
             events,
             player_index,
             parts,

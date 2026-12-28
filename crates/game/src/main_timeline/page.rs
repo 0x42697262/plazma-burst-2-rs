@@ -189,6 +189,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.mp_let_alive_players_hear_dead = true;
     state.mp_allow_leaderboard_details = true;
     state.mp_kills_in_a_row = 0.0;
+    state.mp_kills_in_a_row_top = 1.0;
     state.level_end_force = LevelEnd::Exit;
     state.main_timeline.load_input.nickname = String::new();
     state.super_computer = false;
@@ -208,6 +209,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.easy_mode = false;
     state.low_hps = false;
     state.reconnect_on_lost_connection = true;
+    state.show_exp_bar = 2.0;
     state.gspeed = 0.5;
     state.gspeed2 = 0.5;
     state.wspeed = 0.5;

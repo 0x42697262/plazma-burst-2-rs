@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/player_dies.rs",
+  "items": [
+    {
+      "item": "NO_KILLER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2092",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sources",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "the sources' globals",
+          "file": "game/scripts/frame2.js",
+          "lines": "4788–4795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "global",
+          "file": "game/scripts/frame2.js",
+          "lines": "4797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFIBRILLATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2179",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "details",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "the details' keys in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2097–2102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "colors",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2153–2234",
+          "note": ""
+        },
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2486",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOTHING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2245",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LESS_THAN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNKNOWN_SOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lcpHl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8344",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOURCE_IS_WAVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DISPLAY_CHAT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2492",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "player_dies",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2082–2096",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2103–2115",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2132–2150",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2480–2495",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "log_details",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2097–2102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "die_remotely",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2116–2131",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "feed_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2151–2165",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2232–2234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "killed_by_me",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2166–2231",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "count_streak",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2209–2217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIDAIR_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2201–2204",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_below",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2201–2208",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kill_type",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2173–2192",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "source_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lcpHl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8342–8362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kill_feed_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2247–2446",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "killer_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2235–2246",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_killer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2447–2479",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "teammate_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2409–2417",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sword_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2420–2428",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "suicide_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2251–2264",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "barrel_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2374–2382",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "acid_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2391–2403",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "blame_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2463–2477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wall_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2276–2370",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "map_maker",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2332–2350",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

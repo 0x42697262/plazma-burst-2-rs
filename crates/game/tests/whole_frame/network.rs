@@ -244,6 +244,7 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
             kind: f64::NAN,
             parts: Vec::new(),
             time: f64::NAN,
+            details: Vec::new(),
         })
         .collect();
     state.hud_layer_chat_shown = get(&value, "hud_layer_chat")?.as_bool();

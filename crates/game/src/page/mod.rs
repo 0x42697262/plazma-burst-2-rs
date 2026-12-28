@@ -352,6 +352,9 @@ impl Game {
             PageTimeoutCall::SongFade(handle) => {
                 crate::custom_song::fade_tick(state, level, &mut events, handle, clock)
             }
+            PageTimeoutCall::ForgetPlayerInfo(index) => {
+                crate::experience::forget_player_info(state, world, level, index)
+            }
         };
         let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();
         if ran.is_none() && !is_page_error {

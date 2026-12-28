@@ -3,13 +3,13 @@
   "file": "crates/game/src/multiplayer/relayed.rs",
   "items": [
     {
-      "item": "projectile_create",
+      "item": "projectile_remove",
       "kind": "fn",
       "original": [
         {
           "description": "`$c0рlc`",
           "file": "game/scripts/libs/flash.js",
-          "lines": "4177–4240",
+          "lines": "4241–4260",
           "note": ""
         }
       ],
@@ -18,13 +18,13 @@
       "notes": []
     },
     {
-      "item": "projectile_remove",
+      "item": "projectile_create",
       "kind": "fn",
       "original": [
         {
           "description": "`$c0рlc`",
           "file": "game/scripts/libs/flash.js",
-          "lines": "4241–4260",
+          "lines": "4177–4240",
           "note": ""
         }
       ],
@@ -78,6 +78,21 @@
       "notes": []
     },
     {
+      "item": "is_valid_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AО1оОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8261–8268",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "properties_changed",
       "kind": "fn",
       "original": [
@@ -86,15 +101,36 @@
           "file": "game/scripts/libs/flash.js",
           "lines": "3526–3532, 3541–3575, 3646–3674, 3679–3686",
           "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3667–3679",
+          "note": ""
         }
       ],
       "flash": [],
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "3533–3540, 3576–3645, 3675–3678, 3687–3693"
+          "lines": "3533–3540, 3576–3645, 3687–3693"
         }
       ],
+      "notes": []
+    },
+    {
+      "item": "type_change",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3669–3673",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -105,21 +141,6 @@
           "description": "the setter of a weapon slot",
           "file": "game/scripts/frame2.js",
           "lines": "7482–7506",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
-      "item": "is_valid_gun",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "`$AО1оОА`",
-          "file": "game/scripts/frame2.js",
-          "lines": "8261–8268",
           "note": ""
         }
       ],

@@ -272,6 +272,10 @@ pub enum PageTimeoutCall {
     /// milliseconds ahead when a screenshot is taken, translated as
     /// [`crate::screenshot::screenshot_ready`].
     ScreenshotReady,
+    /// The anonymous function of `maybe_info_update_for`, set 3 seconds
+    /// ahead with the index of a character, translated as
+    /// [`crate::experience::forget_player_info`].
+    ForgetPlayerInfo(usize),
 }
 
 impl PageTimeoutCall {
@@ -286,6 +290,7 @@ impl PageTimeoutCall {
             | Self::LeaveFailedLevel
             | Self::AwardLevelBadge
             | Self::ScreenshotReady
+            | Self::ForgetPlayerInfo(_)
             | Self::QuickSave
             | Self::QuickLoad => false,
         }

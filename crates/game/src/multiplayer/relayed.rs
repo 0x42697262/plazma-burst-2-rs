@@ -4,6 +4,7 @@
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::map_load::first_pass::skin_properties::SkinValue;
+use crate::map_load::level::Level;
 use crate::multiplayer::outgoing::NETWORK_SPEED_SCALE;
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
 use crate::physics::math_abs;
@@ -530,13 +531,16 @@ fn is_valid_gun(world: &World, value: &SkinValue) -> bool {
 /// [`NetworkStop`] where the original throws (a field read past the end,
 /// a value that is not JSON) or a translated callee stops.
 ///
+/// A value of another type than the property's is traced and ignored,
+/// as in the original; the team's color is updated either way.
+///
 /// # Incomplete
-/// The team's and the skin's changes are not translated: they stop. A
-/// value of another type than the property's does nothing, as in the
-/// original.
+/// The server's side (its checks of the values, its relay to the other
+/// players) is not translated: a client does not run it.
 pub(crate) fn properties_changed(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     player_index: usize,
     parts: &[String],
@@ -580,19 +584,44 @@ pub(crate) fn properties_changed(
                 }
             }
             Property::Team => {
-                if matches!(value, SkinValue::Number(_)) {
-                    return Err(NetworkStop::new(
-                        StopKind::Untranslated,
-                        Site::RelayedProperties,
-                    ));
+                let player = world.mens.get_mut(player_index).ok_or(callee)?;
+                let kept = player.team;
+                match value {
+                    SkinValue::Number(team) => player.team = team,
+                    SkinValue::Undefined
+                    | SkinValue::Null
+                    | SkinValue::Boolean(_)
+                    | SkinValue::Text(_)
+                    | SkinValue::Array(_)
+                    | SkinValue::Object(_) => {
+                        let kept_text = crate::number_text::number_to_string(kept);
+                        type_change(events, TEAM, &kept_text, &value);
+                    }
                 }
+                let character = crate::atom::index_value(player_index).ok_or(callee)?;
+                crate::spawn::update_team_color(state, world, events, character)
+                    .ok_or_else(|| thrown_or(state, callee))?;
             }
             Property::SkinSnapshot => {
-                if matches!(value, SkinValue::Text(_)) {
-                    return Err(NetworkStop::new(
-                        StopKind::Untranslated,
-                        Site::RelayedProperties,
-                    ));
+                let own = |world: &World, level: &Level| {
+                    crate::multiplayer::outgoing::skin_snapshot(
+                        world.mens.get(player_index).ok_or(callee)?,
+                        level.characters.get(player_index).ok_or(callee)?,
+                    )
+                };
+                own(world, level)?;
+                let kept = own(world, level)?;
+                if let SkinValue::Text(_) = value {
+                    crate::part_models::set_part_models(
+                        state,
+                        world,
+                        level,
+                        events,
+                        (player_index, &value),
+                        false,
+                    )?;
+                } else {
+                    type_change(events, SKIN_SNAPSHOT, &kept, &value);
                 }
             }
         }
@@ -600,12 +629,35 @@ pub(crate) fn properties_changed(
     Ok(())
 }
 
+/// The name of the team property.
+const TEAM: &str = "team";
+
+/// The name of the skin property.
+const SKIN_SNAPSHOT: &str = "skin_snapshot";
+
+/// The trace of a property's value of another type than it holds, which
+/// is ignored: the property's name, its value and the new one.
+fn type_change(events: &mut Events, name: &str, kept: &str, value: &SkinValue) {
+    let new = value.to_text();
+    events.push(Event::Trace(alloc::format!(
+        "Player property \"{name}\" type change attempt, ignoring new value ( {kept} -> {new} )"
+    )));
+}
+
+/// The exception a callee recorded as a throw, else `callee`.
+fn thrown_or(state: &mut State, callee: NetworkStop) -> NetworkStop {
+    match crate::thrown::catch(state) {
+        Some(exception) => NetworkStop::new(StopKind::Throws, exception.site),
+        None => callee,
+    }
+}
+
 /// The setter of a character's weapon slot `owned`: a new value that is a
 /// gun or -1 lets the slot's gun go (the local player ignores picking it
 /// up for a while) and makes the character the new gun's holder, or
 /// empties the slot.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
-fn set_weapon_slot(
+pub(crate) fn set_weapon_slot(
     state: &mut State,
     world: &mut World,
     events: &mut Events,

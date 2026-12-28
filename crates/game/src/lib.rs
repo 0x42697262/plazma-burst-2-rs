@@ -107,6 +107,9 @@ pub mod effects_logic;
 pub mod esc_menu;
 
 #[cfg(feature = "physics")]
+pub mod experience;
+
+#[cfg(feature = "physics")]
 pub mod explosion;
 
 #[cfg(feature = "physics")]
@@ -123,6 +126,9 @@ pub mod flow;
 
 #[cfg(feature = "physics")]
 pub mod fps;
+
+#[cfg(feature = "physics")]
+pub mod frag_report;
 
 #[cfg(feature = "physics")]
 pub mod frame;
@@ -252,6 +258,9 @@ pub mod page;
 
 #[cfg(feature = "physics")]
 pub mod part_clip;
+
+#[cfg(feature = "physics")]
+pub mod part_models;
 
 #[cfg(feature = "physics")]
 pub mod phys_hit;

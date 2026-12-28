@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/first_sync.rs",
+  "items": [
+    {
+      "item": "details",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "the details' keys in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3443–3445",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lines",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "literals in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3455–3507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OWNED_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the slots of `multiplayer`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7471",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SLOT_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in the character's slot setters",
+          "file": "game/scripts/frame2.js",
+          "lines": "7477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_INITIATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3480",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_TRIGGER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3490",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enumerated",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3461",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "first_sync_response",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3421–3459",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3461–3477",
+          "note": ""
+        },
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3493–3494",
+          "note": ""
+        },
+        {
+          "description": "`$НТАО0е`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1836–1863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "assign",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3463–3473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "announce",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3478–3492",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "leave",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3495–3508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

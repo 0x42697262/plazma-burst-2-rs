@@ -77,7 +77,8 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
             | PageTimeoutCall::QuickSave
             | PageTimeoutCall::QuickLoad
             | PageTimeoutCall::SongFade(_)
-            | PageTimeoutCall::ScreenshotReady,
+            | PageTimeoutCall::ScreenshotReady
+            | PageTimeoutCall::ForgetPlayerInfo(_),
             _,
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,

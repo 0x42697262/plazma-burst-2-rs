@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/experience.rs",
+  "items": [
+    {
+      "item": "MOST_POTENTIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рMo1oH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44135",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POTENTIAL_PER_KILL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еТ11Мl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_EXP_BAR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОOAlАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44532",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INFO_FORGET_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОOAlАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44539",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "types",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "the experience types",
+          "file": "game/scripts/frame2.js",
+          "lines": "43784–43811",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "give_potential_exp_source_value",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рMo1oH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44133–44136",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "player_can_give_exp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еТ11Мl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44137–44145",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "maybe_info_update_for",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОOAlАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44530–44541",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "forget_player_info",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `$ОOAlАT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44537–44539",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}
