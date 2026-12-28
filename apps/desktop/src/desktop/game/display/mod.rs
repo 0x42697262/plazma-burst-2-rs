@@ -15,6 +15,7 @@
 //! parent's 0.2 (`opacity_replaces_the_parents`).
 pub(crate) mod backgrounds;
 pub(crate) mod color;
+pub(crate) mod lights;
 pub(crate) mod precache;
 pub(crate) mod sheet;
 pub(crate) mod sky;

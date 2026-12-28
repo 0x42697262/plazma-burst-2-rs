@@ -4,6 +4,7 @@
 //! and the interpolation samples of the `game` clip, which the frame
 //! handler sends as events.
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::draws::Draws;
 use pb2_game::contact::{Event, Events, State};
@@ -80,6 +81,8 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) sky: SkyLook,
     /// The places of the background sprites that follow doors.
     pub(crate) backgrounds: BackgroundPlaces,
+    /// The light map and `shadowbmp`.
+    pub(crate) lights: LightMapLook,
     /// Effects the frame handler made.
     pub(crate) effects: usize,
     /// Frame handler runs that finished.
@@ -99,6 +102,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             layers: Layers::default(),
             sky: SkyLook::default(),
             backgrounds: BackgroundPlaces::default(),
+            lights: LightMapLook::default(),
             effects: 0,
             frames: 0,
             wants_save: false,
@@ -133,6 +137,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.layers.follow(&events);
         self.sky.follow(&events);
         self.backgrounds.follow(&events);
+        self.lights.follow(&events);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,
@@ -144,5 +149,12 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn draw(&mut self, _game: &Game, time: f64) {
         self.drawn_at = Some(time);
+    }
+
+    fn frame_change_ended(&mut self, events: Events) {
+        self.layers.follow(&events);
+        self.sky.follow(&events);
+        self.backgrounds.follow(&events);
+        self.lights.follow(&events);
     }
 }

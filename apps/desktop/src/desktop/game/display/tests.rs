@@ -381,7 +381,7 @@ fn the_walls_layers_follow_the_loader() {
         ((400.0, 215.0), 0.5),
         &none,
     );
-    let (back, front) = layers(&game, (400.0, 215.0), None, made);
+    let (back, front) = layers(&game, (400.0, 215.0), None, (made, None));
     for layer in [&back, &front] {
         assert_eq!((layer.horizontal, layer.vertical), (400.0, 215.0));
         assert_eq!((layer.scale_x, layer.scale_y), (0.5, 0.5));

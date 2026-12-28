@@ -191,6 +191,12 @@ pub trait PageHost {
     fn frame_handler_ended(&mut self, events: Events);
     /// Draw the stage, the moving objects placed as at `time`.
     fn draw(&mut self, game: &Game, time: f64);
+    /// A frame change of the stage outside the frame handler (the page's
+    /// start of the level) finished with these events, which the screen
+    /// follows as it follows the frame handler's.
+    fn frame_change_ended(&mut self, events: Events) {
+        drop(events);
+    }
 }
 
 /// Where the page stopped running the game.
@@ -242,6 +248,7 @@ impl Game {
         if changed.is_none() {
             return Err(PageStop::FrameChange(label, Box::new(before)));
         }
+        host.frame_change_ended(events);
         self.take_timeouts(host);
         Ok(())
     }

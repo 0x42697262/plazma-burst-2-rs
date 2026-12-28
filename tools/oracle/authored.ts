@@ -160,6 +160,7 @@ export const maps = [
   "backgrounds",
   "background_attached",
   "background_far",
+  "lights",
   "prototype_values",
 ];
 
@@ -170,7 +171,9 @@ export const maps = [
  * frame2.js:4712,4717,4720,4716,4718 (MainTimeline.as:12648–12699,
  * 12900–12937,13250–13346,13583–13745). An enemy is a player that is not
  * the local one. A lamp with a flare makes one flare (frame2.js:12201–12238,
- * 12887–12902), counted by flarestotal, declared at 4526. A door and a
+ * 12887–12902), counted by flarestotal, declared at 4526; a lamp without
+ * one (`flare="false"`) makes none, so only the lamps with `flare="true"`
+ * are counted. A door and a
  * region are counted by doorstotal and regionstotal, declared at 4710 and
  * 4707 (frame2.js:11122–11264). An `inf` element is a map setting
  * (11949–12199), such as the `snow` mark (12051–12054); it has no counter,
@@ -222,7 +225,9 @@ export async function authored(name: string) {
     throw Error("Invalid test geometry");
   const extra = Object.fromEntries(
     Object.keys(counters)
-      .map((tag) => [tag, tags.filter((item) => item === tag).length])
+      .map((tag) => [tag, tag === "lamp"
+        ? Array.from(body.toString().matchAll(/<lamp [^>]*flare="true"/g)).length
+        : tags.filter((item) => item === tag).length])
       .filter(([, count]) => count),
   );
   return {
@@ -264,7 +269,12 @@ export async function verifyParsed(
       ([tag, count]) => tag !== "enemy" && parsed.extra?.[tag] !== count,
     )
   )
-    throw Error("Loaded map differs from served map");
+    throw Error("Loaded map differs from served map: " + JSON.stringify({
+      players: [parsed.players, map.players],
+      extra: [parsed.extra, map.extra],
+      boxes: [parsed.boxes.length, map.boxes.length],
+      hash: hash === map.hash,
+    }));
   const checked = {
     name: map.name,
     hash,

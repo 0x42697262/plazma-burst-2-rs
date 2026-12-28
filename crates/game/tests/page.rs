@@ -83,7 +83,8 @@ fn save(values: &[(&str, SaveValue)]) -> SaveData {
 
 /// A save that has not counted a page start gets every setting at its
 /// default, and the settings take them: 60 ticks a second, high physics,
-/// unlimited refresh rate; the start is counted.
+/// the fast computer's setting on (`super_computer`, which keeps the
+/// light map's step), unlimited refresh rate; the start is counted.
 #[test]
 fn a_new_save_takes_the_defaults() {
     let mut data = SaveData::new();
@@ -92,6 +93,7 @@ fn a_new_save_takes_the_defaults() {
     load_settings(&mut data, &mut state, &mut settings);
     assert_eq!(settings.framerate, 3.0);
     assert!(!state.lite_phys);
+    assert!(state.super_computer);
     assert!(state.unlimited_screen_refresh_rate);
     assert!(settings.is_new_save);
     assert_eq!(data.get("framerate"), Some(&SaveValue::Number(3.0)));

@@ -5,8 +5,9 @@
 //! The stage's first child is the sky, a clip of the part of separate
 //! files `sky` at the frame the level gives (`sky.currentFrame`); then
 //! `graphics_3d` and `graphics_3d_front` with the backgrounds
-//! ([`crate::desktop::game::display::backgrounds`]) and the walls
-//! ([`crate::desktop::game::display::walls`]). The `game` layer between
+//! ([`crate::desktop::game::display::backgrounds`]), the walls
+//! ([`crate::desktop::game::display::walls`]) and the light map
+//! ([`crate::desktop::game::display::lights`]). The `game` layer between
 //! them, the HUD and the cursor are drawn by
 //! [`crate::desktop::game::draw`] in shapes, over the stage.
 //!
@@ -14,6 +15,7 @@
 //! events give it ([`SkyLook`]).
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
 use crate::desktop::game::display::color::ColorTransform;
+use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::precache::{Fill, Precached, precache, precache_fills};
 use crate::desktop::game::display::sheet::{Part, drawable_of, part_of_files};
 use crate::desktop::game::display::sky::SkyLook;
@@ -43,8 +45,12 @@ const EDGES_TEXTURE: usize = SKY_FRAMES;
 /// precached canvases, after the box edge sprite's.
 const SHARED_BACKGROUND_TEXTURES: (usize, usize) = (EDGES_TEXTURE + 1, EDGES_TEXTURE + 2);
 
+/// The texture of the light map `shadowbmp` shows, after the shared
+/// background sprites'.
+const LIGHT_TEXTURE: usize = EDGES_TEXTURE + 3;
+
 /// The textures the stage makes before the backgrounds' images.
-const FIXED_TEXTURES: usize = EDGES_TEXTURE + 3;
+const FIXED_TEXTURES: usize = LIGHT_TEXTURE + 1;
 
 /// The extensions a library bitmap's file has, tried in order.
 const IMAGE_EXTENSIONS: [&str; 2] = ["png", "jpg"];
@@ -60,6 +66,8 @@ pub(crate) struct StageView<'game> {
     pub(crate) sky: &'game SkyLook,
     /// The places of the background sprites that follow doors.
     pub(crate) backgrounds: &'game BackgroundPlaces,
+    /// The light map and `shadowbmp`.
+    pub(crate) lights: &'game LightMapLook,
 }
 
 /// The sky's file of a frame, from 1.
@@ -92,6 +100,8 @@ pub(crate) struct Stage {
     /// Where the precached canvases of the back and the front shared
     /// background sprites go, `None` where one draws nothing.
     shared_origins: [Option<(f64, f64)>; 2],
+    /// The change of the light map its texture was copied at.
+    light_version: Option<u64>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -136,6 +146,7 @@ impl Stage {
             background_images: Vec::new(),
             background_fills: Vec::new(),
             shared_origins: [None, None],
+            light_version: None,
         })
     }
 
@@ -299,6 +310,18 @@ impl Stage {
         self.edge_panels = panels.to_vec();
     }
 
+    /// Copy the light map `shadowbmp` shows where it changed.
+    fn update_light_map(&mut self, lights: &LightMapLook) {
+        let (pixels, version) = lights.pixels();
+        if self.light_version == Some(version) {
+            return;
+        }
+        if let Some(slot) = self.textures.get_mut(LIGHT_TEXTURE) {
+            *slot = pixels.cloned();
+        }
+        self.light_version = Some(version);
+    }
+
     /// The box edge sprite's canvas as its clip draws it.
     fn edges_image(&self) -> Option<DrawImage> {
         self.precached_image(EDGES_TEXTURE, self.edges_origin)
@@ -331,11 +354,19 @@ impl Stage {
             (view.camera, view.game.state.game_scale),
             &texture_of,
         );
+        let light_map = self
+            .textures
+            .get(LIGHT_TEXTURE)
+            .and_then(Option::as_ref)
+            .and_then(|pixels| {
+                let size = (f64::from(pixels.width()), f64::from(pixels.height()));
+                view.lights.clip(LIGHT_TEXTURE, size)
+            });
         let (back, front) = crate::desktop::game::display::walls::layers(
             view.game,
             view.camera,
             self.edges_image(),
-            backgrounds,
+            (backgrounds, light_map),
         );
         Clip {
             children: vec![sky, back, front],
@@ -361,6 +392,7 @@ impl Stage {
         self.update_edges(&view.game.level.edge_panels);
         self.load_backgrounds(&view.game.level.background_fills);
         self.update_shared_backgrounds(&view.game.level);
+        self.update_light_map(view.lights);
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {
             matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),

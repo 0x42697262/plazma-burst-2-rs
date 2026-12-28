@@ -26,7 +26,7 @@ const LINE_WIDTH: f32 = 1.5;
 
 /// Where and when the frame is drawn.
 #[derive(Debug, Clone)]
-pub(crate) struct View {
+pub(crate) struct View<'host> {
     /// Stage units to the frame's pixels.
     pub(crate) stage: Transform,
     /// The moment drawn.
@@ -39,10 +39,12 @@ pub(crate) struct View {
     pub(crate) sky: crate::desktop::game::display::sky::SkyLook,
     /// The places of the background sprites that follow doors.
     pub(crate) backgrounds: crate::desktop::game::display::backgrounds::BackgroundPlaces,
+    /// The light map and `shadowbmp`.
+    pub(crate) lights: &'host crate::desktop::game::display::lights::LightMapLook,
 }
 
 /// The `game` clip's transform: world units to the frame's pixels.
-fn camera(state: &State, view: &View) -> Option<Transform> {
+fn camera(state: &State, view: &View<'_>) -> Option<Transform> {
     let scale = state.game_scale.to_f32()?;
     Some(view.stage.pre_concat(Transform::from_row(
         scale,
@@ -127,7 +129,7 @@ fn atom_paint(state: &State, owner: f64) -> Paint<'static> {
 }
 
 /// Draw the water.
-fn draw_level(frame: &mut Pixmap, game: &Game, view: &View) -> Option<()> {
+fn draw_level(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
     let (state, world) = (&game.state, &game.world);
     let transform = camera(state, view)?;
     let water = color(40, 110, 220, 110);
@@ -145,7 +147,7 @@ fn draw_level(frame: &mut Pixmap, game: &Game, view: &View) -> Option<()> {
 
 /// Draw each live constraint as a line and each live atom as a circle,
 /// colored by its owner, then each gun in use along its rotation.
-fn draw_bodies(frame: &mut Pixmap, game: &Game, view: &View) -> Option<()> {
+fn draw_bodies(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
     let (state, world) = (&game.state, &game.world);
     let transform = camera(state, view)?;
     let stroke = Stroke {
@@ -228,7 +230,7 @@ fn point(state: &State, world: &World, atom: f64, time: f64) -> Option<(f32, f32
 }
 
 /// Draw the cursor at the stage's `mouseX` and `mouseY`.
-fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
+fn draw_cursor(frame: &mut Pixmap, view: &View<'_>) -> Option<()> {
     let horizontal = view.cursor.0.to_f32()?;
     let vertical = view.cursor.1.to_f32()?;
     let mut path = PathBuilder::new();
@@ -248,13 +250,14 @@ fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
 /// Draw the whole frame. A value `tiny-skia` cannot take, such as a NaN
 /// zoom, leaves that part out; where the stage's drawing throws, nothing
 /// after it is drawn.
-pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View) {
+pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View<'_>) {
     frame.fill(Color::BLACK);
     let stage = crate::desktop::game::display::stage::StageView {
         game,
         camera: view.camera,
         sky: &view.sky,
         backgrounds: &view.backgrounds,
+        lights: view.lights,
     };
     if assets.stage.draw(frame, view.stage, &stage).is_break() {
         return;

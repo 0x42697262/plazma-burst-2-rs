@@ -4,11 +4,11 @@
 //! update writes (`i4`, `optimalupd`, the cache and `lamps_sprites`) are
 //! kept, and so are its clock reads and deadline checks.
 use crate::atom::slot;
-use crate::contact::State;
+use crate::contact::{State, js_max, js_min};
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
-use crate::map_load::lighting::{LightEvent, ShadowBitmap};
+use crate::map_load::lighting::{LampSprite, LightEvent, ShadowBitmap};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
 use crate::projectile::put;
@@ -56,6 +56,7 @@ pub(crate) fn show_light_map(
         scale_y: 1.0,
         updated: false,
     });
+    events.push(MapEvent::Light(LightEvent::ShadowBitmapMade));
     stop_address::set(&mut level.stop_address, 1334.0);
     stop_address::note("L-map 1334");
     let map_text = level.map_text.clone();
@@ -112,7 +113,8 @@ pub(crate) fn show_light_map(
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline check throws, `light_bitmap`,
 /// `shadowbmp` or the canvas of `light_base` does not exist, or a lamp's
-/// sprite does not (`draw` reads its `x`); [`LoadError::Unrepresentable`]
+/// sprite does not (`draw` reads its `x`) or its gradient cannot be made;
+/// [`LoadError::Unrepresentable`]
 /// where a lamp index is not one.
 pub(crate) fn update_lightmap(
     state: &mut State,
@@ -195,10 +197,41 @@ fn is_fast(elapsed: f64, is_multiplayer: bool) -> bool {
     }
 }
 
+/// Whether a lamp sprite's graphics draw: their bounds, grown from the
+/// origin by `Math.min` and `Math.max` over the outline's points (`NaN`
+/// once a point is), are not a point.
+#[expect(clippy::float_cmp, reason = "The graphics compare exactly")]
+fn draws_outline(sprite: &LampSprite) -> bool {
+    let (left, top, right, bottom) = sprite.outline.iter().fold(
+        (0.0, 0.0, 0.0, 0.0),
+        |(left, top, right, bottom), (horizontal, vertical)| {
+            (
+                js_min(left, *horizontal),
+                js_min(top, *vertical),
+                js_max(right, *horizontal),
+                js_max(bottom, *vertical),
+            )
+        },
+    );
+    !(left == right && top == bottom)
+}
+
+/// Whether `createRadialGradient` takes the sprite's gradient: its center
+/// and radius finite numbers, the radius not negative.
+fn has_gradient_arguments(sprite: &LampSprite) -> bool {
+    let (horizontal, vertical) = sprite.center;
+    horizontal.is_finite()
+        && vertical.is_finite()
+        && sprite.radius.is_finite()
+        && sprite.radius >= 0.0
+}
+
 /// Each lamp whose `lamps_power2` is not 0 (`undefined` included) has its
 /// sprite drawn, after the deadline check when there is one; `i4` is the
 /// loop variable. `drawWithQuality` only calls `draw`, so the `catch`
-/// that calls `draw` again throws the same error.
+/// that calls `draw` again throws the same error: a sprite whose graphics
+/// draw with a center or radius `createRadialGradient` refuses (a lamp of
+/// no `power`, `NaN`, or a negative one) throws there.
 fn draw_lamps(
     state: &mut State,
     deadline: Option<f64>,
@@ -217,15 +250,16 @@ fn draw_lamps(
             if let Some(time) = deadline {
                 check_deadline(state, time, date_now, events)?;
             }
-            let has_sprite = state
-                .light_map
-                .lamps_sprites
-                .get(at)
-                .is_some_and(Option::is_some);
-            if !has_sprite {
+            let Some(Some(sprite)) = state.light_map.lamps_sprites.get(at) else {
                 return Err(LoadError::Thrown(Site::DrawLamps2));
+            };
+            if draws_outline(sprite) && !has_gradient_arguments(sprite) {
+                return Err(LoadError::Thrown(Site::LampGradientArguments));
             }
-            events.push(MapEvent::Light(LightEvent::LampDrawn(state.i4)));
+            events.push(MapEvent::Light(LightEvent::LampDrawn(
+                state.i4,
+                sprite.clone(),
+            )));
         }
         state.i4 += 1.0;
     }

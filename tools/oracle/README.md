@@ -977,7 +977,8 @@ plays a test map (or a campaign level, `c24a`) for 61 dispatches and writes
 `original.png` (the window at 800 by 600, the stage at scale 1 from row 100),
 `elapsed.txt` and `layer.json`: the `game` layer's `x`, `y` and `scaleX`
 after the frame with its two interpolation samples, read without running
-game code. The desktop app's screenshot tests draw the stage at that place
+game code, and `lightmap.png`, the light map `shadowbmp` shows, where the
+map made one. The desktop app's screenshot tests draw the stage at that place
 (`apps/desktop/src/desktop/game/tests.rs`). `node tools/oracle/image-decode.ts
 <image> …` prints how far the pinned Chrome's decoding of an image is from
 `ffmpeg`'s, the app's decoder: the tolerance of a comparison comes from it.
