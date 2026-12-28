@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/credits_screen.rs",
+  "items": [
+    {
+      "item": "LOGO_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "logo scale",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "193–200",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOGO_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "logo offset",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "198–200",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CREDIT_LINES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "credit lines and height",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "206–323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECTION_GAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "section gap",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "325",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FINAL_LINES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "final section lines and heights",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "327–379",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "END_GAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "end gap and scroll bound",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "381–424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CONTENT_VERTICAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "content position and scroll bound",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "190–191, 424–425",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAME_SCROLL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "enter-frame timing and auto-scroll",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "440–458",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCROLL_KEEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "wheel easing",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "465",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHEEL_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "wheel delay",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "497",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINK_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "link delay",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "294–297, 357–360",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HOVER_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "hover opacity",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "468–474",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FINAL_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "final level pointer",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "383–386",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FINAL_MAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$OIATА`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Credits",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "credits closure state",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "424–499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Credits::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "laid-out credits offset",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "190–424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_enter_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АссАрT`",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "435–477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_mouse_wheel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$llOТe1`",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "483–499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_link_clicked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous link callbacks",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "292–312, 355–375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_final_assault",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cН1eМc`",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "383–387",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_back",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оНОТAH`",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "399–409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_credits_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeCreditsScreen",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "504–507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

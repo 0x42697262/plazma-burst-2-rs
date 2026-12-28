@@ -8,12 +8,20 @@ use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::map_load::level::Level;
+use alloc::string::String;
 use alloc::vec::Vec;
 
+pub mod achievements_screen;
 pub mod campaign_screen;
+pub mod credits_screen;
+pub mod custom_map_screen;
+pub mod difficulty_screen;
+pub mod equipment_screen;
 pub mod events;
 pub mod game_scene;
 pub mod level_start;
+pub mod loading_screen;
+pub mod name_prompt_screen;
 pub mod page;
 pub mod screens;
 pub mod start_game;
@@ -256,6 +264,10 @@ pub enum PageTimeoutCall {
     /// load sets 2 seconds ahead, translated as
     /// [`crate::badge::award_level_badge`].
     AwardLevelBadge,
+    /// The anonymous function of the name prompt, set 0 milliseconds
+    /// ahead, translated as
+    /// [`crate::main_timeline::name_prompt_screen::finish_name_prompt`].
+    NamePromptDone,
     /// The anonymous function of `QuickSave.save`, set 0 milliseconds
     /// ahead, translated as [`crate::quick_save::save_now`].
     QuickSave,
@@ -339,6 +351,20 @@ pub struct MainTimeline {
     /// `globalThis.char1` exists: the second hero's name text, made by the
     /// first campaign screen built with 30 levels passed and read.
     pub has_char1: bool,
+    /// The page's custom-map id parameter, read by the custom map screen;
+    /// `None` where the parameter is undefined.
+    pub custom_map_parameter: Option<alloc::string::String>,
+    /// The page's login parameter, read by the name prompt; `None` where
+    /// the parameter is undefined.
+    pub login_parameter: Option<alloc::string::String>,
+    /// The name prompt's candidate, kept between its asynchronous answers.
+    pub name_prompt_candidate: alloc::string::String,
+    /// `mp_nick`, the multiplayer nickname; `"me"` where it is declared.
+    pub mp_nick: alloc::string::String,
+    /// The credits screen's scroll and link closure state.
+    pub credits: crate::main_timeline::credits_screen::Credits,
+    /// The hero the equipment screen shows, 0 or 1.
+    pub equipment_hero: f64,
     /// `skin_color_head`: the heroes' head colors, an index of `clrs`
     /// each, from the save.
     pub skin_color_head: Vec<crate::script_value::ScriptValue>,
@@ -371,6 +397,14 @@ impl Default for MainTimeline {
             load_input: crate::map_load::LoadInput::default(),
             camp_score_shown: None,
             has_char1: false,
+            custom_map_parameter: None,
+            login_parameter: None,
+            name_prompt_candidate: String::new(),
+            mp_nick: String::from(
+                crate::main_timeline::name_prompt_screen::INITIAL_MULTIPLAYER_NICKNAME,
+            ),
+            credits: crate::main_timeline::credits_screen::Credits::default(),
+            equipment_hero: 0.0,
             skin_color_head: Vec::new(),
             skin_color_body: Vec::new(),
             skin_color_arms: Vec::new(),
@@ -411,10 +445,10 @@ pub fn go_to_and_stop(
 /// - on entering `startup`, `onFrame1`;
 /// - on entering `gaming`, the parts of `StartGame`
 ///   [`crate::main_timeline::start_game::start_game`] does not translate;
-/// - on entering `difch`, `custom`, `eq`, `eq2`, `achiv`, `name_prompt`,
+/// - on entering `eq`, `eq2`,
 ///   `menu`, `options`, `MPLobby` or `MPCreateMatch`, its
 ///   `HUD.Create…Screen` or `HUD.CreateSettings`;
-/// - on leaving `custom`, `menu`, `options`, `MPLobby` or `MPCreateMatch`,
+/// - on leaving `menu`, `options`, `MPLobby` or `MPCreateMatch`,
 ///   its `HUD.Dispose…Screen` or `HUD.DisposeSettings`, which close the
 ///   alert screen, save the settings or remove listeners;
 /// - on entering `loginform`, `nologinform` or `controls`,
@@ -448,13 +482,13 @@ pub fn on_frame_changed(
             crate::main_timeline::stop_game::stop_game(state, level, events)?;
         }
         if current == Some(FrameLabel::Loading) {
-            events.push(Event::Screen(ScreenEvent::CreateLoadingScreen));
+            crate::main_timeline::loading_screen::create_loading_screen(events);
             crate::main_timeline::screens::start_loading_screen(
                 state, world, level, events, clock,
             )?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Loading) {
-            events.push(Event::Screen(ScreenEvent::DisposeLoadingScreen));
+            crate::main_timeline::loading_screen::dispose_loading_screen(events);
         }
         if current == Some(FrameLabel::Campaign) {
             crate::main_timeline::campaign_screen::create_campaign_screen(
@@ -465,10 +499,12 @@ pub fn on_frame_changed(
             events.push(Event::Screen(ScreenEvent::DisposeCampaignScreen));
         }
         if current == Some(FrameLabel::Difficulty) {
-            return None;
+            crate::main_timeline::difficulty_screen::create_difficulty_screen(
+                state, world, level, events, clock,
+            )?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Difficulty) {
-            events.push(Event::Screen(ScreenEvent::DisposeDifficultyScreen));
+            crate::main_timeline::difficulty_screen::dispose_difficulty_screen(events);
         }
         if current == Some(FrameLabel::Main) {
             crate::main_timeline::screens::create_mission_failed_screen(
@@ -478,14 +514,14 @@ pub fn on_frame_changed(
         if previous == PreviousLabel::Label(FrameLabel::Main) {
             events.push(Event::Screen(ScreenEvent::DisposeMissionFailedScreen));
         }
-        change_menu_screens(events, current, previous)?;
+        change_menu_screens(state, world, level, events, current, previous, clock)?;
         if current == Some(FrameLabel::Credits) {
             crate::main_timeline::screens::create_credits_screen(
                 state, world, level, events, clock,
             )?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Credits) {
-            events.push(Event::Screen(ScreenEvent::DisposeCreditsScreen));
+            crate::main_timeline::credits_screen::dispose_credits_screen(events);
         }
         let is_alert_label = current == Some(FrameLabel::LoginForm)
             || current == Some(FrameLabel::NoLoginForm)
@@ -504,39 +540,51 @@ pub fn on_frame_changed(
 /// The screens of the labels `custom` to `MPCreateMatch`, between the
 /// mission failed screen and the credits.
 fn change_menu_screens(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     current: Option<FrameLabel>,
     previous: PreviousLabel,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if current == Some(FrameLabel::Custom) {
-        return None;
+        crate::main_timeline::custom_map_screen::create_custom_map_screen(
+            state, world, level, events, clock,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Custom) {
-        return None;
+        crate::main_timeline::custom_map_screen::dispose_custom_map_screen(events);
     }
     if current == Some(FrameLabel::Equipment) {
-        return None;
+        crate::main_timeline::equipment_screen::create_equipment_screen(
+            state, world, level, events, clock, 0.0,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Equipment) {
-        events.push(Event::Screen(ScreenEvent::DisposeEquipmentScreen));
+        crate::main_timeline::equipment_screen::dispose_equipment_screen(events);
     }
     if current == Some(FrameLabel::SecondEquipment) {
-        return None;
+        crate::main_timeline::equipment_screen::create_equipment_screen(
+            state, world, level, events, clock, 1.0,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::SecondEquipment) {
-        events.push(Event::Screen(ScreenEvent::DisposeEquipmentScreen));
+        crate::main_timeline::equipment_screen::dispose_equipment_screen(events);
     }
     if current == Some(FrameLabel::Achievements) {
-        return None;
+        crate::main_timeline::achievements_screen::create_achievements_screen(
+            state, world, level, events, clock,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Achievements) {
-        events.push(Event::Screen(ScreenEvent::DisposeAchievementsScreen));
+        crate::main_timeline::achievements_screen::dispose_achievements_screen(events);
     }
     if current == Some(FrameLabel::NamePrompt) {
-        return None;
+        crate::main_timeline::name_prompt_screen::create_name_prompt_screen(state, events);
     }
     if previous == PreviousLabel::Label(FrameLabel::NamePrompt) {
-        events.push(Event::Screen(ScreenEvent::DisposeNamePromptScreen));
+        crate::main_timeline::name_prompt_screen::dispose_name_prompt_screen(events);
     }
     if current == Some(FrameLabel::Menu) {
         return None;

@@ -13,8 +13,22 @@
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State, StrValue};
+use pb2_game::main_timeline::achievements_screen::AchievementRow;
 use pb2_game::main_timeline::campaign_screen::{LevelButton, LevelColors};
+use pb2_game::main_timeline::credits_screen::{
+    credits_back, credits_enter_frame, credits_final_assault, credits_link_clicked,
+    credits_mouse_wheel,
+};
+use pb2_game::main_timeline::difficulty_screen::create_difficulty_screen;
+use pb2_game::main_timeline::equipment_screen::{
+    create_equipment_screen, equipment_done, equipment_row_clicked, set_equipment_battlesuit,
+    set_equipment_campaign_ability,
+};
 use pb2_game::main_timeline::events::ScreenEvent;
+use pb2_game::main_timeline::loading_screen::{create_loading_screen, dispose_loading_screen};
+use pb2_game::main_timeline::name_prompt_screen::{
+    create_name_prompt_screen, name_prompt_response,
+};
 use pb2_game::main_timeline::screens::{
     CursorFrame, cursor_go_to_and_stop, reset_vol, start_level_after_loading,
 };
@@ -130,6 +144,21 @@ fn the_label_of_a_frame() {
     );
     assert_eq!(FrameLabel::from_frame(19.0), None);
     assert_eq!(FrameLabel::Main.frame(), 5.0);
+}
+
+/// The loading screen's two display calls keep their source order.
+#[test]
+fn the_loading_screen_is_created_then_disposed() {
+    let mut events = Events::default();
+    create_loading_screen(&mut events);
+    dispose_loading_screen(&mut events);
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::CreateLoadingScreen),
+            Event::Screen(ScreenEvent::DisposeLoadingScreen),
+        ]
+    );
 }
 
 /// A failure leaves `gaming` for `main`: the game stops (only the custom songs
@@ -283,6 +312,11 @@ fn the_loading_timeout_starts_the_level() {
         events.0.first(),
         Some(&Event::Screen(ScreenEvent::LayersVisible(true)))
     );
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::DisposeLoadingScreen))
+    );
     assert_eq!(
         state
             .main_timeline
@@ -306,6 +340,906 @@ fn the_credits_stop_the_game_and_build_their_screen() {
     expected.push(Event::Screen(ScreenEvent::CreateCreditsScreen));
     assert_eq!(events.0, expected);
     assert_stopped(&state);
+}
+
+/// The credits start at the position computed from their laid-out text and
+/// auto-scroll by half a pixel per frame step while the page is visible.
+#[test]
+fn the_credits_layout_and_auto_scroll_follow_the_original() {
+    let mut state = playing();
+    let (result, _) = go(&mut state, FrameLabel::Credits);
+    assert_eq!(result, Some(()));
+    assert_eq!(state.main_timeline.credits.position_vertical, 380.0);
+    assert_eq!(state.main_timeline.credits.minimum_vertical, -1986.0);
+    assert_eq!(state.main_timeline.credits.maximum_vertical, 388.8);
+    assert_eq!(state.main_timeline.credits.last_frame_time, 0.0);
+
+    let mut events = Events::default();
+    credits_enter_frame(&mut state, &mut events, 64.0, true, None);
+    assert_eq!(state.main_timeline.credits.position_vertical, 379.0);
+    assert_eq!(state.main_timeline.credits.target_vertical, 379.0);
+    assert_eq!(state.main_timeline.credits.last_frame_time, 64.0);
+    assert_eq!(events.0, [Event::Screen(ScreenEvent::CreditsScroll(379.0))]);
+
+    let mut events = Events::default();
+    credits_enter_frame(&mut state, &mut events, 128.0, false, None);
+    assert_eq!(state.main_timeline.credits.position_vertical, 379.0);
+    assert!(events.0.is_empty());
+}
+
+/// The wheel clamps its target and pauses auto-scroll; the next frame eases
+/// toward that target and restores the previous hover before fading the new
+/// one.
+#[test]
+fn the_credits_wheel_and_hover_follow_the_original() {
+    let mut state = State::default();
+    state.main_timeline.credits.position_vertical = 380.0;
+    state.main_timeline.credits.target_vertical = 0.0;
+    state.main_timeline.credits.minimum_vertical = -1986.0;
+    state.main_timeline.credits.maximum_vertical = 388.8;
+    state.main_timeline.credits.hovered_text = Some(4.0);
+    credits_mouse_wheel(&mut state, 500.0);
+    assert_eq!(state.main_timeline.credits.target_vertical, 388.8);
+    assert_eq!(state.main_timeline.credits.auto_scroll_timer, 30.0);
+    credits_mouse_wheel(&mut state, -5000.0);
+    assert_eq!(state.main_timeline.credits.target_vertical, -1986.0);
+    assert_eq!(state.main_timeline.credits.auto_scroll_timer, 30.0);
+
+    state.main_timeline.credits.target_vertical = 0.0;
+    let mut events = Events::default();
+    credits_enter_frame(&mut state, &mut events, 32.0, true, Some(7.0));
+    assert_eq!(state.main_timeline.credits.auto_scroll_timer, 29.0);
+    assert!((state.main_timeline.credits.position_vertical - 266.0).abs() < 1e-9);
+    assert_eq!(state.main_timeline.credits.hovered_text, Some(7.0));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::CreditsScroll(
+                state.main_timeline.credits.position_vertical,
+            )),
+            Event::Screen(ScreenEvent::CreditsTextAlpha(4.0, 1.0)),
+            Event::Screen(ScreenEvent::CreditsTextAlpha(7.0, 0.5)),
+        ]
+    );
+}
+
+/// A credits link opens only while hovered and at most once every 32 ms.
+#[test]
+fn the_credits_link_click_is_throttled_and_requires_hover() {
+    let mut state = State::default();
+    let mut events = Events::default();
+    credits_link_clicked(
+        &mut state,
+        &mut events,
+        String::from("https://example.invalid"),
+        100.0,
+        false,
+    );
+    assert!(events.0.is_empty());
+    credits_link_clicked(
+        &mut state,
+        &mut events,
+        String::from("https://example.invalid"),
+        100.0,
+        true,
+    );
+    assert_eq!(
+        events.0,
+        [Event::Screen(ScreenEvent::CreditsLink(String::from(
+            "https://example.invalid"
+        )))]
+    );
+    assert_eq!(state.main_timeline.credits.last_link_time, 100.0);
+    credits_link_clicked(
+        &mut state,
+        &mut events,
+        String::from("https://example.invalid"),
+        131.0,
+        true,
+    );
+    assert_eq!(events.0.len(), 1);
+    credits_link_clicked(
+        &mut state,
+        &mut events,
+        String::from("https://example.invalid"),
+        132.0,
+        true,
+    );
+    assert_eq!(events.0.len(), 2);
+    assert_eq!(state.main_timeline.credits.last_link_time, 132.0);
+}
+
+/// After the campaign is beaten the back action points at the final level
+/// and asks the page to load its map; otherwise it returns to the menu.
+#[test]
+fn the_credits_back_action_loads_the_final_assault_or_the_menu() {
+    let mut state = State::default();
+    state.campaign.game_beaten = true;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result = credits_back(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+    assert_eq!(result, Some(()));
+    assert_eq!(state.campaign.level_pointer, 41.0);
+    assert_eq!(state.campaign.cmpg_this_level, 41.0);
+    assert_eq!(
+        events.0,
+        [Event::Screen(ScreenEvent::CreditsFinalAssault("c41a"))]
+    );
+
+    let mut events = Events::default();
+    credits_final_assault(&mut state, &mut events);
+    assert_eq!(
+        events.0,
+        [Event::Screen(ScreenEvent::CreditsFinalAssault("c41a"))]
+    );
+
+    state.campaign.game_beaten = false;
+    state.main_timeline_frame = 9.0;
+    state.main_timeline.previous_frame = 9.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Credits);
+    let mut events = Events::default();
+    let result = credits_back(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+    assert_eq!(result, None);
+    assert_eq!(events.0, [Event::Screen(ScreenEvent::LayersVisible(false))]);
+}
+
+/// Entering the marine's equipment screen shows the nickname, the credit
+/// count and fifteen shop rows twice: the first redraw attaches listeners.
+#[test]
+fn entering_the_marine_equipment_screen_redraws_the_shop() {
+    let mut state = playing();
+    state.main_timeline.load_input.nickname = String::from("Hero");
+    state.campaign.cmpg_money = 1000.0;
+    state.sound_mix.nonmute = false;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result = create_equipment_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+        0.0,
+    );
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0[0],
+        Event::Screen(ScreenEvent::CreateEquipmentScreen {
+            hero: 0.0,
+            name: String::from("%HERO_NAME%'s equipment"),
+            battlesuit: Some(false),
+            campaign_ability: Some(1.0),
+        })
+    );
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::EquipmentHeroName(
+                String::from("Hero's equipment")
+            )))
+    );
+    let rows = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Screen(ScreenEvent::EquipmentRow(row)) => Some(row),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(rows.len(), 30);
+    assert_eq!(rows[0].model, "gun_pistol");
+    assert_eq!(rows[0].cost, 800.0);
+    assert_eq!(rows[0].costupg, 200.0);
+    assert!(!rows[0].owned);
+    assert_eq!(rows[0].title_alpha, 0.6);
+    assert_eq!(
+        rows[0].price_text,
+        "<font color='#83EC7D'>Buy for $ 800</font>"
+    );
+    assert!(rows[0].listeners);
+    assert!(!rows[15].listeners);
+    assert!(!state.firstframe);
+}
+
+/// Noir Lime's screen uses the second inventory and shop, shows Proxy's
+/// name and has no marine-only controls.
+#[test]
+fn entering_noirs_equipment_screen_uses_the_second_shop() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result = create_equipment_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+        1.0,
+    );
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0[0],
+        Event::Screen(ScreenEvent::CreateEquipmentScreen {
+            hero: 1.0,
+            name: String::from("%HERO_NAME%'s equipment"),
+            battlesuit: None,
+            campaign_ability: None,
+        })
+    );
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::EquipmentHeroName(
+                String::from("PROXY's equipment")
+            )))
+    );
+    let rows = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Screen(ScreenEvent::EquipmentRow(row)) => Some(row),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(rows.len(), 24);
+    assert_eq!(rows[0].model, "gun_pistol2");
+}
+
+/// Buying a pistol spends its price and adds it to the marine's inventory;
+/// the redraw then shows it as owned.
+#[test]
+fn buying_equipment_spends_credits_and_adds_the_model() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    state.campaign.cmpg_money = 1000.0;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    create_equipment_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+        0.0,
+    );
+    let mut purchase_events = Events::default();
+    assert_eq!(
+        equipment_row_clicked(&mut state, &mut purchase_events, 0.0),
+        Some(())
+    );
+    assert_eq!(state.campaign.cmpg_money, 200.0);
+    assert_eq!(state.campaign.inventory_a.len(), 1);
+    assert_eq!(state.campaign.inventory_a[0].model, "gun_pistol");
+    assert!(purchase_events.0.iter().any(|event| {
+        matches!(event, Event::Screen(ScreenEvent::EquipmentRow(row)) if row.owned)
+    }));
+}
+
+/// An owned model upgrades once per click while credits and upgrades last.
+#[test]
+fn upgrading_equipment_spends_the_upgrade_price() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    state.campaign.cmpg_money = 1000.0;
+    state
+        .campaign
+        .inventory_a
+        .push(pb2_game::campaign::InventoryItem {
+            model: String::from("gun_pistol"),
+            upg: ScriptValue::Number(1.0),
+        });
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    create_equipment_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+        0.0,
+    );
+    let mut upgrade_events = Events::default();
+    assert_eq!(
+        equipment_row_clicked(&mut state, &mut upgrade_events, 0.0),
+        Some(())
+    );
+    assert_eq!(state.campaign.cmpg_money, 800.0);
+    assert_eq!(state.campaign.inventory_a[0].upg, ScriptValue::Number(2.0));
+    assert!(
+        upgrade_events
+            .0
+            .contains(&Event::Trace(String::from("OK!")))
+    );
+}
+
+/// Buying a model trades in the last owned model of the same weapon slot.
+#[test]
+fn buying_equipment_trades_in_the_same_weapon_slot() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    state.campaign.cmpg_money = 1000.0;
+    state
+        .campaign
+        .inventory_a
+        .push(pb2_game::campaign::InventoryItem {
+            model: String::from("gun_pistol"),
+            upg: ScriptValue::Number(0.0),
+        });
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    create_equipment_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+        0.0,
+    );
+    let mut purchase_events = Events::default();
+    assert_eq!(
+        equipment_row_clicked(&mut state, &mut purchase_events, 1.0),
+        Some(())
+    );
+    assert_eq!(state.campaign.cmpg_money, 1050.0);
+    assert_eq!(state.campaign.inventory_a.len(), 1);
+    assert_eq!(state.campaign.inventory_a[0].model, "gun_pistol2");
+    assert!(
+        purchase_events
+            .0
+            .contains(&Event::Trace(String::from("Collision")))
+    );
+}
+
+/// The battlesuit control saves only when it changes the marine's model;
+/// the campaign-ability control always saves.
+#[test]
+fn the_equipment_controls_save_their_changes() {
+    let mut state = State::default();
+    state.main_timeline.load_input.skin_model = vec![CharacterValue::number(40.0)];
+    let mut level = Level::default();
+    let mut events = Events::default();
+    assert_eq!(
+        set_equipment_battlesuit(&mut state, &mut level, &mut events, false),
+        Some(())
+    );
+    assert!(events.0.is_empty());
+    assert_eq!(
+        set_equipment_battlesuit(&mut state, &mut level, &mut events, true),
+        Some(())
+    );
+    assert_eq!(events.0, [Event::SaveGame]);
+    assert!(level.protected_arrays_open);
+    assert_eq!(
+        state.main_timeline.load_input.skin_model,
+        vec![CharacterValue::number(49.0)]
+    );
+    let mut events = Events::default();
+    set_equipment_campaign_ability(&mut state, &mut events, 2.0);
+    assert_eq!(state.frame_rate.campaign_ability, 2.0);
+    assert_eq!(events.0, [Event::SaveGame]);
+}
+
+/// The Done button plays the click sound and returns to the campaign.
+#[test]
+fn the_equipment_done_button_returns_to_the_campaign() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    state.main_timeline_frame = 7.0;
+    state.main_timeline.previous_frame = 7.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Equipment);
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result = equipment_done(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+    assert_eq!(result, Some(()));
+    assert_eq!(events.0[0], Event::Screen(ScreenEvent::InfoActSound));
+    assert_eq!(state.main_timeline_frame, 6.0);
+    assert_eq!(
+        state.main_timeline.previous_frame_label,
+        PreviousLabel::Label(FrameLabel::Campaign)
+    );
+}
+
+/// Entering the achievements screen stops the game, hides the death
+/// screen and makes one row per badge. A reached badge counts once, a
+/// positive count is in progress and every other badge is locked.
+#[test]
+fn entering_achievements_builds_a_row_for_every_badge() {
+    let mut state = playing();
+    state.badges.badge_reached[0] = true;
+    state.badges.badge_stat[0] = state.badges.badge_stat_max[0];
+    state.badges.badge_stat[1] = 5.0;
+    state.fun_time_spend = 123.0;
+    state.darkness_visible = true;
+    state.darkness_alpha = 1.0;
+    let (result, events) = go(&mut state, FrameLabel::Achievements);
+    assert_eq!(result, Some(()));
+    let rows = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Screen(ScreenEvent::AchievementsRow(row)) => Some(row),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(rows.len(), 25);
+    assert_eq!(
+        rows[0],
+        &AchievementRow {
+            index: 0.0,
+            vertical: 0.0,
+            title: String::from("Kill 100 enemies"),
+            count: String::from("100 / 100"),
+            frame: 1.0,
+            status_color: "#00FF00",
+            status_text: "Unlocked",
+        }
+    );
+    assert_eq!(
+        rows[1],
+        &AchievementRow {
+            index: 1.0,
+            vertical: 32.0,
+            title: String::from("Kill 30 enemies using swords"),
+            count: String::from("5 / 30"),
+            frame: 3.0,
+            status_color: "#FFFF00",
+            status_text: "In progress",
+        }
+    );
+    assert_eq!(
+        rows[2],
+        &AchievementRow {
+            index: 2.0,
+            vertical: 64.0,
+            title: String::from("Do 40 headshots"),
+            count: String::from("0 / 40"),
+            frame: 2.0,
+            status_color: "#FF0000",
+            status_text: "Locked",
+        }
+    );
+    let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];
+    expected.extend(stop_game_events());
+    expected.extend([
+        Event::Screen(ScreenEvent::CreateAchievementsScreen),
+        Event::Screen(ScreenEvent::StageQualityHigh),
+        Event::Screen(ScreenEvent::AchievementsCount(String::from(
+            "Achievements (unlocked 1 of 25)",
+        ))),
+        Event::Screen(ScreenEvent::AchievementsButtons),
+    ]);
+    assert_eq!(
+        events
+            .0
+            .iter()
+            .filter(|event| !matches!(event, Event::Screen(ScreenEvent::AchievementsRow(_))))
+            .collect::<Vec<_>>(),
+        expected.iter().collect::<Vec<_>>()
+    );
+    assert_stopped(&state);
+    assert!(!state.darkness_visible);
+    assert_eq!(state.darkness_alpha, 0.0);
+    assert_eq!(state.fun_time_spend, 0.0);
+    assert_eq!(state.i4, 1.0);
+    assert_eq!(state.loop_index, 25.0);
+    assert_eq!(
+        state.main_timeline.previous_frame_label,
+        PreviousLabel::Label(FrameLabel::Achievements)
+    );
+}
+
+/// Leaving the achievements screen for a label with no screen disposes of
+/// its clip and runs no `StopGame`.
+#[test]
+fn leaving_achievements_disposes_of_its_screen() {
+    let mut state = State::default();
+    state.main_timeline_frame = 22.0;
+    state.main_timeline.previous_frame = 22.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Achievements);
+    let (result, events) = go(&mut state, FrameLabel::Channel);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::DisposeAchievementsScreen),
+        ]
+    );
+}
+
+/// Entering the difficulty screen stops the game, points at the level just
+/// played, hides the death screen and names the level and current
+/// difficulty.
+#[test]
+fn entering_difficulty_points_at_the_level_and_shows_its_hint() {
+    let mut state = playing();
+    state.campaign.cmpg_this_level = 4.0;
+    state.campaign.level_pointer = 1.0;
+    state.fun_time_spend = 123.0;
+    state.mp_spectator = true;
+    state.darkness_visible = true;
+    state.darkness_alpha = 1.0;
+    let (result, events) = go(&mut state, FrameLabel::Difficulty);
+    assert_eq!(result, Some(()));
+    let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];
+    expected.extend(stop_game_events());
+    expected.extend([
+        Event::Screen(ScreenEvent::CreateDifficultyScreen),
+        Event::Screen(ScreenEvent::StageQualityHigh),
+        Event::Screen(ScreenEvent::StageFocus),
+        Event::Screen(ScreenEvent::DifficultyTitle(String::from("LEVEL 5"))),
+        Event::Screen(ScreenEvent::DifficultyHint(String::from(
+            "PRESS \"SPACE\" BUTTON TO CONTINUE WITH \"NORMAL\" LEVEL OF DIFFICULTY",
+        ))),
+        Event::Screen(ScreenEvent::DifficultyButtons),
+    ]);
+    assert_eq!(events.0, expected);
+    assert_stopped(&state);
+    assert_eq!(state.campaign.level_pointer, 4.0);
+    assert_eq!(state.fun_time_spend, 0.0);
+    assert!(!state.mp_spectator);
+    assert!(!state.darkness_visible);
+    assert_eq!(state.darkness_alpha, 0.0);
+    assert_eq!(
+        state.main_timeline.previous_frame_label,
+        PreviousLabel::Label(FrameLabel::Difficulty)
+    );
+}
+
+/// The difficulty hint gives impossible priority over easy and hard, then
+/// easy over hard. A forced custom map keeps the old level pointer and
+/// takes its title from the map id.
+#[test]
+fn the_difficulty_hint_and_custom_map_title_follow_the_modes() {
+    let cases = [
+        (true, true, true, "\"IMPOSSIBLE\""),
+        (false, true, true, "\"EASY\""),
+        (false, false, true, "\"HARD\""),
+        (false, false, false, "\"NORMAL\""),
+    ];
+    for (low_hps, easy_mode, pro_bots, difficulty) in cases {
+        let mut state = State::default();
+        state.sound_mix.nonmute = false;
+        state.low_hps = low_hps;
+        state.easy_mode = easy_mode;
+        state.pro_bots = pro_bots;
+        let mut events = Events::default();
+        let mut world = World::default();
+        let mut level = Level::default();
+        let result =
+            create_difficulty_screen(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+        assert_eq!(result, Some(()));
+        assert_eq!(
+            events.0.iter().find_map(|event| match event {
+                Event::Screen(ScreenEvent::DifficultyHint(hint)) => Some(hint),
+                _ => None,
+            }),
+            Some(&format!(
+                "PRESS \"SPACE\" BUTTON TO CONTINUE WITH {difficulty} LEVEL OF DIFFICULTY"
+            ))
+        );
+    }
+
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    state.force_custom_map = true;
+    state.map_id = String::from("example-map");
+    state.campaign.cmpg_this_level = -1.0;
+    state.campaign.level_pointer = 7.0;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result =
+        create_difficulty_screen(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+    assert_eq!(result, Some(()));
+    assert_eq!(state.campaign.level_pointer, 7.0);
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::DifficultyTitle(String::from(
+                "MAP example-map"
+            ))))
+    );
+}
+
+/// Leaving the difficulty screen for a label with no screen disposes of its
+/// clip and runs no `StopGame`.
+#[test]
+fn leaving_difficulty_disposes_of_its_screen() {
+    let mut state = State::default();
+    state.main_timeline_frame = 20.0;
+    state.main_timeline.previous_frame = 20.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Difficulty);
+    let (result, events) = go(&mut state, FrameLabel::Channel);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::DisposeDifficultyScreen),
+        ]
+    );
+}
+
+/// Entering the custom map screen stops the game, forces custom-map mode,
+/// hides the death screen and fills the map-id field from the page's
+/// parameter.
+#[test]
+fn entering_the_custom_map_screen_uses_the_page_parameter() {
+    let mut state = playing();
+    state.main_timeline.custom_map_parameter = Some(String::from("example-map"));
+    state.fun_time_spend = 123.0;
+    state.darkness_visible = true;
+    state.darkness_alpha = 1.0;
+    let (result, events) = go(&mut state, FrameLabel::Custom);
+    assert_eq!(result, Some(()));
+    let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];
+    expected.extend(stop_game_events());
+    expected.extend([
+        Event::Screen(ScreenEvent::CreateCustomMapScreen),
+        Event::Screen(ScreenEvent::StageQualityHigh),
+        Event::Screen(ScreenEvent::CustomMapInput(String::from("example-map"))),
+        Event::Screen(ScreenEvent::CustomMapButtons),
+        Event::Screen(ScreenEvent::CustomMapInputFocus),
+    ]);
+    assert_eq!(events.0, expected);
+    assert_stopped(&state);
+    assert!(state.force_custom_map);
+    assert_eq!(state.fun_time_spend, 0.0);
+    assert!(!state.darkness_visible);
+    assert_eq!(state.darkness_alpha, 0.0);
+    assert_eq!(
+        state.main_timeline.previous_frame_label,
+        PreviousLabel::Label(FrameLabel::Custom)
+    );
+}
+
+/// Without a page parameter the custom map screen starts with an empty
+/// map-id field.
+#[test]
+fn the_custom_map_screen_defaults_to_an_empty_map_id() {
+    let mut state = State::default();
+    state.sound_mix.nonmute = false;
+    let mut events = Events::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    let result = pb2_game::main_timeline::custom_map_screen::create_custom_map_screen(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut events,
+        &mut || 0.0,
+    );
+    assert_eq!(result, Some(()));
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::CustomMapInput(String::new())))
+    );
+}
+
+/// Leaving the custom map screen for a label with no screen disposes of its
+/// clip and alert screen and runs no `StopGame`.
+#[test]
+fn leaving_the_custom_map_screen_disposes_of_it() {
+    let mut state = State::default();
+    state.main_timeline_frame = 21.0;
+    state.main_timeline.previous_frame = 21.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Custom);
+    let (result, events) = go(&mut state, FrameLabel::Channel);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::DisposeCustomMapScreen),
+        ]
+    );
+}
+
+/// Entering the name prompt without a nickname asks for one and keeps the
+/// empty candidate as the input's initial value.
+#[test]
+fn entering_the_name_prompt_requests_an_empty_name() {
+    let mut state = State::default();
+    let (result, events) = go(&mut state, FrameLabel::NamePrompt);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::CreateNamePromptScreen),
+            Event::Screen(ScreenEvent::NamePromptRequest(
+                "Enter your name:",
+                String::new(),
+            )),
+        ]
+    );
+    assert!(state.main_timeline.load_input.nickname.is_empty());
+    assert!(state.main_timeline.name_prompt_candidate.is_empty());
+    assert!(state.main_timeline.page_timeouts.is_empty());
+}
+
+/// A nonempty login parameter fills the nickname and skips the request,
+/// leaving a zero-delay timeout to open the menu.
+#[test]
+fn the_name_prompt_uses_the_login_parameter() {
+    let mut state = State::default();
+    state.main_timeline.login_parameter = Some(String::from("Alice"));
+    let (result, events) = go(&mut state, FrameLabel::NamePrompt);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::CreateNamePromptScreen),
+        ]
+    );
+    assert_eq!(state.main_timeline.load_input.nickname, "Alice");
+    assert_eq!(
+        state.main_timeline.page_timeouts,
+        [PageTimeout {
+            call: PageTimeoutCall::NamePromptDone,
+            delay: 0.0,
+        }]
+    );
+}
+
+/// Placeholder answers advance through the suggestions to a random name;
+/// accepting that name sets both nicknames, saves and schedules the menu.
+#[test]
+fn the_name_prompt_advances_placeholders_and_accepts_a_random_name() {
+    let mut state = State::default();
+    let mut events = Events::default();
+    create_name_prompt_screen(&mut state, &mut events);
+    let suggestions = [
+        "Type Your Name Here",
+        "Type Your Name Here!",
+        "Type Your Name Here!!",
+        "Type Your Name Here!!!",
+    ];
+    for (index, suggestion) in suggestions.iter().enumerate() {
+        let answer = if index == 0 {
+            String::new()
+        } else {
+            String::from(suggestions[index - 1])
+        };
+        let mut answer_events = Events::default();
+        assert_eq!(
+            name_prompt_response(&mut state, &mut answer_events, Some(answer)),
+            Some(())
+        );
+        assert_eq!(
+            answer_events.0,
+            [Event::Screen(ScreenEvent::NamePromptRequest(
+                "Enter your name:",
+                String::from(*suggestion),
+            ))]
+        );
+    }
+    state.draws.push_back(0.0);
+    let mut random_events = Events::default();
+    assert_eq!(
+        name_prompt_response(
+            &mut state,
+            &mut random_events,
+            Some(String::from(suggestions[3])),
+        ),
+        Some(())
+    );
+    assert_eq!(
+        random_events.0,
+        [Event::Screen(ScreenEvent::NamePromptRequest(
+            "Enter your name:",
+            String::from("The Quantum Quokka"),
+        ))]
+    );
+    let mut accepted_events = Events::default();
+    assert_eq!(
+        name_prompt_response(
+            &mut state,
+            &mut accepted_events,
+            Some(String::from("The Quantum Quokka")),
+        ),
+        Some(())
+    );
+    assert_eq!(accepted_events.0, [Event::SaveGame]);
+    assert_eq!(state.main_timeline.mp_nick, "The Quantum Quokka");
+    assert_eq!(
+        state.main_timeline.load_input.nickname,
+        "The Quantum Quokka"
+    );
+    assert_eq!(
+        state.main_timeline.page_timeouts,
+        [PageTimeout {
+            call: PageTimeoutCall::NamePromptDone,
+            delay: 0.0,
+        }]
+    );
+}
+
+/// Cancelling the name request opens the menu without saving, and accepting
+/// the current nickname changes only the multiplayer nickname.
+#[test]
+fn the_name_prompt_cancel_and_unchanged_name_do_not_save() {
+    let mut state = State::default();
+    let mut events = Events::default();
+    assert_eq!(
+        name_prompt_response(&mut state, &mut events, None),
+        Some(())
+    );
+    assert!(events.0.is_empty());
+    assert_eq!(
+        state.main_timeline.page_timeouts,
+        [PageTimeout {
+            call: PageTimeoutCall::NamePromptDone,
+            delay: 0.0,
+        }]
+    );
+
+    state.main_timeline.page_timeouts.clear();
+    state.main_timeline.load_input.nickname = String::from("Alice");
+    let mut events = Events::default();
+    assert_eq!(
+        name_prompt_response(&mut state, &mut events, Some(String::from("Alice"))),
+        Some(())
+    );
+    assert!(events.0.is_empty());
+    assert_eq!(state.main_timeline.mp_nick, "Alice");
+    assert_eq!(state.main_timeline.load_input.nickname, "Alice");
+    assert_eq!(
+        state.main_timeline.page_timeouts,
+        [PageTimeout {
+            call: PageTimeoutCall::NamePromptDone,
+            delay: 0.0,
+        }]
+    );
+}
+
+/// The fourth placeholder needs a random draw; without one the original
+/// stops.
+#[test]
+fn the_name_prompt_needs_a_draw_after_the_last_placeholder() {
+    let mut state = State::default();
+    state.main_timeline.name_prompt_candidate = String::from("Type Your Name Here!!!");
+    let mut events = Events::default();
+    assert_eq!(
+        name_prompt_response(
+            &mut state,
+            &mut events,
+            Some(String::from("Type Your Name Here!!!")),
+        ),
+        None
+    );
+    assert!(events.0.is_empty());
+    assert!(state.main_timeline.page_timeouts.is_empty());
+}
+
+/// Leaving the name prompt for a label with no screen disposes of its clip
+/// and runs no `StopGame`.
+#[test]
+fn leaving_the_name_prompt_disposes_of_it() {
+    let mut state = State::default();
+    state.main_timeline_frame = 3.0;
+    state.main_timeline.previous_frame = 3.0;
+    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::NamePrompt);
+    let (result, events) = go(&mut state, FrameLabel::Channel);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        events.0,
+        [
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::DisposeNamePromptScreen),
+        ]
+    );
 }
 
 /// Leaving the credits for `main`: the mission failed screen is made

@@ -208,6 +208,21 @@
       "notes": []
     },
     {
+      "item": "stop_timeline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`stop`",
+          "file": "game/scripts/flash.js",
+          "lines": "4131",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "cursor_go_to_and_stop",
       "kind": "fn",
       "original": [

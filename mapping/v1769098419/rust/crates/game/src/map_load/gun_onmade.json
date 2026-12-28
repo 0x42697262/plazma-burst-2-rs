@@ -49,6 +49,21 @@
       ]
     },
     {
+      "item": "shop_metadata",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "equipment preview metadata",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "196–219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "class_script",
       "kind": "fn",
       "original": [],

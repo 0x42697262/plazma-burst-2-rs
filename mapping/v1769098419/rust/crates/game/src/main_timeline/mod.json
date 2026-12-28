@@ -225,6 +225,21 @@
       ]
     },
     {
+      "item": "PageTimeoutCall::NamePromptDone",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "anonymous function in `$pМ1eTp`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "38–46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::previous_frame",
       "kind": "field",
       "original": [],
@@ -323,6 +338,96 @@
       "notes": [
         "`globalThis.char1` exists: the second hero's name text, made by the\nfirst campaign screen built with 30 levels passed\n(screens/Campaign.js:364, 430) and read at Campaign.js:710."
       ]
+    },
+    {
+      "item": "MainTimeline::custom_map_parameter",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`this.loaderInfo.parameters.$Mеlpрp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19847–19848",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::login_parameter",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`this.loaderInfo.parameters[$0cрО]`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "50–53",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::name_prompt_candidate",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AМellc`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "59",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::mp_nick",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AооАA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::credits",
+      "kind": "field",
+      "original": [
+        {
+          "description": "credits closure state",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "424–499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::equipment_hero",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`globalThis.$lMAHор`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "18",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "MainTimeline::skin_color_head",

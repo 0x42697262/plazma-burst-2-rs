@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/loading_screen.rs",
+  "items": [
+    {
+      "item": "create_loading_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.CreateLoadingScreen`",
+          "file": "game/scripts/screens/Loading.js",
+          "lines": "7–35",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_loading_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.DisposeLoadingScreen`",
+          "file": "game/scripts/screens/Loading.js",
+          "lines": "36–39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

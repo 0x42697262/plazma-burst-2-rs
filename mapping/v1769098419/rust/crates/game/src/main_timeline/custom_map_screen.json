@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/custom_map_screen.rs",
+  "items": [
+    {
+      "item": "create_custom_map_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateCustomMapScreen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "7–78",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_custom_map_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeCustomMapScreen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "80–87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_custom_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "90–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

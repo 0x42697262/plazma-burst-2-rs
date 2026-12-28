@@ -23,6 +23,33 @@ pub enum ScreenEvent {
     DisposeCampaignScreen,
     /// `HUD.DisposeDifficultyScreen()`: its clip leaves the stage.
     DisposeDifficultyScreen,
+    /// The display part of `HUD.CreateCustomMapScreen()`: the backdrop,
+    /// instructions, web link, map-id field and Play, Cancel and Get Map ID
+    /// buttons are added above the fade clip.
+    CreateCustomMapScreen,
+    /// `HUD.DisposeCustomMapScreen()`: the clip leaves the stage, the alert
+    /// screen closes and the map-id field's global becomes `null`.
+    DisposeCustomMapScreen,
+    /// The custom map screen's map-id field takes this text; display only.
+    CustomMapInput(alloc::string::String),
+    /// The custom map screen's Play, Cancel and Get Map ID buttons take
+    /// their mouse listeners; the handlers run on later inputs.
+    CustomMapButtons,
+    /// `stage.focus` becomes the custom map screen's map-id field; display
+    /// only.
+    CustomMapInputFocus,
+    /// The display part of `HUD.CreateDifficultyScreen()`: the backdrop,
+    /// level title, description, four difficulty buttons and Cancel button
+    /// are added above the fade clip. The backdrop is the screen's own clip.
+    CreateDifficultyScreen,
+    /// The difficulty screen's level or map title; display only.
+    DifficultyTitle(alloc::string::String),
+    /// The difficulty screen's instruction and current difficulty; display
+    /// only.
+    DifficultyHint(alloc::string::String),
+    /// The four difficulty buttons and Cancel button take their mouse
+    /// listeners; the handlers run on later inputs.
+    DifficultyButtons,
     /// The display part of `HUD.CreateMissionFailedScreen()`: the
     /// backdrop, the two captions `txt` and `cap` and six buttons are
     /// added, and their clips are kept in globals that only this screen's
@@ -32,16 +59,67 @@ pub enum ScreenEvent {
     DisposeMissionFailedScreen,
     /// `HUD.DisposeEquipmentScreen()`: its clip leaves the stage.
     DisposeEquipmentScreen,
+    /// The display part of `HUD.CreateEquipmentScreen()`: the backdrop,
+    /// title, hero preview, hero-specific controls and Done button.
+    CreateEquipmentScreen {
+        /// The hero, 0 for the marine and 1 for Noir Lime.
+        hero: f64,
+        /// The title's initial placeholder text.
+        name: alloc::string::String,
+        /// The battlesuit control's value, for the marine only.
+        battlesuit: Option<bool>,
+        /// The campaign-ability control's value, for the marine only.
+        campaign_ability: Option<f64>,
+    },
+    /// The equipment screen's hero title; display only.
+    EquipmentHeroName(alloc::string::String),
+    /// The equipment screen's credit count; display only.
+    EquipmentScore(f64),
+    /// One equipment row: its model, prices, ownership, upgrade and texts.
+    EquipmentRow(crate::main_timeline::equipment_screen::EquipmentRow),
+    /// The equipment screen's Done button and row controls take their
+    /// listeners; the handlers run on later inputs.
+    EquipmentButtons,
     /// `HUD.DisposeAchievementsScreen()`: its clip leaves the stage.
     DisposeAchievementsScreen,
+    /// The display part of `HUD.CreateAchievementsScreen()`: the backdrop,
+    /// title, panel and Done button are added above the fade clip. The
+    /// backdrop is the screen's own clip, which only its dispose call reads.
+    CreateAchievementsScreen,
+    /// One achievement row: its title, count, vertical position and the
+    /// frame, color and text of its reached, in-progress or locked state.
+    /// Only the screen's clips take these values.
+    AchievementsRow(crate::main_timeline::achievements_screen::AchievementRow),
+    /// `globalThis.achievements_title.text`: "Achievements (unlocked ",
+    /// the reached count, " of ", the total and ")"; display only.
+    AchievementsCount(alloc::string::String),
+    /// The Done button's click, mouse-over and mouse-down listeners are
+    /// attached; their handlers run on later inputs.
+    AchievementsButtons,
     /// `HUD.DisposeNamePromptScreen()`: its clip leaves the stage.
     DisposeNamePromptScreen,
+    /// The display part of `HUD.CreateNamePromptScreen()`: the black
+    /// backdrop is added above the fade clip.
+    CreateNamePromptScreen,
+    /// The name request shows this initial value in its input field; the
+    /// host returns the answer through
+    /// [`crate::main_timeline::name_prompt_screen::name_prompt_response`].
+    NamePromptRequest(&'static str, alloc::string::String),
     /// The display part of `HUD.CreateCreditsScreen()`: the credits text,
-    /// its links, the scroll handlers on the clip (which read
-    /// `Date.now()` into their own closure) and the back button. It
-    /// writes only its closure's locals and the globals `credits_back`
-    /// and `back_button`, the back action a key runs later and its text.
+    /// its links, the scroll handlers on the clip and the back button. The
+    /// scroll state is
+    /// [`crate::main_timeline::credits_screen::Credits`]; the back action a
+    /// key runs later is
+    /// [`crate::main_timeline::credits_screen::credits_back`].
     CreateCreditsScreen,
+    /// The credits content clip takes this vertical position; display only.
+    CreditsScroll(f64),
+    /// A credits text field takes this opacity; display only.
+    CreditsTextAlpha(f64, f64),
+    /// A credits link asks the page to open this URL.
+    CreditsLink(alloc::string::String),
+    /// The final assault action asks the page to load this campaign map.
+    CreditsFinalAssault(&'static str),
     /// `HUD.DisposeCreditsScreen()`: its clip leaves the stage.
     DisposeCreditsScreen,
     /// `custom_songs[index].channel.stop()` where that entry and its
@@ -98,6 +176,10 @@ pub enum ScreenEvent {
     /// `play_sound_full(s_info_act)`, the click of a screen's button; it
     /// writes only the sound globals.
     InfoActSound,
+    /// `play_sound_full(s_info)`, a screen button's mouse-over sound.
+    InfoOverSound,
+    /// `play_sound_full(s_info_off)`, a screen button's mouse-down sound.
+    InfoDownSound,
     /// `cap.text` takes the tip of this index among the twenty texts of
     /// the original when the index is one of 0 to 19; display only. The
     /// index itself is the global `i`, kept in

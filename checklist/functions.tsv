@@ -3015,9 +3015,9 @@ game/scripts/quicksave.js	216	11	274				crates/game/src/quick_save.rs::save_now
 game/scripts/quicksave.js	278	14	515	$cMАHеe			crates/game/src/quick_save.rs::request_load				
 game/scripts/quicksave.js	301	19	514				crates/game/src/page/quick_load.rs::load_now				
 game/scripts/quicksave.js	412	12	445	$lTТIIH							
-game/scripts/screens/Achievements.js	7	29	30	CreateAchievementsScreen							
-game/scripts/screens/Achievements.js	32	30	35	DisposeAchievementsScreen							
-game/scripts/screens/Achievements.js	38	8	300	$HI1еoI							
+game/scripts/screens/Achievements.js	7	29	30	CreateAchievementsScreen			crates/game/src/main_timeline/achievements_screen.rs::create_achievements_screen				
+game/scripts/screens/Achievements.js	32	30	35	DisposeAchievementsScreen			crates/game/src/main_timeline/achievements_screen.rs::dispose_achievements_screen				
+game/scripts/screens/Achievements.js	38	8	300	$HI1еoI			crates/game/src/main_timeline/achievements_screen.rs::show_achievements				
 game/scripts/screens/Achievements.js	258	42	263								
 game/scripts/screens/Achievements.js	265	47	268								
 game/scripts/screens/Achievements.js	270	47	273								
@@ -3062,18 +3062,18 @@ game/scripts/screens/Confirm.js	129	19	129
 game/scripts/screens/Confirm.js	131	12	143	$ТTTсH1			crates/game/src/quick_save.rs::close_confirm				
 game/scripts/screens/Confirm.js	142	19	142								
 game/scripts/screens/Credits.js	181	24	503	CreateCreditsScreen			crates/game/src/main_timeline/screens.rs::create_credits_screen				
-game/scripts/screens/Credits.js	292	15	312								
-game/scripts/screens/Credits.js	355	15	375								
-game/scripts/screens/Credits.js	383	12	387	$cН1eМc							
-game/scripts/screens/Credits.js	393	143	397	action							
-game/scripts/screens/Credits.js	399	19	409	$оНОТAH							
-game/scripts/screens/Credits.js	435	0	477	$АссАрT							
-game/scripts/screens/Credits.js	483	0	499	$llOТe1							
-game/scripts/screens/Credits.js	504	25	507	DisposeCreditsScreen							
-game/scripts/screens/CustomMap.js	7	26	78	CreateCustomMapScreen							
+game/scripts/screens/Credits.js	292	15	312				crates/game/src/main_timeline/credits_screen.rs::credits_link_clicked				
+game/scripts/screens/Credits.js	355	15	375				crates/game/src/main_timeline/credits_screen.rs::credits_link_clicked				
+game/scripts/screens/Credits.js	383	12	387	$cН1eМc			crates/game/src/main_timeline/credits_screen.rs::credits_final_assault				
+game/scripts/screens/Credits.js	393	143	397	action			crates/game/src/main_timeline/credits_screen.rs::credits_final_assault				
+game/scripts/screens/Credits.js	399	19	409	$оНОТAH			crates/game/src/main_timeline/credits_screen.rs::credits_back				
+game/scripts/screens/Credits.js	435	0	477	$АссАрT			crates/game/src/main_timeline/credits_screen.rs::credits_enter_frame				
+game/scripts/screens/Credits.js	483	0	499	$llOТe1			crates/game/src/main_timeline/credits_screen.rs::credits_mouse_wheel				
+game/scripts/screens/Credits.js	504	25	507	DisposeCreditsScreen			crates/game/src/main_timeline/credits_screen.rs::dispose_credits_screen				
+game/scripts/screens/CustomMap.js	7	26	78	CreateCustomMapScreen			crates/game/src/main_timeline/custom_map_screen.rs::create_custom_map_screen				
 game/scripts/screens/CustomMap.js	36	7	46	action							
-game/scripts/screens/CustomMap.js	80	27	87	DisposeCustomMapScreen							
-game/scripts/screens/CustomMap.js	90	8	193	$HI1еoI							
+game/scripts/screens/CustomMap.js	80	27	87	DisposeCustomMapScreen			crates/game/src/main_timeline/custom_map_screen.rs::dispose_custom_map_screen				
+game/scripts/screens/CustomMap.js	90	8	193	$HI1еoI			crates/game/src/main_timeline/custom_map_screen.rs::show_custom_map				
 game/scripts/screens/CustomMap.js	111	42	125								
 game/scripts/screens/CustomMap.js	127	47	130								
 game/scripts/screens/CustomMap.js	132	47	135								
@@ -3084,10 +3084,10 @@ game/scripts/screens/CustomMap.js	170	42	175
 game/scripts/screens/CustomMap.js	177	47	180								
 game/scripts/screens/CustomMap.js	182	47	185								
 game/scripts/screens/CustomMap.js	189	47	192								
-game/scripts/screens/Difficulty.js	7	27	58	CreateDifficultyScreen							
+game/scripts/screens/Difficulty.js	7	27	58	CreateDifficultyScreen			crates/game/src/main_timeline/difficulty_screen.rs::create_difficulty_screen				
 game/scripts/screens/Difficulty.js	51	143	54	action							
-game/scripts/screens/Difficulty.js	60	28	63	DisposeDifficultyScreen							
-game/scripts/screens/Difficulty.js	66	8	306	$HI1еoI							
+game/scripts/screens/Difficulty.js	60	28	63	DisposeDifficultyScreen			crates/game/src/main_timeline/difficulty_screen.rs::dispose_difficulty_screen				
+game/scripts/screens/Difficulty.js	66	8	306	$HI1еoI			crates/game/src/main_timeline/difficulty_screen.rs::show_difficulty				
 game/scripts/screens/Difficulty.js	118	42	141								
 game/scripts/screens/Difficulty.js	142	47	143								
 game/scripts/screens/Difficulty.js	145	47	146								
@@ -3104,19 +3104,19 @@ game/scripts/screens/Difficulty.js	221	42	244
 game/scripts/screens/Difficulty.js	245	47	246								
 game/scripts/screens/Difficulty.js	248	47	249								
 game/scripts/screens/Difficulty.js	251	46	252								
-game/scripts/screens/Equipment.js	7	26	105	CreateEquipmentScreen							
-game/scripts/screens/Equipment.js	81	98	90								
-game/scripts/screens/Equipment.js	93	96	96								
-game/scripts/screens/Equipment.js	107	27	110	DisposeEquipmentScreen							
-game/scripts/screens/Equipment.js	113	8	481	$HI1еoI							
-game/scripts/screens/Equipment.js	129	42	133								
+game/scripts/screens/Equipment.js	7	26	105	CreateEquipmentScreen			crates/game/src/main_timeline/equipment_screen.rs::create_equipment_screen				
+game/scripts/screens/Equipment.js	81	98	90				crates/game/src/main_timeline/equipment_screen.rs::set_equipment_battlesuit				
+game/scripts/screens/Equipment.js	93	96	96				crates/game/src/main_timeline/equipment_screen.rs::set_equipment_campaign_ability				
+game/scripts/screens/Equipment.js	107	27	110	DisposeEquipmentScreen			crates/game/src/main_timeline/equipment_screen.rs::dispose_equipment_screen				
+game/scripts/screens/Equipment.js	113	8	481	$HI1еoI			crates/game/src/main_timeline/equipment_screen.rs::show_equipment				
+game/scripts/screens/Equipment.js	129	42	133				crates/game/src/main_timeline/equipment_screen.rs::equipment_done				
 game/scripts/screens/Equipment.js	134	47	135								
 game/scripts/screens/Equipment.js	137	47	138								
-game/scripts/screens/Equipment.js	154	0	160	$еIеНОl							
-game/scripts/screens/Equipment.js	161	0	477	$AАeАOА							
-game/scripts/screens/Equipment.js	402	45	465								
-game/scripts/screens/Equipment.js	466	50	467								
-game/scripts/screens/Equipment.js	469	50	470								
+game/scripts/screens/Equipment.js	154	0	160	$еIеНОl			crates/game/src/main_timeline/equipment_screen.rs::price_color				
+game/scripts/screens/Equipment.js	161	0	477	$AАeАOА			crates/game/src/main_timeline/equipment_screen.rs::redraw_equipment				
+game/scripts/screens/Equipment.js	402	45	465				crates/game/src/main_timeline/equipment_screen.rs::equipment_row_clicked				
+game/scripts/screens/Equipment.js	466	50	467				crates/game/src/main_timeline/equipment_screen.rs::equipment_row_hover				
+game/scripts/screens/Equipment.js	469	50	470				crates/game/src/main_timeline/equipment_screen.rs::equipment_row_down				
 game/scripts/screens/EscMenu.js	5	12	382	$IAI0Mр							
 game/scripts/screens/EscMenu.js	46	157	46	action							
 game/scripts/screens/EscMenu.js	47	157	47	action							
@@ -3270,8 +3270,8 @@ game/scripts/screens/HUD.js	2140	164	2166	action
 game/scripts/screens/HUD.js	2149	0	2160	$oМоlHо							
 game/scripts/screens/HUD.js	2153	70	2159								
 game/scripts/screens/HUD.js	2161	0	2162	$HТ0оОН							
-game/scripts/screens/Loading.js	7	24	35	CreateLoadingScreen							
-game/scripts/screens/Loading.js	36	25	39	DisposeLoadingScreen							
+game/scripts/screens/Loading.js	7	24	35	CreateLoadingScreen			crates/game/src/main_timeline/loading_screen.rs::create_loading_screen				
+game/scripts/screens/Loading.js	36	25	39	DisposeLoadingScreen			crates/game/src/main_timeline/loading_screen.rs::dispose_loading_screen				
 game/scripts/screens/Menu.js	12	21	435	CreateMenuScreen							
 game/scripts/screens/Menu.js	43	7	45	action							
 game/scripts/screens/Menu.js	69	12	125	$oТМOНО							
@@ -3448,13 +3448,13 @@ game/scripts/screens/MPLogs.js	361	12	403	$pре0ll
 game/scripts/screens/MPLogs.js	379	30	379	$оНHlH							
 game/scripts/screens/MPLogs.js	379	55	379	$TlIро							
 game/scripts/screens/MPLogs.js	386	12	400	$МНТ0ОH							
-game/scripts/screens/NamePrompt.js	7	27	193	CreateNamePromptScreen							
-game/scripts/screens/NamePrompt.js	36	12	47	$pМ1eTp							
-game/scripts/screens/NamePrompt.js	38	11	46								
-game/scripts/screens/NamePrompt.js	61	11	154	$НpHАI							
-game/scripts/screens/NamePrompt.js	156	12	187	$pсНoco							
-game/scripts/screens/NamePrompt.js	158	19	185								
-game/scripts/screens/NamePrompt.js	194	28	197	DisposeNamePromptScreen							
+game/scripts/screens/NamePrompt.js	7	27	193	CreateNamePromptScreen			crates/game/src/main_timeline/name_prompt_screen.rs::create_name_prompt_screen				
+game/scripts/screens/NamePrompt.js	36	12	47	$pМ1eTp			crates/game/src/main_timeline/name_prompt_screen.rs::schedule_name_prompt_done				
+game/scripts/screens/NamePrompt.js	38	11	46				crates/game/src/main_timeline/name_prompt_screen.rs::finish_name_prompt				
+game/scripts/screens/NamePrompt.js	61	11	154	$НpHАI			crates/game/src/main_timeline/name_prompt_screen.rs::advance_name_prompt_candidate				
+game/scripts/screens/NamePrompt.js	156	12	187	$pсНoco			crates/game/src/main_timeline/name_prompt_screen.rs::request_name_prompt				
+game/scripts/screens/NamePrompt.js	158	19	185				crates/game/src/main_timeline/name_prompt_screen.rs::name_prompt_response				
+game/scripts/screens/NamePrompt.js	194	28	197	DisposeNamePromptScreen			crates/game/src/main_timeline/name_prompt_screen.rs::dispose_name_prompt_screen				
 game/scripts/screens/Settings.js	14	19	775	CreateSettings							
 game/scripts/screens/Settings.js	39	135	43	action							
 game/scripts/screens/Settings.js	60	131	63	action							

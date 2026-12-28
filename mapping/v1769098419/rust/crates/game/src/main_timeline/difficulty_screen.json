@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/difficulty_screen.rs",
+  "items": [
+    {
+      "item": "TITLE_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oecOl`, `$ОTрНA` and level number",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "86–95",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HINT_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$осMH0` and `$AHlTM`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DIFFICULTY_NAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IНOАc`, `$AрHеc`, `$eHAрО` and `$ОoTНl`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_difficulty_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateDifficultyScreen",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "7–58",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_difficulty_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeDifficultyScreen",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "60–63",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "66–306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

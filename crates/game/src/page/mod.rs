@@ -318,6 +318,15 @@ impl Game {
                 let timer = || (shared.borrow_mut())();
                 crate::badge::award_level_badge(state, &mut events, &timer)
             }
+            PageTimeoutCall::NamePromptDone => {
+                crate::main_timeline::name_prompt_screen::finish_name_prompt(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    clock,
+                )
+            }
             PageTimeoutCall::QuickSave => {
                 crate::quick_save::save_now(state, world, level, &mut events, clock)
             }
