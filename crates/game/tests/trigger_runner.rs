@@ -7,7 +7,9 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Sound, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::decor::DecorRecord;
+use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
+use pb2_game::map_load::lighting::LightEvent;
 use pb2_game::region::{Region, Timer, Trigger, UseTarget};
 use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
@@ -796,6 +798,49 @@ fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
     )));
     assert_eq!(game.0.lamps_power2, vec![1.0].into());
     assert!(game.0.exception.is_none());
+}
+
+/// A lamp of a negative power has a sprite of a negative radius:
+/// `createRadialGradient` refuses it (`IndexSizeError` in the pinned
+/// Chrome, and `TypeError` for a `NaN` or infinite center or radius), so
+/// the redraw of case 54 throws into the runner's `catch` before the lamp
+/// is drawn; a sprite whose
+/// outline is a point at the origin draws nothing and does not throw.
+#[test]
+fn a_lamp_of_a_negative_radius_throws_when_it_is_drawn() {
+    let mut game = lit_game(54.0);
+    game.0.lamps_power2 = vec![0.0].into();
+    if let Some(Some(sprite)) = game.0.light_map.lamps_sprites.first_mut() {
+        sprite.radius = -2800.0;
+        sprite.outline = vec![(0.0, 0.0), (10.0, 0.0), (10.0, 10.0)];
+    }
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::SwitchLamp1))
+    )));
+    assert!(!events.0.iter().any(|event| {
+        match event {
+            Event::LoadMap(made) => made
+                .iter()
+                .any(|found| matches!(found, MapEvent::Light(LightEvent::LampDrawn(..)))),
+            _ => false,
+        }
+    }));
+    let mut game = lit_game(54.0);
+    game.0.lamps_power2 = vec![0.0].into();
+    if let Some(Some(sprite)) = game.0.light_map.lamps_sprites.first_mut() {
+        sprite.radius = f64::NAN;
+    }
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(..))))
+    );
 }
 
 /// Case 307 ends the level with a restart: the death screen shows at

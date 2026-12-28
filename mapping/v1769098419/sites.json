@@ -3183,6 +3183,12 @@
       "rust": "crates/game/src/map_load/lamp.rs",
       "description": "`LAMP_LINE` (`crates/game/src/map_load/lamp.rs`): The line of the lamp's first write."
     },
+    "LampGradientArguments": {
+      "script": "flash_api",
+      "line": 3303,
+      "rust": "crates/game/src/map_load/lightmap.rs",
+      "description": "In `draw_lamps`: `createRadialGradient` throws for a lamp's center or radius that is not a finite number, and for a negative radius, when the sprite's graphics draw."
+    },
     "LaterEffectDraw1": {
       "script": "game",
       "line": 6154,

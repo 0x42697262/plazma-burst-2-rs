@@ -107,6 +107,42 @@
       "notes": []
     },
     {
+      "item": "draws_outline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "The graphics' bounds grown by moveTo and lineTo and the point test of drawOnto",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2684",
+          "note": ""
+        },
+        {
+          "description": "The bounds moveTo and lineTo grow",
+          "file": "game/scripts/flash.js",
+          "lines": "2945–2971",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "has_gradient_arguments",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "createRadialGradient of the lamp's gradient",
+          "file": "game/scripts/flash.js",
+          "lines": "3299–3303",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "draw_lamps",
       "kind": "fn",
       "original": [
