@@ -13,12 +13,12 @@ pub struct Flight {
     /// Slot in `shnades` of the shield this grenade made, `childsh`:
     /// `undefined` until the shield is made.
     pub childsh: ScriptValue,
-    /// Horizontal position the shield grenade stays at, `stuckx`: set
-    /// when it opens or by the network, before any read.
-    pub stuckx: f64,
+    /// Horizontal position the shield grenade stays at, `stuckx`: `None`
+    /// for `undefined` until it opens, then the network's state moves it.
+    pub stuckx: Option<f64>,
     /// Vertical position the shield grenade stays at, `stucky`, as
     /// [`Flight::stuckx`].
-    pub stucky: f64,
+    pub stucky: Option<f64>,
     /// `base.scaleX` and `base.scaleY` of the open shield grenade's
     /// clip; display only.
     pub base_scale: f64,

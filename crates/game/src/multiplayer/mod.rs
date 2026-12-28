@@ -7,6 +7,7 @@
 pub mod codec;
 pub mod connection;
 pub mod outgoing;
+pub mod relayed;
 pub mod reliable;
 pub mod remote_body;
 pub mod report;

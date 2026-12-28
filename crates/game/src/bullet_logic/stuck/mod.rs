@@ -215,8 +215,8 @@ fn hold_shield(
                 / INNER_RING.3
                 + bullet.heapo / INNER_RING.4;
         let attached = bullet.attached;
-        let stuck_horizontal = bullet.flight.stuckx;
-        let stuck_vertical = bullet.flight.stucky;
+        let stuck_horizontal = bullet.flight.stuckx?;
+        let stuck_vertical = bullet.flight.stucky?;
         let radius = bullet.radius;
         let childsh = bullet.flight.childsh;
         *atom_number_mut(&mut world.atoms.atox, attached)? = 0.0;
@@ -262,13 +262,13 @@ fn open_shield(
     go_to_and_stop(bullet, OPEN_FRAME)?;
     bullet.flight.outer_ring_alpha = 0.0;
     bullet.flight.inner_ring_alpha = 0.0;
-    bullet.flight.stuckx = bullet.position_horizontal;
-    bullet.flight.stucky = bullet.position_vertical;
+    bullet.flight.stuckx = Some(bullet.position_horizontal);
+    bullet.flight.stucky = Some(bullet.position_vertical);
     events.push(Event::Bullet(BulletEvent::RaiseShieldGrenade(index)));
     let next = state.bullet_logic.shnades_next;
     put_shield(state, next, Shnade::default())?;
-    let stuck_horizontal = projectile(world, index)?.flight.stuckx;
-    let stuck_vertical = projectile(world, index)?.flight.stucky;
+    let stuck_horizontal = projectile(world, index)?.flight.stuckx?;
+    let stuck_vertical = projectile(world, index)?.flight.stucky?;
     let shield = state.shnades.get_mut(slot(next)?)?;
     shield.io = true;
     shield.position_horizontal = stuck_horizontal;

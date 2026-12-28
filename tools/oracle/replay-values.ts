@@ -1043,7 +1043,58 @@ console.error("replay-values " + line + ": " + (fixtures.length + local.complete
 // no sample of the line still prints nothing and fails the replay.
 const NO_EVIDENCE = 77;
 let found = false;
+// A whole-frame capture is read in stages so that its two halves are never
+// held at once: the samples' entries are decoded to text and the inputs
+// dropped before the outputs load, and each output is dropped once
+// written. A whole-frame sample holds the page's whole state, so holding
+// both halves of a capture with the network's state (target/mp-net1) ran
+// past the reader's heap.
+function emitWholeFrame(directory: string) {
+  let inputs = load(join(directory, "inputs.bin.gz"));
+  let group = inputs.get(line);
+  if (!group) return false;
+  const lite = /\d+-lite(\/|$)/.test(directory);
+  const draws = wholeFrameDraws(directory);
+  const clocks = wholeFrameClocks(directory);
+  const performances = wholeFramePerformance(directory);
+  const light = {globals: group.globals};
+  const complete = group.count === group.pairs.length && !group.incomplete;
+  const entries = group.pairs.map(pair => ({ordinal: pair.ordinal, tick: pair.tick,
+    clock: callClock(inputs, pair), input: JSON.stringify(wholeSample(light, pair.input))}));
+  inputs = null;
+  group = null;
+  let allOutputs = load(join(directory, "expected.bin.gz"));
+  const outputs = allOutputs.get(line);
+  allOutputs = null;
+  assert.equal(entries.length, outputs.length);
+  for (const [index, entry] of entries.entries()) {
+    const result = outputs[index];
+    outputs[index] = null;
+    assert.equal(entry.ordinal, result.ordinal);
+    // Since target/mp-whole3 the frame records its own draws (sample.ts
+    // drawRecorded): a tick's trace also holds those of the timers'
+    // listener and of the network's handlers before the frame.
+    const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
+    const head = JSON.stringify({label: directory + "#" + entry.ordinal, directory, tick: entry.tick,
+      complete, lite,
+      draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[entry.tick]?.map(([draw]) => draw) ?? null,
+      draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
+        : draws?.[entry.tick]?.map(([, site]) => site) ?? null,
+      clocks: clocks?.[entry.tick] ?? null,
+      performance: performances?.[entry.tick] ?? null,
+      clock: entry.clock});
+    emit(head.slice(0, -1) + ",\"input\":" + entry.input + ",\"output\":" +
+      JSON.stringify(wholeSample(light, result.output)) + ",\"returned\":" +
+      JSON.stringify(decodeHoles(result.returned, result.returned.args[0])) + "}");
+    entry.input = "";
+  }
+  return true;
+}
 for (const directory of [...fixtures, ...local.complete]) {
+  if (wholeFrame) {
+    if (emitWholeFrame(directory)) found = true;
+    continue;
+  }
   const inputs = load(join(directory, "inputs.bin.gz"));
   const group = inputs.get(line);
   if (!group) continue;
@@ -1102,31 +1153,6 @@ for (const directory of [...fixtures, ...local.complete]) {
         // Captures older than the time zone's pin ran on a host with no
         // local zone, so in UTC (the dates map, target/custom-trigger87).
         time_zone: pair.input.timeZone ?? "UTC",
-        input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
-        returned: decodeHoles(result.returned, result.returned.args[0])}));
-    }
-    continue;
-  }
-  if (wholeFrame) {
-    const lite = /\d+-lite(\/|$)/.test(directory);
-    const draws = wholeFrameDraws(directory);
-    const clocks = wholeFrameClocks(directory);
-    const performances = wholeFramePerformance(directory);
-    for (const [index, pair] of group.pairs.entries()) {
-      const result = outputs[index];
-      assert.equal(pair.ordinal, result.ordinal);
-      // Since target/mp-whole3 the frame records its own draws (sample.ts
-      // drawRecorded): a tick's trace also holds those of the timers'
-      // listener and of the network's handlers before the frame.
-      const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
-      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
-        complete: group.count === group.pairs.length && !group.incomplete, lite,
-        draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
-        draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
-          : draws?.[pair.tick]?.map(([, site]) => site) ?? null,
-        clocks: clocks?.[pair.tick] ?? null,
-        performance: performances?.[pair.tick] ?? null,
-        clock: callClock(inputs, pair),
         input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }

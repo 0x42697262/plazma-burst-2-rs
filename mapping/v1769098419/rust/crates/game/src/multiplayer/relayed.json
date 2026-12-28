@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/relayed.rs",
+  "items": [
+    {
+      "item": "projectile_create",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4177–4240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "projectile_remove",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4241–4260",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "damage_via_explosion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4386–4441, 4527–4532",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_damage",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4442–4458",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4459–4526",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "properties_changed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3526–3532, 3541–3575, 3646–3674, 3679–3686",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3533–3540, 3576–3645, 3675–3678, 3687–3693"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "set_weapon_slot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the setter of a weapon slot",
+          "file": "game/scripts/frame2.js",
+          "lines": "7482–7506",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_valid_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AО1оОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8261–8268",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

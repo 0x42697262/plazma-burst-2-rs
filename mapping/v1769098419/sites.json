@@ -6291,6 +6291,18 @@
       "rust": "crates/game/src/trigger/projectile_regions.rs",
       "description": "In `regions_see_each_other` (`crates/game/src/trigger/projectile_regions.rs`): where it throws or writes."
     },
+    "RelayedDamage": {
+      "script": "multiplayer",
+      "line": 4386,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a relayed damage report, where a translated callee stops or the sender has no character (which throws)"
+    },
+    "RelayedDamageAtom": {
+      "script": "multiplayer",
+      "line": 4475,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a damage report's atom of -1 or undefined, whose arrays' properties of that name the original writes"
+    },
     "RelayedMatchDetails": {
       "script": "multiplayer",
       "line": 1839,
@@ -6302,6 +6314,18 @@
       "line": 4095,
       "rust": "crates/game/src/multiplayer/reliable.rs",
       "description": "In `handle_message`: a relayed message whose handling is not translated"
+    },
+    "RelayedProjectile": {
+      "script": "multiplayer",
+      "line": 4177,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a relayed projectile made, where a translated callee stops"
+    },
+    "RelayedProperties": {
+      "script": "multiplayer",
+      "line": 3562,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a player's changed properties, where the original throws (a value that is not JSON, a property the player does not have) or a translated callee stops"
     },
     "RelayedRespawn": {
       "script": "multiplayer",
@@ -6800,12 +6824,6 @@
       "line": 486,
       "rust": "crates/game/src/multiplayer/outgoing.rs",
       "description": "In `send_state`: the flags of a slot whose gun is missing throw"
-    },
-    "SendStateProjectile": {
-      "script": "multiplayer",
-      "line": 561,
-      "rust": "crates/game/src/multiplayer/outgoing.rs",
-      "description": "In `send_state`: the player's projectiles, not translated"
     },
     "SendStateQueued": {
       "script": "multiplayer",
@@ -11126,6 +11144,12 @@
       "line": 1368,
       "rust": "crates/game/src/multiplayer/sync.rs",
       "description": "In `handle_sync`: another player that is not the character its number names throws"
+    },
+    "SyncProjectileAtom": {
+      "script": "multiplayer",
+      "line": 1690,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a projectile riding an atom of -1 or undefined, whose arrays' properties of that name the original writes"
     },
     "SyncProjectiles": {
       "script": "multiplayer",

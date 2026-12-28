@@ -2169,8 +2169,8 @@ fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static st
         ("lx", Slot::Script(&mut bullet.flight.lx)),
         ("ly", Slot::Script(&mut bullet.flight.ly)),
         ("childsh", Slot::Script(&mut bullet.flight.childsh)),
-        ("stuckx", Slot::Number(&mut bullet.flight.stuckx)),
-        ("stucky", Slot::Number(&mut bullet.flight.stucky)),
+        ("stuckx", Slot::MaybeNumber(&mut bullet.flight.stuckx)),
+        ("stucky", Slot::MaybeNumber(&mut bullet.flight.stucky)),
     ]
 }
 

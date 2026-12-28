@@ -925,9 +925,22 @@ const DRAWN_PARTS: [&str; 9] = [
 /// writes as it culls the clips off the view.
 const OCCLUSION_RESULT: &str = ".last_occlusion_result:";
 
+/// The fields of a character's voice channel that the end of its sound
+/// (a page task between two frames) writes.
+const VOICE_END_FIELDS: [&str; 2] = [
+    ".voice_channel.isPlaying:",
+    ".voice_channel.sound_transform._proxied_update_callback.",
+];
+
 /// A difference the drawing between two frames makes.
 fn is_drawn(difference: &str) -> bool {
     if difference.contains(OCCLUSION_RESULT) {
+        return true;
+    }
+    if VOICE_END_FIELDS
+        .iter()
+        .any(|field| difference.contains(field))
+    {
         return true;
     }
     let is_part = DRAWN_PARTS.iter().any(|part| difference.contains(part))
@@ -1124,6 +1137,25 @@ fn replay_between(
     if has_due_game_timer(left, clock)? {
         return Ok(None);
     }
+    let sent_requests: Vec<String> = frames
+        .iter()
+        .filter(|frame| !frame.received && frame.ticks < tick)
+        .filter_map(|frame| frame.packet.as_deref())
+        .flat_map(|packet| {
+            packet
+                .split('\u{1}')
+                .skip(3)
+                .step_by(2)
+                .map(|data| {
+                    pb2_game::multiplayer::codec::unescape(
+                        data,
+                        pb2_game::multiplayer::codec::Escapes::Messages,
+                    )
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    whole_frame::network::SENT_REQUESTS.with(|requests| *requests.borrow_mut() = sent_requests);
     let mut game = Game::default();
     whole_frame::load(&mut game, left)?;
     let tick_index = usize::try_from(tick)?;
@@ -1355,7 +1387,7 @@ fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
 #[test]
 #[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
 fn replay_match_network() -> ReplayResult<()> {
-    replay_network(MATCH_NETWORK_ROOT, "replay_match_network")
+    replay_network(MATCH_NETWORK_ROOT, "replay_match_network", Stops::Fail)
 }
 
 /// The capture of two clients in one match on a local private lobby
@@ -1371,18 +1403,50 @@ const TWO_CLIENTS_ROOT: &str = "target/mp-two5";
 #[test]
 #[ignore = "reads the local match capture target/mp-two5; run with --ignored"]
 fn replay_two_clients_network() -> ReplayResult<()> {
-    replay_network(TWO_CLIENTS_ROOT, "replay_two_clients_network")
+    replay_network(TWO_CLIENTS_ROOT, "replay_two_clients_network", Stops::Fail)
+}
+
+/// How a replay of the time between ticks takes the network's stops.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Stops {
+    /// Any stop fails.
+    Fail,
+    /// A stop where the translation ends is reported, not failed: every
+    /// interval that runs must match.
+    Reported,
+}
+
+/// The text of a stop where the translation ends.
+const UNTRANSLATED_STOP: &str = "(Untranslated at ";
+
+/// The capture of two clients in one match where the second fires rockets
+/// at the first, the first sampled: its projectiles, explosions, damage
+/// reports, changed properties and death reach the first client.
+const DUEL_ROOT: &str = "target/mp-duel5";
+
+/// [`replay_match_network`] on `target/mp-duel5`: the other player's
+/// projectiles made and removed, its damage reports and changed weapon
+/// properties. The messages whose handlers are not translated yet (the
+/// first sync's skin, a player's death) stop their interval, which is
+/// reported; every other interval must match.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-duel5; run with --ignored"]
+fn replay_duel_network() -> ReplayResult<()> {
+    replay_network(DUEL_ROOT, "replay_duel_network", Stops::Reported)
 }
 
 /// The time between every two recorded ticks of the match capture
 /// `capture` ([`replay_between`]), reported under `name`.
-fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
+fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {
     let Some((samples, trace, frames)) = match_network(capture)? else {
         return Ok(());
     };
     let mut replayed = 0;
     let mut failed = 0;
     let mut skipped = 0;
+    let mut stopped = 0;
     for pair in samples.windows(2) {
         let [before, after] = pair else {
             continue;
@@ -1412,13 +1476,21 @@ fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
                 }
             }
             Err(error) => {
-                failed += 1;
-                eprintln!("{name}: tick {tick}: {error}");
+                let message = error.to_string();
+                let is_untranslated = message.contains(UNTRANSLATED_STOP);
+                if stops == Stops::Reported && is_untranslated {
+                    stopped += 1;
+                } else {
+                    failed += 1;
+                }
+                eprintln!("{name}: tick {tick}: {message}");
             }
         }
         replayed += 1;
     }
-    eprintln!("{name}: {replayed} replayed, {failed} differ, {skipped} skipped (a game timer due)");
+    eprintln!(
+        "{name}: {replayed} replayed, {failed} differ, {stopped} stopped where the translation ends, {skipped} skipped (a game timer due)"
+    );
     assert_eq!(failed, 0, "the time between two ticks differs");
     assert!(replayed > 0 || evidence::skipped(), "no ticks");
     Ok(())

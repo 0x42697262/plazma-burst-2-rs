@@ -14,12 +14,7 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/libs/flash.js",
-          "lines": "1657–1711"
-        }
-      ],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -90,6 +85,21 @@
           "description": "`$pOeрМ`",
           "file": "game/scripts/libs/flash.js",
           "lines": "1588–1629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_projectiles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1657–1711",
           "note": ""
         }
       ],

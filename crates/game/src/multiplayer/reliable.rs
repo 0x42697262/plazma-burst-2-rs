@@ -159,7 +159,6 @@ pub fn handle_message(
             | MessageType::ClientReadyForFirstSync
             | MessageType::FirstSyncResponse
             | MessageType::YouAreStillDead
-            | MessageType::MyPlayerPropertiesChanged
             | MessageType::P2pChatAdminCommand
             | MessageType::P2pMapChanged
             | MessageType::Task
@@ -170,7 +169,8 @@ pub fn handle_message(
             Site::ClientMessage,
         )),
         Some(
-            MessageType::ExecTrigger
+            MessageType::MyPlayerPropertiesChanged
+            | MessageType::ExecTrigger
             | MessageType::Respawn
             | MessageType::GrenadeThrow
             | MessageType::HitPlayer
@@ -228,6 +228,18 @@ fn run_callback(
     }
 }
 
+/// The sender's part of a relayed message: `parts.splice(1,1)[0]`, or
+/// `parts[1]` where the message keeps it (a player's properties).
+fn sender_part(parts: &mut Vec<String>, is_kept: bool) -> Option<String> {
+    if is_kept {
+        return parts.get(1).cloned();
+    }
+    if parts.len() > 1 {
+        return Some(parts.remove(1));
+    }
+    None
+}
+
 /// The messages the server relays from a player, on a client. A
 /// player-hosted match's own messages are not checked (one cannot be
 /// open: [`crate::multiplayer::Multiplayer::pending_connection`] stops
@@ -266,11 +278,8 @@ fn relayed(
             .push((message.clone(), index));
         return Ok(());
     }
-    let removed = if parts.len() > 1 {
-        Some(parts.remove(1))
-    } else {
-        None
-    };
+    let is_properties = kind == MessageType::MyPlayerPropertiesChanged.number();
+    let removed = sender_part(parts, is_properties);
     let sender = decode_field(removed.as_deref())?;
     let is_placeholder = slot(sender)
         .and_then(|found| {
@@ -291,13 +300,45 @@ fn relayed(
     let Some(player_index) = slot(sender).filter(|found| *found < world.mens.len()) else {
         return Err(NetworkStop::new(StopKind::Throws, Site::RelayedSender));
     };
+    if is_properties {
+        return crate::multiplayer::relayed::properties_changed(
+            state,
+            world,
+            events,
+            player_index,
+            parts,
+            clock,
+        );
+    }
     let is_respawn =
         kind == MessageType::Respawn.number() || kind == MessageType::Resurrect.number();
     if !is_respawn {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::RelayedMessage,
-        ));
+        let sender_idd = world
+            .mens
+            .get(player_index)
+            .map_or(f64::NAN, |player| player.idd);
+        return match MessageType::of(kind) {
+            Some(MessageType::ProjectileCreate) => crate::multiplayer::relayed::projectile_create(
+                state,
+                world,
+                events,
+                (sender, player_index),
+                parts,
+                clock,
+            ),
+            Some(MessageType::ProjectileRemove) => {
+                crate::multiplayer::relayed::projectile_remove(state, world, sender_idd, parts)
+            }
+            Some(MessageType::DamagePlayersViaExplosion) => {
+                crate::multiplayer::relayed::damage_via_explosion(
+                    state, world, events, sender, parts, clock,
+                )
+            }
+            _ => Err(NetworkStop::new(
+                StopKind::Untranslated,
+                Site::RelayedMessage,
+            )),
+        };
     }
     let field = |at: usize| decode_field(parts.get(at).map(String::as_str));
     let horizontal = field(1)?;
