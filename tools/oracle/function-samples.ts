@@ -70,11 +70,73 @@ const frameLabel = `(() => {
     return labels[frame.value];
   })()`;
 /**
+ * The page's network state that the connections' per-frame work
+ * (connection.js:877–1240, libs/flash.js:387–420) and the handlers of the
+ * messages it receives read and write, as one JSON text under readable
+ * keys, numbers as the hex of their bits (`null` before the multiplayer
+ * class exists): every connection of `$ММ.connections` with its queues of
+ * reliable messages (`{uid, data, time}`), the ids of its reply callbacks
+ * (`$pА1АН`, functions, recorded by id only), its acknowledgement and
+ * ping state and its socket's `connected`; which of them the lobby
+ * (`$eA0рc`), the main server (`$ceTOI`) and a player-hosted match
+ * (`$HТIeН`) connection are; the class statics the outgoing sync and the
+ * handlers keep; and the page loop's time from which a frame runs the
+ * connections (`$сoОMTp`, main.js:72, 84–87); `performance.now()`, which
+ * virtual time holds still through a task as it holds `Date.now()`, so the
+ * sent state's clock (libs/flash.js:593) reads it; and whether the two HUD
+ * layers the handler of the received state shows (libs/flash.js:1213–1257)
+ * exist and are shown (sampling the clips whole closed Chrome).
+ */
+const networkSnapshot = `(() => {
+    if (typeof $ММ === "undefined") return null;
+    const view = new DataView(new ArrayBuffer(8));
+    const value = (item, depth = 0) => {
+      if (item === undefined) return ["undefined"];
+      if (item === null || typeof item === "string" || typeof item === "boolean") return item;
+      if (typeof item === "number") { view.setFloat64(0, item); return { bits: view.getBigUint64(0).toString(16).padStart(16, "0") }; }
+      if (typeof item === "function") return ["function"];
+      if (depth > 4) return ["deep"];
+      if (item instanceof Map) return { map: [...item].map(([key, entry]) => [value(key), value(entry, depth + 1)]) };
+      if (item instanceof Set) return { set: [...item].map(entry => value(entry, depth + 1)) };
+      if (Array.isArray(item)) return { array: [...item.keys()].map(index => index in item ? value(item[index], depth + 1) : ["hole"]) };
+      return { object: Object.keys(item).map(key => [key, value(item[key], depth + 1)]) };
+    };
+    const message = item => item && { uid: value(item.uid), data: value(item.data), time: value(item.time) };
+    const connection = item => ({
+      serial: value(item.$еОMlM), closed: item.$TlHр1, server_side: item.$с0А0О,
+      peer: Boolean(item.$сc1оc), peer_connected: item.$сc1оc ? item.$сc1оc.connected : null, socket: Boolean(item.socket), socket_connected: item.socket ? item.socket.connected : null,
+      outgoing: item.$ОOe0A.map(message), unreliable_out: item.$MТTМM, last_sent: value(item.$eеcА1), has_sent: item.$НрeАе,
+      last_handled: value(item.$T0ТсТ), must_answer: item.$cIMАТ, acknowledged: value(item.$ТТрсН),
+      last_packed: value(item.$IHОHp), resend_after: value(item.$рpo1p),
+      received: [...item.$oсpМ1].map(([key, entry]) => [value(key), message(entry)]),
+      next_callback: value(item.$lсIсM), callbacks: [...item.$pА1АН.keys()].map(key => value(key)),
+      incoming: item.$O1MMр.map(message), unreliable_in: item.$eМОсM,
+      ever_received: item.$НAрМА, last_send: value(item.$еpНАТ), send_budget: value(item.$oрMTl),
+      budget_time: value(item.$lо10M), ping_samples: item.$cМOАA.map(sample => ({ value: value(sample.value), time: value(sample.time) })),
+      ping: value(item.ping), ping_request_after: value(item.$ОcО1p), on_receive: value(item.$оМTIe),
+      user: value(item.$ppO0l), match: item.$eоIIH === null ? null : ["match"], slot: value(item.$ОMlТI),
+      server_state: item.$HАНeT === null ? null : ["state"], closing: value(item.$llHTА),
+    });
+    const connections = $ММ.connections;
+    const indexOf = item => item === null || item === undefined ? value(item) : connections.indexOf(item);
+    return JSON.stringify({
+      connections: connections.map(connection),
+      lobby: indexOf($ММ.$eA0рc), main: indexOf($ММ.$ceTOI), hosted: indexOf($ММ.$HТIeН),
+      server: $ММ.$T0еcр, sent_properties: value($ММ.$IHМTeA), queued_events: value($ММ.$pрlIHM),
+      bot_owners_after: value($ММ.$pоeAоI), sync_clock_base: value($ММ.$1МАTMH), sync_paused: value($ММ.$НМMМoT),
+      bytes_received: value($ММ.$TоМcc), bytes_sent: value($ММ.$lТеТО), message_log: value($ММ.$НеAAO.length),
+      queued_messages: $ММ.$АТcoTl.map(([item, owner]) => [message(item), indexOf(owner)]), connection_due: typeof $сoОMTp === "undefined" ? ["undefined"] : value($сoОMTp),
+      performance_now: value(performance.now()),
+      hud_layer_chat: globalThis.$cIlMM0 ? globalThis.$cIlMM0.visible : null,
+      hud_layer_bars: globalThis.$МН0Hp0 ? globalThis.$МН0Hp0.visible : null,
+    });
+  })()`;
+/**
  * `currentLabel` is a getter of the page too (flash.js:3566), returning
  * `stage.currentLabel`, which returns `currentFrameLabel` (968–970): the
  * same data. The trigger runner reads it first (actions.js:66).
  */
-const accessorGlobals = {
+const accessorGlobals: Record<string, string> = {
   currentFrameLabel: frameLabel,
   currentLabel: frameLabel,
   /**
@@ -91,6 +153,7 @@ const accessorGlobals = {
    * connection.
    */
   "multiplayer.lobby_connection.ping": `(() => { if (typeof $ММ === "undefined") return undefined; const connection = $ММ.$eA0рc; return connection === null || connection === undefined ? connection : connection.ping; })()`,
+  "multiplayer.network": networkSnapshot,
 };
 
 /**

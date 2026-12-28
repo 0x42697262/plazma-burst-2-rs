@@ -10,7 +10,8 @@ use crate::whole_frame::values::{
 };
 use pb2_game::lag_display::ScoreboardRow;
 use pb2_game::map_load::level::TimedEntry;
-use pb2_game::multiplayer::{LobbyConnection, MatchDetails, Peer, PendingConnection};
+use pb2_game::multiplayer::connection::Connection;
+use pb2_game::multiplayer::{MatchDetails, Peer, PendingConnection};
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Value, json};
 
@@ -23,6 +24,18 @@ const PENDING_CONNECTION: &str = "multiplayer.pending_connection";
 /// The recorded key of the lobby connection's ping, `null` with no
 /// connection.
 const LOBBY_CONNECTION_PING: &str = "multiplayer.lobby_connection.ping";
+
+/// The two HUD layers the handler of the received state shows.
+const HUD_LAYER_CHAT: &str = "@hud_layer_chat";
+const HUD_LAYER_BARS: &str = "@hud_layer_bars";
+
+/// A recorded clip's `visible`, `None` for no clip.
+fn layer(value: &Value) -> ReplayResult<Option<bool>> {
+    if value.is_null() || is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(flag(field(value, "visible")?)?))
+}
 
 /// The lag panel, its text field and the field's HTML text, which a
 /// write of `text` empties (the text itself, `_text`, is not recorded).
@@ -79,6 +92,8 @@ pub(crate) fn load_multiplayer_global(
                         .get("respawn_model")
                         .and_then(Value::as_str)
                         .map(str::to_owned),
+                    coop_state_rethink_after: property(value, "coop_state_rethink_after")?
+                        .to_number(),
                 })
             };
             state.multiplayer.match_details = details;
@@ -111,15 +126,22 @@ pub(crate) fn load_multiplayer_global(
             game.state.respawn.timeouts.clear();
         }
         LOBBY_CONNECTION_PING => {
-            let connection = if value.is_null() || is_undefined(value) {
-                None
+            if value.is_null() || is_undefined(value) {
+                state.multiplayer.connections.clear();
+                state.multiplayer.lobby_connection = None;
             } else {
-                Some(LobbyConnection {
+                state.multiplayer.connections = vec![Connection {
                     ping: number(value)?,
-                })
-            };
-            state.multiplayer.lobby_connection = connection;
+                    ..Connection::default()
+                }];
+                state.multiplayer.lobby_connection = Some(0);
+            }
         }
+        crate::whole_frame::network::NETWORK => {
+            crate::whole_frame::network::load(state, game.level.load_count, value)?;
+        }
+        HUD_LAYER_CHAT => state.hud_layer_chat_shown = layer(value)?,
+        HUD_LAYER_BARS => state.hud_layer_bars_shown = layer(value)?,
         LAG_PANEL => state.lag_panel_shown = flag(field(value, "visible")?)?,
         HUD_LAYER_EFFECTS => state.hud_layer_effects_shown = flag(field(value, "visible")?)?,
         HERO => {
@@ -171,7 +193,19 @@ pub(crate) fn dump_multiplayer_global(
 ) -> ReplayResult<Option<Value>> {
     let state = &game.state;
     Ok(Some(match key {
-        MATCH_DETAILS | PENDING_CONNECTION | LOBBY_CONNECTION_PING | PLACEHOLDERS => before.clone(),
+        MATCH_DETAILS | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
+        LOBBY_CONNECTION_PING => match state.multiplayer.connection_ping() {
+            Some(ping) if state.multiplayer.pending_connection.is_none() => {
+                crate::whole_frame::values::hex(ping)
+            }
+            Some(_) | None => before.clone(),
+        },
+        crate::whole_frame::network::NETWORK => crate::whole_frame::network::dump(state, before)?,
+        HUD_LAYER_CHAT | HUD_LAYER_BARS if before.is_null() || is_undefined(before) => {
+            before.clone()
+        }
+        HUD_LAYER_CHAT => shown(before, state.hud_layer_chat_shown.unwrap_or(false))?,
+        HUD_LAYER_BARS => shown(before, state.hud_layer_bars_shown.unwrap_or(false))?,
         TIMEOUTS if before.as_array().is_some_and(Vec::is_empty) => Value::Array(
             state
                 .respawn

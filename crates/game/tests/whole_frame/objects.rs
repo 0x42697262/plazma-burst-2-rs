@@ -955,11 +955,24 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
             *kept = number(recorded)?;
         }
     }
+    if let Some(name) = element
+        .get("voice")
+        .and_then(|voice| voice.get("_name"))
+        .and_then(Value::as_str)
+    {
+        record.voice = pb2_game::map_load::voices::VOICES
+            .iter()
+            .find(|voice| voice.name == name)
+            .map_or("", |voice| voice.name);
+    }
     for (key, kept) in [
         ("startx", &mut record.startx),
         ("starty", &mut record.starty),
         ("kills", &mut record.kills),
         ("deaths", &mut record.deaths),
+        ("mp_aliveping", &mut record.mp_aliveping),
+        ("skill", &mut record.skill),
+        ("reputation", &mut record.reputation),
     ] {
         if let Some(recorded) = element.get(key) {
             *kept = number(recorded)?;
@@ -1004,6 +1017,15 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
             }
             if fields.contains_key("palette") {
                 fields.insert("palette".to_owned(), json!(record.palette));
+            }
+            for (key, value) in [
+                ("mp_aliveping", record.mp_aliveping),
+                ("skill", record.skill),
+                ("reputation", record.reputation),
+            ] {
+                if fields.contains_key(key) {
+                    fields.insert(key.to_owned(), hex(value));
+                }
             }
         }
     }

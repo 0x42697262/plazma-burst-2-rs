@@ -2073,6 +2073,17 @@ pub struct State {
     pub overlay_alpha: f64,
     /// The overlay `globalThis.damage_overlay` is shown.
     pub overlay_visible: bool,
+    /// `TRACK_MP_LOGS`: the received reliable messages are logged too
+    /// while it is truthy; 0 where it is declared.
+    pub track_mp_logs: f64,
+    /// The HUD layer the network shows over the overlay while the server
+    /// says the match is not listed (`globalThis.hud_layer_chat`): `None`
+    /// before the game scene makes it, else whether it is shown.
+    pub hud_layer_chat_shown: Option<bool>,
+    /// The HUD layer the network shows while the server pauses the match
+    /// (`globalThis.hud_layer_bars`): `None` before the game scene makes
+    /// it, else whether it is shown.
+    pub hud_layer_bars_shown: Option<bool>,
     /// Flake count, `flakes_total`.
     pub flakes_total: f64,
     /// Pull of the camera toward a region, `lock_camera_intensity`:

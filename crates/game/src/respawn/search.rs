@@ -75,6 +75,18 @@ pub fn respawn(
         let load_count = level.load_count;
         if state.multiplayer.is_respawn_queued()? {
             events.push(Event::EnterRespawnQueue(load_count));
+            crate::multiplayer::request(
+                state,
+                &[
+                    crate::multiplayer::SendPart::Number(
+                        crate::multiplayer::MessageType::EnterRespawnQueue.number(),
+                    ),
+                    crate::multiplayer::SendPart::CallbackSlot,
+                ],
+                Some(crate::multiplayer::connection::ReplyCallback::RespawnQueue { load_count }),
+                &mut crate::multiplayer::SendClock(date_now),
+            )
+            .ok()?;
             return Some(());
         }
         let (horizontal, vertical) = search_point(state, world)?;

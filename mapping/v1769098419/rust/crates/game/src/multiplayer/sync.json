@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/sync.rs",
+  "items": [
+    {
+      "item": "handle_sync",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "869–885, 1199–1340, 1373–1376, 1713–1729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "886–1198, 1341–1372, 1377–1712"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

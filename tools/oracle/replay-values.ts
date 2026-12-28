@@ -986,6 +986,10 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // target/mp-clock3 holds 200 ticks of the same match (the sampler keeps 200 samples a capture) with the server on
 // the page's clock (lobby-clock.ts), connected throughout, the player
 // walking (PB2_LOBBY_SCENE=lobby_walk), with the lobby connection's ping.
+// target/mp-net1 holds the same 200 ticks with the network's state
+// (function-samples.ts `multiplayer.network`) and `mp_level_started`; its
+// network snapshots make the whole list exceed the reader's heap, so only
+// the replays of the time between ticks read it (PB2_WHOLE_ROOTS).
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";

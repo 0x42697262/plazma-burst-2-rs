@@ -10,7 +10,7 @@
 
 use pb2_game::contact::State;
 use pb2_game::map_load::level::Level;
-use pb2_game::multiplayer::LobbyConnection;
+use pb2_game::multiplayer::connection::Connection;
 use pb2_game::physics::is_closer_than;
 use pb2_game::respawn::queue::answer_respawn_queue;
 use pb2_game::respawn::{RESPAWN_QUEUE_ACCEPTED, TimeoutCall};
@@ -26,7 +26,13 @@ fn waiting(ping: Option<f64>) -> (State, Level) {
         g_maxx: 500.0,
         ..State::default()
     };
-    state.multiplayer.lobby_connection = ping.map(|ping| LobbyConnection { ping });
+    if let Some(ping) = ping {
+        state.multiplayer.connections = vec![Connection {
+            ping,
+            ..Connection::default()
+        }];
+        state.multiplayer.lobby_connection = Some(0);
+    }
     let level = Level {
         frame_guard: true,
         load_count: 3.0,

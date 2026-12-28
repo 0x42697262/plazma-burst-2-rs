@@ -507,6 +507,12 @@
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
     },
+    "AnswerTwice": {
+      "script": "multiplayer",
+      "line": 1875,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a second answer, or one with no callback number, throws"
+    },
     "AppendVariable1": {
       "script": "triggers",
       "line": 2593,
@@ -1197,6 +1203,12 @@
       "rust": "crates/game/src/trigger/status_effects.rs",
       "description": "In `clear_starter_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
     },
+    "ClientMessage": {
+      "script": "multiplayer",
+      "line": 1982,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a message type whose handler is not translated"
+    },
     "CloseFrameStart": {
       "script": "game",
       "line": 42028,
@@ -1238,6 +1250,12 @@
       "line": 380,
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `complete_level` (`crates/game/src/trigger/level_end.rs`): where the original throws."
+    },
+    "ConnectionRun": {
+      "script": "connection",
+      "line": 877,
+      "rust": "crates/game/src/multiplayer/connection.rs",
+      "description": "In `run` (`crates/game/src/multiplayer/connection.rs`): the connection's per-frame work, where a server's part or a disconnection is not translated"
     },
     "ContinueIfEqual1": {
       "script": "triggers",
@@ -1844,6 +1862,12 @@
       "line": 12732,
       "rust": "crates/game/src/map_load/third_pass.rs",
       "description": "In `decode_trigger` (`crates/game/src/map_load/third_pass.rs`): where the original writes a value the types cannot hold."
+    },
+    "DecodeUndefined": {
+      "script": "multiplayer",
+      "line": 5292,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "In the number decoder: an undefined field (read past a message's end) throws"
     },
     "DestroyVehiclesInRegion1": {
       "script": "triggers",
@@ -5877,6 +5901,12 @@
       "rust": "crates/game/src/trigger/songs.rs",
       "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the call with A read again."
     },
+    "PlayerHostedConnection": {
+      "script": "multiplayer",
+      "line": 430,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "A player-hosted match's connection, whose handling is not translated"
+    },
     "PlayerLogicStart": {
       "script": "game",
       "line": 33269,
@@ -6243,6 +6273,24 @@
       "rust": "crates/game/src/trigger/projectile_regions.rs",
       "description": "In `regions_see_each_other` (`crates/game/src/trigger/projectile_regions.rs`): where it throws or writes."
     },
+    "RelayedMatchDetails": {
+      "script": "multiplayer",
+      "line": 1839,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message with no match details throws"
+    },
+    "RelayedMessage": {
+      "script": "multiplayer",
+      "line": 4095,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message whose handling is not translated"
+    },
+    "RelayedSender": {
+      "script": "multiplayer",
+      "line": 4084,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: a relayed message with no sender or a sender with no player throws"
+    },
     "RemainderNumber": {
       "script": "triggers",
       "line": 2424,
@@ -6489,6 +6537,12 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `round_variable` (`crates/game/src/trigger/variables.rs`): given to `variable_at`."
     },
+    "RunConnections": {
+      "script": "multiplayer",
+      "line": 387,
+      "rust": "crates/game/src/multiplayer/mod.rs",
+      "description": "In `run_connections`: a connection that asks to be disconnected, or a callee that stops"
+    },
     "RunStartTriggers1": {
       "script": "game",
       "line": 14436,
@@ -6686,6 +6740,60 @@
       "line": 3341,
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
+    },
+    "SendCallbackSlot": {
+      "script": "connection",
+      "line": 697,
+      "rust": "crates/game/src/multiplayer/connection.rs",
+      "description": "In `send`: a request with a callback but no place for its number throws"
+    },
+    "SendState": {
+      "script": "multiplayer",
+      "line": 421,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the server's branch or a stopped callee"
+    },
+    "SendStateAtom": {
+      "script": "multiplayer",
+      "line": 468,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: a fallen body's missing atom throws"
+    },
+    "SendStateBotVoice": {
+      "script": "multiplayer",
+      "line": 768,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: a bot the client sends (its `stop_voice`), not translated; a pick of no character throws"
+    },
+    "SendStateFlags": {
+      "script": "multiplayer",
+      "line": 486,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the flags of a slot whose gun is missing throw"
+    },
+    "SendStateProjectile": {
+      "script": "multiplayer",
+      "line": 561,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: the player's projectiles, not translated"
+    },
+    "SendStateQueued": {
+      "script": "multiplayer",
+      "line": 627,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `send_state`: queued messages, not translated"
+    },
+    "ServerMessage": {
+      "script": "multiplayer",
+      "line": 1914,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: the server's branch, not translated"
+    },
+    "ServerSync": {
+      "script": "multiplayer",
+      "line": 885,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: the server's branch, not translated"
     },
     "Set1": {
       "script": "triggers",
@@ -10401,6 +10509,12 @@
       "rust": "crates/game/src/part_clip.rs",
       "description": "`SKIN_ID_LINE` (`crates/game/src/part_clip.rs`): The line where the replaced `gotoAndStop` reads a custom skin's id, `frame_label.substring(1)`, which throws on a value with no `substring` method: `undefined`, `null` or a boolean."
     },
+    "SkinSnapshot": {
+      "script": "game",
+      "line": 7389,
+      "rust": "crates/game/src/multiplayer/outgoing.rs",
+      "description": "In `skin_snapshot`: an undefined part throws; a fractional one is not translated"
+    },
     "SkipByProjectiles1": {
       "script": "triggers",
       "line": 5413,
@@ -10952,6 +11066,24 @@
       "line": 3128,
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `SYNC_KINDS` (`crates/game/src/trigger/var_sync.rs`)."
+    },
+    "SyncMissingField": {
+      "script": "multiplayer",
+      "line": 1280,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: a field read past the state's end, which throws"
+    },
+    "SyncPlayer": {
+      "script": "multiplayer",
+      "line": 1339,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: another player's state or a placeholder's, not translated"
+    },
+    "SyncScoreboard": {
+      "script": "multiplayer",
+      "line": 1720,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: the scoreboard's refresh, not translated"
     },
     "TakeCarriedValue": {
       "script": "triggers",

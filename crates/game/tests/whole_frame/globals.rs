@@ -43,6 +43,7 @@ fn scalar_slots<'game>(
         "allow_unlag_fps" => vec![Slot::Flag(&mut state.allow_unlag_fps)],
         "mp_get_done_hap" => vec![Slot::Flag(&mut state.mp_get_done_hap)],
         "mp_mode" => vec![Slot::Flag(&mut state.mp_mode)],
+        "mp_level_started" => vec![Slot::Flag(&mut state.main_timeline.mp_level_started)],
         "mp_force_disconnect" => vec![Slot::Flag(&mut state.mp_force_disconnect)],
         "@reconnect_on_lost_connection" => {
             vec![Slot::Flag(&mut state.reconnect_on_lost_connection)]

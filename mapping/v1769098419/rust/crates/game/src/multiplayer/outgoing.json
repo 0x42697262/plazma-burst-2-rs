@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/outgoing.rs",
+  "items": [
+    {
+      "item": "send_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТеeАp`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "421–566, 591–628, 648–649, 710–776, 778–789",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "567–590, 629–647, 650–709, 777, 790–868"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "skin_snapshot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the skin snapshot",
+          "file": "game/scripts/frame2.js",
+          "lines": "7370–7410",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

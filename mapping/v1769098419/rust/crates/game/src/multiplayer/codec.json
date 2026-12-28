@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/codec.rs",
+  "items": [
+    {
+      "item": "base_digits",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the digits of the base",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7477–7494",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "encode_number",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Oоolр`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5249–5281",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_number",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OНННО`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5282–5306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "escape",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eIеIс`",
+          "file": "game/scripts/connection.js",
+          "lines": "99–108",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "unescape",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МIеAА`",
+          "file": "game/scripts/connection.js",
+          "lines": "109–116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pack_flags",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oеМ0рe`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7428–7439",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "unpack_flags",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$M1Iсс0`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7440–7456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

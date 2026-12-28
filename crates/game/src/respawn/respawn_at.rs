@@ -110,6 +110,17 @@ pub fn respawn_at(
     events.push(Event::MoveView(state.game_horizontal, state.game_vertical));
     let health = me(state, world)?.hea;
     events.push(Event::SendRespawn(horizontal, vertical, health));
+    crate::multiplayer::event(
+        state,
+        &[
+            crate::multiplayer::SendPart::Number(crate::multiplayer::MessageType::Respawn.number()),
+            crate::multiplayer::encoded(horizontal),
+            crate::multiplayer::encoded(vertical),
+            crate::multiplayer::encoded(health),
+        ],
+        &mut crate::multiplayer::SendClock(date_now),
+    )
+    .ok()?;
     me(state, world)?.respawns += 1.0;
     let (kind, first, second) = RESPAWN_EFFECT;
     crate::effect::effect(

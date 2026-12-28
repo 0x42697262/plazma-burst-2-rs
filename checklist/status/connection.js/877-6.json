@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/multiplayer/connection.rs::run",
+  "function_checked": "replay_match_network (195 intervals of target/mp-net1)"
+}

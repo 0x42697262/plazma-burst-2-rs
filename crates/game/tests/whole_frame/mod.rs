@@ -31,6 +31,7 @@ mod light_map;
 pub(crate) mod locate;
 pub(crate) mod mix;
 mod multiplayer;
+pub(crate) mod network;
 mod objects;
 pub(crate) mod riders;
 pub(crate) mod screens;

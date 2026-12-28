@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/reliable.rs",
+  "items": [
+    {
+      "item": "handle_message",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1864–1980, 3065–3085, 3809–3812, 4071–4107, 4140, 4860–4862",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1981–3064, 3086–3808, 3813–4070, 4108–4139, 4141–4859"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
