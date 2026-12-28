@@ -148,6 +148,9 @@ export const maps = [
   "variable_shots",
   "variable_scales",
   "inherited_values",
+  "sprite_prototype",
+  "sprite_accessors",
+  "voice_literals",
   "walls",
 ];
 

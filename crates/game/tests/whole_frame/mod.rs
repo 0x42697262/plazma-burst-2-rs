@@ -34,7 +34,7 @@ pub(crate) mod riders;
 pub(crate) mod screens;
 pub(crate) mod sound;
 pub(crate) mod subjects;
-mod trigger_sprites;
+pub(crate) mod trigger_sprites;
 mod triggers;
 mod values;
 mod variables;

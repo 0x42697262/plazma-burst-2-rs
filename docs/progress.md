@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 53523 of 93111 (57.5%) |
+| Original lines translated (all game scripts) | 54750 of 93111 (58.8%) |
 | Functions checked against the original | 91 of 3694 |
 
 ## Milestones
@@ -91,7 +91,7 @@ Translated: 6225 of 6458 original lines (96.4%).
 
 - ❌ Every action type is translated
 
-- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 383, 461)
+- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 383 writing a property of `Object.prototype`, 461)
 
 ## By file
 
@@ -102,6 +102,7 @@ Scripts with the most translated lines first; the rest are not started.
 | frame2.js | 33574 | 44717 | 75.1% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6246 | 6506 | 96.0% |
+| flash.js | 1523 | 4274 | 35.6% |
 | frame18.js | 1037 | 1794 | 57.8% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
 | main.js | 951 | 1661 | 57.3% |
@@ -110,7 +111,6 @@ Scripts with the most translated lines first; the rest are not started.
 | quicksave.js | 511 | 518 | 98.6% |
 | screens/EscMenu.js | 375 | 382 | 98.2% |
 | screens/Credits.js | 323 | 508 | 63.6% |
-| screens/MissionFailed.js | 319 | 333 | 95.8% |
 
 ## Checked functions
 

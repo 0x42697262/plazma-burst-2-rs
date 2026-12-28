@@ -5,11 +5,13 @@
 //! ([`TriggerEvent::SpriteDrawn`]); a sprite's place, turn, scale and
 //! opacity are kept ([`crate::map_load::level::TriggerSprite`]).
 use crate::contact::Event;
-use crate::level_variables::{is_inherited_name, replace_with_variables};
-use crate::map_load::level::TriggerSprite;
+use crate::level_variables::replace_with_variables;
 use crate::site::Site;
 use crate::trigger::characters::region;
-use crate::trigger::events::{SpriteDrawing, SpriteLayer, TriggerEvent};
+use crate::trigger::events::{LayerProperty, SpriteDrawing, SpriteLayer, TriggerEvent};
+use crate::trigger::sprite_lookup::{
+    HAS_OWN_PROPERTY, SpriteLookup, Stored, own_sprite, owns, resolve, store_new_sprite,
+};
 use crate::trigger::target::TargetValue;
 use crate::trigger::variables::variable_of;
 use crate::trigger::{Game, Stop};
@@ -38,30 +40,19 @@ fn key_of(game: &Game, value: &TargetValue, line: Site) -> Result<String, Stop> 
     Ok(replace_with_variables(&game.state.level_variables, &text))
 }
 
-/// `trigger_sprites[key]`: the sprite the object owns under `key`, or
-/// `None` for `undefined`. A name the object inherits from
-/// `Object.prototype`, which is no sprite, stops at `line`.
-fn sprite_named(game: &Game, key: &str, line: Site) -> Result<Option<usize>, Stop> {
-    if let Some((_, sprite)) = game
-        .level
-        .trigger_sprites
-        .iter()
-        .find(|(name, _)| name == key)
-    {
-        return Ok(Some(*sprite));
-    }
-    if is_inherited_name(key) {
-        return Err(Stop::Untranslated(line));
-    }
-    Ok(None)
-}
-
-/// `trigger_sprites[replace_with_variables(A)]`, which must exist: a
-/// missing one is `undefined`, and reading or writing its property
-/// throws at `line`.
-fn existing_sprite(game: &Game, value: &TargetValue, line: Site) -> Result<usize, Stop> {
+/// `trigger_sprites[replace_with_variables(A)].graphics`, which must be a
+/// sprite's: any other value has no `graphics` (`null` for a layer), and
+/// calling its method throws at `line`.
+fn existing_sprite(game: &mut Game, value: &TargetValue, line: Site) -> Result<usize, Stop> {
     let key = key_of(game, value, line)?;
-    sprite_named(game, &key, line)?.ok_or(Stop::Thrown(line))
+    match resolve(game, &key)? {
+        SpriteLookup::Sprite(sprite) => Ok(sprite),
+        SpriteLookup::Inert
+        | SpriteLookup::Label
+        | SpriteLookup::Missing
+        | SpriteLookup::Layer(_)
+        | SpriteLookup::ObjectPrototype => Err(Stop::Thrown(line)),
+    }
 }
 
 /// `overlay_sprite_made.graphics`: `undefined` throws at `line`.
@@ -108,48 +99,58 @@ pub(crate) fn draw_line(game: &mut Game, targets: &Targets) -> Result<(), Stop> 
     Ok(())
 }
 
-/// Case 383: where `trigger_sprites` does not own A, a new sprite goes
-/// under `replace_with_variables(A)` (replacing one there) and on the
-/// layer `Math.floor(B)` names: 1 or less the world, 2 the game, else the
-/// front.
+/// Case 383: where `trigger_sprites` does not own A, a new sprite is
+/// stored under `replace_with_variables(A)` and what that key then reads
+/// is added to the layer `Math.floor(B)` names: 1 or less the world, 2 the
+/// game, else the front ([`store_new_sprite`]).
+///
+/// The key `__proto__` makes the new sprite the object's prototype (its
+/// setter), whose own properties and class members every later lookup of
+/// a name the object does not own then reads, and which `__proto__`
+/// reads back to add it to its layer. A sprite the object owns under
+/// `hasOwnProperty` is no function: the test throws.
 ///
 /// # Quirk
 /// The test reads A as it is and the key has the variables written in.
-///
-/// # Incomplete
-/// The key `__proto__` would make the sprite the object's prototype: it
-/// stops.
 pub(crate) fn make_sprite(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
     let (first, second) = targets;
     let tested = first
         .to_text()
         .ok_or(Stop::Untranslated(Site::MakeSprite))?;
-    let is_owned = game
-        .level
-        .trigger_sprites
-        .iter()
-        .any(|(name, _)| *name == tested);
-    if !is_owned {
-        let key = key_of(game, first, Site::MakeSprite)?;
-        if key == crate::level_variables::PROTOTYPE_KEY {
-            return Err(Stop::Untranslated(Site::MakeSprite));
-        }
-        game.level.sprites.push(TriggerSprite::default());
-        let sprite = game.level.sprites.len().saturating_sub(1);
-        match game
-            .level
-            .trigger_sprites
-            .iter_mut()
-            .find(|(name, _)| *name == key)
-        {
-            Some(entry) => entry.1 = sprite,
-            None => game.level.trigger_sprites.push((key, sprite)),
-        }
-        let layer = sprite_layer(js_floor(second.to_number()));
-        game.events
-            .push(Event::Trigger(TriggerEvent::SpriteAdded(sprite, layer)));
+    if own_sprite(game.level, HAS_OWN_PROPERTY).is_some() {
+        return Err(Stop::Thrown(Site::MakeSprite));
+    }
+    if owns(game.level, &tested) {
+        return Ok(());
+    }
+    let key = key_of(game, first, Site::MakeSprite)?;
+    let stored = store_new_sprite(game, &key)?;
+    let layer = sprite_layer(js_floor(second.to_number()));
+    match stored {
+        Stored::Sprite(sprite) => add_child(game, sprite, layer),
+        Stored::Missing => {}
+        Stored::Label => return Err(Stop::Thrown(Site::AddChildType)),
     }
     Ok(())
+}
+
+/// `layer.addChild(sprite)`: a sprite already there stays; one in
+/// another layer leaves it first.
+fn add_child(game: &mut Game, sprite: usize, layer: SpriteLayer) {
+    let Some(found) = game.level.sprites.get_mut(sprite) else {
+        return;
+    };
+    let parent = found.parent;
+    if parent == Some(layer) {
+        return;
+    }
+    found.parent = Some(layer);
+    if let Some(old) = parent {
+        game.events
+            .push(Event::Trigger(TriggerEvent::SpriteDetached(sprite, old)));
+    }
+    game.events
+        .push(Event::Trigger(TriggerEvent::SpriteAdded(sprite, layer)));
 }
 
 /// The layer of a floored B: 1 or less the world, 2 the game, anything
@@ -165,11 +166,19 @@ fn sprite_layer(number: f64) -> SpriteLayer {
 }
 
 /// Case 384: `overlay_sprite_made` becomes
-/// `trigger_sprites[replace_with_variables(A)]`, `undefined` where there
-/// is none.
+/// `trigger_sprites[replace_with_variables(A)]`: a sprite, or `None` for
+/// `undefined` or any other value, into which no drawing case can draw. A
+/// getter that throws throws here.
 pub(crate) fn pick_sprite(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
     let key = key_of(game, &targets.0, Site::PickSprite)?;
-    game.level.overlay_sprite_made = sprite_named(game, &key, Site::PickSprite)?;
+    game.level.overlay_sprite_made = match resolve(game, &key)? {
+        SpriteLookup::Sprite(sprite) => Some(sprite),
+        SpriteLookup::Inert
+        | SpriteLookup::Label
+        | SpriteLookup::Missing
+        | SpriteLookup::Layer(_)
+        | SpriteLookup::ObjectPrototype => None,
+    };
     Ok(())
 }
 
@@ -312,8 +321,8 @@ pub(crate) enum SpriteProperty {
 
 /// Cases 413 to 415, 419 and 433: a property of sprite A takes `Number`
 /// (the runner's `parseFloat`) of variable B, the opacity divided by 100.
-/// The sprite is read first, then the variable, and a sprite that does
-/// not exist throws at the write.
+/// The sprite is read first (twice for 419, whose `scaleY` is written
+/// first), then the variable; [`write_property`] writes it.
 pub(crate) fn set_sprite_property(
     game: &mut Game,
     targets: &Targets,
@@ -328,20 +337,92 @@ pub(crate) fn set_sprite_property(
     };
     let (first, second) = targets;
     let key = key_of(game, first, line)?;
-    let found = sprite_named(game, &key, line)?;
-    let number = variable_of(game, second, line)?.parse_float(&game.state.level_variables.arrays);
-    let sprite = found
-        .and_then(|at| game.level.sprites.get_mut(at))
-        .ok_or(Stop::Thrown(line))?;
+    let found = resolve(game, &key)?;
+    let written = (found, line);
     match property {
-        SpriteProperty::Horizontal => sprite.position_horizontal = number,
-        SpriteProperty::Vertical => sprite.position_vertical = number,
-        SpriteProperty::Rotation => sprite.rotation = number,
-        SpriteProperty::Scale => {
-            sprite.scale_y = number;
-            sprite.scale_x = number;
+        SpriteProperty::Horizontal => {
+            let number = number_of(game, second, line)?;
+            write_property(game, written, LayerProperty::Horizontal, number)
         }
-        SpriteProperty::Opacity => sprite.alpha = number / PERCENT,
+        SpriteProperty::Vertical => {
+            let number = number_of(game, second, line)?;
+            write_property(game, written, LayerProperty::Vertical, number)
+        }
+        SpriteProperty::Rotation => {
+            let number = number_of(game, second, line)?;
+            write_property(game, written, LayerProperty::Rotation, number)
+        }
+        SpriteProperty::Scale => {
+            let again = resolve(game, &key)?;
+            let number = number_of(game, second, line)?;
+            write_property(game, (again, line), LayerProperty::ScaleVertical, number)?;
+            write_property(game, written, LayerProperty::ScaleHorizontal, number)
+        }
+        SpriteProperty::Opacity => {
+            let number = number_of(game, second, line)? / PERCENT;
+            write_property(game, written, LayerProperty::Opacity, number)
+        }
     }
-    Ok(())
+}
+
+/// `Number(level_variables[B])`, as the runner's `parseFloat` gives it.
+fn number_of(game: &Game, value: &TargetValue, line: Site) -> Result<f64, Stop> {
+    Ok(variable_of(game, value, line)?.parse_float(&game.state.level_variables.arrays))
+}
+
+/// `target[property]=number`, where `target` is what A read: a sprite
+/// keeps it; a value without effect ([`SpriteLookup::Inert`], a label)
+/// drops it; `undefined` and `null` throw at `line`; a layer takes it
+/// for display ([`TriggerEvent::LayerChanged`]), and the `game` clip
+/// keeps it ([`crate::contact::State::game_clip_look`] and its place and
+/// scale, which the camera and the anti-tamper read).
+///
+/// # Incomplete
+/// `Object.prototype` (`__proto__` before case 383 made a prototype
+/// sprite) would take the property, which every object of the game that
+/// lacks it then reads and every `for in` lists: it stops.
+fn write_property(
+    game: &mut Game,
+    (target, line): (SpriteLookup, Site),
+    property: LayerProperty,
+    number: f64,
+) -> Result<(), Stop> {
+    match target {
+        SpriteLookup::Sprite(found) => {
+            let sprite = game
+                .level
+                .sprites
+                .get_mut(found)
+                .ok_or(Stop::Thrown(line))?;
+            match property {
+                LayerProperty::Horizontal => sprite.position_horizontal = number,
+                LayerProperty::Vertical => sprite.position_vertical = number,
+                LayerProperty::Rotation => sprite.rotation = number,
+                LayerProperty::ScaleHorizontal => sprite.scale_x = number,
+                LayerProperty::ScaleVertical => sprite.scale_y = number,
+                LayerProperty::Opacity => sprite.alpha = number,
+            }
+            Ok(())
+        }
+        SpriteLookup::Inert | SpriteLookup::Label => Ok(()),
+        SpriteLookup::Missing => Err(Stop::Thrown(line)),
+        SpriteLookup::ObjectPrototype => Err(Stop::Untranslated(line)),
+        SpriteLookup::Layer(layer) => {
+            if layer == SpriteLayer::Game {
+                let state = &mut *game.state;
+                match property {
+                    LayerProperty::Horizontal => state.game_horizontal = number,
+                    LayerProperty::Vertical => state.game_vertical = number,
+                    LayerProperty::ScaleHorizontal => state.game_clip_scale.0 = number,
+                    LayerProperty::ScaleVertical => state.game_clip_scale.1 = number,
+                    LayerProperty::Rotation => state.game_clip_look.rotation = number,
+                    LayerProperty::Opacity => state.game_clip_look.alpha = number,
+                }
+            }
+            game.events.push(Event::Trigger(TriggerEvent::LayerChanged(
+                layer, property, number,
+            )));
+            Ok(())
+        }
+    }
 }

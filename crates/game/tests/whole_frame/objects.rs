@@ -1614,6 +1614,12 @@ pub(crate) fn load_object_global(
                 number(field(value, "scale_x")?)?,
                 number(field(value, "scale_y")?)?,
             );
+            if let (Some(rotation), Some(alpha)) = (value.get("rotation"), value.get("alpha")) {
+                game.state.game_clip_look = pb2_game::contact::ClipLook {
+                    rotation: number(rotation)?,
+                    alpha: number(alpha)?,
+                };
+            }
         }
         "darkness" => {
             game.state.darkness_alpha = number(field(value, "alpha")?)?;
@@ -1979,6 +1985,11 @@ pub(crate) fn dump_object_global(
             );
             fields.insert("scale_x".to_owned(), hex(game.state.game_clip_scale.0));
             fields.insert("scale_y".to_owned(), hex(game.state.game_clip_scale.1));
+            if fields.contains_key("rotation") && fields.contains_key("alpha") {
+                let look = game.state.game_clip_look;
+                fields.insert("rotation".to_owned(), hex(look.rotation));
+                fields.insert("alpha".to_owned(), hex(look.alpha));
+            }
             Value::Object(fields)
         }
         "level_end_force" => json!(match game.state.level_end_force {

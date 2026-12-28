@@ -794,7 +794,8 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
 }
 
 /// `numChildren` of `game`, `graphics_3d_front` and `graphics_3d` after the
-/// sprites case 383 adds ([`TriggerEvent::SpriteAdded`]) and the clips the frame's
+/// sprites case 383 adds ([`TriggerEvent::SpriteAdded`], less those it moves
+/// from another layer, [`TriggerEvent::SpriteDetached`]) and the clips the frame's
 /// events add and remove: [`Event::EffectPlaced`] adds its clip to the layer
 /// of its class, [`Event::RemoveEffect`] removes the clip of its slot from
 /// that clip's layer. [`Event::AddProjectileClip`] adds the `lazer` clip to
@@ -870,6 +871,14 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                     SpriteLayer::Front => Layer::Front,
                 };
                 change(added, 1);
+            }
+            Event::Trigger(TriggerEvent::SpriteDetached(_, layer)) => {
+                let left = match layer {
+                    SpriteLayer::World => Layer::World,
+                    SpriteLayer::Game => Layer::Game,
+                    SpriteLayer::Front => Layer::Front,
+                };
+                change(left, -1);
             }
             Event::LoadMap(made) => {
                 for event in made {

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/sprite_lookup.rs",
+  "items": [
+    {
+      "item": "NULL_PROPERTIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "658–724",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INERT_MEMBERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor and methods",
+          "file": "game/scripts/flash.js",
+          "lines": "552–1837",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OBJECT_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the replaced `toString` calls the old one",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "384–404",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ONE_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Blending.NORMAL`",
+          "file": "game/scripts/flash.js",
+          "lines": "545",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOTAL_FRAMES_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPRITE_PROPERTIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "658–724",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "resolve",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip` getters `visible`, `currentFrameLabel`, `currentLabel` read on the object",
+          "file": "game/scripts/flash.js",
+          "lines": "622–625",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "label_getter",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`currentLabel`",
+          "file": "game/scripts/flash.js",
+          "lines": "968–971",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "frame_label",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`currentFrameLabel`",
+          "file": "game/scripts/flash.js",
+          "lines": "952–967",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_labels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `currentFrameLabel`",
+          "file": "game/scripts/flash.js",
+          "lines": "956–961",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "store_new_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setters `visible`, `onFrameChanged`, `onEndReached`",
+          "file": "game/scripts/flash.js",
+          "lines": "626–639",
+          "note": ""
+        },
+        {
+          "description": "setter `onFrameChanged`",
+          "file": "game/scripts/flash.js",
+          "lines": "930–944",
+          "note": ""
+        },
+        {
+          "description": "setter `onEndReached`",
+          "file": "game/scripts/flash.js",
+          "lines": "945–951",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

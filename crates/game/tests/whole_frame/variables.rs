@@ -121,6 +121,7 @@ fn plain_object(fields: &Map<String, Value>) -> ReplayResult<PlainObject> {
         is_dictionary: false,
         map: 0,
         prototype: None,
+        is_literal_shape: false,
     })
 }
 

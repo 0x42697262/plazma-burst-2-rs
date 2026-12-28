@@ -49,6 +49,8 @@ pub(crate) fn begin(state: &mut State, level: &mut Level) {
     state.global_collision = true;
     state.limb_breaking_allowed = true;
     level.trigger_sprites = Vec::new();
+    level.trigger_sprites_prototype = None;
+    level.trigger_sprites_labels = None;
     level.sprites = Vec::from([crate::map_load::level::TriggerSprite::default()]);
     level.overlay_sprite_made = Some(0);
     level.frame_guard = false;

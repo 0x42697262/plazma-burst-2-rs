@@ -182,39 +182,78 @@ pub struct PlainObject {
     /// The object's prototype: `None` for `Object.prototype`, else the
     /// object a store of `__proto__` gave it.
     pub prototype: Option<VariableValue>,
+    /// The object keeps the maps of the object literals of its property
+    /// names ([`LiteralShape`]): an object literal made it, and no store
+    /// gave it a property or a prototype since.
+    pub is_literal_shape: bool,
+}
+
+/// The maps every object of the object literals of one list of property
+/// names shares: V8 takes a literal's map from the native context's cache
+/// and its transitions by name, so the objects of any literal of the same
+/// names share their maps, and a field's representation and constness
+/// belong to the map: a store into one object generalizes the field of
+/// all, and an object made later takes the current map. An object left on
+/// a deprecated map moves to the current one in the runtime at its next
+/// store, which then writes a NaN canonical, and the store site caches the
+/// current map (tools/oracle/literal-maps.ts).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct LiteralShape {
+    /// The literal's current map.
+    map: u64,
+    /// Its fields, in the literal's order.
+    fields: Vec<Field>,
 }
 
 impl PlainObject {
-    /// The object an object literal of these properties makes: each
-    /// property a field of the representation of its value, written once,
-    /// and a map of its own.
-    ///
-    /// # Quirk
-    /// V8 gives every object of one literal the same maps, so a store site
-    /// that saw one may find another in its cache; each object here takes
-    /// maps of its own, which only the bits of a NaN stored into a second
-    /// object at a site that stored into the first could tell.
+    /// The object an object literal makes of these properties: the
+    /// current map and fields of the literals of these names where one
+    /// made an object before, else a new map with each property a field of
+    /// the representation of its value, written once.
     #[must_use]
     pub fn literal(caches: &mut StoreCaches, entries: Vec<(String, VariableValue)>) -> Self {
-        let properties = entries
+        let names: Vec<String> = entries.iter().map(|(name, _)| name.clone()).collect();
+        let shape = caches.literals.get(&names).cloned();
+        let properties: Vec<LevelVariable> = entries
             .into_iter()
-            .map(|(name, value)| {
-                let representation = Representation::of(&value);
+            .enumerate()
+            .map(|(index, (name, value))| {
+                let field = shape
+                    .as_ref()
+                    .and_then(|found| found.fields.get(index).copied())
+                    .unwrap_or(Field {
+                        representation: Representation::of(&value),
+                        constness: Constness::Const,
+                    });
                 LevelVariable {
                     name,
-                    value: representation.hold(value),
-                    field: Some(Field {
-                        representation,
-                        constness: Constness::Const,
-                    }),
+                    value: field.representation.hold(value),
+                    field: Some(field),
                 }
             })
             .collect();
+        let map = if let Some(found) = shape {
+            found.map
+        } else {
+            let map = caches.new_map();
+            caches.literals.insert(
+                names,
+                LiteralShape {
+                    map,
+                    fields: properties
+                        .iter()
+                        .filter_map(|property| property.field)
+                        .collect(),
+                },
+            );
+            map
+        };
         Self {
             properties,
             is_dictionary: false,
-            map: caches.new_map(),
+            map,
             prototype: None,
+            is_literal_shape: true,
         }
     }
 
@@ -619,13 +658,38 @@ pub fn store_property(
 
 /// `object[name]=value` (or `object.name=value`) by the store at `site`
 /// into a plain object a trigger action made, as [`store_property`]
-/// stores into the variables object.
+/// stores into the variables object. An object that keeps its literal's
+/// maps ([`LiteralShape`]) takes the current fields first and gives them
+/// back after; left on a deprecated map, its store misses the site's cache
+/// and the site then caches the current map. A store that adds a property
+/// or a prototype gives it maps of its own.
 pub fn store_object_property(
     caches: &mut StoreCaches,
     object: &mut PlainObject,
     (site, name): (Site, String),
     value: VariableValue,
 ) {
+    let names: Vec<String> = object
+        .properties
+        .iter()
+        .map(|property| property.name.clone())
+        .collect();
+    let shape = if object.is_literal_shape {
+        caches.literals.get(&names).cloned()
+    } else {
+        None
+    };
+    let mut deprecated = None;
+    if let Some(found) = &shape {
+        if object.map != found.map {
+            deprecated = Some((object.map, found.map));
+        }
+        for (property, field) in object.properties.iter_mut().zip(found.fields.iter()) {
+            property.field = Some(*field);
+        }
+    }
+    let count = object.properties.len();
+    let prototype = object.prototype.clone();
     store_into(
         caches,
         &mut Properties {
@@ -634,8 +698,33 @@ pub fn store_object_property(
             map: &mut object.map,
             prototype: &mut object.prototype,
         },
-        (site, name),
+        (site, name.clone()),
         value,
+    );
+    if !object.is_literal_shape {
+        return;
+    }
+    let is_own_shape = object.properties.len() != count || object.prototype != prototype;
+    if is_own_shape {
+        object.is_literal_shape = false;
+        return;
+    }
+    if let Some((old, current)) = deprecated
+        && object.map == old
+    {
+        caches.follow(site, old, current);
+        object.map = current;
+    }
+    caches.literals.insert(
+        names,
+        LiteralShape {
+            map: object.map,
+            fields: object
+                .properties
+                .iter()
+                .filter_map(|property| property.field)
+                .collect(),
+        },
     );
 }
 
@@ -786,6 +875,9 @@ pub struct StoreCaches {
     sites: alloc::collections::BTreeMap<Site, SiteCache>,
     /// The last map number given; the map of `{}` is 0.
     last_map: u64,
+    /// The maps and fields of the object literals' objects, by their list
+    /// of property names.
+    literals: alloc::collections::BTreeMap<Vec<String>, LiteralShape>,
 }
 
 impl StoreCaches {
@@ -810,6 +902,13 @@ impl StoreCaches {
                     *map = current;
                 }
             }
+            let mut kept: Vec<u64> = Vec::new();
+            for map in maps.iter() {
+                if !kept.contains(map) {
+                    kept.push(*map);
+                }
+            }
+            *maps = kept;
         }
     }
 
