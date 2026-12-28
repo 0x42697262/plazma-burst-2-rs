@@ -267,9 +267,11 @@ const scopes = {
       // can set to 0 (since the input-script captures).
       // The kind and target index of a projectile's ignored targets
       // (frame2.js:31528), which the closures $AМ1clр and $сOо01Т name.
-      // A voice's `_name`, which the sent skin (frame2.js:7394) reads.
+      // A voice's `_name`, which the sent skin (frame2.js:7394) reads, and
+      // the weapon slots `_slot0`–`_slot9` the sent state's properties read
+      // through the getters `slot0`–`slot9` (frame2.js:7477–7480).
       [place("on_enter_frame")]: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
-        ...soundCallbackFields, "$T1c1lT", "$0AАеeA", "_name"],
+        ...soundCallbackFields, "$T1c1lT", "$0AАеeA", "_name", ...weaponSlotProperties],
       [placeOf("exec_trigger")]: [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields],

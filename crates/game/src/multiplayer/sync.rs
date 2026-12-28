@@ -38,10 +38,11 @@ const SKILL_SCALE: f64 = 100.0;
 ///
 /// # Incomplete
 /// Not translated, so this stops where the original runs them: the
-/// server's branch, a placeholder slot, a player's body, guns, vehicle
-/// and projectiles (the fields after the count) and the scoreboard's
-/// refresh. Another player's health and return to life are translated
-/// ([`other_health`]).
+/// server's branch, a placeholder slot, a player's projectiles and the
+/// scoreboard's refresh. Another player's health and return to life
+/// ([`other_health`]) and a player's body
+/// ([`crate::multiplayer::remote_body::apply_remote_body`]) are
+/// translated.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub fn handle_sync(
     state: &mut State,
@@ -161,7 +162,6 @@ pub fn handle_sync(
         if let Some(record) = level.characters.get_mut(player_index) {
             record.reputation = reputation;
         }
-        let _ = health;
         let is_other = player_slot != state.mp_myid || state.mp_spectator;
         if is_other {
             let list_only = world
@@ -184,7 +184,15 @@ pub fn handle_sync(
             record.mp_aliveping = timer;
         }
         if !extra.is_empty() {
-            return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+            crate::multiplayer::remote_body::apply_remote_body(
+                state,
+                world,
+                level,
+                events,
+                (player_slot, player_index),
+                (health, &extra),
+                clock,
+            )?;
         }
     }
     if state.frame_close.panel_shown {

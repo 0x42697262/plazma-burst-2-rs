@@ -9,7 +9,7 @@
         {
           "description": "`$pOeрМ`",
           "file": "game/scripts/libs/flash.js",
-          "lines": "869–885, 1199–1340, 1373–1376, 1713–1729",
+          "lines": "869–885, 1199–1340, 1373–1375, 1713–1729",
           "note": ""
         }
       ],
@@ -17,7 +17,7 @@
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "886–1198, 1377–1712"
+          "lines": "886–1198"
         }
       ],
       "notes": []

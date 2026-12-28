@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/remote_body.rs",
+  "items": [
+    {
+      "item": "apply_remote_body",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1376–1393, 1410–1415, 1437–1490, 1556–1587, 1630–1656, 1712",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1657–1711"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "place_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1394–1409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_in_box",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1416–1436",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_flags",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1491–1497, 1555",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_flag",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1498–1554",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_limb_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1588–1629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -315,7 +315,7 @@ fn follow_door(
 /// # Quirk
 /// A player already holding a vehicle or on the list runs only the
 /// statement `8;`.
-fn add_rider(world: &mut World, index: f64, rider_slot: usize) -> Option<()> {
+pub(crate) fn add_rider(world: &mut World, index: f64, rider_slot: usize) -> Option<()> {
     let ledge = vehicle_mut(world, index)?;
     if !ledge.riders.contains(&rider_slot) {
         ledge.riders.push(rider_slot);

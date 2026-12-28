@@ -920,8 +920,15 @@ const DRAWN_PARTS: [&str; 9] = [
     ".toe.",
 ];
 
+/// The result of the last occlusion test of a clip, which the drawing
+/// writes as it culls the clips off the view.
+const OCCLUSION_RESULT: &str = ".last_occlusion_result:";
+
 /// A difference the drawing between two frames makes.
 fn is_drawn(difference: &str) -> bool {
+    if difference.contains(OCCLUSION_RESULT) {
+        return true;
+    }
     let is_part = DRAWN_PARTS.iter().any(|part| difference.contains(part))
         && DRAWN_GUN_FIELDS
             .iter()
@@ -1309,14 +1316,12 @@ fn has_due_game_timer(globals: &serde_json::Map<String, Value>, clock: f64) -> R
 type MatchCapture = (Vec<Value>, Value, Vec<SocketFrame>);
 
 /// The samples of the match capture with the network, its trace and its
-/// frames; `None` without the capture. `PB2_MATCH_ROOT` names another
-/// capture (the two clients of `target/mp-two4`).
-fn match_network() -> ReplayResult<Option<MatchCapture>> {
+/// frames, from the capture folder `capture`; `None` without it.
+fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let capture = std::env::var("PB2_MATCH_ROOT").unwrap_or_else(|_| MATCH_NETWORK_ROOT.to_owned());
     let output = Command::new("node")
         .current_dir(&root)
-        .env("PB2_WHOLE_ROOTS", &capture)
+        .env("PB2_WHOLE_ROOTS", capture)
         .arg("tools/oracle/replay-values.ts")
         .arg("on_enter_frame")
         .arg("whole")
@@ -1334,9 +1339,9 @@ fn match_network() -> ReplayResult<Option<MatchCapture>> {
         .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect::<ReplayResult<_>>()?;
     let trace: Value = serde_json::from_str(&std::fs::read_to_string(
-        root.join(&capture).join("entry.pb2trace"),
+        root.join(capture).join("entry.pb2trace"),
     )?)?;
-    let frames = socket_frames(&root.join(&capture))?;
+    let frames = socket_frames(&root.join(capture))?;
     Ok(Some((samples, trace, frames)))
 }
 
@@ -1349,7 +1354,29 @@ fn match_network() -> ReplayResult<Option<MatchCapture>> {
 #[test]
 #[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
 fn replay_match_network() -> ReplayResult<()> {
-    let Some((samples, trace, frames)) = match_network()? else {
+    replay_network(MATCH_NETWORK_ROOT, "replay_match_network")
+}
+
+/// The capture of two clients in one match on a local private lobby
+/// server, the first sampled: every state the server sends carries the
+/// other player's health and body.
+const TWO_CLIENTS_ROOT: &str = "target/mp-two5";
+
+/// [`replay_match_network`] on the first client of two in one match
+/// (`target/mp-two5`): the other player's health, body, guns and keys
+/// from the server's state.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-two5; run with --ignored"]
+fn replay_two_clients_network() -> ReplayResult<()> {
+    replay_network(TWO_CLIENTS_ROOT, "replay_two_clients_network")
+}
+
+/// The time between every two recorded ticks of the match capture
+/// `capture` ([`replay_between`]), reported under `name`.
+fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
+    let Some((samples, trace, frames)) = match_network(capture)? else {
         return Ok(());
     };
     let mut replayed = 0;
@@ -1376,10 +1403,7 @@ fn replay_match_network() -> ReplayResult<()> {
                 if !is_same {
                     failed += 1;
                     if failed <= FAILED_TICKS_SHOWN {
-                        eprintln!(
-                            "replay_match_network: tick {}, draws {:?}",
-                            between.tick, between.draws
-                        );
+                        eprintln!("{name}: tick {}, draws {:?}", between.tick, between.draws);
                         for difference in between.differences.iter().chain(&between.packets) {
                             eprintln!("    {difference}");
                         }
@@ -1388,14 +1412,12 @@ fn replay_match_network() -> ReplayResult<()> {
             }
             Err(error) => {
                 failed += 1;
-                eprintln!("replay_match_network: tick {tick}: {error}");
+                eprintln!("{name}: tick {tick}: {error}");
             }
         }
         replayed += 1;
     }
-    eprintln!(
-        "replay_match_network: {replayed} replayed, {failed} differ, {skipped} skipped (a game timer due)"
-    );
+    eprintln!("{name}: {replayed} replayed, {failed} differ, {skipped} skipped (a game timer due)");
     assert_eq!(failed, 0, "the time between two ticks differs");
     assert!(replayed > 0 || evidence::skipped(), "no ticks");
     Ok(())
@@ -1414,7 +1436,7 @@ fn replay_match_network() -> ReplayResult<()> {
 #[test]
 #[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
 fn replay_respawn_queue_answer() -> ReplayResult<()> {
-    let Some((samples, trace, frames)) = match_network()? else {
+    let Some((samples, trace, frames)) = match_network(MATCH_NETWORK_ROOT)? else {
         return Ok(());
     };
     let mut replayed = 0;

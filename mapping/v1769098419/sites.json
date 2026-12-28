@@ -10899,6 +10899,18 @@
       "rust": "crates/game/src/trigger/lamps.rs",
       "description": "In `switch_lamp` (`crates/game/src/trigger/lamps.rs`)."
     },
+    "SyncBody": {
+      "script": "multiplayer",
+      "line": 1376,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a player's body, where a translated callee stops or a slot's gun is missing (which throws)"
+    },
+    "SyncBodyAtom": {
+      "script": "multiplayer",
+      "line": 1394,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a limb's atom of -1 or undefined, whose arrays' properties of that name the original writes"
+    },
     "SyncKinds1": {
       "script": "triggers",
       "line": 3109,
@@ -11096,6 +11108,12 @@
       "line": 1368,
       "rust": "crates/game/src/multiplayer/sync.rs",
       "description": "In `handle_sync`: another player that is not the character its number names throws"
+    },
+    "SyncProjectiles": {
+      "script": "multiplayer",
+      "line": 1656,
+      "rust": "crates/game/src/multiplayer/remote_body.rs",
+      "description": "In `handle_sync`: a player's projectiles, not translated"
     },
     "SyncScoreboard": {
       "script": "multiplayer",

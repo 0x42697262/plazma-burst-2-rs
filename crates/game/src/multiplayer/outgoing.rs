@@ -39,7 +39,7 @@ const FALL_CODES: (&str, &str, &str, &str) = ("3", "2", "1", "");
 
 /// The first and last owned weapon slots (`multiplayer.first_owned_slot`
 /// and `last_owned_slot`).
-const OWNED_SLOTS: (f64, f64) = (0.0, 9.0);
+pub(crate) const OWNED_SLOTS: (f64, f64) = (0.0, 9.0);
 
 /// A second, between two choices of the bots' owners.
 const SECOND: f64 = 1000.0;
