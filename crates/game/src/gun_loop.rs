@@ -809,7 +809,8 @@ fn aim_ray(
             if state.ok {
                 let frame = lamp_frame(state.fps_now, period, half, (on, blinking));
                 events.push(Event::RifleStatusFrame(index, frame));
-                report_april_damage(state, events, mc, (index, target));
+                let picken_by = mc.picken_by;
+                report_april_damage(state, world, picken_by, (index, target))?;
             } else {
                 events.push(Event::RifleStatusFrame(index, off));
             }
@@ -825,20 +826,42 @@ fn aim_ray(
 }
 
 /// In April 2025 the ray's target counts four damage per tick in the
-/// network damage report.
+/// network damage report `network_report`, by this gun, with an entry
+/// for its atom 0. `None` where the original throws: a target that is
+/// not a character.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
     reason = "Keep the original strict comparison and nested tests"
 )]
-fn report_april_damage(state: &State, events: &mut Events, mc: &Gun, (index, target): (f64, f64)) {
+fn report_april_damage(
+    state: &mut State,
+    world: &World,
+    picken_by: f64,
+    (index, target): (f64, f64),
+) -> Option<()> {
     if state.april_2025 {
         if target != -1.0 {
-            let speed = gun_speed(state, mc.picken_by);
-            events.push(Event::AprilRayDamage(target, speed, index));
+            let key = target;
+            let speed = gun_speed(state, picken_by);
+            let report = &mut state.network_report;
+            let has_entry = crate::multiplayer::report::existing_entry(report, key).is_some();
+            let mut respawns = f64::NAN;
+            if !has_entry {
+                respawns = character(world, key)?.respawns;
+            }
+            let entry = crate::multiplayer::report::entry_for(report, key, respawns)?;
+            entry.hea_damage += APRIL_DAMAGE * speed;
+            entry.thisis = Some(crate::last_shot_by_gun::LastShotByGun::Number(index));
+            let local = 0.0;
+            crate::multiplayer::report::atom_for(entry, local)?;
         }
     }
+    Some(())
 }
+
+/// The damage the April 2025 ray counts per tick, times the tick speed.
+const APRIL_DAMAGE: f64 = 4.0;
 
 /// The lamp frame of a hit: on for the first half of each blink period
 /// of `fps_now`, blinking for the second.

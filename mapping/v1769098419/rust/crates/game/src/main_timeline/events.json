@@ -388,16 +388,6 @@
       ]
     },
     {
-      "item": "ScreenEvent::ClearDamageReport",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The network damage report `$АсM10` becomes a new empty object\n(frame18.js:336); only the network reads it, as\n[`crate::contact::Event::AprilRayDamage`] adds to it."
-      ]
-    },
-    {
       "item": "ScreenEvent::RewindWeaponIcon",
       "kind": "variant",
       "original": [],

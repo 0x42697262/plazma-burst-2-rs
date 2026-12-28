@@ -1309,12 +1309,14 @@ fn has_due_game_timer(globals: &serde_json::Map<String, Value>, clock: f64) -> R
 type MatchCapture = (Vec<Value>, Value, Vec<SocketFrame>);
 
 /// The samples of the match capture with the network, its trace and its
-/// frames; `None` without the capture.
+/// frames; `None` without the capture. `PB2_MATCH_ROOT` names another
+/// capture (the two clients of `target/mp-two4`).
 fn match_network() -> ReplayResult<Option<MatchCapture>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let capture = std::env::var("PB2_MATCH_ROOT").unwrap_or_else(|_| MATCH_NETWORK_ROOT.to_owned());
     let output = Command::new("node")
         .current_dir(&root)
-        .env("PB2_WHOLE_ROOTS", MATCH_NETWORK_ROOT)
+        .env("PB2_WHOLE_ROOTS", &capture)
         .arg("tools/oracle/replay-values.ts")
         .arg("on_enter_frame")
         .arg("whole")
@@ -1332,9 +1334,9 @@ fn match_network() -> ReplayResult<Option<MatchCapture>> {
         .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect::<ReplayResult<_>>()?;
     let trace: Value = serde_json::from_str(&std::fs::read_to_string(
-        root.join(MATCH_NETWORK_ROOT).join("entry.pb2trace"),
+        root.join(&capture).join("entry.pb2trace"),
     )?)?;
-    let frames = socket_frames(&root.join(MATCH_NETWORK_ROOT))?;
+    let frames = socket_frames(&root.join(&capture))?;
     Ok(Some((samples, trace, frames)))
 }
 

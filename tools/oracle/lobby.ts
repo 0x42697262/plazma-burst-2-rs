@@ -29,6 +29,16 @@
  * of the scene `PB2_LOBBY_SCENE` (input.ts `held`, `entry` by default:
  * none).
  *
+ * `PB2_LOBBY_SECOND="<step> …"`: before the steps, a second client (its
+ * own browser context, nickname `PB2_LOBBY_SECOND_NICKNAME`, `Second` by
+ * default) starts at the first page's virtual time and plays these steps;
+ * from then on every grant of virtual time to the first page is given to
+ * the second too, right after it (sample.ts `afterAdvance`), so both
+ * clocks and the server's stay equal. Its websocket frames go to
+ * `frames-second.jsonl`. Only the first page is sampled. The second
+ * client plays first, so it can create the match the first joins and
+ * whose first dispatch the first then records.
+ *
  * When the command starts `node`, the server runs on the page's clock
  * (lobby-clock.ts): it is given `--import lobby-clock-preload.ts` and an
  * IPC channel, set to the page's `Date.now()` before the page loads and
@@ -54,6 +64,9 @@ const command = process.env.PB2_LOBBY_COMMAND;
 if (!command) throw Error("Set PB2_LOBBY_COMMAND");
 const password = process.env.PB2_LOBBY_PASSWORD ?? "oracle-pass";
 const nickname = process.env.PB2_LOBBY_NICKNAME ?? "Observer";
+/** The steps of a second client, which joins after the first's steps (space-separated). */
+const secondSteps = (process.env.PB2_LOBBY_SECOND ?? "").split(" ").filter(Boolean);
+const secondNickname = process.env.PB2_LOBBY_SECOND_NICKNAME ?? "Second";
 /** The game's lobby host (net's lobby address starts, flash.js) and port. */
 const lobbyHost = "vvvv.plazmaburst2.com";
 const lobbyPort = 2053;
@@ -152,48 +165,93 @@ try {
     await delay(250);
   }
   await delay(1000);
-  // An input event waits for a frame: virtual time moves on while it is sent.
-  const mouse = async (params: { type: "mouseMoved" | "mousePressed" | "mouseReleased"; x: number; y: number; button?: "left"; clickCount?: number }) => {
-    const sent = session.send("Input.dispatchMouseEvent", params);
-    await delay(1);
-    await sent;
-  };
-  for (const step of steps) {
-    const isTap = step.startsWith("tap:");
-    const [horizontal, vertical] = step.replace("tap:", "").split(",").map(Number);
-    if (step === "name") await session.send("Input.insertText", { text: nickname });
-    else if (step === "login")
-      await page.evaluate(
-        ({ login, secret }) => {
-          globalThis.loaderInfo.parameters.l = login;
-          globalThis.loaderInfo.parameters.p = secret;
-        },
-        { login: nickname, secret: password },
-      );
-    else if (step.startsWith("text:")) await session.send("Input.insertText", { text: step.slice(5) });
-    else if (step === "selectall") {
-      const sent = page.keyboard.press("Control+a");
+  /** Plays `clientSteps` on a client's page and session, as `name`. */
+  const play = async (client: typeof page, clientSession: typeof session, name: string, clientSteps: string[]) => {
+    // An input event waits for a frame: virtual time moves on while it is sent.
+    const mouse = async (params: { type: "mouseMoved" | "mousePressed" | "mouseReleased"; x: number; y: number; button?: "left"; clickCount?: number }) => {
+      const sent = clientSession.send("Input.dispatchMouseEvent", params);
       await delay(1);
       await sent;
+    };
+    for (const step of clientSteps) {
+      const isTap = step.startsWith("tap:");
+      const [horizontal, vertical] = step.replace("tap:", "").split(",").map(Number);
+      if (step === "name") await clientSession.send("Input.insertText", { text: name });
+      else if (step === "login")
+        await client.evaluate(
+          ({ login, secret }) => {
+            globalThis.loaderInfo.parameters.l = login;
+            globalThis.loaderInfo.parameters.p = secret;
+          },
+          { login: name, secret: password },
+        );
+      else if (step.startsWith("text:")) await clientSession.send("Input.insertText", { text: step.slice(5) });
+      else if (step === "selectall") {
+        const sent = client.keyboard.press("Control+a");
+        await delay(1);
+        await sent;
+      }
+      else if (step.startsWith("wait:")) {
+        const total = Number(step.slice(5));
+        for (let spent = 0; spent < total; spent += 100) await delay(100);
+      } else if (step.startsWith("shot:")) {
+        const frame = await clientSession.send("HeadlessExperimental.beginFrame", { screenshot: { format: "png" } });
+        if (frame.screenshotData)
+          await writeFile(output + "/" + step.slice(5) + ".png", Buffer.from(frame.screenshotData, "base64"));
+        await appendFile(output + "/labels.txt", step.slice(5) + " " + (await client.evaluate(() => globalThis.currentLabel)) + "\n");
+      } else if (Number.isFinite(horizontal) && Number.isFinite(vertical)) {
+        const position = { x: horizontal, y: vertical };
+        await mouse({ type: "mouseMoved", ...position });
+        await delay(130);
+        await mouse({ type: "mousePressed", button: "left", clickCount: 1, ...position });
+        await delay(17);
+        await mouse({ type: "mouseReleased", button: "left", clickCount: 1, ...position });
+        if (!isTap) for (let frame = 0; frame < 4; frame++) await delay(100);
+      } else throw Error("Unknown step " + step);
     }
-    else if (step.startsWith("wait:")) {
-      const total = Number(step.slice(5));
-      for (let spent = 0; spent < total; spent += 100) await delay(100);
-    } else if (step.startsWith("shot:")) {
-      const frame = await session.send("HeadlessExperimental.beginFrame", { screenshot: { format: "png" } });
-      if (frame.screenshotData)
-        await writeFile(output + "/" + step.slice(5) + ".png", Buffer.from(frame.screenshotData, "base64"));
-      await appendFile(output + "/labels.txt", step.slice(5) + " " + (await page.evaluate(() => globalThis.currentLabel)) + "\n");
-    } else if (Number.isFinite(horizontal) && Number.isFinite(vertical)) {
-      const position = { x: horizontal, y: vertical };
-      await mouse({ type: "mouseMoved", ...position });
-      await delay(130);
-      await mouse({ type: "mousePressed", button: "left", clickCount: 1, ...position });
-      await delay(17);
-      await mouse({ type: "mouseReleased", button: "left", clickCount: 1, ...position });
-      if (!isTap) for (let frame = 0; frame < 4; frame++) await delay(100);
-    } else throw Error("Unknown step " + step);
+  };
+  if (secondSteps.length > 0) {
+    const second = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 800, height: 600 },
+      serviceWorkers: "block",
+    });
+    await second.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin || url.hostname === lobbyHost) return route.continue();
+      blocked.push(url.origin + url.pathname);
+      await route.abort();
+    });
+    const secondPage = await second.newPage();
+    const secondSession = await second.newCDPSession(secondPage);
+    await secondSession.send("Network.enable");
+    const secondNote = async (direction: string, payload: string) => {
+      await appendFile(output + "/frames-second.jsonl", JSON.stringify({ direction, payload, ticks: ticksRecorded }) + "\n");
+    };
+    secondSession.on("Network.webSocketFrameReceived", (event) => void secondNote("received", event.response.payloadData));
+    secondSession.on("Network.webSocketFrameSent", (event) => void secondNote("sent", event.response.payloadData));
+    const now = await page.evaluate(() => Date.now());
+    await secondSession.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: now / 1000 });
+    let granting = false;
+    afterAdvance.push(async (budget, policy, controlFrames) => {
+      if (granting) return;
+      granting = true;
+      try {
+        await advance(secondSession, budget, policy, controlFrames);
+      } finally {
+        granting = false;
+      }
+    });
+    await secondPage.goto(origin, { timeout: 30000, waitUntil: "commit" });
+    await delay(5000);
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await secondPage.evaluate(() => globalThis.currentLabel === "name_prompt")) break;
+      await delay(250);
+    }
+    await delay(1000);
+    await play(secondPage, secondSession, secondNickname, secondSteps);
   }
+  await play(page, session, nickname, steps);
   if (tickCount > 0) {
     const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
     for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);

@@ -8,6 +8,7 @@ pub mod codec;
 pub mod connection;
 pub mod outgoing;
 pub mod reliable;
+pub mod report;
 pub mod sync;
 
 use crate::atom::World;

@@ -6285,6 +6285,18 @@
       "rust": "crates/game/src/multiplayer/reliable.rs",
       "description": "In `handle_message`: a relayed message whose handling is not translated"
     },
+    "RelayedRespawn": {
+      "script": "multiplayer",
+      "line": 4107,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: another player's relayed respawn, where a translated callee stops"
+    },
+    "RelayedRespawnAtom": {
+      "script": "multiplayer",
+      "line": 4118,
+      "rust": "crates/game/src/multiplayer/reliable.rs",
+      "description": "In `handle_message`: another player's respawn writes the atom arrays at an atom of -1 or undefined"
+    },
     "RelayedSender": {
       "script": "multiplayer",
       "line": 4084,
@@ -11078,6 +11090,12 @@
       "line": 1339,
       "rust": "crates/game/src/multiplayer/sync.rs",
       "description": "In `handle_sync`: another player's state or a placeholder's, not translated"
+    },
+    "SyncPlayerSlot": {
+      "script": "multiplayer",
+      "line": 1368,
+      "rust": "crates/game/src/multiplayer/sync.rs",
+      "description": "In `handle_sync`: another player that is not the character its number names throws"
     },
     "SyncScoreboard": {
       "script": "multiplayer",

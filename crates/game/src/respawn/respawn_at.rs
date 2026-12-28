@@ -23,7 +23,7 @@ const NO_GUN: f64 = -1.0;
 const RESPAWN_TNDS: f64 = 10.0;
 
 /// The effect a respawn shows, and its two arguments.
-const RESPAWN_EFFECT: (f64, f64, f64) = (14.0, 0.0, 0.0);
+pub(crate) const RESPAWN_EFFECT: (f64, f64, f64) = (14.0, 0.0, 0.0);
 
 /// Milliseconds after which each timer gives guns again.
 const GUN_TIMERS: [f64; 4] = [500.0, 1000.0, 1500.0, 2000.0];

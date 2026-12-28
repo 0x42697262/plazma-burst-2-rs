@@ -2,8 +2,9 @@
 //! local player's body, health, aim, ready guns, held keys, weapon frame,
 //! vehicle, limbs and fall, its projectiles, its clock and respawns as
 //! the unreliable state; the properties that changed since the last
-//! packet as a reliable message; and, once a second, which player sends
-//! the state of each bot.
+//! packet as a reliable message; the explosion damage report once the
+//! server answered the last; and, once a second, which player sends the
+//! state of each bot.
 use crate::atom::{World, slot};
 use crate::contact::{Events, State};
 use crate::map_load::character::{CharacterRecord, CharacterValue, PartModels, character_value};
@@ -82,9 +83,6 @@ const PROPERTY_COUNT: usize = 13;
 /// entries of the player's own projectiles (one that may need its entry
 /// stops, also one off the stage, which the original skips), the queued
 /// messages, a bot's voice stopping and the server's state.
-/// The explosion damage report `network_report` is not kept by this
-/// crate (the April ray's additions are [`crate::contact::Event::AprilRayDamage`]):
-/// it is taken as empty, and no report is sent.
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -317,6 +315,19 @@ pub fn send_state(
             Site::SendStateQueued,
         ));
     }
+    if state.main_timeline.level_start.network_report_allowed && !state.network_report.is_empty() {
+        let message = report_message(&state.network_report, speed_scale);
+        crate::multiplayer::connection::send(
+            state,
+            index,
+            true,
+            &message,
+            Some(crate::multiplayer::connection::ReplyCallback::NetworkReport),
+            clock,
+        )?;
+        state.network_report.clear();
+        state.main_timeline.level_start.network_report_allowed = false;
+    }
     let time = clock.date_now();
     if time > state.multiplayer.bot_owners_after {
         state.multiplayer.bot_owners_after = time + SECOND;
@@ -345,6 +356,66 @@ pub fn send_state(
         pick += 1.0;
     }
     crate::multiplayer::connection::send(state, index, false, &parts, None, clock)
+}
+
+/// The message of the damage report: its type, the reply callback's
+/// place, then for each character in key order its key, the explosion's
+/// point, its pushes and stability damage, its health and limb damage,
+/// what made it, its respawns and its atoms, each atom with its key,
+/// pushes and blood speeds.
+fn report_message(
+    report: &[crate::multiplayer::report::ReportEntry],
+    speed_scale: f64,
+) -> Vec<SendPart> {
+    let text = |value: f64| SendPart::Text(encode_number(value, false));
+    let short = |value: f64| SendPart::Text(encode_number(value, true));
+    let key_number = crate::script_value::string_to_number;
+    let mut message = Vec::new();
+    message.push(SendPart::Number(
+        MessageType::DamagePlayersViaExplosion.number(),
+    ));
+    message.push(SendPart::CallbackSlot);
+    let order =
+        crate::multiplayer::report::key_order(report.iter().map(|entry| entry.key.as_str()));
+    for position in order {
+        let Some(entry) = report.get(position) else {
+            continue;
+        };
+        let source = match entry.thisis {
+            Some(crate::last_shot_by_gun::LastShotByGun::Number(number)) => number,
+            Some(crate::last_shot_by_gun::LastShotByGun::Text(cause)) => key_number(cause),
+            None => f64::NAN,
+        };
+        message.push(text(key_number(&entry.key)));
+        message.push(text(entry.explosion_x.unwrap_or(f64::NAN)));
+        message.push(text(entry.explosion_y.unwrap_or(f64::NAN)));
+        message.push(short(entry.tox * speed_scale));
+        message.push(short(entry.toy * speed_scale));
+        message.push(short(entry.stability_damage * FULL_STABILITY));
+        message.push(text(entry.hea_damage));
+        message.push(short(entry.hp_head_damage));
+        message.push(short(entry.hp_arms_damage));
+        message.push(short(entry.hp_legs_damage));
+        message.push(short(entry.hp_body_damage));
+        message.push(text(source));
+        message.push(text(entry.respawns));
+        let count = u32::try_from(entry.affected_atoms.len()).map_or(f64::MAX, f64::from);
+        message.push(text(count));
+        let atoms = crate::multiplayer::report::key_order(
+            entry.affected_atoms.iter().map(|(key, _)| key.as_str()),
+        );
+        for at in atoms {
+            let Some((key, atom)) = entry.affected_atoms.get(at) else {
+                continue;
+            };
+            message.push(text(key_number(key)));
+            message.push(short(atom.tox * speed_scale));
+            message.push(short(atom.toy * speed_scale));
+            message.push(short(atom.particles_tox * speed_scale));
+            message.push(short(atom.particles_toy * speed_scale));
+        }
+    }
+    message
 }
 
 /// Once a second: each bot's owner is the nearest living player within

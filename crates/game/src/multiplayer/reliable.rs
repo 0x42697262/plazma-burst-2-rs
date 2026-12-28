@@ -62,8 +62,9 @@ impl Answer {
 /// callback; the server's ping is answered; a player-hosted match's
 /// disconnection does nothing on a client. The other messages the
 /// server relays from a player wait while the level is not shown; then
-/// their player is the slot they carry, and a respawn of the local
-/// player keeps its count of respawns.
+/// their player is the slot they carry, and a respawn or resurrection
+/// sets its player's count of respawns; another player's also places
+/// and heals it ([`respawn_other`]).
 ///
 /// # Errors
 /// [`NetworkStop`] where the original throws (a respawn of a slot with no
@@ -71,7 +72,7 @@ impl Answer {
 ///
 /// # Incomplete
 /// The server's handling and every other message type are not
-/// translated: they stop. Another player's respawn stops too.
+/// translated: they stop.
 #[expect(clippy::float_cmp, reason = "The original compares types exactly")]
 pub fn handle_message(
     state: &mut State,
@@ -82,7 +83,6 @@ pub fn handle_message(
     index: usize,
     clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
-    let _ = events;
     let mut answer = Answer { answered: false };
     let is_server_side = connection_mut(state, index)?.server_side;
     let time = clock.date_now();
@@ -191,7 +191,15 @@ pub fn handle_message(
             | MessageType::AiStateSync
             | MessageType::AiHealthSync,
         )
-        | None => relayed(state, world, message, index, kind, &mut parts),
+        | None => relayed(
+            state,
+            world,
+            events,
+            message,
+            (index, kind),
+            &mut parts,
+            clock,
+        ),
     }
 }
 
@@ -228,10 +236,11 @@ fn run_callback(
 fn relayed(
     state: &mut State,
     world: &mut World,
+    events: &mut Events,
     message: &Message,
-    index: usize,
-    kind: f64,
+    (index, kind): (usize, f64),
     parts: &mut Vec<String>,
+    clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
     let is_hosted_match = if state.multiplayer.pending_connection.is_some() {
         true
@@ -291,19 +300,113 @@ fn relayed(
         ));
     }
     let field = |at: usize| decode_field(parts.get(at).map(String::as_str));
-    let _horizontal = field(1)?;
-    let _vertical = field(2)?;
+    let horizontal = field(1)?;
+    let vertical = field(2)?;
     let respawns = field(4)?;
     if let Some(player) = world.mens.get_mut(player_index) {
         player.respawns = respawns;
     }
-    let _health = field(3)?;
+    let health = field(3)?;
     let is_other = sender != state.mp_myid || state.mp_spectator;
     if is_other {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::RelayedMessage,
-        ));
+        respawn_other(
+            state,
+            world,
+            events,
+            (sender, player_index),
+            kind,
+            (horizontal, vertical, health),
+            clock,
+        )?;
     }
     Ok(())
 }
+
+/// Another player's respawn or resurrection the server relays: its
+/// clips are copied to fade; a respawn shows its effect and puts each of
+/// its ten atoms at the point, still, bloodless and with no interpolation
+/// or kept position; then its kept health is forgotten, its health and
+/// each limb's take the sent health, and its broken limbs are mended or
+/// broken by that health (`hurt_nopain`).
+///
+/// # Errors
+/// [`NetworkStop`] where a translated callee stops, and where an atom of
+/// the player is `-1` or `undefined` (the original writes the arrays'
+/// properties of that name, which this crate does not keep).
+#[expect(clippy::float_cmp, reason = "The original compares types exactly")]
+fn respawn_other(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    (sender, player_index): (f64, usize),
+    kind: f64,
+    (horizontal, vertical, health): (f64, f64, f64),
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedRespawn);
+    events.push(crate::contact::Event::InterpolateTriggerClips(sender));
+    if kind == MessageType::Respawn.number() {
+        let (effect_kind, first, second) = crate::respawn::respawn_at::RESPAWN_EFFECT;
+        crate::effect::effect(
+            state,
+            world,
+            events,
+            horizontal,
+            vertical,
+            effect_kind,
+            first,
+            second,
+        )
+        .ok_or(callee)?;
+        let mut local = 0.0;
+        while local < CHARACTER_ATOMS {
+            let atom = crate::wave_damage::player_local_atom_id_toglobal_atom_id(
+                world,
+                local,
+                player_index,
+            )
+            .ok_or(callee)?;
+            let Some(index) = atom
+                .and_then(slot)
+                .filter(|found| *found < world.atoms.ax.len())
+            else {
+                return Err(NetworkStop::new(
+                    StopKind::Untranslated,
+                    Site::RelayedRespawnAtom,
+                ));
+            };
+            let atoms = &mut world.atoms;
+            for (list, value) in [
+                (&mut atoms.ax, horizontal),
+                (&mut atoms.ay, vertical),
+                (&mut atoms.lax, horizontal),
+                (&mut atoms.lay, vertical),
+                (&mut atoms.atox, 0.0),
+                (&mut atoms.atoy, 0.0),
+                (&mut atoms.ablood, 0.0),
+            ] {
+                *list.get_mut(index).ok_or(callee)? = value;
+            }
+            crate::interpolation::clear_atom_interpolation(world, atom).ok_or(callee)?;
+            let buffer = &mut world.atom_pos_buffer;
+            if index >= buffer.len() {
+                buffer.resize(index.checked_add(1).ok_or(callee)?, None);
+            }
+            *buffer.get_mut(index).ok_or(callee)? = None;
+            local += 1.0;
+        }
+    }
+    crate::heal::forget_kept_health(state, sender);
+    let player = world.mens.get_mut(player_index).ok_or(callee)?;
+    player.hea = health;
+    player.hp_head = player.hea;
+    player.hp_body = player.hea;
+    player.hp_arms = player.hea;
+    player.hp_legs = player.hea;
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    crate::limb_break::hurt_nopain(state, world, events, sender, &read).ok_or(callee)
+}
+
+/// The atoms of a character a respawn places.
+const CHARACTER_ATOMS: f64 = 10.0;

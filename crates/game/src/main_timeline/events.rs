@@ -135,10 +135,6 @@ pub enum ScreenEvent {
     /// `chat_input_box.visible=false`, the chat input box; display
     /// only.
     HideChatInput,
-    /// The network damage report `network_report` becomes a new
-    /// empty object; only the network reads it, as
-    /// [`crate::contact::Event::AprilRayDamage`] adds to it.
-    ClearDamageReport,
     /// `weapon_bar["gi"+index].gotoAndStop(1)`, a weapon icon of the
     /// weapon bar; display only.
     RewindWeaponIcon(f64),

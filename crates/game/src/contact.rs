@@ -775,10 +775,6 @@ pub enum Event {
     ShowGunRay(f64, f64, f64),
     /// The laser `ray` of this gun index is hidden.
     HideGunRay(f64),
-    /// Damage of the April 2025 ray to this character index, `4` times
-    /// this tick speed, by this gun index, added to the network damage
-    /// report `network_report`; only the network reads the report.
-    AprilRayDamage(f64, f64, f64),
     /// What the main timeline's frame change shows, plays or asks of the
     /// page (its callees).
     Screen(crate::main_timeline::events::ScreenEvent),
@@ -2075,6 +2071,9 @@ pub struct State {
     pub overlay_alpha: f64,
     /// The overlay `globalThis.damage_overlay` is shown.
     pub overlay_visible: bool,
+    /// The explosion damage report `network_report` (an object keyed by
+    /// character): empty at a level start and after each report sent.
+    pub network_report: Vec<crate::multiplayer::report::ReportEntry>,
     /// `TRACK_MP_LOGS`: the received reliable messages are logged too
     /// while it is truthy; 0 where it is declared.
     pub track_mp_logs: f64,

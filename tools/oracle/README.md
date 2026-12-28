@@ -900,6 +900,28 @@ handler draws in libs/flash.js too, untranslated), and the next frame's
 entry matches but for what the page's drawing and the untranslated sync
 handler write.
 
+Two clients in one match: `PB2_LOBBY_SECOND="<step> …"` starts a second
+client (its own browser context, nickname `Second`) before the first's
+steps, at the first page's virtual time, and from then on gives it every
+grant of virtual time right after the first page's (sample.ts
+`afterAdvance`), so both pages and the server keep one clock. It plays its
+steps first, so it creates the match; the first then joins from the match
+browser (the match's row at 370,187) and records from its first dispatch.
+Its websocket frames go to `frames-second.jsonl`; only the first page is
+sampled.
+
+```sh
+PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=lobby_walk PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
+  PB2_LOBBY_SECOND="shot:b-start 370,280 name 300,320 login 105,362 wait:3000 292,474 wait:2000 600,246 390,330 selectall text:krow-sniper tap:276,478 wait:3000 shot:b-joined" \
+  PB2_LOBBY_COMMAND="node <lobby checkout>/src/server/index.ts" node tools/oracle/lobby.ts "$PWD/target/mp-two4" \
+  shot:start 370,280 name 300,320 login 105,362 wait:3000 shot:a-list tap:370,187
+```
+
+target/mp-two4: Second creates the match on `krow-sniper`, Observer joins
+it and records 200 ticks with both players in the match (every state the
+server sends carries both). `PB2_MATCH_ROOT=target/mp-two4` makes
+`replay_match_network` read it.
+
 ### Screenshots for the desktop app's drawing
 
 `PB2_SCREENSHOT=1 node tools/oracle/whole.ts "$PWD/target/screens/<map>" 20 full 24 entry <map>`

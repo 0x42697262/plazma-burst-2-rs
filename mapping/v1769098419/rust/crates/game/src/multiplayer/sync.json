@@ -17,9 +17,39 @@
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "886–1198, 1341–1372, 1377–1712"
+          "lines": "886–1198, 1377–1712"
         }
       ],
+      "notes": []
+    },
+    {
+      "item": "other_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pOeрМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1341–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_FALL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the fall that hurts",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1350",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     }
   ]

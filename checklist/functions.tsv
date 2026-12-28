@@ -503,11 +503,11 @@ game/scripts/frame2.js	2078	0	2129	$lМcеp			crates/game/src/chat_input.rs::is_
 game/scripts/frame2.js	2193	0	2206	$OOcoA	ignore_gun_pick_temp	names/map.jsonl manual	crates/game/src/gun_drop.rs::ignore_gun_pick_temp				
 game/scripts/frame2.js	2207	0	2220	$pНОoM	ignore_gun_pick_temp_can_i	names/map.jsonl automatic	crates/game/src/gun_pickup.rs::ignore_gun_pick_temp_can_i		gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun)		
 game/scripts/frame2.js	2228	0	2255	$TlTе1	apply_lowered_hp	names/map.jsonl automatic	crates/game/src/heal.rs::apply_lowered_hp				
-game/scripts/frame2.js	2256	0	2273	$ррТcе	get_player_temp_affection_obj	names/map.jsonl automatic					
-game/scripts/frame2.js	2274	0	2283	$Нo1MО							
-game/scripts/frame2.js	2285	0	2305	$TlpНI	adjust_to_player_allowed_hp	names/map.jsonl automatic					
+game/scripts/frame2.js	2256	0	2273	$ррТcе	get_player_temp_affection_obj	names/map.jsonl automatic	crates/game/src/heal.rs::kept_health_of				
+game/scripts/frame2.js	2274	0	2283	$Нo1MО			crates/game/src/heal.rs::forget_kept_health				
+game/scripts/frame2.js	2285	0	2305	$TlpНI	adjust_to_player_allowed_hp	names/map.jsonl automatic	crates/game/src/heal.rs::adjust_to_player_allowed_hp				
 game/scripts/frame2.js	2306	0	2314	$oТeрA	get_player_should_be_dying	names/map.jsonl automatic					
-game/scripts/frame2.js	2315	0	2323	$НАHpН	get_player_allow_limb_hp_stab_change	names/map.jsonl automatic					
+game/scripts/frame2.js	2315	0	2323	$НАHpН	get_player_allow_limb_hp_stab_change	names/map.jsonl automatic	crates/game/src/heal.rs::get_player_allow_limb_hp_stab_change				
 game/scripts/frame2.js	2325	0	2333	$НoТcН	include_regen_in_hp_limit	names/map.jsonl automatic					
 game/scripts/frame2.js	2335	0	2340	$OIТеМ	allow_extra_bullet_class_sync	names/map.jsonl automatic					
 game/scripts/frame2.js	2444	0	2447								

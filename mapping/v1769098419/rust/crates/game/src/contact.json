@@ -2343,16 +2343,6 @@
       ]
     },
     {
-      "item": "Event::AprilRayDamage",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "Damage of the April 2025 ray to this character index, `4` times\nthis tick speed, by this gun index, added to the network damage\nreport `$АсM10` (frame2.js:41000–41029); only the network reads\nthe report."
-      ]
-    },
-    {
       "item": "Event::Screen",
       "kind": "variant",
       "original": [],

@@ -292,7 +292,7 @@ pub(crate) fn reset_counts(
     start.chat_was_open = false;
     state.keys_while_loading = false;
     reset_match(state, level);
-    reset_keys(state, world, events);
+    reset_keys(state, world);
     Ok(())
 }
 
@@ -337,7 +337,7 @@ fn reset_match(state: &mut State, level: &mut Level) {
 
 /// Every key is up, nothing is held by the kinetic module, the energy is
 /// full and the effect and tracer counters start over.
-fn reset_keys(state: &mut State, world: &mut World, events: &mut Events) {
+fn reset_keys(state: &mut State, world: &mut World) {
     state.key_left = false;
     state.key_right = false;
     state.key_up = false;
@@ -363,7 +363,7 @@ fn reset_keys(state: &mut State, world: &mut World, events: &mut Events) {
     state.main_timeline.level_start.lamps_skips = 1.0;
     state.atotal = 0.0;
     world.chains.chtotal = 0.0;
-    events.push(Event::Screen(ScreenEvent::ClearDamageReport));
+    state.network_report.clear();
     state.main_timeline.level_start.network_report_allowed = true;
     state.tracer_i4 = 0.0;
     state.tracer_i5 = 0.0;

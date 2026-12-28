@@ -38,9 +38,10 @@ const SKILL_SCALE: f64 = 100.0;
 ///
 /// # Incomplete
 /// Not translated, so this stops where the original runs them: the
-/// server's branch, a placeholder slot, the health and death of another
-/// player, a player's body and projectiles (the fields after the count)
-/// and the scoreboard's refresh.
+/// server's branch, a placeholder slot, a player's body, guns, vehicle
+/// and projectiles (the fields after the count) and the scoreboard's
+/// refresh. Another player's health and return to life are translated
+/// ([`other_health`]).
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub fn handle_sync(
     state: &mut State,
@@ -168,7 +169,14 @@ pub fn handle_sync(
                 .get(player_index)
                 .is_some_and(|player| player.list_only);
             if !list_only {
-                return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+                other_health(
+                    state,
+                    world,
+                    events,
+                    (player_slot, player_index),
+                    health,
+                    clock,
+                )?;
             }
         }
         let timer = clock.timer();
@@ -187,6 +195,65 @@ pub fn handle_sync(
     }
     Ok(())
 }
+
+/// Another player's health the server sends: a living player sent dead
+/// gets its last shot's chance; its health is held within its kept health
+/// and a fall of more than 10 hurts it; a dead one sent alive loses its
+/// effects; its real health is the sent one, and a dead player sent alive
+/// lives again with its psi blade redrawn.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (the player is not the
+/// character its number names) or a translated callee stops.
+fn other_health(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    (player_slot, player_index): (f64, usize),
+    health: f64,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncPlayer);
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    let player = world.mens.get_mut(player_index).ok_or(callee)?;
+    if player.real_hea > 0.0 && health <= 0.0 {
+        player.last_shoot_chance = true;
+    }
+    let before = player.hea;
+    let held = crate::heal::adjust_to_player_allowed_hp(state, world, player_slot, health, &read)
+        .ok_or(callee)?;
+    world.mens.get_mut(player_index).ok_or(callee)?.hea = held;
+    if held < before - HURT_FALL {
+        crate::hurt::hurt(
+            state,
+            world,
+            events,
+            player_slot,
+            crate::hurt::DEFAULT_HURT_POWER,
+            &read,
+        )
+        .ok_or(callee)?;
+    }
+    let player = world.mens.get_mut(player_index).ok_or(callee)?;
+    if player.real_hea <= 0.0 && health > 0.0 {
+        player.effects.clear();
+    }
+    player.real_hea = health;
+    if player.real_hea > 0.0 && player.dead {
+        player.dead = false;
+        let own = player.idd;
+        let is_itself = slot(own) == Some(player_index);
+        if !is_itself {
+            return Err(NetworkStop::new(StopKind::Throws, Site::SyncPlayerSlot));
+        }
+        crate::weapon::redraw_psi(state, world, events, own).ok_or(callee)?;
+    }
+    Ok(())
+}
+
+/// A fall of another player's health past which it is hurt.
+const HURT_FALL: f64 = 10.0;
 
 /// `text.substring(from)` in UTF-16 units.
 fn utf16_from(text: &str, from: usize) -> String {

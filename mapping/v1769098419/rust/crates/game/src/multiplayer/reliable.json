@@ -17,9 +17,24 @@
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "1981–3064, 3086–3808, 3813–4070, 4108–4139, 4141–4859"
+          "lines": "1981–3064, 3086–3808, 3813–4070, 4141–4859"
         }
       ],
+      "notes": []
+    },
+    {
+      "item": "respawn_other",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4108–4139",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     }
   ]

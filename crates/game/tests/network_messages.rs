@@ -19,6 +19,7 @@ use pb2_game::multiplayer::codec::{
 };
 use pb2_game::multiplayer::connection::{Connection, Message, ReplyCallback, receive};
 use pb2_game::multiplayer::reliable::handle_message;
+use pb2_game::multiplayer::report::{atom_for, entry_for, key_order};
 use pb2_game::multiplayer::{MessageType, NetworkClock, StopKind, decode_field};
 use pb2_game::site::Site;
 
@@ -198,4 +199,62 @@ fn a_reply_without_its_number_throws_in_the_decoder() {
     )
     .unwrap_err();
     assert_eq!(stop.site, Site::DecodeUndefined);
+}
+
+#[test]
+fn report_keys_list_indices_ascending_then_the_rest_in_order() {
+    let keys = ["7", "x", "2", "-1", "10", "1.5"];
+    let order = key_order(keys.iter().copied());
+    assert_eq!(order, [2, 0, 4, 1, 3, 5]);
+}
+
+#[test]
+fn a_report_entry_is_made_once_with_the_respawns_of_its_first_hit() {
+    let mut report = Vec::new();
+    entry_for(&mut report, 3.0, 2.0).unwrap().tox += 1.5;
+    let entry = entry_for(&mut report, 3.0, 9.0).unwrap();
+    assert_eq!(entry.respawns, 2.0);
+    assert_eq!(entry.tox, 1.5);
+    assert!(entry.explosion_x.is_none());
+    atom_for(entry, 0.0).unwrap().tox += 1.0;
+    atom_for(entry, 0.0).unwrap().tox += 1.0;
+    assert_eq!(entry.affected_atoms.len(), 1);
+    assert_eq!(entry.affected_atoms[0].1.tox, 2.0);
+    assert_eq!(report.len(), 1);
+}
+
+#[test]
+fn a_kept_health_holds_another_players_health_until_it_runs_out() {
+    use pb2_game::contact::Player;
+    use pb2_game::heal::{KeptHealth, adjust_to_player_allowed_hp};
+    let mut state = State::default();
+    let world = World {
+        mens: vec![
+            Player {
+                ping: 10.0,
+                ..Player::default()
+            },
+            Player {
+                ping: 20.0,
+                ..Player::default()
+            },
+        ],
+        ..World::default()
+    };
+    state.mp_myid = 0.0;
+    state.temp_keep_dmg_belows.push(KeptHealth {
+        character: 1.0,
+        timer: 1000.0,
+        hea: 50.0,
+        min_hp: 5.0,
+        dying: false,
+    });
+    let lasts = 1000.0 + 150.0 + 20.0 * 3.0 + 10.0 * 3.0;
+    let held = adjust_to_player_allowed_hp(&mut state, &world, 1.0, 80.0, &|| lasts - 1.0);
+    assert_eq!(held, Some(50.0));
+    let floor = adjust_to_player_allowed_hp(&mut state, &world, 1.0, 1.0, &|| lasts - 1.0);
+    assert_eq!(floor, Some(5.0));
+    let free = adjust_to_player_allowed_hp(&mut state, &world, 1.0, 80.0, &|| lasts);
+    assert_eq!(free, Some(80.0));
+    assert!(state.temp_keep_dmg_belows.is_empty());
 }
