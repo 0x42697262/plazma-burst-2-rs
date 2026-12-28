@@ -947,6 +947,16 @@ removed, the damage reports, Second's changed weapon properties and its
 death. `replay_duel_network` replays its intervals; the first sync (tick
 1) and the death (173) stop where the translation ends.
 
+Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
+maps of that folder. The server reads its maps from `data/maps` of the
+checkout its code lives in and has no option for it, so lobby.ts runs it
+from `<output>/root`: a link to each entry of the checkout but `data`,
+a new folder that holds only `maps` (links to the given maps; no
+credentials or other local data), with node keeping the links' paths
+(`--preserve-symlinks`). target/mp-maps1 played `maps/test/floor.xml`
+this way (`text:floor` in the create steps); the checkout's own
+`data/maps` is not touched.
+
 ### Screenshots for the desktop app's drawing
 
 `PB2_SCREENSHOT=1 node tools/oracle/whole.ts "$PWD/target/screens/<map>" 20 full 24 entry <map>`

@@ -46,9 +46,9 @@
  * the wall clock, as target/mp-whole3 ran.
  */
 import { spawn } from "node:child_process";
-import { mkdir, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, readdir, symlink } from "node:fs/promises";
 import { once } from "node:events";
-import { resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch, serve } from "#oracle/browser";
 import { observe, advance, afterAdvance, readState } from "#oracle/sample";
@@ -142,7 +142,34 @@ await writeFile(
     welcome: "",
   }),
 );
-const [program, ...programArgs] = command.split(" ");
+const [program, ...commandArgs] = command.split(" ");
+/**
+ * `PB2_LOBBY_MAPS=<folder>`: the server plays the maps of that folder
+ * (`<id>.xml`) instead of its checkout's own. The server reads its maps
+ * from `data/maps` of the folder its code lives in, with no option, so
+ * it runs from `<output>/root`: a link to each entry of its checkout but
+ * `data`, which is a new folder holding only `maps`, a link to each map
+ * given (no credentials or other local data); node keeps the links'
+ * paths (`--preserve-symlinks`), so the code finds that folder.
+ */
+const mapsFolder = process.env.PB2_LOBBY_MAPS;
+let programArgs = commandArgs;
+if (mapsFolder) {
+  const script = commandArgs.find((arg) => arg.endsWith(".ts") || arg.endsWith(".js"));
+  if (!script) throw Error("PB2_LOBBY_MAPS needs the server's script in PB2_LOBBY_COMMAND");
+  const checkout = resolve(dirname(script), "../..");
+  const root = resolve(output, "root");
+  await mkdir(resolve(root, "data", "maps"), { recursive: true });
+  for (const entry of await readdir(checkout)) {
+    if (entry === "data") continue;
+    await symlink(resolve(checkout, entry), resolve(root, entry));
+  }
+  for (const map of await readdir(resolve(mapsFolder))) {
+    if (map.endsWith(".xml")) await symlink(resolve(mapsFolder, map), resolve(root, "data", "maps", map));
+  }
+  programArgs = ["--preserve-symlinks", "--preserve-symlinks-main",
+    ...commandArgs.map((arg) => arg === script ? resolve(root, relative(checkout, resolve(script))) : arg)];
+}
 const onPageClock = process.env.PB2_LOBBY_CLOCK !== "wall" && /(^|\/)node$/.test(program);
 const preload = fileURLToPath(new URL("lobby-clock-preload.ts", import.meta.url));
 const clockArgs = onPageClock ? ["--import", preload] : [];
