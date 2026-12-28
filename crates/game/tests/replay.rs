@@ -3,41 +3,66 @@
 
 mod evidence;
 mod names;
+#[expect(
+    dead_code,
+    reason = "The sample reader serves replays that read the parsed samples too"
+)]
+mod sample_reader;
 
-use std::{error::Error, path::Path, process::Command};
+use sample_reader::SampleLines;
+use std::error::Error;
 
-fn samples(root: &str) -> Result<String, Box<dyn Error>> {
+fn samples(root: &str) -> Result<Rows, Box<dyn Error>> {
     samples_from(root, &[])
 }
 
-/// Samples of the root named `root` (`mapping/<build>/roots.json`); `options` are passed on to replay-values.ts, such as
+/// Samples of the root named `root` (`mapping/<build>/roots.json`), read while they are
+/// replayed; `options` are passed on to replay-values.ts, such as
 /// `physics` to read a player line from the physics captures.
-fn samples_from(root: &str, options: &[&str]) -> Result<String, Box<dyn Error>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .args(options)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(String::new());
+fn samples_from(root: &str, options: &[&str]) -> Result<Rows, Box<dyn Error>> {
+    let mut arguments = vec![root];
+    arguments.extend_from_slice(options);
+    Ok(Rows {
+        lines: SampleLines::spawn(sample_reader::command(&arguments))?,
+        root: root.to_owned(),
+        count: 0,
+    })
+}
+
+/// The rows of a root's samples, read one at a time.
+#[derive(Debug)]
+struct Rows {
+    lines: SampleLines,
+    root: String,
+    /// The rows read so far.
+    count: usize,
+}
+
+impl Iterator for Rows {
+    type Item = std::io::Result<String>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let row = self.lines.next()?;
+        self.count += 1;
+        Some(row)
     }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    assert!(
-        !rows.is_empty() || evidence::skipped(),
-        "No samples for {root}"
-    );
-    Ok(rows)
+}
+
+impl Rows {
+    /// Wait for the reader's end ([`SampleLines::finish`]); a root that
+    /// exists but gave no row fails.
+    fn finish(self) -> Result<(), Box<dyn Error>> {
+        let Self { lines, root, count } = self;
+        lines.finish()?;
+        assert!(count > 0 || evidence::skipped(), "No samples for {root}");
+        Ok(())
+    }
 }
 
 fn replay_unary(root: &str, function: fn(f64) -> f64) -> Result<(), Box<dyn Error>> {
-    for row in samples(root)?.lines() {
+    let mut rows = samples(root)?;
+    for row in &mut rows {
+        let row = &row?;
         let mut fields = row.split_whitespace();
         let sample = fields.next().ok_or("missing sample")?;
         let argument = u64::from_str_radix(fields.next().ok_or("missing argument")?, 16)?;
@@ -48,6 +73,7 @@ fn replay_unary(root: &str, function: fn(f64) -> f64) -> Result<(), Box<dyn Erro
             "{sample} return expected {expected:016x}, actual {actual:016x}"
         );
     }
+    rows.finish()?;
     Ok(())
 }
 
@@ -104,7 +130,9 @@ fn indices(value: &Value) -> ReplayResult<Vec<usize>> {
 
 #[test]
 fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
-    for row in samples("get_near_box_bsp_at")?.lines() {
+    let mut rows = samples("get_near_box_bsp_at")?;
+    for row in &mut rows {
+        let row = &row?;
         let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let globals = sample.get("globals").ok_or("missing globals")?;
         let label = sample.get("label").ok_or("missing label")?;
@@ -166,6 +194,7 @@ fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
         let expected = indices(sample.get("returned").ok_or("missing result")?)?;
         assert_eq!(expected, actual, "{label} return");
     }
+    rows.finish()?;
     Ok(())
 }
 
@@ -272,10 +301,10 @@ fn compare_number(
 }
 
 /// Samples of the root named `root` keyed by directory and tick, in call order.
-fn by_tick(rows: &str) -> ReplayResult<BTreeMap<(String, u64), Vec<Value>>> {
+fn by_tick(mut rows: Rows) -> ReplayResult<BTreeMap<(String, u64), Vec<Value>>> {
     let mut groups: BTreeMap<(String, u64), Vec<Value>> = BTreeMap::new();
-    for row in rows.lines() {
-        let sample: Value = names::readable(serde_json::from_str(row)?)?;
+    for row in &mut rows {
+        let sample: Value = names::readable(serde_json::from_str(&row?)?)?;
         let key = (
             field(&sample, "directory")?
                 .as_str()
@@ -285,6 +314,7 @@ fn by_tick(rows: &str) -> ReplayResult<BTreeMap<(String, u64), Vec<Value>>> {
         );
         groups.entry(key).or_default().push(sample);
     }
+    rows.finish()?;
     Ok(groups)
 }
 
@@ -513,11 +543,13 @@ fn replay_collision() -> ReplayResult<()> {
     let mut with_callees = 0_usize;
     let mut external = BTreeMap::<String, usize>::new();
     let mut owed = BTreeMap::<String, usize>::new();
-    let hurts = by_tick(&samples("hurt")?)?;
-    let bones = by_tick(&samples_from("turn_bone", &["physics"])?)?;
-    let flows = by_tick(&samples("flow_at")?)?;
-    let shown = by_tick(&samples("effect")?)?;
-    for row in samples("collision")?.lines() {
+    let hurts = by_tick(samples("hurt")?)?;
+    let bones = by_tick(samples_from("turn_bone", &["physics"])?)?;
+    let flows = by_tick(samples("flow_at")?)?;
+    let shown = by_tick(samples("effect")?)?;
+    let mut rows = samples("collision")?;
+    for row in &mut rows {
+        let row = &row?;
         let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?
             .as_str()
@@ -934,6 +966,7 @@ fn replay_collision() -> ReplayResult<()> {
         )?;
         count += 1;
     }
+    rows.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -950,7 +983,9 @@ fn replay_collision() -> ReplayResult<()> {
 
 #[test]
 fn replay_dist2_d() -> ReplayResult<()> {
-    for row in samples("dist2_d")?.lines() {
+    let mut rows = samples("dist2_d")?;
+    for row in &mut rows {
+        let row = &row?;
         let mut fields = row.split_whitespace();
         let label = fields.next().ok_or("missing label")?;
         let mut argument = || -> ReplayResult<f64> {
@@ -967,12 +1002,15 @@ fn replay_dist2_d() -> ReplayResult<()> {
             "{label} return expected {expected:016x}, actual {actual:016x}"
         );
     }
+    rows.finish()?;
     Ok(())
 }
 
 #[test]
 fn replay_get_lite_phys() -> ReplayResult<()> {
-    for row in samples("get_lite_phys")?.lines() {
+    let mut rows = samples("get_lite_phys")?;
+    for row in &mut rows {
+        let row = &row?;
         let mut fields = row.split_whitespace();
         let label = fields.next().ok_or("missing sample")?;
         let setting = fields.next().ok_or("missing setting")?.parse()?;
@@ -983,6 +1021,7 @@ fn replay_get_lite_phys() -> ReplayResult<()> {
             "{label} return"
         );
     }
+    rows.finish()?;
     Ok(())
 }
 
@@ -1048,7 +1087,9 @@ fn doors(world: &Value) -> ReplayResult<Vec<Door>> {
 
 #[test]
 fn replay_check_cross_simple() -> ReplayResult<()> {
-    for row in samples("check_cross_simple")?.lines() {
+    let mut rows = samples("check_cross_simple")?;
+    for row in &mut rows {
+        let row = &row?;
         let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let values = field(field(&sample, "input")?, "globals")?;
@@ -1100,12 +1141,15 @@ fn replay_check_cross_simple() -> ReplayResult<()> {
         compare_number(label, "retuy", state.retuy, field(values, "retuy")?)?;
         compare_list(label, "args", &arguments, field(output, "args")?)?;
     }
+    rows.finish()?;
     Ok(())
 }
 
 #[test]
 fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
-    for row in samples("trace_point_no_ragdolls")?.lines() {
+    let mut rows = samples("trace_point_no_ragdolls")?;
+    for row in &mut rows {
+        let row = &row?;
         let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let input = field(&sample, "input")?;
@@ -1148,6 +1192,7 @@ fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
         compare_list(label, "boxh", &state.spatial.boxh, field(values, "boxh")?)?;
         compare_list(label, "args", &arguments, field(output, "args")?)?;
     }
+    rows.finish()?;
     Ok(())
 }
 
@@ -1562,7 +1607,9 @@ fn replay_phys_hit() -> ReplayResult<()> {
     let mut skipped = 0_usize;
     let mut owed_samples = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for row in samples("phys_hit")?.lines() {
+    let mut rows = samples("phys_hit")?;
+    for row in &mut rows {
+        let row = &row?;
         let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let draws = field(&sample, "draws")?;
@@ -1769,6 +1816,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
         );
         count += 1;
     }
+    rows.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),

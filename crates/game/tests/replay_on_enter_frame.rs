@@ -13,39 +13,26 @@
 
 mod evidence;
 mod names;
+mod sample_reader;
 mod whole_frame;
 
 use pb2_game::contact::{Event, Events};
 use pb2_game::frame::FrameInput;
 use pb2_game::local_time::{LocalTimeZone, ZoneChange};
 use pb2_game::region::UseTarget;
+use sample_reader::{SampleLines, Samples};
 use serde_json::Value;
 use std::collections::BTreeMap;
-use std::{path::Path, process::Command};
+use std::path::Path;
 use whole_frame::{Game, ReplayResult, field, flag, number, object};
 
 /// The samples of the whole frame, one JSON object per line of
-/// `replay-values.ts on_enter_frame whole`.
-fn samples() -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg("on_enter_frame")
-        .arg("whole")
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+/// `replay-values.ts on_enter_frame whole`, read while they are replayed.
+fn samples() -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&["on_enter_frame", "whole"]),
+        names::readable,
+    )?)
 }
 
 /// What became of one sample.
@@ -309,7 +296,9 @@ fn replay_on_enter_frame() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
     let mut failures = Vec::new();
-    for sample in samples()? {
+    let mut stream = samples()?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if std::env::var("PB2_ONLY").is_ok_and(|only| !label.ends_with(&only)) {
             continue;
@@ -326,6 +315,7 @@ fn replay_on_enter_frame() -> ReplayResult<()> {
             Err(error) => failures.push(format!("{label}: {error}")),
         }
     }
+    stream.finish()?;
     for failure in &failures {
         eprintln!("replay_on_enter_frame failed {failure}");
     }
@@ -339,26 +329,12 @@ fn replay_on_enter_frame() -> ReplayResult<()> {
 }
 
 /// The samples of the trigger runner, one JSON object per line of
-/// `replay-values.ts exec_trigger`.
-fn trigger_samples() -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(TRIGGER_RUNNER_KEY)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+/// `replay-values.ts exec_trigger`, read while they are replayed.
+fn trigger_samples() -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&[TRIGGER_RUNNER_KEY]),
+        names::readable,
+    )?)
 }
 
 /// The sample key of the trigger runner `exec_trigger`
@@ -658,7 +634,9 @@ fn replay_trigger_runner() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
     let mut failures = Vec::new();
-    for sample in trigger_samples()? {
+    let mut stream = trigger_samples()?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if std::env::var("PB2_ONLY").is_ok_and(|only| !label.ends_with(&only)) {
             continue;
@@ -675,6 +653,7 @@ fn replay_trigger_runner() -> ReplayResult<()> {
             Err(error) => failures.push(format!("{label}: {error}")),
         }
     }
+    stream.finish()?;
     for failure in &failures {
         eprintln!("replay_trigger_runner failed {failure}");
     }
@@ -690,10 +669,11 @@ fn replay_trigger_runner() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The heap `replay-values.ts` gets for the input-script segments: one
-/// segment of 100 whole-frame samples of a campaign level deserializes to
-/// several GB, more than Node's default heap.
-const SCRIPT_HEAP: &str = "--max-old-space-size=16384";
+/// The threads that replay the input-script samples: each holds one
+/// sample of a campaign level and its game while it replays it (tens of
+/// MB), beside the reader, which holds one segment. Four keep up with the
+/// reader.
+const SCRIPT_WORKERS: usize = 4;
 
 /// Most failed ticks listed per recording, one line each.
 const FAILED_TICKS_SHOWN: usize = 30;
@@ -754,20 +734,13 @@ fn replay_script_line(row: &str) -> (String, u64, Result<Outcome, String>) {
 #[test]
 #[ignore = "reads the input-script captures under target/input-script; run with --ignored"]
 fn replay_input_scripts() -> ReplayResult<()> {
-    let mut child = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg(SCRIPT_HEAP)
-        .arg("tools/oracle/replay-values.ts")
-        .arg("on_enter_frame")
-        .arg("input-script")
-        .stdout(std::process::Stdio::piped())
-        .spawn()?;
-    let stdout = child.stdout.take().ok_or("no output of replay-values.ts")?;
-    let lines = std::sync::Mutex::new(std::io::BufRead::lines(std::io::BufReader::new(stdout)));
-    let workers = std::thread::available_parallelism().map_or(1, usize::from);
+    let lines = std::sync::Mutex::new(SampleLines::spawn(sample_reader::command(&[
+        "on_enter_frame",
+        "input-script",
+    ]))?);
     let (sender, receiver) = std::sync::mpsc::channel();
     std::thread::scope(|scope| {
-        for _ in 0..workers {
+        for _ in 0..SCRIPT_WORKERS {
             let sender = sender.clone();
             let lines = &lines;
             scope.spawn(move || {
@@ -790,7 +763,10 @@ fn replay_input_scripts() -> ReplayResult<()> {
         }
     });
     drop(sender);
-    assert!(child.wait()?.success(), "replay-values.ts failed");
+    lines
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .finish()?;
     let mut tallies: BTreeMap<String, ScriptTally> = BTreeMap::new();
     for (label, tick, outcome) in receiver {
         let tally = tallies.entry(script_of(&label)).or_default();
@@ -1313,35 +1289,29 @@ fn has_due_game_timer(globals: &serde_json::Map<String, Value>, clock: f64) -> R
     Ok(false)
 }
 
-/// The samples of a match capture, its trace and its frames.
-type MatchCapture = (Vec<Value>, Value, Vec<SocketFrame>);
+/// The samples of a match capture, read while they are replayed, its trace
+/// and its frames.
+type MatchCapture = (Samples, Value, Vec<SocketFrame>);
+
+/// The trace of a match capture, which records its network.
+const MATCH_TRACE: &str = "entry.pb2trace";
 
 /// The samples of the match capture with the network, its trace and its
-/// frames, from the capture folder `capture`; `None` without it.
+/// frames, from the capture folder `capture`; `None` without it, when the
+/// reader found no evidence.
 fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let output = Command::new("node")
-        .current_dir(&root)
-        .env("PB2_WHOLE_ROOTS", capture)
-        .arg("tools/oracle/replay-values.ts")
-        .arg("on_enter_frame")
-        .arg("whole")
-        .output()?;
-    if evidence::is_missing(&output)? {
+    let mut command = sample_reader::command(&["on_enter_frame", "whole"]);
+    command.env("PB2_WHOLE_ROOTS", capture);
+    let samples = Samples::spawn(command, names::readable)?;
+    let trace_path = root.join(capture).join(MATCH_TRACE);
+    if !trace_path.exists() {
+        if samples.finish()? {
+            return Err(format!("{capture} holds samples but no {MATCH_TRACE}").into());
+        }
         return Ok(None);
     }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let samples: Vec<Value> = String::from_utf8(output.stdout)?
-        .lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect::<ReplayResult<_>>()?;
-    let trace: Value = serde_json::from_str(&std::fs::read_to_string(
-        root.join(capture).join("entry.pb2trace"),
-    )?)?;
+    let trace: Value = serde_json::from_str(&std::fs::read_to_string(trace_path)?)?;
     let frames = socket_frames(&root.join(capture))?;
     Ok(Some((samples, trace, frames)))
 }
@@ -1377,14 +1347,19 @@ fn replay_two_clients_network() -> ReplayResult<()> {
 /// The time between every two recorded ticks of the match capture
 /// `capture` ([`replay_between`]), reported under `name`.
 fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
-    let Some((samples, trace, frames)) = match_network(capture)? else {
+    let Some((mut samples, trace, frames)) = match_network(capture)? else {
         return Ok(());
     };
     let mut replayed = 0;
     let mut failed = 0;
     let mut skipped = 0;
-    for pair in samples.windows(2) {
-        let [before, after] = pair else {
+    let mut previous: Option<Value> = None;
+    for sample in &mut samples {
+        let after_sample = sample?;
+        let Some(before_sample) = previous.replace(after_sample) else {
+            continue;
+        };
+        let (before, Some(after)) = (&before_sample, previous.as_ref()) else {
             continue;
         };
         let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
@@ -1418,6 +1393,8 @@ fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
         }
         replayed += 1;
     }
+    drop(previous);
+    samples.finish()?;
     eprintln!("{name}: {replayed} replayed, {failed} differ, {skipped} skipped (a game timer due)");
     assert_eq!(failed, 0, "the time between two ticks differs");
     assert!(replayed > 0 || evidence::skipped(), "no ticks");
@@ -1437,12 +1414,17 @@ fn replay_network(capture: &str, name: &str) -> ReplayResult<()> {
 #[test]
 #[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
 fn replay_respawn_queue_answer() -> ReplayResult<()> {
-    let Some((samples, trace, frames)) = match_network(MATCH_NETWORK_ROOT)? else {
+    let Some((mut samples, trace, frames)) = match_network(MATCH_NETWORK_ROOT)? else {
         return Ok(());
     };
     let mut replayed = 0;
-    for pair in samples.windows(2) {
-        let [before, after] = pair else {
+    let mut previous: Option<Value> = None;
+    for sample in &mut samples {
+        let after_sample = sample?;
+        let Some(before_sample) = previous.replace(after_sample) else {
+            continue;
+        };
+        let (before, Some(after)) = (&before_sample, previous.as_ref()) else {
             continue;
         };
         let left = object(field(field(before, "output")?, "globals")?)?;
@@ -1470,6 +1452,8 @@ fn replay_respawn_queue_answer() -> ReplayResult<()> {
         );
         replayed += 1;
     }
+    drop(previous);
+    samples.finish()?;
     assert!(
         replayed > 0 || evidence::skipped(),
         "no respawn through the queue"

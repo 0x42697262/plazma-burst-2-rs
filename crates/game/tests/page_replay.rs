@@ -49,6 +49,11 @@ mod evidence;
 mod names;
 #[expect(
     dead_code,
+    reason = "The sample reader serves replays that read the parsed samples too"
+)]
+mod sample_reader;
+#[expect(
+    dead_code,
     unused_imports,
     reason = "The whole-frame harness serves replay_on_enter_frame too"
 )]
@@ -59,11 +64,11 @@ use pb2_game::main_timeline::PageTimeoutCall;
 use pb2_game::page::main_loop::{render_frame, tick_frame};
 use pb2_game::page::settings::{SaveData, SaveValue, load_settings};
 use pb2_game::page::{Game, Page, PageHost, PendingTimeout};
+use sample_reader::SampleLines;
 use serde_json::Value;
 use std::collections::{BTreeMap, VecDeque};
-use std::io::BufRead;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdout, Command, Stdio};
+use std::process::Command;
 use whole_frame::{ReplayResult, field, flag, number, object};
 
 /// The recording replayed without `PB2_PAGE_RECORDING`.
@@ -78,9 +83,6 @@ const SAMPLES: &str = "target/pb2ml-v8/c7a-samples";
 /// tick (`PB2_SCOPE=whole PB2_SNAPSHOTS=1 PB2_SAMPLE_RANGE=0-1
 /// tools/oracle/replay-load.ts`).
 const SLOT_SAMPLES: &str = "target/pb2ml-slot-order/c7a";
-
-/// The heap `replay-values.ts` gets for one segment of samples.
-const SCRIPT_HEAP: &str = "--max-old-space-size=16384";
 
 /// Most differences listed for one failed tick.
 const DIFFERENCES_SHOWN: usize = 60;
@@ -218,7 +220,7 @@ fn segments(root: &Path) -> ReplayResult<Vec<(u64, PathBuf)>> {
 /// The samples of the segments in tick order, read one segment at a time.
 struct Samples {
     segments: VecDeque<(u64, PathBuf)>,
-    reader: Option<(Child, std::io::Lines<std::io::BufReader<ChildStdout>>)>,
+    reader: Option<SampleLines>,
     waiting: std::collections::BTreeMap<u64, Value>,
 }
 
@@ -241,25 +243,17 @@ impl Samples {
                 let Some((_, segment)) = self.segments.pop_front() else {
                     return Ok(None);
                 };
-                let mut child = Command::new("node")
-                    .current_dir(root())
-                    .env("PB2_INPUT_SCRIPT_ROOT", &segment)
-                    .arg(SCRIPT_HEAP)
-                    .arg("tools/oracle/replay-values.ts")
-                    .arg("on_enter_frame")
-                    .arg("input-script")
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::null())
-                    .spawn()?;
-                let stdout = child.stdout.take().ok_or("no output of replay-values.ts")?;
-                self.reader = Some((child, std::io::BufReader::new(stdout).lines()));
+                let mut command = sample_reader::command(&["on_enter_frame", "input-script"]);
+                command.env("PB2_INPUT_SCRIPT_ROOT", &segment);
+                self.reader = Some(SampleLines::spawn(command)?);
             }
-            let Some((child, lines)) = &mut self.reader else {
+            let Some(lines) = &mut self.reader else {
                 continue;
             };
             let Some(line) = lines.next() else {
-                child.wait()?;
-                self.reader = None;
+                if let Some(ended) = self.reader.take() {
+                    ended.finish()?;
+                }
                 continue;
             };
             let sample = names::readable(serde_json::from_str(&line?)?)?;
@@ -911,26 +905,16 @@ fn entry_differences(game: &Game, sample: &Value) -> ReplayResult<Vec<String>> {
 
 /// The samples of one scene's capture, in tick order.
 fn scene_samples(directory: &Path) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(root())
-        .env("PB2_WHOLE_ROOTS", directory)
-        .arg(SCRIPT_HEAP)
-        .arg("tools/oracle/replay-values.ts")
-        .arg("on_enter_frame")
-        .arg("whole")
-        .output()?;
-    if evidence::is_missing(&output)? {
+    let mut command = sample_reader::command(&["on_enter_frame", "whole"]);
+    command.env("PB2_WHOLE_ROOTS", directory);
+    let mut lines = SampleLines::spawn(command)?;
+    let mut samples: Vec<Value> = Vec::new();
+    for line in &mut lines {
+        samples.push(names::readable(serde_json::from_str(&line?)?)?);
+    }
+    if !lines.finish()? {
         return Ok(Vec::new());
     }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let mut samples: Vec<Value> = String::from_utf8(output.stdout)?
-        .lines()
-        .map(|line| Ok(names::readable(serde_json::from_str(line)?)?))
-        .collect::<ReplayResult<_>>()?;
     samples.sort_by_key(|sample| sample.get("tick").and_then(Value::as_u64));
     Ok(samples)
 }

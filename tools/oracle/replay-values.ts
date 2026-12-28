@@ -1,4 +1,4 @@
-import { globSync, readFileSync, writeSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { parse } from "acorn";
@@ -6,28 +6,12 @@ import { ancestor, full } from "acorn-walk";
 import { deserialize } from "node:v8";
 import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
+import { writeLine as emit } from "#oracle/output-line";
 import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
 import { randomSites } from "#oracle/random-sites";
 import { resolveRoot } from "#mapping/mapping";
 import { place, placeOf } from "#mapping/places";
-
-// One sample line, written synchronously: a reader on a pipe takes the
-// whole frame's samples (megabytes each) slower than they are made, and
-// console.log queued them until the process ended with the output cut at
-// the pipe's 128 KB (the input-script segments).
-function emit(text: string) {
-  const bytes = Buffer.from(text + "\n");
-  let written = 0;
-  while (written < bytes.length) {
-    try {
-      written += writeSync(1, bytes, written);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EAGAIN") throw error;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1);
-    }
-  }
-}
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -987,9 +971,9 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // the page's clock (lobby-clock.ts), connected throughout, the player
 // walking (PB2_LOBBY_SCENE=lobby_walk), with the lobby connection's ping.
 // target/mp-net1 holds the same 200 ticks with the network's state
-// (function-samples.ts `multiplayer.network`) and `mp_level_started`; its
-// network snapshots make the whole list exceed the reader's heap, so only
-// the replays of the time between ticks read it (PB2_WHOLE_ROOTS).
+// (function-samples.ts `multiplayer.network`) and `mp_level_started`; the
+// reader reads a whole capture in stages (emitWholeFrame), so its network
+// snapshots fit the reader's heap with the rest of the list.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
@@ -999,7 +983,7 @@ const localRoots = triggerRunner
   : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-variable-shots", "target/frame-whole-variable-scales", "target/frame-whole-inherited-values", "target/frame-whole-prototype-values", "target/frame-whole-camera", "target/frame-whole-keys",
-    "target/mp-whole3", "target/mp-clock3", ...campaignWholeRoots, recordedPlayRoot]
+    "target/mp-whole3", "target/mp-clock3", "target/mp-net1", ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
@@ -1043,7 +1027,58 @@ console.error("replay-values " + line + ": " + (fixtures.length + local.complete
 // no sample of the line still prints nothing and fails the replay.
 const NO_EVIDENCE = 77;
 let found = false;
+// A whole-frame capture is read in stages so that its two halves are never
+// held at once: the samples' entries are decoded to text and the inputs
+// dropped before the outputs load, and each output is dropped once
+// written. A whole-frame sample holds the page's whole state, so holding
+// both halves of a capture with the network's state (target/mp-net1) ran
+// past the reader's heap.
+function emitWholeFrame(directory: string) {
+  let inputs = load(join(directory, "inputs.bin.gz"));
+  let group = inputs.get(line);
+  if (!group) return false;
+  const lite = /\d+-lite(\/|$)/.test(directory);
+  const draws = wholeFrameDraws(directory);
+  const clocks = wholeFrameClocks(directory);
+  const performances = wholeFramePerformance(directory);
+  const light = {globals: group.globals};
+  const complete = group.count === group.pairs.length && !group.incomplete;
+  const entries = group.pairs.map(pair => ({ordinal: pair.ordinal, tick: pair.tick,
+    clock: callClock(inputs, pair), input: JSON.stringify(wholeSample(light, pair.input))}));
+  inputs = null;
+  group = null;
+  let allOutputs = load(join(directory, "expected.bin.gz"));
+  const outputs = allOutputs.get(line);
+  allOutputs = null;
+  assert.equal(entries.length, outputs.length);
+  for (const [index, entry] of entries.entries()) {
+    const result = outputs[index];
+    outputs[index] = null;
+    assert.equal(entry.ordinal, result.ordinal);
+    // Since target/mp-whole3 the frame records its own draws (sample.ts
+    // drawRecorded): a tick's trace also holds those of the timers'
+    // listener and of the network's handlers before the frame.
+    const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
+    const head = JSON.stringify({label: directory + "#" + entry.ordinal, directory, tick: entry.tick,
+      complete, lite,
+      draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[entry.tick]?.map(([draw]) => draw) ?? null,
+      draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
+        : draws?.[entry.tick]?.map(([, site]) => site) ?? null,
+      clocks: clocks?.[entry.tick] ?? null,
+      performance: performances?.[entry.tick] ?? null,
+      clock: entry.clock});
+    emit(head.slice(0, -1) + ",\"input\":" + entry.input + ",\"output\":" +
+      JSON.stringify(wholeSample(light, result.output)) + ",\"returned\":" +
+      JSON.stringify(decodeHoles(result.returned, result.returned.args[0])) + "}");
+    entry.input = "";
+  }
+  return true;
+}
 for (const directory of [...fixtures, ...local.complete]) {
+  if (wholeFrame) {
+    if (emitWholeFrame(directory)) found = true;
+    continue;
+  }
   const inputs = load(join(directory, "inputs.bin.gz"));
   const group = inputs.get(line);
   if (!group) continue;
@@ -1081,7 +1116,7 @@ for (const directory of [...fixtures, ...local.complete]) {
           effect: firstInTick(inputs, allOutputs, place("effect"), tick),
         }
         : line === place("record_atom_interpolation") ? pushCalls(inputs, allOutputs, tick) : null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
         draws: draws?.[tick] ?? null, draw_sites: sites?.[tick], clock: callClock(inputs, pair),
@@ -1094,7 +1129,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: result.output.draws?.map(draw => hexOf(draw.value)) ?? null,
         draw_sites: result.output.draws?.map(draw => draw.site) ?? null,
@@ -1102,31 +1137,6 @@ for (const directory of [...fixtures, ...local.complete]) {
         // Captures older than the time zone's pin ran on a host with no
         // local zone, so in UTC (the dates map, target/custom-trigger87).
         time_zone: pair.input.timeZone ?? "UTC",
-        input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
-        returned: decodeHoles(result.returned, result.returned.args[0])}));
-    }
-    continue;
-  }
-  if (wholeFrame) {
-    const lite = /\d+-lite(\/|$)/.test(directory);
-    const draws = wholeFrameDraws(directory);
-    const clocks = wholeFrameClocks(directory);
-    const performances = wholeFramePerformance(directory);
-    for (const [index, pair] of group.pairs.entries()) {
-      const result = outputs[index];
-      assert.equal(pair.ordinal, result.ordinal);
-      // Since target/mp-whole3 the frame records its own draws (sample.ts
-      // drawRecorded): a tick's trace also holds those of the timers'
-      // listener and of the network's handlers before the frame.
-      const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
-      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
-        complete: group.count === group.pairs.length && !group.incomplete, lite,
-        draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
-        draw_sites: own ? own.map(draw => Number(draw.site.split(":")[1]))
-          : draws?.[pair.tick]?.map(([, site]) => site) ?? null,
-        clocks: clocks?.[pair.tick] ?? null,
-        performance: performances?.[pair.tick] ?? null,
-        clock: callClock(inputs, pair),
         input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
@@ -1144,7 +1154,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       const callDraws = bulletLines.has(line)
         ? result.output.draws?.map(draw => hexOf(draw.value)) ?? null
         : draws?.[pair.tick] ?? null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
         draws: callDraws, clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
@@ -1177,7 +1187,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         const result = outputs[index];
         assert.equal(pair.ordinal, result.ordinal);
         const tickDraws = draws?.[pair.tick];
-        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
           complete: group.count === group.pairs.length && !group.incomplete, lite,
           draws: tickDraws ?? null, ambiguous: tickDraws === null,
           clock: typeof pair.input.clock === "number" ? hexOf(pair.input.clock) : null,
@@ -1196,7 +1206,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       // the latest earlier tick, else the first one.
       const trace = line === place("control_bot") || line === place("update_fire") || line === place("shoot_bullet")
         ? lastTrace(inputs, allOutputs, pair.tick) : null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite, trace,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
@@ -1216,7 +1226,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         const [player, ...args] = graph.args.map(value => decode(graph, value));
         return {globals, player, args};
       }
-      console.log(JSON.stringify({label, directory, tick: pair.tick,
+      emit(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid},
@@ -1254,7 +1264,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         hurt_my_player: firstInTick(inputs, allOutputs, place("hurt_my_player"), pair.tick)?.input.globals ?? null,
         landing,
       };
-      console.log(JSON.stringify({label, directory, tick: pair.tick,
+      emit(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid}, callees,
@@ -1265,7 +1275,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     if (line === place("check_cross_simple") || line === place("trace_point_no_ragdolls")) {
       const sample = graph => ({globals: namedGlobals(group, graph),
         args: graph.args.map(value => decode(graph, value))});
-      console.log(JSON.stringify({label, grid, input: sample(pair.input),
+      emit(JSON.stringify({label, grid, input: sample(pair.input),
         output: sample(result.output),
         returned: decode(result.returned, result.returned.args[0])}));
       continue;
@@ -1275,7 +1285,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       assert.deepEqual(pair.input.objects, result.output.objects, label);
       const globals = Object.fromEntries(group.globals.map((key, slot) =>
         [names.get(key) ?? key, decode(pair.input, pair.input.globals[slot])]));
-      console.log(JSON.stringify({label, globals,
+      emit(JSON.stringify({label, globals,
         args: pair.input.args.map(value => decode(pair.input, value)),
         exit: result.output.args.map(value => decode(result.output, value)),
         returned: decode(result.returned, result.returned.args[0])}));

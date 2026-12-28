@@ -669,8 +669,9 @@ PB2_PAGE_RECORDING=inventory/recordings/pb2ml/2026-12-24_03-12-08_c7a.pb2ml \
 ```
 
 `PB2_PAGE_SAMPLES` names the samples (target/pb2ml-v8/c7a-samples) and
-`PB2_PAGE_LAST_TICK` stops early. One segment's reader needs a 16 GB Node
-heap; the whole run takes about 30 minutes.
+`PB2_PAGE_LAST_TICK` stops early. The reader reads one segment at a time,
+its samples' entries before their exits, in a 3 GB Node heap
+(`crates/game/tests/sample_reader`); the whole run takes about 30 minutes.
 
 Result, 2026-12-24_03-12-08_c7a (30 FPS, LOW physics, unlimited refresh
 rate, from its save): 20,061 animation frames from page load, 753 input
@@ -744,8 +745,9 @@ clock, label and local character. Samples are read without debug-evaluate's
 side effect check (`PB2_SIDE_EFFECT_CHECK=0`, 0.2 s instead of 20 s a
 sample of c7a); `sample-values.ts` asks each object only for the listed keys
 it has (150 s to 20 s with the check). A segment of 100 samples of a
-campaign level is about 38 MB compressed and needs a 16 GB Node heap to
-read. `replay_input_scripts` streams `replay-values.ts 38276 input-script`
+campaign level is about 38 MB compressed and leaves 2.5 GB live in the
+reader, which reads its entries before its exits.
+`replay_input_scripts` streams `replay-values.ts 38276 input-script`
 and prints per recording the ticks that match and the first difference of
 each path.
 

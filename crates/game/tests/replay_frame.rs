@@ -14,6 +14,7 @@
 
 mod evidence;
 mod names;
+mod sample_reader;
 
 use pb2_game::atom::{AtomPosition, Barrel, BarrelClip, Vehicle, World};
 use pb2_game::contact::{Event, Events, Player, State, Subject};
@@ -28,29 +29,17 @@ use pb2_game::map_load::level::{Level, VehicleRecord};
 use pb2_game::region::{Timer, UseTarget};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
+use sample_reader::Samples;
 use serde_json::{Map, Value, json};
-use std::{error::Error, path::Path, process::Command};
+use std::error::Error;
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(root: &str) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+fn samples(root: &str) -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&[root]),
+        names::readable,
+    )?)
 }
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
@@ -1237,7 +1226,9 @@ fn replay(
     run: impl Fn(&mut Replayed, &mut dyn FnMut() -> f64, FrameInput) -> Option<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0;
-    for sample in samples(root)? {
+    let mut stream = samples(root)?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if !flag(field(&sample, "complete")?)? {
             continue;
@@ -1354,6 +1345,7 @@ fn replay(
         assert_eq!(&actual, expected, "{label}");
         count += 1;
     }
+    stream.finish()?;
     Ok(count)
 }
 
@@ -1576,7 +1568,9 @@ fn replay_vehicles() -> ReplayResult<()> {
 #[test]
 fn replay_min_max() -> ReplayResult<()> {
     let mut count = 0;
-    for sample in samples("min_max")? {
+    let mut stream = samples("min_max")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let args = field(field(&sample, "input")?, "args")?
             .as_array()
             .ok_or("args")?;
@@ -1589,6 +1583,7 @@ fn replay_min_max() -> ReplayResult<()> {
         assert_eq!(field(&sample, "returned")?, &hex(returned), "{sample}");
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_min_max: {count} samples");
     Ok(())
@@ -1599,7 +1594,9 @@ fn replay_min_max() -> ReplayResult<()> {
 #[test]
 fn replay_snap_bone() -> ReplayResult<()> {
     let mut count = 0;
-    for sample in samples("snap_bone")? {
+    let mut stream = samples("snap_bone")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let input = field(&sample, "input")?;
         let args = numbers(field(input, "args")?)?;
         let [atom, horizontal, vertical, anchor] =
@@ -1618,6 +1615,7 @@ fn replay_snap_bone() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_snap_bone: {count} samples");
     Ok(())

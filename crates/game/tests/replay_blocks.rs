@@ -12,6 +12,7 @@
 
 mod evidence;
 mod names;
+mod sample_reader;
 mod scripts;
 
 use pb2_game::antigravity::Separation;
@@ -24,12 +25,11 @@ use pb2_game::map_load::level::ClipRef;
 use pb2_game::player_logic::Center;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
+use sample_reader::Samples;
 use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, VecDeque},
     error::Error,
-    path::Path,
-    process::Command,
 };
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
@@ -37,25 +37,11 @@ type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 /// `curwea` of a character holding no gun.
 const NO_GUN: f64 = -1.0;
 
-fn samples(root: &str) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+fn samples(root: &str) -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&[root]),
+        names::readable,
+    )?)
 }
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
@@ -790,7 +776,9 @@ fn fill_unrecorded_atoms(world: &mut World) {
 fn replay_prepare_shot() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut drops = 0_usize;
-    for sample in samples("prepare_shot")? {
+    let mut stream = samples("prepare_shot")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = object(field(field(&sample, "input")?, "globals")?)?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -915,6 +903,7 @@ fn replay_prepare_shot() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     assert!(
         count > 0 || evidence::skipped(),
         "no prepare_shot snapshots"
@@ -992,7 +981,9 @@ fn replay_update_death() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut deaths = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for sample in samples("update_death")? {
+    let mut stream = samples("update_death")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -1166,6 +1157,7 @@ fn replay_update_death() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -1355,7 +1347,9 @@ fn replay_control_bot() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for sample in samples("control_bot")? {
+    let mut stream = samples("control_bot")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -1588,6 +1582,7 @@ fn replay_control_bot() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -1606,7 +1601,9 @@ fn replay_character_callee(
     call: fn(&mut State, &mut World, &mut Events, f64) -> Option<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0_usize;
-    for sample in samples(root)? {
+    let mut stream = samples(root)?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -1650,6 +1647,7 @@ fn replay_character_callee(
         }
         count += 1;
     }
+    stream.finish()?;
     Ok(count)
 }
 
@@ -1681,7 +1679,9 @@ fn replay_changed_gun() -> ReplayResult<()> {
 #[test]
 fn replay_make_dying() -> ReplayResult<()> {
     let mut count = 0_usize;
-    for sample in samples("make_dying")? {
+    let mut stream = samples("make_dying")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(&sample, "input")?;
         let output = field(&sample, "output")?;
@@ -1710,6 +1710,7 @@ fn replay_make_dying() -> ReplayResult<()> {
         compare(&label, "character", after, &produced);
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no make_dying snapshots");
     eprintln!("replay_make_dying: {count} samples");
     Ok(())
@@ -1721,7 +1722,9 @@ fn replay_make_dying() -> ReplayResult<()> {
 #[test]
 fn replay_p_alert() -> ReplayResult<()> {
     let mut count = 0_usize;
-    for sample in samples("p_alert")? {
+    let mut stream = samples("p_alert")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -1767,6 +1770,7 @@ fn replay_p_alert() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no p_alert snapshots");
     eprintln!("replay_p_alert: {count} samples");
     Ok(())
@@ -3352,7 +3356,9 @@ fn with_arm_clips_after(before: &Value, after: &Value) -> ReplayResult<Value> {
 fn replay_world(root: &str, call: WorldCall) -> ReplayResult<BlockReplay> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
     let mut replay = BlockReplay::default();
-    for sample in samples(root)? {
+    let mut stream = samples(root)?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let is_whole = !matches!(call, WorldCall::Block(_));
         if matches!(call, WorldCall::PlayerLogic)
@@ -3392,6 +3398,7 @@ fn replay_world(root: &str, call: WorldCall) -> ReplayResult<BlockReplay> {
         queues.remove(&key);
         replay.failures.push(format!("{label}: {failure}"));
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),

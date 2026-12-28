@@ -11,34 +11,23 @@
 
 mod evidence;
 mod names;
+mod sample_reader;
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, Sound, State};
 use pb2_game::gravitator_sound::{LoopSound, LoopSoundAction, SoundTransform};
 use pb2_game::map_load::level::Level;
+use sample_reader::Samples;
 use serde_json::{Map, Value, json};
-use std::{error::Error, path::Path, process::Command};
+use std::error::Error;
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(root: &str) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+fn samples(root: &str) -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&[root]),
+        names::readable,
+    )?)
 }
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
@@ -95,7 +84,9 @@ const DAMAGE_SOUNDS: [&str; 3] = ["@hit_dmg3", "@hit_dmg2", "@hit_dmg"];
 fn replay_damage_sound_logic() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut with_sounds = 0_usize;
-    for sample in samples("damage_sound_logic")? {
+    let mut stream = samples("damage_sound_logic")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;
@@ -160,6 +151,7 @@ fn replay_damage_sound_logic() -> ReplayResult<()> {
         assert_eq!(played, events.0.len(), "{label}: other events");
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_damage_sound_logic: {count} samples, {with_sounds} with hit sounds on");
     Ok(())
@@ -380,7 +372,9 @@ fn dump_respawn(found: &Respawned, key: &str, recorded: &Value) -> ReplayResult<
 fn replay_respawn() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut darkened = 0_usize;
-    for sample in samples("handle_respawn_and_level_end")? {
+    let mut stream = samples("handle_respawn_and_level_end")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;
@@ -424,6 +418,7 @@ fn replay_respawn() -> ReplayResult<()> {
         assert!(events.0.is_empty(), "{label}: events {:?}", events.0);
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_respawn: {count} samples, {darkened} darkening");
     Ok(())
@@ -661,7 +656,9 @@ fn dump_mix(
 fn replay_update_gravitator_vol() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut mixed = 0_usize;
-    for sample in samples("update_gravitator_vol")? {
+    let mut stream = samples("update_gravitator_vol")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;
@@ -719,6 +716,7 @@ fn replay_update_gravitator_vol() -> ReplayResult<()> {
         assert_eq!(&actual, expected, "{label}");
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_update_gravitator_vol: {count} samples, {mixed} channel mixes");
     Ok(())
