@@ -3,6 +3,7 @@ import { basename, dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { deserialize } from "node:v8";
 import { readManual } from "#naming/manual";
+import { writeLine } from "#oracle/output-line";
 
 /**
  * Prints one JSON line per LoadMap capture (load-map.ts) for the Rust
@@ -89,7 +90,7 @@ for (const directory of directories) {
   const capture = deserialize(gunzipSync(readFileSync(join(directory, "load-map.bin.gz"))));
   const exit = capture.samples.find(sample => sample.exit);
   if (xmlOnly) {
-    console.log(JSON.stringify({ map: basename(directory), text: exit?.text, elements: exit?.elements }));
+    writeLine(JSON.stringify({ map: basename(directory), text: exit?.text, elements: exit?.elements }));
     continue;
   }
   const first = globalsOf(capture, capture.samples[0]);
@@ -109,7 +110,7 @@ for (const directory of directories) {
       draws: sample.draws.map(draw => ({ bits: draw.value === undefined ? null : bits(["bits", ...words(draw.value)]), site: draw.site })),
       globals: changed };
   });
-  console.log(JSON.stringify({ map: basename(directory), unreadable: capture.unreadable,
+  writeLine(JSON.stringify({ map: basename(directory), unreadable: capture.unreadable,
     entry: withEntry ? first : undefined, samples: [...samples, ...stopOnly].sort((left, right) => left.line - right.line) }));
 }
 

@@ -6,34 +6,19 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod sample_reader;
 
 use pb2_game::atom::World;
 use pb2_game::bone::turn_bone;
 use pb2_game::contact::{Player, State};
+use sample_reader::Samples;
 use serde_json::{Map, Value, json};
-use std::{error::Error, path::Path, process::Command};
+use std::error::Error;
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(root: &str) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
-        .collect()
+fn samples(root: &str) -> ReplayResult<Samples> {
+    Ok(Samples::spawn(sample_reader::command(&[root]), Ok)?)
 }
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
@@ -123,9 +108,10 @@ fn owner_json(character: &Player) -> Value {
 /// which the sloppy-mode `arguments` object mirrors at exit.
 #[test]
 fn replay_turn_bone() -> ReplayResult<()> {
-    let rows = samples("turn_bone")?;
+    let mut rows = samples("turn_bone")?;
     let mut count = 0_usize;
-    for row in &rows {
+    for row in &mut rows {
+        let row = &row?;
         let label = field(row, "label")?;
         let input = field(row, "input")?;
         let expected = field(row, "output")?;
@@ -191,6 +177,7 @@ fn replay_turn_bone() -> ReplayResult<()> {
         assert_eq!(field(row, "returned")?, &json!(["undefined"]), "{label}");
         count += 1;
     }
+    rows.finish()?;
     assert!(
         count > 0 || evidence::skipped(),
         "no turn_bone snapshots in target/player-values"
@@ -235,9 +222,10 @@ fn script_value(value: &Value) -> ReplayResult<pb2_game::script_value::ScriptVal
 fn replay_trace_line() -> ReplayResult<()> {
     use pb2_game::atom::Vehicle;
     use pb2_game::line_trace::trace_line;
-    let rows = samples("trace_line")?;
+    let mut rows = samples("trace_line")?;
     let mut count = 0_usize;
-    for row in &rows {
+    for row in &mut rows {
+        let row = &row?;
         let label = field(row, "label")?;
         let input = field(row, "input")?;
         let globals = object(field(input, "globals")?)?;
@@ -382,6 +370,7 @@ fn replay_trace_line() -> ReplayResult<()> {
         assert_eq!(field(row, "returned")?, &json!(result), "{label}");
         count += 1;
     }
+    rows.finish()?;
     assert!(
         count > 0 || evidence::skipped(),
         "no trace_line snapshots in target/player-values"

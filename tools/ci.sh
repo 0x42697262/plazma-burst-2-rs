@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-# Caps for the 30 GB host, each replay's Node reader takes up to 0.9 GB: six compiler jobs and
+# Caps for the 30 GB host, a test binary runs one Node reader at a time (3 GB heap): six compiler jobs and
 # four tests at once. Set CARGO_BUILD_JOBS, NEXTEST_TEST_THREADS or RUST_TEST_THREADS to override.
 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}"
 NEXTEST_TEST_THREADS="${NEXTEST_TEST_THREADS:-4}"

@@ -6,6 +6,7 @@
 
 mod evidence;
 mod names;
+mod sample_reader;
 
 use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
 use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
@@ -21,12 +22,11 @@ use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::site::Site;
 use pb2_game::spatial::{Door, SpatialIndex};
+use sample_reader::Samples;
 use serde_json::{Map, Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     error::Error,
-    path::Path,
-    process::Command,
 };
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
@@ -34,26 +34,11 @@ type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 /// `var atom_hash_cell_size=200`, never assigned again.
 const ATOM_HASH_CELL_SIZE: f64 = 200.0;
 
-fn samples(root: &str) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
-        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-        .arg("tools/oracle/replay-values.ts")
-        .arg(root)
-        .output()?;
-    if evidence::is_missing(&output)? {
-        return Ok(Vec::new());
-    }
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    let rows = String::from_utf8(output.stdout)?;
-    rows.lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+fn samples(root: &str) -> ReplayResult<Samples> {
+    Ok(Samples::spawn(
+        sample_reader::command(&[root]),
+        names::readable,
+    )?)
 }
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
@@ -999,7 +984,9 @@ fn argument(sample: &Value, side: &str, position: usize) -> ReplayResult<f64> {
 #[test]
 fn replay_physics2() -> ReplayResult<()> {
     let mut count = 0_usize;
-    for sample in samples("physics2")? {
+    let mut stream = samples("physics2")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1020,6 +1007,7 @@ fn replay_physics2() -> ReplayResult<()> {
         )?;
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no physics2 snapshots");
     Ok(())
 }
@@ -1031,7 +1019,9 @@ fn replay(
     mut call: impl FnMut(&Value, &str, &mut State, &mut World) -> ReplayResult<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0_usize;
-    for sample in samples(root)? {
+    let mut stream = samples(root)?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1048,6 +1038,7 @@ fn replay(
         )?;
         count += 1;
     }
+    stream.finish()?;
     Ok(count)
 }
 
@@ -1332,7 +1323,9 @@ fn replay_physics() -> ReplayResult<()> {
     let mut breaks = 0_usize;
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for sample in samples("physics")? {
+    let mut stream = samples("physics")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1486,6 +1479,7 @@ fn replay_physics() -> ReplayResult<()> {
         )?;
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no physics snapshots");
     eprintln!(
         "replay_physics: {count} samples, {breaks} limb breaks skipped, \
@@ -1680,7 +1674,9 @@ fn replay_hurt() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
     let mut breaks = 0_usize;
-    for sample in samples("hurt")? {
+    let mut stream = samples("hurt")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -1755,6 +1751,7 @@ fn replay_hurt() -> ReplayResult<()> {
         )?;
         count += 1;
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -1820,7 +1817,9 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut splits = 0_usize;
     let mut events_seen = BTreeMap::<String, usize>::new();
-    for sample in samples("hurt_nopain")? {
+    let mut stream = samples("hurt_nopain")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -1899,6 +1898,7 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
         compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
         count += 1;
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -2136,7 +2136,9 @@ fn replay_effect() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut shown = 0_usize;
     let mut kinds = BTreeMap::<String, usize>::new();
-    for sample in samples("effect")? {
+    let mut stream = samples("effect")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -2249,6 +2251,7 @@ fn replay_effect() -> ReplayResult<()> {
         compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
         count += 1;
     }
+    stream.finish()?;
     for ((directory, tick), queue) in &queues {
         assert!(
             queue.is_empty(),
@@ -2462,7 +2465,9 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
     let mut seen = BTreeSet::new();
     let mut count = 0_usize;
     let mut nested = 0_usize;
-    for sample in samples("hurt_barrel")? {
+    let mut stream = samples("hurt_barrel")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         let key = (
             text(&sample, "directory")?.to_owned(),
@@ -2607,6 +2612,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
         count += 1;
     }
+    stream.finish()?;
     assert!(count > 0 || evidence::skipped(), "no hurt_barrel snapshots");
     eprintln!("replay_hurt_barrel: {count} samples, {nested} nested calls replayed inside them");
     Ok(())
@@ -2634,7 +2640,9 @@ fn hurt_feedback(globals: &Value) -> ReplayResult<HurtFeedback> {
 fn replay_hurt_my_player() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut beeps = BTreeMap::<String, usize>::new();
-    for sample in samples("hurt_my_player")? {
+    let mut stream = samples("hurt_my_player")?;
+    for sample in &mut stream {
+        let sample = sample?;
         let label = label(&sample)?;
         let input = globals(&sample, "input")?;
         let mut state = State {
@@ -2675,6 +2683,7 @@ fn replay_hurt_my_player() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     assert!(
         count > 0 || evidence::skipped(),
         "no hurt_my_player snapshots"

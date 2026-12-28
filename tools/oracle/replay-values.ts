@@ -1,4 +1,4 @@
-import { globSync, readFileSync, writeSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { parse } from "acorn";
@@ -6,28 +6,12 @@ import { ancestor, full } from "acorn-walk";
 import { deserialize } from "node:v8";
 import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
+import { writeLine as emit } from "#oracle/output-line";
 import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
 import { randomSites } from "#oracle/random-sites";
 import { resolveRoot } from "#mapping/mapping";
 import { place, placeOf } from "#mapping/places";
-
-// One sample line, written synchronously: a reader on a pipe takes the
-// whole frame's samples (megabytes each) slower than they are made, and
-// console.log queued them until the process ended with the output cut at
-// the pipe's 128 KB (the input-script segments).
-function emit(text: string) {
-  const bytes = Buffer.from(text + "\n");
-  let written = 0;
-  while (written < bytes.length) {
-    try {
-      written += writeSync(1, bytes, written);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EAGAIN") throw error;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1);
-    }
-  }
-}
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -1132,7 +1116,7 @@ for (const directory of [...fixtures, ...local.complete]) {
           effect: firstInTick(inputs, allOutputs, place("effect"), tick),
         }
         : line === place("record_atom_interpolation") ? pushCalls(inputs, allOutputs, tick) : null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
         draws: draws?.[tick] ?? null, draw_sites: sites?.[tick], clock: callClock(inputs, pair),
@@ -1145,7 +1129,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: result.output.draws?.map(draw => hexOf(draw.value)) ?? null,
         draw_sites: result.output.draws?.map(draw => draw.site) ?? null,
@@ -1170,7 +1154,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       const callDraws = bulletLines.has(line)
         ? result.output.draws?.map(draw => hexOf(draw.value)) ?? null
         : draws?.[pair.tick] ?? null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
         draws: callDraws, clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
@@ -1203,7 +1187,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         const result = outputs[index];
         assert.equal(pair.ordinal, result.ordinal);
         const tickDraws = draws?.[pair.tick];
-        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
           complete: group.count === group.pairs.length && !group.incomplete, lite,
           draws: tickDraws ?? null, ambiguous: tickDraws === null,
           clock: typeof pair.input.clock === "number" ? hexOf(pair.input.clock) : null,
@@ -1222,7 +1206,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       // the latest earlier tick, else the first one.
       const trace = line === place("control_bot") || line === place("update_fire") || line === place("shoot_bullet")
         ? lastTrace(inputs, allOutputs, pair.tick) : null;
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite, trace,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
@@ -1242,7 +1226,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         const [player, ...args] = graph.args.map(value => decode(graph, value));
         return {globals, player, args};
       }
-      console.log(JSON.stringify({label, directory, tick: pair.tick,
+      emit(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid},
@@ -1280,7 +1264,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         hurt_my_player: firstInTick(inputs, allOutputs, place("hurt_my_player"), pair.tick)?.input.globals ?? null,
         landing,
       };
-      console.log(JSON.stringify({label, directory, tick: pair.tick,
+      emit(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid}, callees,
@@ -1291,7 +1275,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     if (line === place("check_cross_simple") || line === place("trace_point_no_ragdolls")) {
       const sample = graph => ({globals: namedGlobals(group, graph),
         args: graph.args.map(value => decode(graph, value))});
-      console.log(JSON.stringify({label, grid, input: sample(pair.input),
+      emit(JSON.stringify({label, grid, input: sample(pair.input),
         output: sample(result.output),
         returned: decode(result.returned, result.returned.args[0])}));
       continue;
@@ -1301,7 +1285,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       assert.deepEqual(pair.input.objects, result.output.objects, label);
       const globals = Object.fromEntries(group.globals.map((key, slot) =>
         [names.get(key) ?? key, decode(pair.input, pair.input.globals[slot])]));
-      console.log(JSON.stringify({label, globals,
+      emit(JSON.stringify({label, globals,
         args: pair.input.args.map(value => decode(pair.input, value)),
         exit: result.output.args.map(value => decode(result.output, value)),
         returned: decode(result.returned, result.returned.args[0])}));

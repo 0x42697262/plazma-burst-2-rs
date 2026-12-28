@@ -6,9 +6,21 @@
 //! element must equal what the original reader made of the same map.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+#[expect(
+    dead_code,
+    reason = "The loader's captures are never missing: a replay with no evidence is not skipped here"
+)]
+mod evidence;
 mod names;
+#[expect(
+    dead_code,
+    reason = "The replays of replay-values.ts build their reader's command there"
+)]
+mod sample_reader;
+
 use pb2_game::map_xml::unpack::{PACKED_PREFIX, unpack};
 use pb2_game::map_xml::{XmlValue, read_xml};
+use sample_reader::Samples;
 use serde_json::Value;
 use std::{error::Error, path::Path, path::PathBuf, process::Command};
 
@@ -35,24 +47,20 @@ const ROOTS: [&str; 5] = [
     "target/load-map-lite",
 ];
 
-/// One JSON line per capture.
-fn captures(options: &[&str]) -> ReplayResult<Vec<Value>> {
-    let output = Command::new("node")
+/// The heap of `load-map-values.ts`, which holds one capture at a time:
+/// the largest leaves 0.7 GB live.
+const CAPTURES_HEAP: &str = "--max-old-space-size=1024";
+
+/// One JSON line per capture, read while the captures are replayed.
+fn captures(options: &[&str]) -> ReplayResult<Samples> {
+    let mut command = Command::new("node");
+    command
         .current_dir(root())
+        .arg(CAPTURES_HEAP)
         .arg("tools/oracle/load-map-values.ts")
         .args(options)
-        .args(ROOTS)
-        .output()?;
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    eprint!("{}", String::from_utf8_lossy(&output.stderr));
-    String::from_utf8(output.stdout)?
-        .lines()
-        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
-        .collect()
+        .args(ROOTS);
+    Ok(Samples::spawn(command, names::readable)?)
 }
 
 /// The map text the observer served: a test map or a campaign level.
@@ -84,7 +92,9 @@ fn text(value: &Value) -> ReplayResult<&str> {
 #[test]
 fn replay_map_xml() -> ReplayResult<()> {
     let mut count = 0_usize;
-    for capture in captures(&["--xml"])? {
+    let mut stream = captures(&["--xml"])?;
+    for capture in &mut stream {
+        let capture = capture?;
         let name = text(field(&capture, "map")?)?;
         let served = map_file(name)?;
         let unpacked = if served.starts_with(PACKED_PREFIX) {
@@ -133,6 +143,7 @@ fn replay_map_xml() -> ReplayResult<()> {
             count += 1;
         }
     }
+    stream.finish()?;
     eprintln!("replay_map_xml: {count} elements");
     Ok(())
 }
@@ -1828,17 +1839,21 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
 /// out.
 #[test]
 fn replay_load_map() -> ReplayResult<()> {
-    let all = captures(&["--entry"])?;
-    for (checkpoint, line) in CHECKPOINTS {
-        let mut count = 0_usize;
-        let mut untranslated = Vec::new();
-        for capture in &all {
-            let name = text(field(capture, "map")?)?;
-            match replay_capture(capture, checkpoint, line)? {
-                Ok(()) => count += 1,
+    let mut tallies: Vec<(usize, Vec<String>)> =
+        CHECKPOINTS.iter().map(|_| (0_usize, Vec::new())).collect();
+    let mut stream = captures(&["--entry"])?;
+    for capture in &mut stream {
+        let capture = capture?;
+        let name = text(field(&capture, "map")?)?;
+        for ((checkpoint, line), (count, untranslated)) in CHECKPOINTS.iter().zip(&mut tallies) {
+            match replay_capture(&capture, *checkpoint, *line)? {
+                Ok(()) => *count += 1,
                 Err(stop) => untranslated.push(format!("{name} ({stop})")),
             }
         }
+    }
+    stream.finish()?;
+    for ((_, line), (count, untranslated)) in CHECKPOINTS.iter().zip(&tallies) {
         eprintln!(
             "replay_load_map at {line}: {count} maps; not reached: {}",
             untranslated.join(", ")
@@ -2257,7 +2272,9 @@ fn replay_level_start() -> ReplayResult<()> {
     let mut differences = BTreeMap::new();
     let hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {}));
-    for capture in captures(&["--entry"])? {
+    let mut stream = captures(&["--entry"])?;
+    for capture in &mut stream {
+        let capture = capture?;
         let name = text(field(&capture, "map")?)?.to_owned();
         let entry = field(&capture, "entry")?;
         let mut state = State::default();
@@ -2304,6 +2321,7 @@ fn replay_level_start() -> ReplayResult<()> {
         }
         count += 1;
     }
+    stream.finish()?;
     std::panic::set_hook(hook);
     let listed: Vec<String> = differences
         .iter()
