@@ -36,6 +36,16 @@ pub enum MapEvent {
         sprite: Option<ClipRef>,
         /// The tile's offset, `u` and `v`.
         offset: (f64, f64),
+        /// The bitmap the fill tiles.
+        image: crate::map_load::level::BackgroundImage,
+        /// The multipliers of the color `c` the library bitmap is drawn
+        /// through, `None` where it is drawn as it is.
+        tint: Option<[f64; 3]>,
+        /// The rectangle `x`, `y`, `w`, `h` it fills.
+        rectangle: (f64, f64, f64, f64),
+        /// An offset of 10000 or more made it a far background, which a
+        /// callback fills before its sprite draws.
+        is_far: bool,
     },
     /// The debugging NaN watch on a region's `x` and `y`.
     NanTracking(f64),

@@ -52,12 +52,94 @@
     {
       "item": "LIBRARY_MATERIALS",
       "kind": "const",
-      "original": [],
+      "original": [
+        {
+          "description": "the materials and their library bitmaps in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10891–10940",
+          "note": ""
+        }
+      ],
       "flash": [],
       "incomplete": [],
       "notes": [
         "Materials of a background with a library tile, `\"0\"` to `\"16\"`\n(frame2.js:10891–10940)."
       ]
+    },
+    {
+      "item": "TINT_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11000",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TINT_SHIFTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11011–11013",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHANNEL_MASK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHANNEL_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11011–11013",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "tint_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the tint of a library bitmap in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10995–11017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "AUTHOR_NAME",
@@ -112,6 +194,21 @@
           "description": "`$ееААT`",
           "file": "game/scripts/frame2.js",
           "lines": "10737–10779",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "background_fills",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the drawing of each background in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11019–11055",
           "note": ""
         }
       ],

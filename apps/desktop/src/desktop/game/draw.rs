@@ -25,7 +25,7 @@ const HALF_TURN: f32 = 180.0;
 const LINE_WIDTH: f32 = 1.5;
 
 /// Where and when the frame is drawn.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct View {
     /// Stage units to the frame's pixels.
     pub(crate) stage: Transform,
@@ -37,6 +37,8 @@ pub(crate) struct View {
     pub(crate) cursor: (f64, f64),
     /// The sky clip's color transform and visibility.
     pub(crate) sky: crate::desktop::game::display::sky::SkyLook,
+    /// The places of the background sprites that follow doors.
+    pub(crate) backgrounds: crate::desktop::game::display::backgrounds::BackgroundPlaces,
 }
 
 /// The `game` clip's transform: world units to the frame's pixels.
@@ -244,15 +246,19 @@ fn draw_cursor(frame: &mut Pixmap, view: &View) -> Option<()> {
 }
 
 /// Draw the whole frame. A value `tiny-skia` cannot take, such as a NaN
-/// zoom, leaves that part out.
+/// zoom, leaves that part out; where the stage's drawing throws, nothing
+/// after it is drawn.
 pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &View) {
     frame.fill(Color::BLACK);
     let stage = crate::desktop::game::display::stage::StageView {
         game,
         camera: view.camera,
         sky: &view.sky,
+        backgrounds: &view.backgrounds,
     };
-    assets.stage.draw(frame, view.stage, &stage);
+    if assets.stage.draw(frame, view.stage, &stage).is_break() {
+        return;
+    }
     let _ = draw_level(frame, game, view);
     let _ = draw_bodies(frame, game, view);
     let _ = draw_cursor(frame, view);

@@ -152,6 +152,9 @@ export const maps = [
   "sprite_accessors",
   "voice_literals",
   "walls",
+  "backgrounds",
+  "background_attached",
+  "background_far",
 ];
 
 /**

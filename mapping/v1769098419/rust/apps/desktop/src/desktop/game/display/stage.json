@@ -63,6 +63,36 @@
       "notes": []
     },
     {
+      "item": "MISSING_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `GetMissingImageBitmapData`",
+          "file": "game/scripts/flash.js",
+          "lines": "2327",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MISSING_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `GetMissingImageBitmapData`",
+          "file": "game/scripts/flash.js",
+          "lines": "2327",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Stage::load_image",
       "kind": "fn",
       "original": [
@@ -70,6 +100,36 @@
           "description": "`CreateLibraryBitmapData`",
           "file": "game/scripts/graphics.js",
           "lines": "155–160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::load_backgrounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`SpriteSheets.GetColorTransformedVersionOf` of a background",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "213–271",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::update_shared_backgrounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the shared sprites keep a precaching `Graphics` (`$AНIeIT` is true)",
+          "file": "game/scripts/frame2.js",
+          "lines": "10545–10689",
           "note": ""
         }
       ],
@@ -115,6 +175,21 @@
           "description": "the stage drawn into the game canvas at the render resolution",
           "file": "game/scripts/main.js",
           "lines": "426–440",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "missing_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`BitmapData.GetMissingImageBitmapData`",
+          "file": "game/scripts/flash.js",
+          "lines": "2325–2336",
           "note": ""
         }
       ],

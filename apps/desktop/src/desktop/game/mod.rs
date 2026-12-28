@@ -393,6 +393,7 @@ impl Session {
                 camera: self.host.layers.position(&page.game.state, time),
                 cursor: page.pointer.stage_mouse,
                 sky: self.host.sky,
+                backgrounds: self.host.backgrounds.clone(),
             };
             draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);

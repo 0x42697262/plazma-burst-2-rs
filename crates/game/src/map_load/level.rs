@@ -458,6 +458,41 @@ pub struct Background {
     pub cast: bool,
 }
 
+/// The bitmap a background tiles its rectangle with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BackgroundImage {
+    /// A library bitmap, by its name: the material `"0"` to `"16"`.
+    Library(&'static str),
+    /// `BitmapData.GetMissingImageBitmapData()`, two by two pixels of
+    /// `#FF000066`, which a custom image's material draws until its image
+    /// loads.
+    Missing,
+}
+
+/// A background as the loader draws it ([`crate::map_load::events::MapEvent::Background`]):
+/// a bitmap fill of its rectangle in the shared background sprite of its
+/// side (`graphics_3d`, or `graphics_3d_front` in front) or in a sprite of
+/// its own (an attachment's, or a far background's).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BackgroundFill {
+    /// The background's index in `bgx`.
+    pub index: f64,
+    /// It is drawn in front of the characters.
+    pub foreground: bool,
+    /// Its own sprite, `None` for the shared sprite of its side.
+    pub sprite: Option<ClipRef>,
+    /// The fill matrix's translation, `u` and `v`.
+    pub offset: (f64, f64),
+    /// The bitmap.
+    pub image: BackgroundImage,
+    /// The color transform's multipliers it is drawn through.
+    pub tint: Option<[f64; 3]>,
+    /// `x`, `y`, `w`, `h`.
+    pub rectangle: (f64, f64, f64, f64),
+    /// A far background: its sprite's prerender callback fills it.
+    pub is_far: bool,
+}
+
 /// A `Sprite` a trigger made or draws into: its display properties the
 /// trigger actions set. What it draws is display
 /// ([`crate::trigger::events::TriggerEvent::SpriteDrawn`]).
@@ -634,6 +669,10 @@ pub struct Level {
     /// panels under and on the boxes, in drawing order: its
     /// `graphics.draw_operations`, which only the display reads.
     pub edge_panels: Vec<EdgePanel>,
+    /// The backgrounds the last load drew, in order
+    /// ([`crate::map_load::events::MapEvent::Background`]); only the display reads
+    /// them.
+    pub background_fills: Vec<BackgroundFill>,
     /// Door clips by door index.
     pub doors: Vec<DoorClip>,
     /// Region records by region index.

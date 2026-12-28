@@ -1224,7 +1224,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `dy` | `dy` | dy | — | — | automatic | — |
 | `effects` | `effects` | effects | — | — | automatic | — |
 | `enabled` | `enabled` | enabled | — | — | automatic | — |
-| `endFill` | `end_fill` | endFill | — | — | automatic | apps/desktop/src/desktop/game/display/mod.rs::RectangleFill |
+| `endFill` | `end_fill` | endFill | — | — | automatic | apps/desktop/src/desktop/game/display/mod.rs::RectangleFill, apps/desktop/src/desktop/game/display/mod.rs::BitmapFill |
 | `f2` | `f2` | f2 | — | — | automatic | — |
 | `f3` | `f3` | f3 | — | — | automatic | — |
 | `f4` | `f4` | f4 | — | — | automatic | — |
@@ -1250,7 +1250,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `leftToLeft` | `left_to_left` | leftToLeft | — | — | automatic | — |
 | `leftToRight` | `left_to_right` | leftToRight | — | — | automatic | — |
 | `length` | `length` | length | — | — | automatic | — |
-| `lineTo` | `line_to` | lineTo | — | — | automatic | apps/desktop/src/desktop/game/display/precache.rs::bounds |
+| `lineTo` | `line_to` | lineTo | — | — | automatic | apps/desktop/src/desktop/game/display/mod.rs::BitmapFill, apps/desktop/src/desktop/game/display/mod.rs::rectangle_corners, apps/desktop/src/desktop/game/display/precache.rs::bounds |
 | `load` | `load` | load | — | — | automatic | — |
 | `loop` | `r#loop` | loop | — | — | automatic | — |
 | `lower` | `lower` | lower | — | — | automatic | — |
@@ -1260,7 +1260,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `min` | `min` | min | — | — | automatic | — |
 | `model` | `model` | model | — | — | automatic | — |
 | `mouseEnabled` | `mouse_enabled` | mouseEnabled | — | — | automatic | — |
-| `moveTo` | `move_to` | moveTo | — | — | automatic | apps/desktop/src/desktop/game/display/precache.rs::bounds |
+| `moveTo` | `move_to` | moveTo | — | — | automatic | apps/desktop/src/desktop/game/display/mod.rs::BitmapFill, apps/desktop/src/desktop/game/display/mod.rs::rectangle_corners, apps/desktop/src/desktop/game/display/precache.rs::bounds |
 | `numChildren` | `num_children` | numChildren | — | — | automatic | — |
 | `origin` | `origin` | origin | — | — | automatic | — |
 | `parent` | `parent` | parent | — | — | automatic | — |

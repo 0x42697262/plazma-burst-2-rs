@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "BitmapFill",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`beginBitmapFill`, `moveTo`, `lineTo` and `endFill` of a `Graphics` drawn as it is",
+          "file": "game/scripts/flash.js",
+          "lines": "2866–2993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Operation",
       "kind": "enum",
       "original": [
@@ -33,6 +48,21 @@
       "notes": []
     },
     {
+      "item": "FarFill",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the prerender callback of a far background in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11019–11041",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "bounds",
       "kind": "fn",
       "original": [
@@ -40,6 +70,21 @@
           "description": "the bounds of the nine-argument `Graphics.drawImage`",
           "file": "game/scripts/flash.js",
           "lines": "3090–3139",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "rectangle_corners",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the corners `moveTo` and `lineTo` give",
+          "file": "game/scripts/flash.js",
+          "lines": "2945–2983",
           "note": ""
         }
       ],
@@ -76,6 +121,66 @@
           "description": "the clip's color transform handed to its graphics",
           "file": "game/scripts/flash.js",
           "lines": "1432–1444",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pattern_paint",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`GetBitmapPattern`",
+          "file": "game/scripts/flash.js",
+          "lines": "2552–2585",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fill_bitmap",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`_beginBitmapFill`, `_moveTo`, `_lineTo` and `_endFill`",
+          "file": "game/scripts/flash.js",
+          "lines": "2870–2993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "far_fill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the prerender callback of a far background in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11019–11041",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAR_COVER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals of the prerender callback",
+          "file": "game/scripts/frame2.js",
+          "lines": "11029–11030",
           "note": ""
         }
       ],
