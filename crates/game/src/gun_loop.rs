@@ -536,16 +536,28 @@ fn hang_on_body(state: &mut State, world: &mut World, index: f64, mc2: &Player) 
         ) - PI / 2.0;
         let target = (
             atom(&world.atoms.ax, mc2.b_toe)?
-                - js_sin(state.xx) * BACK_OFFSET * mc2.side * mc2.scale,
+                - js_sin(state.xx)
+                    * BACK_OFFSET
+                    * mc2.side
+                    * mc2.scale_number(&state.level_variables.arrays),
             atom(&world.atoms.ay, mc2.b_toe)?
-                - js_cos(state.xx) * BACK_OFFSET * mc2.side * mc2.scale,
+                - js_cos(state.xx)
+                    * BACK_OFFSET
+                    * mc2.side
+                    * mc2.scale_number(&state.level_variables.arrays),
         );
         snap_bone(world, mc.b_p2, target, mc2.b_toe)?;
         let target = (
             atom(&world.atoms.ax, mc2.b_body)?
-                - js_sin(state.xx) * BACK_OFFSET * mc2.side * mc2.scale,
+                - js_sin(state.xx)
+                    * BACK_OFFSET
+                    * mc2.side
+                    * mc2.scale_number(&state.level_variables.arrays),
             atom(&world.atoms.ay, mc2.b_body)?
-                - js_cos(state.xx) * BACK_OFFSET * mc2.side * mc2.scale,
+                - js_cos(state.xx)
+                    * BACK_OFFSET
+                    * mc2.side
+                    * mc2.scale_number(&state.level_variables.arrays),
         );
         snap_bone(world, mc.b_p1, target, mc2.b_body)?;
     }

@@ -34,7 +34,9 @@ fn value_of(target: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
     }
 }
 
-/// `level_variables[name]`, stopping at `line` on an inherited name.
+/// `level_variables[name]` ([`read_variable`]), stopping at `line` where
+/// the lookup goes through a prototype a store of `__proto__` gave the
+/// variables and is not modeled.
 pub(crate) fn variable(game: &Game, name: &str, line: Site) -> Result<VariableValue, Stop> {
     read_variable(&game.state.level_variables, name).ok_or(Stop::Untranslated(line))
 }
@@ -698,7 +700,8 @@ fn character_by_value(game: &Game, value: &VariableValue) -> Option<usize> {
         VariableValue::Undefined
         | VariableValue::Text(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => {
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => {
             let text = value.to_text(&game.state.level_variables.arrays);
             let number = crate::script_value::string_to_number(&text);
             let is_canonical = crate::number_text::number_to_string(number) == text;

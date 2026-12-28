@@ -149,7 +149,7 @@ pub(crate) fn make_guns_by_variable(
         VariableValue::Undefined => false,
         VariableValue::Number(number) => *number == 0.0,
         VariableValue::Text(text) => text.is_empty(),
-        VariableValue::Array(_) | VariableValue::Object(_) => {
+        VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => {
             list.to_text(&game.state.level_variables.arrays).is_empty()
         }
     };

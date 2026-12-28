@@ -29,7 +29,7 @@ fn character() -> Player {
         hmax: 100.0,
         incar: -1.0,
         stability: 1.0,
-        scale: 1.0,
+        scale: pb2_game::level_variables::VariableValue::Number(1.0),
         position_horizontal: 0.0,
         position_vertical: 145.0,
         b_toe: Some(0.0),

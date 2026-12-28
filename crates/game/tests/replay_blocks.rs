@@ -179,7 +179,7 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
             "position_vertical",
             Slot::Number(&mut player.position_vertical),
         ),
-        ("scale", Slot::Number(&mut player.scale)),
+        ("scale", Slot::Plain(&mut player.scale)),
         ("sit", Slot::Number(&mut player.sit)),
         ("tox", Slot::Number(&mut player.tox)),
         ("toy", Slot::Number(&mut player.toy)),

@@ -50,8 +50,8 @@ fn gun_mut<'world>(
 /// Original: ECMA-262 `ToPropertyKey(undefined)`
 const UNDEFINED_KEY: &str = "undefined";
 
-/// `level_variables[v]`; a name inherited from `Object.prototype` stops
-/// at `line`.
+/// `level_variables[v]` ([`read_variable`]); a lookup through a
+/// prototype that is not modeled stops at `line`.
 fn variable(game: &Game, name: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
     let key = name.to_text().ok_or(Stop::Untranslated(line))?;
     read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))
@@ -78,7 +78,8 @@ fn held_number(value: &VariableValue, line: Site) -> Result<f64, Stop> {
         VariableValue::Undefined
         | VariableValue::Text(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => Err(Stop::Untranslated(line)),
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => Err(Stop::Untranslated(line)),
     }
 }
 
@@ -820,7 +821,8 @@ fn model_text_of_variable(
         VariableValue::Undefined
         | VariableValue::Number(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => None,
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => None,
     })
 }
 

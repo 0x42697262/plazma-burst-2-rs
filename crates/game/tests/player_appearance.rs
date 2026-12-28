@@ -40,6 +40,7 @@ fn character(index: u8, horizontal: f64) -> Player {
         real_hea: 100.0,
         hmax: 100.0,
         alpha: 1.0,
+        scale: pb2_game::level_variables::VariableValue::Number(0.0),
         incar: -1.0,
         antigravity_radius: 200.0,
         position_horizontal: horizontal,

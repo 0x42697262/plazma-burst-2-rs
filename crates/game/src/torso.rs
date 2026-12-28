@@ -77,7 +77,8 @@ pub(crate) fn pose_torso(state: &mut State, world: &mut World) -> Option<()> {
     let mover = character(state, world)?;
     let toe_target = (
         mover.position_horizontal,
-        mover.position_vertical + (-HIP_HEIGHT - TOE_RISE) * mover.scale,
+        mover.position_vertical
+            + (-HIP_HEIGHT - TOE_RISE) * mover.scale_number(&state.level_variables.arrays),
     );
     let toe_power = TOE_PULL.0 + TOE_PULL.1 * mover.stability;
     let toe = mover.b_toe;
@@ -108,12 +109,12 @@ fn pose_body(state: &State, world: &mut World) -> Option<()> {
     let target = (
         element(&world.atoms.ax, mover.b_toe)?
             + mover.tox * 1.0
-            + js_sin(mover.waiting) * mover.scale,
+            + js_sin(mover.waiting) * mover.scale_number(&state.level_variables.arrays),
         mover.position_vertical
             + (-HIP_HEIGHT - TOE_RISE - state.normal_spine_length
                 + state.normal_shoulder_length
                 + mover.sit * CROUCH_BODY_DROP)
-                * mover.scale,
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let power = BODY_PULL.0 + BODY_PULL.1 * mover.stability;
     let body = mover.b_body;
@@ -128,8 +129,9 @@ fn pose_head(state: &State, world: &mut World) -> Option<()> {
     let target = (
         element(&world.atoms.ax, mover.b_body)?
             + mover.tox * HEAD_LEAD
-            + mover.side * lean * mover.scale,
-        element(&world.atoms.ay, mover.b_body)? - state.normal_shoulder_length * mover.scale,
+            + mover.side * lean * mover.scale_number(&state.level_variables.arrays),
+        element(&world.atoms.ay, mover.b_body)?
+            - state.normal_shoulder_length * mover.scale_number(&state.level_variables.arrays),
     );
     let power = HEAD_PULL.0 + HEAD_PULL.1 * mover.stability;
     let head_start = mover.b_head_start;
@@ -139,12 +141,12 @@ fn pose_head(state: &State, world: &mut World) -> Option<()> {
         element(&world.atoms.ax, mover.b_body)?
             + mover.tox * HEAD_LEAD
             + (-js_sin(mover.ang - PI / 2.0) * mover.side * HEAD_REACH + mover.side * lean)
-                * mover.scale,
+                * mover.scale_number(&state.level_variables.arrays),
         element(&world.atoms.ay, mover.b_body)?
             + (-state.normal_shoulder_length
                 - HEAD_END_HEIGHT
                 - js_cos(mover.ang - PI / 2.0) * HEAD_REACH * mover.side)
-                * mover.scale,
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let power = HEAD_PULL.0 + HEAD_PULL.1 * mover.stability;
     let head_end = mover.b_head_end;
@@ -162,11 +164,13 @@ fn pose_head(state: &State, world: &mut World) -> Option<()> {
 fn set_moving_speed(state: &State, world: &mut World) -> Option<()> {
     let mover = character_mut(state, world)?;
     if mover.act_movex == 1.0 {
-        mover.moving_speed =
-            1.0 * js_min((mover.mobility + 1.0) / 2.0, MOBILITY_LIMIT) * mover.scale;
+        mover.moving_speed = 1.0
+            * js_min((mover.mobility + 1.0) / 2.0, MOBILITY_LIMIT)
+            * mover.scale_number(&state.level_variables.arrays);
     } else if mover.act_movex == -1.0 {
-        mover.moving_speed =
-            -1.0 * js_min((mover.mobility + 1.0) / 2.0, MOBILITY_LIMIT) * mover.scale;
+        mover.moving_speed = -1.0
+            * js_min((mover.mobility + 1.0) / 2.0, MOBILITY_LIMIT)
+            * mover.scale_number(&state.level_variables.arrays);
     } else {
         mover.moving_speed = 0.0;
     }

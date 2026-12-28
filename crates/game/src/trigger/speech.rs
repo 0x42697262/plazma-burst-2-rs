@@ -4,7 +4,9 @@
 //! (debug output), as the page's `ExternalInterface` has no `available`
 //! and so never calls the speech of the page; preparing calls nothing for
 //! the same reason.
-use crate::level_variables::{PlainObject, VariableValue, store_object_property, write_variable};
+use crate::level_variables::{
+    Inherited, PlainObject, VariableValue, store_object_property, write_variable,
+};
 use crate::number_text::number_to_string;
 use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
@@ -111,10 +113,18 @@ pub(crate) fn make_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
-/// `holder[name]=value` for the value variable A holds: a plain object or
-/// an array takes the property; a number or a text, whose wrapper takes it
-/// and is dropped, nothing (the runner is not strict code); `undefined`
-/// throws at `line`.
+/// `holder[name]=value` for the value variable A holds: a plain object,
+/// an array or a method of `Object.prototype` takes the property (the
+/// method for the page, [`LevelVariables::method_properties`]); a number
+/// or a text, whose wrapper takes it and is dropped, nothing (the runner
+/// is not strict code); `undefined` throws at `line`.
+///
+/// # Incomplete
+/// `Object.prototype` itself (`level_variables["__proto__"]`) would take
+/// the property as one every object of the page then inherits and every
+/// `for in` of the game visits: it stops.
+///
+/// [`LevelVariables::method_properties`]: crate::level_variables::LevelVariables::method_properties
 fn set_part(
     game: &mut Game,
     holder: &VariableValue,
@@ -157,13 +167,27 @@ fn set_part(
             );
             Ok(())
         }
+        VariableValue::Inherited(Inherited::Method(method)) => {
+            let properties = &mut game.state.level_variables.method_properties;
+            if let Some(found) = properties
+                .iter_mut()
+                .find(|(owner, property, _)| owner == method && property == name)
+            {
+                found.2 = value;
+            } else {
+                properties.push((method, String::from(name), value));
+            }
+            Ok(())
+        }
+        VariableValue::Inherited(Inherited::Prototype) => Err(Stop::Untranslated(line)),
     }
 }
 
 /// `holder[name]` for the value a variable holds: an own property of a
-/// plain object or a property an action gave an array, else `undefined`
-/// (a number's or a text's wrapper has none of these names); `undefined`
-/// throws at `line`.
+/// plain object, or a property an action gave an array or a method of
+/// `Object.prototype`, else `undefined` (a number's or a text's wrapper,
+/// a function and `Object.prototype` have none of these names);
+/// `undefined` throws at `line`.
 fn part(
     game: &Game,
     holder: &VariableValue,
@@ -172,7 +196,9 @@ fn part(
 ) -> Result<VariableValue, Stop> {
     match holder {
         VariableValue::Undefined => Err(Stop::Thrown(line)),
-        VariableValue::Number(_) | VariableValue::Text(_) => Ok(VariableValue::Undefined),
+        VariableValue::Number(_)
+        | VariableValue::Text(_)
+        | VariableValue::Inherited(Inherited::Prototype) => Ok(VariableValue::Undefined),
         VariableValue::Array(id) => Ok(game
             .state
             .level_variables
@@ -192,8 +218,16 @@ fn part(
             .objects
             .get(id.0)
             .ok_or(Stop::Untranslated(line))?
-            .get(name)
+            .get(name, &game.state.level_variables)
             .ok_or(Stop::Untranslated(line)),
+        VariableValue::Inherited(Inherited::Method(method)) => Ok(game
+            .state
+            .level_variables
+            .method_properties
+            .iter()
+            .find(|(owner, property, _)| owner == method && property == name)
+            .map(|(_, _, value)| value.clone())
+            .unwrap_or_default()),
     }
 }
 
@@ -252,7 +286,8 @@ fn text_to_split(value: &VariableValue, line: Site) -> Result<String, Stop> {
         VariableValue::Undefined
         | VariableValue::Number(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => Err(Stop::Thrown(line)),
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => Err(Stop::Thrown(line)),
     }
 }
 

@@ -46,29 +46,42 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 /// clamped to a leg's length (`u2`), and the walk steers a little.
 pub(crate) fn stride_in_air(state: &mut State, world: &mut World) -> Option<()> {
     let mover = character(state, world)?;
-    state.horizontal_contact = (mover.tox / mover.scale * 2.0 + mover.tox / mover.scale * 3.0)
-        * (mover.toy / mover.scale + TRAIL_SPEED_OFFSET)
+    state.horizontal_contact = (mover.tox / mover.scale_number(&state.level_variables.arrays)
+        * 2.0
+        + mover.tox / mover.scale_number(&state.level_variables.arrays) * 3.0)
+        * (mover.toy / mover.scale_number(&state.level_variables.arrays) + TRAIL_SPEED_OFFSET)
         * TRAIL_SHARE;
-    state.vertical_contact =
-        -FRONT_LEG_RISE + (mover.toy / mover.scale + TRAIL_SPEED_OFFSET) * 2.0 + LEG_LENGTH;
+    state.vertical_contact = -FRONT_LEG_RISE
+        + (mover.toy / mover.scale_number(&state.level_variables.arrays) + TRAIL_SPEED_OFFSET)
+            * 2.0
+        + LEG_LENGTH;
     clamp_leg(state);
     let mover = character(state, world)?;
     let target = (
-        mover.position_horizontal + state.horizontal_contact * mover.scale,
-        mover.position_vertical + (-LEG_LENGTH + state.vertical_contact) * mover.scale,
+        mover.position_horizontal
+            + state.horizontal_contact * mover.scale_number(&state.level_variables.arrays),
+        mover.position_vertical
+            + (-LEG_LENGTH + state.vertical_contact)
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let (leg, power) = (mover.b_leg1, AIR_PULL * mover.stability);
     turn(state, world, leg, target, power)?;
     let mover = character(state, world)?;
-    state.horizontal_contact =
-        (-mover.tox / mover.scale * 1.0 + mover.tox / mover.scale * 3.0) * mover.toy / mover.scale
-            * TRAIL_SHARE;
+    state.horizontal_contact = (-mover.tox / mover.scale_number(&state.level_variables.arrays)
+        * 1.0
+        + mover.tox / mover.scale_number(&state.level_variables.arrays) * 3.0)
+        * mover.toy
+        / mover.scale_number(&state.level_variables.arrays)
+        * TRAIL_SHARE;
     state.vertical_contact = -BACK_LEG_RISE + LEG_LENGTH;
     clamp_leg(state);
     let mover = character(state, world)?;
     let target = (
-        mover.position_horizontal + state.horizontal_contact * mover.scale,
-        mover.position_vertical + (-LEG_LENGTH + state.vertical_contact) * mover.scale,
+        mover.position_horizontal
+            + state.horizontal_contact * mover.scale_number(&state.level_variables.arrays),
+        mover.position_vertical
+            + (-LEG_LENGTH + state.vertical_contact)
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let (leg, power) = (mover.b_leg2, AIR_PULL * mover.stability);
     turn(state, world, leg, target, power)?;

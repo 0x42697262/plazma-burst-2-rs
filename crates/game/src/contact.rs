@@ -873,8 +873,10 @@ pub struct Player {
     pub position_horizontal: f64,
     /// Vertical world coordinate.
     pub position_vertical: f64,
-    /// Character size multiplier.
-    pub scale: f64,
+    /// Character size multiplier: any value case 221 gives it from a level
+    /// variable, a number from every other write. Arithmetic reads it as
+    /// `Number(scale)` ([`Player::scale_number`]).
+    pub scale: crate::level_variables::VariableValue,
     /// Crouch amount.
     pub sit: f64,
     /// Horizontal speed.
@@ -2417,9 +2419,15 @@ pub fn collision(
     if !player.inwater {
         if player.position_horizontal >= contact.left + 1.0 {
             if player.position_horizontal <= contact.right - 1.0 {
-                if player.position_vertical >= contact.bottom - state.sitmax * player.scale {
+                if player.position_vertical
+                    >= contact.bottom
+                        - state.sitmax * player.scale_number(&state.level_variables.arrays)
+                {
                     if player.position_vertical
-                        <= contact.bottom + player.sit * state.sitmax * player.scale
+                        <= contact.bottom
+                            + player.sit
+                                * state.sitmax
+                                * player.scale_number(&state.level_variables.arrays)
                     {
                         state.hup = true;
                     }
@@ -2466,22 +2474,30 @@ pub fn collision(
                         state.horizontal_contact = 0.0;
                         state.vertical_contact = 1.0;
                         if player.position_horizontal
-                            < contact.left + state.player_width * player.scale
+                            < contact.left
+                                + state.player_width
+                                    * player.scale_number(&state.level_variables.arrays)
                             || player.position_horizontal
-                                > contact.right - state.player_width * player.scale
+                                > contact.right
+                                    - state.player_width
+                                        * player.scale_number(&state.level_variables.arrays)
                         {
                             if player.position_horizontal > (contact.left + contact.right) / 2.0 {
                                 if !state.spatial.trace_point_only_boxes(
                                     player.position_horizontal
-                                        - state.player_width * player.scale
+                                        - state.player_width
+                                            * player.scale_number(&state.level_variables.arrays)
                                         - 5.0,
-                                    contact.top - 75.0 * player.scale,
+                                    contact.top
+                                        - 75.0 * player.scale_number(&state.level_variables.arrays),
                                     &mut state.tracep,
                                 )? || !state.spatial.trace_point_only_boxes(
                                     player.position_horizontal
-                                        - state.player_width * player.scale
+                                        - state.player_width
+                                            * player.scale_number(&state.level_variables.arrays)
                                         - 5.0,
-                                    contact.top - 35.0 * player.scale,
+                                    contact.top
+                                        - 35.0 * player.scale_number(&state.level_variables.arrays),
                                     &mut state.tracep,
                                 )? {
                                     state.horizontal_contact = -1.0;
@@ -2490,15 +2506,19 @@ pub fn collision(
                             } else {
                                 if !state.spatial.trace_point_only_boxes(
                                     player.position_horizontal
-                                        + state.player_width * player.scale
+                                        + state.player_width
+                                            * player.scale_number(&state.level_variables.arrays)
                                         + 5.0,
-                                    contact.top - 75.0 * player.scale,
+                                    contact.top
+                                        - 75.0 * player.scale_number(&state.level_variables.arrays),
                                     &mut state.tracep,
                                 )? || !state.spatial.trace_point_only_boxes(
                                     player.position_horizontal
-                                        + state.player_width * player.scale
+                                        + state.player_width
+                                            * player.scale_number(&state.level_variables.arrays)
                                         + 5.0,
-                                    contact.top - 35.0 * player.scale,
+                                    contact.top
+                                        - 35.0 * player.scale_number(&state.level_variables.arrays),
                                     &mut state.tracep,
                                 )? {
                                     state.horizontal_contact = 1.0;
@@ -2507,19 +2527,31 @@ pub fn collision(
                             }
                         }
                         if state.vertical_contact != 0.0 {
-                            if player.position_vertical > contact.top + 15.0 * player.scale {
+                            if player.position_vertical
+                                > contact.top
+                                    + 15.0 * player.scale_number(&state.level_variables.arrays)
+                            {
                                 player.tox *= 0.8;
                             }
                         }
                     } else {
-                        if player.position_vertical > contact.bottom - 100.0 * player.scale {
+                        if player.position_vertical
+                            > contact.bottom
+                                - 100.0 * player.scale_number(&state.level_variables.arrays)
+                        {
                             state.horizontal_contact = 0.0;
                             state.vertical_contact = -1.0;
-                            if player.position_horizontal > contact.right - 20.0 * player.scale {
+                            if player.position_horizontal
+                                > contact.right
+                                    - 20.0 * player.scale_number(&state.level_variables.arrays)
+                            {
                                 state.horizontal_contact = -1.0;
                                 state.vertical_contact = 0.0;
                             }
-                            if player.position_horizontal < contact.left + 20.0 * player.scale {
+                            if player.position_horizontal
+                                < contact.left
+                                    + 20.0 * player.scale_number(&state.level_variables.arrays)
+                            {
                                 state.horizontal_contact = 1.0;
                                 state.vertical_contact = 0.0;
                             }
@@ -2542,7 +2574,9 @@ pub fn collision(
                                     js_min(
                                         contact.bottom - contact.width,
                                         player.position_vertical
-                                            - 41.0 * player.scale
+                                            - 41.0
+                                                * player
+                                                    .scale_number(&state.level_variables.arrays)
                                             - player.toy * state.gspeed,
                                     ),
                                 );
@@ -2551,7 +2585,7 @@ pub fn collision(
                                 - (player.position_horizontal - player.tox * state.gspeed);
                             state.vertical_contact = state.vertical_contact
                                 - (player.position_vertical
-                                    - 41.0 * player.scale
+                                    - 41.0 * player.scale_number(&state.level_variables.arrays)
                                     - player.toy * state.gspeed);
                         }
                     }
@@ -2715,7 +2749,7 @@ pub fn collision(
                                 let target = (
                                     player.position_horizontal
                                         - player.tox * 2.0
-                                        - 5.0 * player.scale,
+                                        - 5.0 * player.scale_number(&state.level_variables.arrays),
                                     player.position_vertical,
                                 );
                                 turn_bone(state, world, leg, target, character, 1.0)?;
@@ -2723,7 +2757,7 @@ pub fn collision(
                                 let leg = player.b_leg2;
                                 let target = (
                                     player.position_horizontal - player.tox * 2.0
-                                        + 5.0 * player.scale,
+                                        + 5.0 * player.scale_number(&state.level_variables.arrays),
                                     player.position_vertical,
                                 );
                                 turn_bone(state, world, leg, target, character, 1.0)?;
@@ -2920,20 +2954,30 @@ pub fn collision(
                         if player.hea > 0.0 {
                             if !player.stand {
                                 player.tox += (contact.surface_horizontal / 6.0
-                                    - player.tox / 6.0 / player.scale)
+                                    - player.tox
+                                        / 6.0
+                                        / player.scale_number(&state.level_variables.arrays))
                                     * state.thispulspeed
-                                    * player.scale;
+                                    * player.scale_number(&state.level_variables.arrays);
                                 if player.tox
                                     > contact.surface_horizontal
-                                        + 1.5 * state.thispulspeed * player.scale
+                                        + 1.5
+                                            * state.thispulspeed
+                                            * player.scale_number(&state.level_variables.arrays)
                                 {
-                                    player.tox -= 1.5 * state.thispulspeed * player.scale;
+                                    player.tox -= 1.5
+                                        * state.thispulspeed
+                                        * player.scale_number(&state.level_variables.arrays);
                                 } else {
                                     if player.tox
                                         < contact.surface_horizontal
-                                            - 1.5 * state.thispulspeed * player.scale
+                                            - 1.5
+                                                * state.thispulspeed
+                                                * player.scale_number(&state.level_variables.arrays)
                                     {
-                                        player.tox += 1.5 * state.thispulspeed * player.scale;
+                                        player.tox += 1.5
+                                            * state.thispulspeed
+                                            * player.scale_number(&state.level_variables.arrays);
                                     } else {
                                         player.tox = contact.surface_horizontal;
                                     }

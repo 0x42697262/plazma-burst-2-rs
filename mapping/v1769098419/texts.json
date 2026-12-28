@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "texts": [
+    {
+      "constant": "REPLACED_TO_STRING_SOURCE",
+      "file": "game/scripts/libs/tools.js",
+      "lines": "384–404",
+      "what": "The source text of the function the game puts in place of `Object.prototype.toString`, which `Function.prototype.toString` gives for it: what `String(level_variables.toString)` is",
+      "text": "function()\n{\n8;\n\nif($ММ.$T0еcр)\n{\nlet t=Date.now();\n\nif(t>$орcсAе)\n{\nconsole.warn($АpеMO+getCallstack());\n$орcсAе=t+1000*60*60;\n}\n\nthrow new Error($0АеHТ);\n}\n\nconsole.warn($0АеHТ);\n\nreturn old_toString.call(this);\n}"
+    }
+  ]
+}

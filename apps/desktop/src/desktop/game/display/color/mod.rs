@@ -52,7 +52,10 @@ impl ColorTransform {
         let values = multipliers.clone().map(|value| match value {
             VariableValue::Number(number) => number.is_finite().then_some(number),
             VariableValue::Text(text) => svg_number(&text),
-            VariableValue::Undefined | VariableValue::Array(_) | VariableValue::Object(_) => None,
+            VariableValue::Undefined
+            | VariableValue::Array(_)
+            | VariableValue::Object(_)
+            | VariableValue::Inherited(_) => None,
         });
         Self::of_values(values)
     }

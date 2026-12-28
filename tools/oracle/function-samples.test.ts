@@ -25,6 +25,13 @@ test("numeric payloads and missing elements survive graph capture", () => {
   }]);
 });
 
+test("methods of Object.prototype keep their names, and the prototype is marked", () => {
+  const other = () => 0;
+  const result = sampleValues([Object.prototype.valueOf, Object.prototype.constructor, Object.prototype, other], [], []);
+  assert.deepEqual(result.args, [["function", "valueOf"], ["function", "constructor"], ["prototype"], ["function"]]);
+  assert.deepEqual(result.objects, []);
+});
+
 test("every sample records the clock the call reads", () => {
   const before = Date.now();
   const result = sampleValues([], [], []);

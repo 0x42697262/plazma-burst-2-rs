@@ -66,7 +66,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "stand" => Slot::Flag(&mut player.stand),
         "idd" => Slot::Number(&mut player.idd),
         "sit" => Slot::Number(&mut player.sit),
-        "scale" => Slot::Number(&mut player.scale),
+        "scale" => Slot::Plain(&mut player.scale),
         "hmax" => Slot::Number(&mut player.hmax),
         "can_drop_guns" => Slot::Flag(&mut player.can_drop_guns),
         "arm_nade" => Slot::Script(&mut player.arm_nade),

@@ -689,7 +689,8 @@ fn swing(
     bullet.position_vertical = tracked(state, body.1)?;
     bullet.nx = tracked(state, body.0)?;
     bullet.ny = tracked(state, body.1)?;
-    bullet.power = 3.5 * mover.scale * mover.sword_spam_strength;
+    bullet.power =
+        3.5 * mover.scale_number(&state.level_variables.arrays) * mover.sword_spam_strength;
     bullet.knockback_multiplier = crate::level_variables::VariableValue::Number(1.0);
     bullet.inwater = inwater;
     bullet.master = player_index;
@@ -698,8 +699,8 @@ fn swing(
     let boxes = state.boxestotal;
     let bullet = projectile_mut(world, index)?;
     bullet.lastinbox = boxes;
-    bullet.spx = -state.xx * 10.0 * mover.scale;
-    bullet.spy = -state.yy * 10.0 * mover.scale;
+    bullet.spx = -state.xx * 10.0 * mover.scale_number(&state.level_variables.arrays);
+    bullet.spy = -state.yy * 10.0 * mover.scale_number(&state.level_variables.arrays);
     nextpul(state, world, events)?;
     character_mut(state, world)?.sword_spam_strength = 0.0;
     Some(())

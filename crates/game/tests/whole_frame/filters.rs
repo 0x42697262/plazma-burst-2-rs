@@ -73,6 +73,11 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
             FilterMatrix::Value(VariableValue::Number(number(found)?))
         }
         (None, Value::String(text)) => FilterMatrix::Value(VariableValue::Text(text.clone())),
+        (None, found) if crate::whole_frame::values::inherited(found).is_some() => {
+            FilterMatrix::Value(
+                crate::whole_frame::values::inherited(found).ok_or("an inherited value")?,
+            )
+        }
         (None, found) => return Err(format!("a color filter's matrix {found}").into()),
     };
     game.state.color_filter = Some(ColorFilter { matrix: loaded });
@@ -95,6 +100,9 @@ fn matrix_json(game: &Game, matrix: &FilterMatrix) -> Value {
         FilterMatrix::Value(VariableValue::Text(found)) => json!(found),
         FilterMatrix::Value(VariableValue::Undefined) => json!(["undefined"]),
         FilterMatrix::Value(VariableValue::Object(found)) => json!(["object", found.0]),
+        FilterMatrix::Value(VariableValue::Inherited(found)) => {
+            crate::whole_frame::values::inherited_json(*found)
+        }
     }
 }
 

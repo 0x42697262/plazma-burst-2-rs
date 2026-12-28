@@ -30,6 +30,11 @@ export function sampleValues(args, globals, properties, inherited = false, displ
     if (!positions.has(name)) positions.set(name, []);
     positions.get(name).push(position);
   }
+  const objectPrototype = Object.prototype;
+  const objectMethods = Object.getOwnPropertyNames(objectPrototype).filter(name => {
+    const descriptor = Object.getOwnPropertyDescriptor(objectPrototype, name);
+    return descriptor !== undefined && typeof descriptor.value === "function";
+  });
   const prototypeNames = new Map();
   function namesOf(value) {
     const names = new Set(Object.getOwnPropertyNames(value));
@@ -57,7 +62,14 @@ export function sampleValues(args, globals, properties, inherited = false, displ
       numbers[0] = value;
       return ["bits", words[0], words[1]];
     }
-    if (typeof value === "function") return ["function"];
+    // A method of Object.prototype, which a map can put into a level
+    // variable (level_variables["toString"]), is recorded with its name,
+    // and Object.prototype itself (level_variables["__proto__"]) as such.
+    if (typeof value === "function") {
+      const method = objectMethods.find(name => objectPrototype[name] === value);
+      return method === undefined ? ["function"] : ["function", method];
+    }
+    if (value === objectPrototype) return ["prototype"];
     if (typeof value !== "object") return value;
     if (seen.has(value)) return ["ref", seen.get(value)];
     if (objects.length >= limit) throw Error("More than " + limit + " objects");

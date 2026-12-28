@@ -271,3 +271,105 @@ fn a_variable_equals_a_number_loosely_by_its_number() {
     assert!(!VariableValue::Text("19".to_owned()).strictly_equals_number(sticky));
     assert!(!VariableValue::Undefined.strictly_equals_number(sticky));
 }
+
+/// A name `Object.prototype` has reads its value: a method, whose text is
+/// what `Function.prototype.toString` gives (the game's own `toString` its
+/// source), and the prototype for `__proto__`, whose text is
+/// `[object Object]`; their numbers are NaN.
+#[test]
+fn inherited_names_read_the_prototypes_values() {
+    use pb2_game::level_variables::Inherited;
+    let variables = LevelVariables::default();
+    let value_of = read_variable(&variables, "valueOf");
+    assert_eq!(
+        value_of,
+        Some(VariableValue::Inherited(Inherited::Method("valueOf")))
+    );
+    let arrays = &variables.arrays;
+    assert_eq!(
+        value_of
+            .as_ref()
+            .map(|value| value.to_text(arrays))
+            .as_deref(),
+        Some("function valueOf() { [native code] }")
+    );
+    let constructor = read_variable(&variables, "constructor").map(|value| value.to_text(arrays));
+    assert_eq!(
+        constructor.as_deref(),
+        Some("function Object() { [native code] }")
+    );
+    let prototype = read_variable(&variables, "__proto__");
+    assert_eq!(
+        prototype,
+        Some(VariableValue::Inherited(Inherited::Prototype))
+    );
+    assert_eq!(
+        prototype
+            .as_ref()
+            .map(|value| value.to_text(arrays))
+            .as_deref(),
+        Some("[object Object]")
+    );
+    let replaced = read_variable(&variables, "toString").map(|value| value.to_text(arrays));
+    assert!(replaced.is_some_and(|text| text.starts_with("function()\n{\n")));
+    assert!(
+        value_of
+            .map(|value| value.to_number(arrays))
+            .is_some_and(f64::is_nan)
+    );
+}
+
+/// An array stored into `__proto__` becomes the prototype: its elements
+/// and `length` are read through it, `for in` visits its indices after
+/// the own names, `__proto__` reads it back, and storing
+/// `Object.prototype` there again ends it.
+#[test]
+fn an_array_prototype_gives_its_elements() {
+    use pb2_game::level_variables::Inherited;
+    let mut state = State::default();
+    let id = state
+        .level_variables
+        .new_array(vec!["x".to_owned(), "y".to_owned()]);
+    write_variable(
+        &mut state,
+        Site::MakeArray,
+        "__proto__".to_owned(),
+        VariableValue::Array(id),
+    );
+    let variables = &state.level_variables;
+    assert!(variables.properties.is_empty());
+    assert_eq!(
+        read_variable(variables, "1"),
+        Some(VariableValue::Text("y".to_owned()))
+    );
+    assert_eq!(
+        read_variable(variables, "length"),
+        Some(VariableValue::Number(2.0))
+    );
+    assert_eq!(
+        read_variable(variables, "__proto__"),
+        Some(VariableValue::Array(id))
+    );
+    assert_eq!(read_variable(variables, "push"), None);
+    assert_eq!(replace_with_variables(variables, "0-1"), "x-y");
+    write_variable(
+        &mut state,
+        Site::MakeArray,
+        "__proto__".to_owned(),
+        VariableValue::Inherited(Inherited::Prototype),
+    );
+    assert_eq!(
+        read_variable(&state.level_variables, "1"),
+        Some(VariableValue::Undefined)
+    );
+}
+
+/// A method's `length` is the number of parameters it declares.
+#[test]
+#[expect(clippy::float_cmp, reason = "Small integers, compared exactly")]
+fn methods_have_their_lengths() {
+    use pb2_game::level_variables::method_length;
+    assert_eq!(method_length("__defineSetter__"), 2.0);
+    assert_eq!(method_length("constructor"), 1.0);
+    assert_eq!(method_length("toString"), 0.0);
+}

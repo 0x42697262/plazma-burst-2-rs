@@ -36,12 +36,14 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 pub(crate) fn walk(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let speed = state.thispulspeed;
     let mover = character_mut(state, world)?;
-    mover.idle_phase -=
-        WALK_PHASE * (2.0 - mover.sit * CROUCH_SLOWDOWN) * mover.moving_speed / mover.scale * speed;
+    mover.idle_phase -= WALK_PHASE * (2.0 - mover.sit * CROUCH_SLOWDOWN) * mover.moving_speed
+        / mover.scale_number(&state.level_variables.arrays)
+        * speed;
     mover.tox +=
         mover.moving_speed * (2.0 - mover.sit * CROUCH_SLOWDOWN) / 2.0 * WALK_ACCELERATION * speed;
-    mover.step_sound_phase -=
-        WALK_PHASE * (2.0 - mover.sit * CROUCH_SLOWDOWN) * mover.moving_speed / mover.scale * speed;
+    mover.step_sound_phase -= WALK_PHASE * (2.0 - mover.sit * CROUCH_SLOWDOWN) * mover.moving_speed
+        / mover.scale_number(&state.level_variables.arrays)
+        * speed;
     if mover.step_sound_phase > PI || mover.step_sound_phase < -PI {
         if mover.step_sound_phase > 0.0 {
             mover.step_sound_phase -= PI;

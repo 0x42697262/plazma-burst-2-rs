@@ -189,16 +189,6 @@
       ]
     },
     {
-      "item": "held_scale",
-      "kind": "fn",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The number `set_player_scale` goes on with for the variable value\n`value`: a number as it is, 0.001 for any other value below 0.001\n(`scale<0.001`, frame2.js:7216–7217, `ToNumber` of its text); `None`\nfor any other value, which it would keep as the character's `scale`."
-      ]
-    },
-    {
       "item": "set_scale_from_variable",
       "kind": "fn",
       "original": [
@@ -211,9 +201,7 @@
       ],
       "flash": [],
       "incomplete": [],
-      "notes": [
-        "Case 221: character A takes the scale variable B holds\n(`set_player_scale`, as case 220). A value that is not a number and\nnot below 0.001 would be stored as the character's `scale`\n(frame2.js:7221), which holds only numbers here, and stops; before it\na multiplayer app leaves, and a character that does not exist throws\nwhere its scale is read (7219)."
-      ]
+      "notes": []
     },
     {
       "item": "set_decor_width",

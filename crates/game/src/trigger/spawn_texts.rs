@@ -24,19 +24,26 @@ pub(crate) enum TextTarget {
 }
 
 /// The element `mens[v]` names for a variable's value `v`: a number that
-/// is an index or the canonical text of one; `None` where it reads
-/// `undefined`.
-fn variable_slot(value: &VariableValue) -> Option<usize> {
+/// is an index, or a value whose text (an array's joined elements) is the
+/// canonical text of one; `None` where it reads `undefined`.
+fn variable_slot(
+    value: &VariableValue,
+    arrays: &[crate::level_variables::ScriptArray],
+) -> Option<usize> {
     match value {
         VariableValue::Number(number) => crate::atom::slot(*number),
-        VariableValue::Text(text) => {
-            let number = string_to_number(text);
-            if number_to_string(number) == *text {
+        VariableValue::Undefined
+        | VariableValue::Text(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => {
+            let text = value.to_text(arrays);
+            let number = string_to_number(&text);
+            if number_to_string(number) == text {
                 return crate::atom::slot(number);
             }
             None
         }
-        VariableValue::Undefined | VariableValue::Array(_) | VariableValue::Object(_) => None,
     }
 }
 
@@ -61,7 +68,7 @@ pub(crate) fn show_text_over(
             let value = variable_of(game, second, line)?;
             (
                 value.to_number(&game.state.level_variables.arrays),
-                variable_slot(&value),
+                variable_slot(&value, &game.state.level_variables.arrays),
             )
         }
     };

@@ -389,21 +389,22 @@ pub fn apply_wave_damage_to_player_atom(
     let (offset_horizontal, offset_vertical) = hit.offset;
     let found = world.mens.get(character)?;
     let (loss_factor, loss_divisor) = STABILITY_LOSS;
-    let stability_loss =
-        math_abs(hit.power) * loss_factor / loss_divisor * found.mobility / found.scale;
+    let stability_loss = math_abs(hit.power) * loss_factor / loss_divisor * found.mobility
+        / found.scale_number(&state.level_variables.arrays);
     let push_horizontal =
-        offset_horizontal * hit.strength / state.yy * found.mobility * found.mobility / found.scale;
-    let push_vertical =
-        offset_vertical * hit.strength / state.yy * found.mobility * found.mobility / found.scale;
+        offset_horizontal * hit.strength / state.yy * found.mobility * found.mobility
+            / found.scale_number(&state.level_variables.arrays);
+    let push_vertical = offset_vertical * hit.strength / state.yy * found.mobility * found.mobility
+        / found.scale_number(&state.level_variables.arrays);
     let found = world.mens.get_mut(character)?;
     found.tox += push_horizontal;
     found.toy += push_vertical;
     let atom_push_horizontal =
         offset_horizontal * hit.strength / state.yy * ATOM_PUSH * found.mobility * found.mobility
-            / found.scale;
+            / found.scale_number(&state.level_variables.arrays);
     let atom_push_vertical =
         offset_vertical * hit.strength / state.yy * ATOM_PUSH * found.mobility * found.mobility
-            / found.scale;
+            / found.scale_number(&state.level_variables.arrays);
     if !state.mp_mode
         || state.apply_remote_impulses
         || character_id == state.mp_myid

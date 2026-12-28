@@ -31,6 +31,9 @@ fn plain_value(value: &Value) -> ReplayResult<VariableValue> {
     if is_number(value) {
         return Ok(VariableValue::Number(number(value)?));
     }
+    if let Some(inherited) = crate::whole_frame::values::inherited(value) {
+        return Ok(inherited);
+    }
     let text = value
         .as_str()
         .ok_or_else(|| format!("a level variable holds {value}"))?;
@@ -117,6 +120,7 @@ fn plain_object(fields: &Map<String, Value>) -> ReplayResult<PlainObject> {
         properties,
         is_dictionary: false,
         map: 0,
+        prototype: None,
     })
 }
 
@@ -143,6 +147,7 @@ fn simple_value(value: &VariableValue) -> Value {
         VariableValue::Text(found) => json!(found),
         VariableValue::Array(found) => json!(["array", found.0]),
         VariableValue::Object(found) => json!(["object", found.0]),
+        VariableValue::Inherited(found) => crate::whole_frame::values::inherited_json(*found),
     }
 }
 
@@ -170,6 +175,9 @@ pub(crate) fn dump_in(variables: &LevelVariables, heap: &LevelVariables) -> Valu
                             .unwrap_or_default()
                     ),
                     VariableValue::Object(id) => object_value(heap, *id),
+                    VariableValue::Inherited(found) => {
+                        crate::whole_frame::values::inherited_json(*found)
+                    }
                 };
                 (variable.name.clone(), value)
             })
@@ -195,7 +203,10 @@ pub(crate) fn dump_aliases(variables: &LevelVariables) -> Value {
         .filter_map(|variable| match variable.value {
             VariableValue::Array(id) => Some((Held::Array(id), variable.name.as_str())),
             VariableValue::Object(id) => Some((Held::Object(id), variable.name.as_str())),
-            VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => None,
+            VariableValue::Undefined
+            | VariableValue::Number(_)
+            | VariableValue::Text(_)
+            | VariableValue::Inherited(_) => None,
         })
         .collect();
     let mut aliases = Map::new();
@@ -245,7 +256,10 @@ pub(crate) fn share_carried(
             property.value = match property.value {
                 VariableValue::Array(_) => VariableValue::Array(ArrayId(id)),
                 VariableValue::Object(_) => VariableValue::Object(ObjectId(id)),
-                VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => {
+                VariableValue::Undefined
+                | VariableValue::Number(_)
+                | VariableValue::Text(_)
+                | VariableValue::Inherited(_) => {
                     continue;
                 }
             };
@@ -264,7 +278,10 @@ pub(crate) fn share_carried(
                 moved.insert(alias.to_owned(), json!(new_id.0));
                 property.value = VariableValue::Object(new_id);
             }
-            VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => {}
+            VariableValue::Undefined
+            | VariableValue::Number(_)
+            | VariableValue::Text(_)
+            | VariableValue::Inherited(_) => {}
         }
     }
     Ok(())
@@ -275,7 +292,10 @@ pub(crate) fn dump_carried_aliases(carried: &LevelVariables, level: &LevelVariab
     let held = |value: &VariableValue| match value {
         VariableValue::Array(id) => Some(Held::Array(*id)),
         VariableValue::Object(id) => Some(Held::Object(*id)),
-        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => None,
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Text(_)
+        | VariableValue::Inherited(_) => None,
     };
     let mut aliases = Map::new();
     for property in &carried.properties {

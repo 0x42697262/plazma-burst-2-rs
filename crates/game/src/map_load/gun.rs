@@ -596,7 +596,8 @@ fn set_up_clip(
         given @ (crate::level_variables::VariableValue::Number(_)
         | crate::level_variables::VariableValue::Text(_)
         | crate::level_variables::VariableValue::Array(_)
-        | crate::level_variables::VariableValue::Object(_)) => given.clone(),
+        | crate::level_variables::VariableValue::Object(_)
+        | crate::level_variables::VariableValue::Inherited(_)) => given.clone(),
     };
     gun.projectile_scale = params.projectile_scale.unwrap_or(1.0);
     gun.model = String::from(model);

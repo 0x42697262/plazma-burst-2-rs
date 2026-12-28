@@ -1,7 +1,7 @@
 //! Actions on the values a map carries to a later map of the page:
 //! `carried_values` and `carried_value_maps`, plain objects kept as the
 //! level's variables are, which no level start empties.
-use crate::level_variables::{LevelVariables, VariableValue, read_variable, store_property};
+use crate::level_variables::{LevelVariables, VariableValue, read_variable_in, store_property};
 use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::variables::{name_of, skip_rest, variable};
@@ -48,15 +48,20 @@ pub(crate) fn carry_value(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 163: variable B takes `carried_values[A]`; A is the target as it
-/// is, by its text. A name the object inherits from `Object.prototype`
-/// stops.
+/// is, by its text. A name `Object.prototype` has gives its value; a
+/// lookup through a prototype a store of `__proto__` gave the carried
+/// values, where it is not modeled, stops.
 pub(crate) fn take_carried_value(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, Site::TakeCarriedValue)?;
     let name = name_of(&second, Site::TakeCarriedValue)?;
     let first = read(game.level, action, Side::First, Site::TakeCarriedValue)?;
     let key = name_of(&first, Site::TakeCarriedValue)?;
-    let value = read_variable(&game.state.carried_values, &key)
-        .ok_or(Stop::Untranslated(Site::TakeCarriedValue))?;
+    let value = read_variable_in(
+        &game.state.carried_values,
+        &key,
+        &game.state.level_variables,
+    )
+    .ok_or(Stop::Untranslated(Site::TakeCarriedValue))?;
     crate::level_variables::write_variable(game.state, Site::TakeCarriedValue, name, value);
     Ok(())
 }
@@ -64,8 +69,8 @@ pub(crate) fn take_carried_value(game: &mut Game, action: Action) -> Result<(), 
 /// Case 230: the rest of the trigger is skipped unless the map id kept
 /// for value A is one of the comma-separated map ids B, compared in lower
 /// case on B's side only (`(","+B.toLowerCase()+",").indexOf(","+id+",")`).
-/// B that is no text has no `toLowerCase` and throws; a name the object
-/// inherits from `Object.prototype` stops.
+/// B that is no text has no `toLowerCase` and throws; a name
+/// `Object.prototype` has gives the text of its value.
 pub(crate) fn skip_unless_carried_from(
     game: &mut Game,
     runner: &mut Runner,
@@ -91,9 +96,13 @@ pub(crate) fn skip_unless_carried_from(
         Site::SkipUnlessCarriedFrom2,
     )?;
     let key = name_of(&first, Site::SkipUnlessCarriedFrom2)?;
-    let kept = read_variable(&game.state.carried_value_maps, &key)
-        .ok_or(Stop::Untranslated(Site::SkipUnlessCarriedFrom2))?
-        .to_text(&game.state.level_variables.arrays);
+    let kept = read_variable_in(
+        &game.state.carried_value_maps,
+        &key,
+        &game.state.level_variables,
+    )
+    .ok_or(Stop::Untranslated(Site::SkipUnlessCarriedFrom2))?
+    .to_text(&game.state.level_variables.arrays);
     let wanted = format!("{SEPARATOR}{kept}{SEPARATOR}");
     if !listed.contains(&wanted) {
         skip_rest(game, action, runner, Site::SkipUnlessCarriedFrom3)?;

@@ -95,6 +95,12 @@ pub(crate) fn of_text(text: &str) -> ArrayKey {
     ArrayKey::Missing
 }
 
+/// Whether every array has `name` from `Array.prototype` or
+/// `Object.prototype`.
+pub(crate) fn is_inherited(name: &str) -> bool {
+    INHERITED.contains(&name)
+}
+
 /// What a level variable's value names as a key on an array: a number by
 /// its index (any other number's text names nothing an array has), any
 /// other value by its text.
@@ -106,7 +112,8 @@ pub(crate) fn of_value(value: &VariableValue, arrays: &[ScriptArray]) -> ArrayKe
         VariableValue::Undefined
         | VariableValue::Text(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => of_text(&value.to_text(arrays)),
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => of_text(&value.to_text(arrays)),
     }
 }
 

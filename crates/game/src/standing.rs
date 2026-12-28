@@ -164,7 +164,8 @@ fn follow_toe_when_falling(state: &State, world: &mut World) -> Option<()> {
         let toe_vertical = element(&world.atoms.ay, toe)?;
         let sitmax = state.sitmax;
         let mover = character_mut(state, world)?;
-        mover.position_vertical = (toe_vertical + (mover.sit * sitmax + TOE_LIFT) * mover.scale)
+        mover.position_vertical = (toe_vertical
+            + (mover.sit * sitmax + TOE_LIFT) * mover.scale_number(&state.level_variables.arrays))
             * (1.0 - mover.stability)
             + mover.position_vertical * mover.stability;
     }
@@ -175,8 +176,10 @@ fn follow_toe_when_falling(state: &State, world: &mut World) -> Option<()> {
 fn lose_stability_at_speed(state: &State, world: &mut World) -> Option<()> {
     let speed = state.thispulspeed;
     let mover = character_mut(state, world)?;
-    let is_fast = mover.tox / mover.scale * mover.tox / mover.scale
-        + mover.toy / mover.scale * mover.toy / mover.scale
+    let is_fast = mover.tox / mover.scale_number(&state.level_variables.arrays) * mover.tox
+        / mover.scale_number(&state.level_variables.arrays)
+        + mover.toy / mover.scale_number(&state.level_variables.arrays) * mover.toy
+            / mover.scale_number(&state.level_variables.arrays)
         > FAST_SQUARED;
     if is_fast {
         if mover.stability > 0.0 {

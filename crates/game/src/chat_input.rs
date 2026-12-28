@@ -593,12 +593,22 @@ fn scale_player(
     at: usize,
     growth: Growth,
 ) -> Option<()> {
-    let current = world.mens.get(at)?.scale;
+    let current = world
+        .mens
+        .get(at)?
+        .scale_number(&state.level_variables.arrays);
     let scale = match growth {
         Growth::Grow => current * GROWTH,
         Growth::Shrink => current / GROWTH,
     };
-    crate::character_scale::set_player_scale(state, world, level, events, at, scale)?;
+    crate::character_scale::set_player_scale(
+        state,
+        world,
+        level,
+        events,
+        at,
+        crate::level_variables::VariableValue::Number(scale),
+    )?;
     let player = world.mens.get_mut(at)?;
     match growth {
         Growth::Grow => {

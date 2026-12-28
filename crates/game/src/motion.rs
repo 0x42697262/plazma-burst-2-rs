@@ -234,10 +234,16 @@ fn collide_with_boxes(
         let top = element(&spatial.boxy, state.i2)?;
         let width = element(&spatial.boxw, state.i2)?;
         let height = element(&spatial.boxh, state.i2)?;
-        center.horizontal = ScriptValue::Number(left - state.player_width * mover.scale);
-        state.xx = left + width + state.player_width * mover.scale;
-        center.vertical = ScriptValue::Number(top + mover.sit * state.sitmax * mover.scale);
-        state.yy = top + height + CHARACTER_HEIGHT * mover.scale;
+        center.horizontal = ScriptValue::Number(
+            left - state.player_width * mover.scale_number(&state.level_variables.arrays),
+        );
+        state.xx =
+            left + width + state.player_width * mover.scale_number(&state.level_variables.arrays);
+        center.vertical = ScriptValue::Number(
+            top + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays),
+        );
+        state.yy =
+            top + height + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays);
         state.xx2 = width;
         state.yy2 = height;
         call_collision(state, world, events, clock, center)?;
@@ -259,12 +265,20 @@ fn collide_with_doors(
         let mover = character(state, world)?;
         state.x4 = door.tox;
         state.y4 = door.toy;
-        center.horizontal =
-            ScriptValue::Number(door.position_horizontal - state.player_width * mover.scale);
-        state.xx = door.position_horizontal + door.width + state.player_width * mover.scale;
-        center.vertical =
-            ScriptValue::Number(door.position_vertical + mover.sit * state.sitmax * mover.scale);
-        state.yy = door.position_vertical + door.height + CHARACTER_HEIGHT * mover.scale;
+        center.horizontal = ScriptValue::Number(
+            door.position_horizontal
+                - state.player_width * mover.scale_number(&state.level_variables.arrays),
+        );
+        state.xx = door.position_horizontal
+            + door.width
+            + state.player_width * mover.scale_number(&state.level_variables.arrays);
+        center.vertical = ScriptValue::Number(
+            door.position_vertical
+                + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays),
+        );
+        state.yy = door.position_vertical
+            + door.height
+            + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays);
         state.xx2 = door.width;
         state.yy2 = door.height;
         call_collision(state, world, events, clock, center)?;
@@ -343,20 +357,21 @@ fn collide_with_intact_barrel(
     center.horizontal = ScriptValue::Number(
         barrel.position_horizontal
             - BARREL_HALF_WIDTH
-            - state.player_width * mover.scale
+            - state.player_width * mover.scale_number(&state.level_variables.arrays)
             - math_abs(state.x4) / 2.0,
     );
     state.xx = barrel.position_horizontal
         + BARREL_HALF_WIDTH
-        + state.player_width * mover.scale
+        + state.player_width * mover.scale_number(&state.level_variables.arrays)
         + math_abs(state.x4) / 2.0;
     center.vertical = ScriptValue::Number(
-        barrel.position_vertical - BARREL_HALF_HEIGHT + mover.sit * state.sitmax * mover.scale
+        barrel.position_vertical - BARREL_HALF_HEIGHT
+            + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays)
             - math_abs(state.y4) / 2.0,
     );
     state.yy = barrel.position_vertical
         + BARREL_HALF_HEIGHT
-        + CHARACTER_HEIGHT * mover.scale
+        + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays)
         + math_abs(state.y4) / 2.0;
     state.xx2 = BARREL_WIDTH;
     state.yy2 = BARREL_HEIGHT;
@@ -396,10 +411,13 @@ fn collide_with_broken_barrel(
         );
         state.xx = middle_horizontal + BROKEN_BARREL_HALF_SIDE + math_abs(state.x4) / 2.0;
         center.vertical = ScriptValue::Number(
-            middle_vertical - BROKEN_BARREL_HALF_SIDE + mover.sit * state.sitmax * mover.scale
+            middle_vertical - BROKEN_BARREL_HALF_SIDE
+                + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays)
                 - math_abs(state.y4) / 2.0,
         );
-        state.yy = middle_vertical + BROKEN_BARREL_HALF_SIDE + CHARACTER_HEIGHT * mover.scale
+        state.yy = middle_vertical
+            + BROKEN_BARREL_HALF_SIDE
+            + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays)
             - math_abs(state.y4) / 2.0;
         call_collision(state, world, events, clock, center)?;
     }
@@ -416,12 +434,13 @@ fn collide_with_broken_barrel(
         );
         state.xx = middle_horizontal + BROKEN_BARREL_HALF_SIDE + math_abs(state.x4) / 2.0;
         center.vertical = ScriptValue::Number(
-            middle_vertical - BROKEN_BARREL_HALF_SIDE + mover.sit * state.sitmax * mover.scale
+            middle_vertical - BROKEN_BARREL_HALF_SIDE
+                + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays)
                 - math_abs(state.y4) / 2.0,
         );
         state.yy = middle_vertical
             + BROKEN_BARREL_HALF_SIDE
-            + CHARACTER_HEIGHT * mover.scale
+            + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays)
             + math_abs(state.y4) / 2.0;
         call_collision(state, world, events, clock, center)?;
     }
@@ -550,16 +569,24 @@ fn collide_with_vehicle_atom(
     let radius = element(&atoms.arad, atom)?;
     let mover = character(state, world)?;
     center.horizontal = ScriptValue::Number(
-        horizontal - radius - state.player_width * mover.scale - math_abs(state.x4) / speed_divisor,
+        horizontal
+            - radius
+            - state.player_width * mover.scale_number(&state.level_variables.arrays)
+            - math_abs(state.x4) / speed_divisor,
     );
-    state.xx =
-        horizontal + radius + state.player_width * mover.scale + math_abs(state.x4) / speed_divisor;
+    state.xx = horizontal
+        + radius
+        + state.player_width * mover.scale_number(&state.level_variables.arrays)
+        + math_abs(state.x4) / speed_divisor;
     center.vertical = ScriptValue::Number(
-        vertical - radius + mover.sit * state.sitmax * mover.scale
+        vertical - radius
+            + mover.sit * state.sitmax * mover.scale_number(&state.level_variables.arrays)
             - math_abs(state.y4) / speed_divisor,
     );
-    state.yy =
-        vertical + radius + CHARACTER_HEIGHT * mover.scale + math_abs(state.y4) / speed_divisor;
+    state.yy = vertical
+        + radius
+        + CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays)
+        + math_abs(state.y4) / speed_divisor;
     state.xx2 = radius * 2.0;
     state.yy2 = radius * 2.0;
     call_collision(state, world, events, clock, center)

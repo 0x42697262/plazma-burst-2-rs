@@ -96,20 +96,30 @@ fn swing_legs(state: &mut State, world: &mut World) -> Option<()> {
     state.xx = (1.0 - character(state, world)?.stability) * UNSTEADY_SPREAD;
     let spread = state.xx;
     let mover = character(state, world)?;
-    let lift = js_cos(mover.idle_phase) * FOOT_LIFT * math_abs(mover.moving_speed / mover.scale);
+    let lift = js_cos(mover.idle_phase)
+        * FOOT_LIFT
+        * math_abs(mover.moving_speed / mover.scale_number(&state.level_variables.arrays));
     let target = (
         mover.position_horizontal
-            + (spread + js_sin(mover.idle_phase) * STANDING_SWING) * mover.scale,
-        mover.position_vertical + (-FOOT_HEIGHT + lift * 2.0 - mover.sit * sitmax) * mover.scale,
+            + (spread + js_sin(mover.idle_phase) * STANDING_SWING)
+                * mover.scale_number(&state.level_variables.arrays),
+        mover.position_vertical
+            + (-FOOT_HEIGHT + lift * 2.0 - mover.sit * sitmax)
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let (leg, power) = (mover.b_leg1, FOOT_PULL.0 + FOOT_PULL.1 * mover.stability);
     turn(state, world, leg, target, power)?;
     let mover = character(state, world)?;
-    let lift = js_cos(mover.idle_phase) * FOOT_LIFT * math_abs(mover.moving_speed / mover.scale);
+    let lift = js_cos(mover.idle_phase)
+        * FOOT_LIFT
+        * math_abs(mover.moving_speed / mover.scale_number(&state.level_variables.arrays));
     let target = (
         mover.position_horizontal
-            + (-spread - js_sin(mover.idle_phase) * STANDING_SWING) * mover.scale,
-        mover.position_vertical + (-FOOT_HEIGHT - lift * 2.0 - mover.sit * sitmax) * mover.scale,
+            + (-spread - js_sin(mover.idle_phase) * STANDING_SWING)
+                * mover.scale_number(&state.level_variables.arrays),
+        mover.position_vertical
+            + (-FOOT_HEIGHT - lift * 2.0 - mover.sit * sitmax)
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let (leg, power) = (mover.b_leg2, FOOT_PULL.0 + FOOT_PULL.1 * mover.stability);
     turn(state, world, leg, target, power)
@@ -132,37 +142,47 @@ fn spread_crouched_legs(state: &mut State, world: &mut World) -> Option<()> {
     let power = FOOT_PULL.0 + FOOT_PULL.1 * mover.stability;
     if mover.act_movex == 0.0 {
         let target = (
-            mover.position_horizontal + mover.side * CROUCH_STANCE * mover.scale,
-            mover.position_vertical + (-FOOT_HEIGHT - mover.sit * sitmax) * mover.scale,
+            mover.position_horizontal
+                + mover.side * CROUCH_STANCE * mover.scale_number(&state.level_variables.arrays),
+            mover.position_vertical
+                + (-FOOT_HEIGHT - mover.sit * sitmax)
+                    * mover.scale_number(&state.level_variables.arrays),
         );
         turn(state, world, state.i3, target, power)?;
         let mover = character(state, world)?;
         let target = (
-            mover.position_horizontal - mover.side * CROUCH_STANCE * mover.scale,
-            mover.position_vertical + (-FOOT_HEIGHT - mover.sit * sitmax) * mover.scale,
+            mover.position_horizontal
+                - mover.side * CROUCH_STANCE * mover.scale_number(&state.level_variables.arrays),
+            mover.position_vertical
+                + (-FOOT_HEIGHT - mover.sit * sitmax)
+                    * mover.scale_number(&state.level_variables.arrays),
         );
         let power = FOOT_PULL.0 + FOOT_PULL.1 * mover.stability;
         turn(state, world, state.i2, target, power)
     } else {
         let lift = js_min(js_cos(mover.idle_phase), 0.0)
             * FOOT_LIFT
-            * math_abs(mover.moving_speed / mover.scale);
+            * math_abs(mover.moving_speed / mover.scale_number(&state.level_variables.arrays));
         let target = (
             mover.position_horizontal
                 + (js_sin(mover.idle_phase) * CROUCH_SWING + mover.side * CROUCH_SWING)
-                    * mover.scale,
-            mover.position_vertical + (-FOOT_HEIGHT + lift - mover.sit * sitmax) * mover.scale,
+                    * mover.scale_number(&state.level_variables.arrays),
+            mover.position_vertical
+                + (-FOOT_HEIGHT + lift - mover.sit * sitmax)
+                    * mover.scale_number(&state.level_variables.arrays),
         );
         turn(state, world, state.i3, target, power)?;
         let mover = character(state, world)?;
         let lift = js_min(js_cos(mover.idle_phase), 0.0)
             * FOOT_LIFT
-            * math_abs(mover.moving_speed / mover.scale);
+            * math_abs(mover.moving_speed / mover.scale_number(&state.level_variables.arrays));
         let target = (
             mover.position_horizontal
                 + (-js_sin(mover.idle_phase) * CROUCH_SWING - mover.side * CROUCH_BACK_LEAD)
-                    * mover.scale,
-            mover.position_vertical + (-FOOT_HEIGHT - lift - mover.sit * sitmax) * mover.scale,
+                    * mover.scale_number(&state.level_variables.arrays),
+            mover.position_vertical
+                + (-FOOT_HEIGHT - lift - mover.sit * sitmax)
+                    * mover.scale_number(&state.level_variables.arrays),
         );
         let power = FOOT_PULL.0 + FOOT_PULL.1 * mover.stability;
         turn(state, world, state.i2, target, power)
@@ -182,27 +202,32 @@ fn jump(state: &State, world: &mut World) -> Option<()> {
     mover.toy = -JUMP_SPEED
         * mover.stability
         * js_min((mover.mobility + 1.0) / 2.0, MOBILITY_LIMIT)
-        * mover.scale
+        * mover.scale_number(&state.level_variables.arrays)
         * mover.jump_scale;
     mover.position_vertical -= 1.0;
     if mover.curwea == -1.0 && mover.isplayer {
-        mover.toy -= UNARMED_JUMP * mover.scale * mover.jump_scale;
+        mover.toy -=
+            UNARMED_JUMP * mover.scale_number(&state.level_variables.arrays) * mover.jump_scale;
     }
     let is_running_along = (mover.moving_speed > 0.0 && mover.tox > RUNNING_JUMP_SPEED)
         || (mover.moving_speed < 0.0 && mover.tox < -RUNNING_JUMP_SPEED);
     if is_running_along {
-        mover.tox += mover.moving_speed * mover.scale * mover.jump_scale;
+        mover.tox += mover.moving_speed
+            * mover.scale_number(&state.level_variables.arrays)
+            * mover.jump_scale;
     }
     let mover = character(state, world)?;
     let target = (
-        mover.position_horizontal + (-mover.tox - JUMP_SPREAD) * mover.scale,
+        mover.position_horizontal
+            + (-mover.tox - JUMP_SPREAD) * mover.scale_number(&state.level_variables.arrays),
         mover.position_vertical,
     );
     let (leg, power) = (mover.b_leg1, mover.stability);
     turn(state, world, leg, target, power)?;
     let mover = character(state, world)?;
     let target = (
-        mover.position_horizontal + (-mover.tox + JUMP_SPREAD) * mover.scale,
+        mover.position_horizontal
+            + (-mover.tox + JUMP_SPREAD) * mover.scale_number(&state.level_variables.arrays),
         mover.position_vertical,
     );
     let (leg, power) = (mover.b_leg2, mover.stability);

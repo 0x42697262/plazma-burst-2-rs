@@ -1,7 +1,8 @@
 //! `set_player_scale`: a character's size, through the rest lengths of
 //! its constraints and the radii of its atoms.
 use crate::atom::{ElementKey, World, slot};
-use crate::contact::{Events, State};
+use crate::contact::{Events, Player, State};
+use crate::level_variables::{ScriptArray, VariableValue};
 use crate::map_load::level::Level;
 
 /// The smallest scale a character takes.
@@ -14,11 +15,25 @@ fn scale_element(list: &mut [f64], index: impl ElementKey, ratio: f64) -> Option
     Some(())
 }
 
-/// Scale character `index` to `scale` (at least 0.001): its 20 constraint
-/// rest lengths `chdef` and 8 atom radii `arad` by the ratio of the new
-/// scale to the old, then its psi blades. A multiplayer app leaves it.
-/// `None` where the character, a constraint or an atom it names is
-/// missing, or `redraw_psi` returns `None`.
+impl Player {
+    /// `Number(scale)`, which every arithmetic read of the scale takes: a
+    /// text by its number, an array by the number of its text (so a later
+    /// `push` onto it changes the scale), `undefined`, a plain object or a
+    /// method `NaN`. `arrays` are the level variables' arrays.
+    #[must_use]
+    pub fn scale_number(&self, arrays: &[ScriptArray]) -> f64 {
+        self.scale.to_number(arrays)
+    }
+}
+
+/// Scale character `index` to `scale`, any value a level variable can
+/// hold: one whose number is below 0.001 becomes 0.001 (`scale<0.001`
+/// compares the number), any other is kept as it is. Its 20 constraint
+/// rest lengths `chdef` and 8 atom radii `arad` are multiplied by the
+/// ratio of the new scale's number to the old's, then its psi blades are
+/// redrawn. A multiplayer app leaves it. `None` where the character, a
+/// constraint or an atom it names is missing, or `redraw_psi` returns
+/// `None`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn set_player_scale(
     state: &mut State,
@@ -26,7 +41,7 @@ pub fn set_player_scale(
     level: &Level,
     events: &mut Events,
     index: usize,
-    scale: f64,
+    scale: VariableValue,
 ) -> Option<()> {
     if state.mp_mode {
         if state.mp_app {
@@ -34,11 +49,12 @@ pub fn set_player_scale(
         }
     }
     let mut scale = scale;
-    if scale < SMALLEST_SCALE {
-        scale = SMALLEST_SCALE;
+    let arrays = &state.level_variables.arrays;
+    if scale.to_number(arrays) < SMALLEST_SCALE {
+        scale = VariableValue::Number(SMALLEST_SCALE);
     }
     let character = world.mens.get_mut(index)?;
-    let ratio = scale / character.scale;
+    let ratio = scale.to_number(arrays) / character.scale_number(arrays);
     character.scale = scale;
     let character = character.clone();
     let record = level.characters.get(index)?;

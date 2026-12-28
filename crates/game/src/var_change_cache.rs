@@ -176,7 +176,9 @@ fn variable_summand(value: &VariableValue, arrays: &[ScriptArray]) -> Summand {
         VariableValue::Undefined => Summand::Value(ScriptValue::Undefined),
         VariableValue::Number(number) => Summand::Number(*number),
         VariableValue::Text(text) => Summand::Text(text.clone()),
-        VariableValue::Array(_) | VariableValue::Object(_) => Summand::Text(value.to_text(arrays)),
+        VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => {
+            Summand::Text(value.to_text(arrays))
+        }
     }
 }
 
@@ -246,6 +248,19 @@ impl ReadValue {
     }
 }
 
+/// A level variable's value to read, as `var_hash` tests it: a text is
+/// hashed as a text, any other value by its number (`v*…`).
+fn read_variable(value: &VariableValue, arrays: &[ScriptArray]) -> ReadValue {
+    match value {
+        VariableValue::Text(text) => ReadValue::Text(text.clone()),
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => read_number(value.to_number(arrays)),
+    }
+}
+
 /// A number to read.
 fn read_number(value: f64) -> ReadValue {
     ReadValue::Value(ScriptValue::Number(value))
@@ -296,7 +311,7 @@ fn protected_values(state: &State, world: &World, level: &Level) -> Option<Vec<R
         read_number(state.pushstotal),
         read_number(state.game_mode),
         read_number(me.stability),
-        read_number(me.scale),
+        read_variable(&me.scale, &state.level_variables.arrays),
         read_number(me.position_horizontal),
         read_number(me.position_vertical),
         read_number(me.tox),

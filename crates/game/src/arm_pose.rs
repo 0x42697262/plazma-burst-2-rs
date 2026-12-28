@@ -110,8 +110,14 @@ fn hold_gun(state: &State, world: &mut World, player_index: f64) -> Option<()> {
         let body_horizontal = element(&world.atoms.ax, mover.b_body)?;
         let body_vertical = element(&world.atoms.ay, mover.b_body)?;
         let target = (
-            body_horizontal + js_sin(mover.ang) * reach * gun.xpos1 * mover.scale,
-            body_vertical + (js_cos(mover.ang) * reach * gun.xpos1 + drop) * mover.scale,
+            body_horizontal
+                + js_sin(mover.ang)
+                    * reach
+                    * gun.xpos1
+                    * mover.scale_number(&state.level_variables.arrays),
+            body_vertical
+                + (js_cos(mover.ang) * reach * gun.xpos1 + drop)
+                    * mover.scale_number(&state.level_variables.arrays),
         );
         let arm = mover.b_arm1;
         turn(state, world, arm, target, state.xx * GUN_TURN)?;
@@ -139,8 +145,16 @@ fn hand_on_gun(state: &State, world: &World, hand: Hand) -> Option<(Option<f64>,
     let body_horizontal = element(&world.atoms.ax, mover.b_body)?;
     let body_vertical = element(&world.atoms.ay, mover.b_body)?;
     let target = (
-        body_horizontal + js_sin(mover.ang) * GUN_REACH * reach * mover.scale,
-        body_vertical + js_cos(mover.ang) * GUN_REACH * reach * mover.scale,
+        body_horizontal
+            + js_sin(mover.ang)
+                * GUN_REACH
+                * reach
+                * mover.scale_number(&state.level_variables.arrays),
+        body_vertical
+            + js_cos(mover.ang)
+                * GUN_REACH
+                * reach
+                * mover.scale_number(&state.level_variables.arrays),
     );
     Some((arm, target))
 }
@@ -169,7 +183,11 @@ fn swing_blade(state: &mut State, world: &mut World) -> Option<()> {
     }
     let (spread, phase_share) = SWING_ANGLE;
     let mover = character(state, world)?;
-    let (angle, scale, first_arm) = (mover.ang, mover.scale, mover.b_arm1);
+    let (angle, scale, first_arm) = (
+        mover.ang,
+        mover.scale_number(&state.level_variables.arrays),
+        mover.b_arm1,
+    );
     let body_horizontal = element(&world.atoms.ax, mover.b_body)?;
     let body_vertical = element(&world.atoms.ay, mover.b_body)?;
     let reach = state.horizontal_contact;
@@ -179,7 +197,12 @@ fn swing_blade(state: &mut State, world: &mut World) -> Option<()> {
     );
     turn(state, world, first_arm, target, state.xx)?;
     let mover = character(state, world)?;
-    let (angle, scale, phase, second_arm) = (mover.ang, mover.scale, mover.melee_ani, mover.b_arm2);
+    let (angle, scale, phase, second_arm) = (
+        mover.ang,
+        mover.scale_number(&state.level_variables.arrays),
+        mover.melee_ani,
+        mover.b_arm2,
+    );
     let body_horizontal = element(&world.atoms.ax, mover.b_body)?;
     let body_vertical = element(&world.atoms.ay, mover.b_body)?;
     let reach = state.vertical_contact;
@@ -221,15 +244,23 @@ fn idle_hand(state: &State, world: &World, hand: Hand) -> Option<(Option<f64>, (
         Hand::Front => (
             mover.b_arm1,
             (
-                body_horizontal + (offset + mover.tox * swing * sway) * mover.scale,
-                body_vertical + (drop + mover.toy * speed_share) * mover.scale,
+                body_horizontal
+                    + (offset + mover.tox * swing * sway)
+                        * mover.scale_number(&state.level_variables.arrays),
+                body_vertical
+                    + (drop + mover.toy * speed_share)
+                        * mover.scale_number(&state.level_variables.arrays),
             ),
         ),
         Hand::Back => (
             mover.b_arm2,
             (
-                body_horizontal + (-offset - mover.tox * swing * sway) * mover.scale,
-                body_vertical + (drop - mover.toy * speed_share) * mover.scale,
+                body_horizontal
+                    + (-offset - mover.tox * swing * sway)
+                        * mover.scale_number(&state.level_variables.arrays),
+                body_vertical
+                    + (drop - mover.toy * speed_share)
+                        * mover.scale_number(&state.level_variables.arrays),
             ),
         ),
     };

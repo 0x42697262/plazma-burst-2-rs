@@ -108,8 +108,14 @@ pub(crate) fn pull_kinetic_target(
     let body_horizontal = element(&world.atoms.ax, mover.b_body)?;
     let body_vertical = element(&world.atoms.ay, mover.b_body)?;
     let target = (
-        body_horizontal + js_sin(mover.ang + mover.side * spread) * reach * mover.scale,
-        body_vertical + js_cos(mover.ang + mover.side * spread) * reach * mover.scale,
+        body_horizontal
+            + js_sin(mover.ang + mover.side * spread)
+                * reach
+                * mover.scale_number(&state.level_variables.arrays),
+        body_vertical
+            + js_cos(mover.ang + mover.side * spread)
+                * reach
+                * mover.scale_number(&state.level_variables.arrays),
     );
     let arm = mover.b_arm2;
     turn(state, world, arm, target, ARM_TURN)?;
