@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/backgrounds.rs",
+  "items": [
+    {
+      "item": "BackgroundPlaces",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "a background sprite follows its door",
+          "file": "game/scripts/frame2.js",
+          "lines": "28334–28355",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bitmap_fill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the bitmap fill of a background",
+          "file": "game/scripts/frame2.js",
+          "lines": "11043–11051",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "own_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a sprite of its own",
+          "file": "game/scripts/frame2.js",
+          "lines": "10865–10886",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "attachment_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the attachments added to the layers",
+          "file": "game/scripts/frame2.js",
+          "lines": "12987–12993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "shared_fills",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the shared sprite of a side",
+          "file": "game/scripts/frame2.js",
+          "lines": "10863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "backgrounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the background sprites added to the layers",
+          "file": "game/scripts/frame2.js",
+          "lines": "12947–12991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -13,6 +13,7 @@
 //! A clip's opacity below 1 replaces the opacity its parent set: a child
 //! at 0.5 of a parent at 0.2 draws at 0.5, and a child at 1 draws at the
 //! parent's 0.2 (`opacity_replaces_the_parents`).
+pub(crate) mod backgrounds;
 pub(crate) mod color;
 pub(crate) mod precache;
 pub(crate) mod sheet;
@@ -22,8 +23,10 @@ pub(crate) mod walls;
 
 use crate::desktop::game::display::color::ColorTransform;
 use num_traits::ToPrimitive;
+use std::ops::ControlFlow;
 use tiny_skia::{
-    BlendMode, FillRule, FilterQuality, Paint, PathBuilder, Pixmap, PixmapPaint, Rect, Transform,
+    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, PixmapPaint,
+    Rect, Shader, SpreadMode, Transform,
 };
 
 /// Degrees in half a turn.
@@ -198,6 +201,21 @@ pub(crate) struct RectangleFill {
     pub(crate) color: [u8; 4],
 }
 
+/// `beginBitmapFill(image, matrix, true, true)`, `moveTo` and `lineTo`
+/// through four corners and `endFill()` in a graphics that does not
+/// precache: the context moves by the matrix's translation, the path
+/// goes through the corners less it, and the image's pattern (`repeat`),
+/// anchored at the moved origin, fills it, smoothed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct BitmapFill {
+    /// The image, by its place in the stage's textures.
+    pub(crate) texture: usize,
+    /// The matrix's `tx` and `ty`; `(0, 0)` without a matrix.
+    pub(crate) translate: (f64, f64),
+    /// The corners in drawing order.
+    pub(crate) corners: [(f64, f64); 4],
+}
+
 /// One drawing of a clip's graphics.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Operation {
@@ -205,6 +223,30 @@ pub(crate) enum Operation {
     Image(DrawImage),
     /// A filled rectangle.
     Fill(RectangleFill),
+    /// A bitmap fill drawn as it is.
+    Bitmap(BitmapFill),
+}
+
+/// The prerender callback a far background gives its sprite, run before
+/// the sprite's graphics: it clips the context to the background's
+/// rectangle, moves it back by the `game` clip's place over the zoom,
+/// scales it so that the image covers the 800 by 400 stage (over the
+/// zoom) and fills the rectangle there with the image's pattern; the
+/// clip stays for the rest of the sprite.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct FarFill {
+    /// The image's place in the stage's textures, `None` where it is a
+    /// library image or a canvas, whose `canvas` is `undefined`: reading
+    /// its `width` throws, and the page's drawing stops there.
+    pub(crate) texture: Option<usize>,
+    /// The image's width and height.
+    pub(crate) size: (f64, f64),
+    /// `x`, `y`, `w`, `h`.
+    pub(crate) rectangle: (f64, f64, f64, f64),
+    /// `game.x` and `game.y` as the callback reads them.
+    pub(crate) camera: (f64, f64),
+    /// The zoom, `game_scale`.
+    pub(crate) zoom: f64,
 }
 
 /// A clip of the display list.
@@ -234,6 +276,8 @@ pub(crate) struct Clip {
     /// `transform.colorTransform` where it was set, which its graphics'
     /// images are drawn through (not its children's).
     pub(crate) color_transform: Option<ColorTransform>,
+    /// `context2d_prerender_callback`, a far background's fill.
+    pub(crate) prerender: Option<FarFill>,
     /// The children, drawn in order.
     pub(crate) children: Vec<Clip>,
 }
@@ -252,6 +296,7 @@ impl Default for Clip {
             blending: Blending::Normal,
             graphics: None,
             color_transform: None,
+            prerender: None,
             children: Vec::new(),
         }
     }
@@ -264,18 +309,34 @@ fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
     operations.iter().fold(
         (0.0, 0.0, 0.0, 0.0),
         |(left, top, right, bottom), operation| {
-            let (horizontal, vertical, width, height) = match operation {
-                Operation::Image(image) => image.destination,
-                Operation::Fill(fill) => fill.rectangle,
+            let corners = match operation {
+                Operation::Image(image) => rectangle_corners(image.destination),
+                Operation::Fill(fill) => rectangle_corners(fill.rectangle),
+                Operation::Bitmap(fill) => fill.corners,
             };
-            (
-                left.min(horizontal),
-                top.min(vertical),
-                right.max(horizontal + width),
-                bottom.max(vertical + height),
+            corners.iter().fold(
+                (left, top, right, bottom),
+                |(left, top, right, bottom), (horizontal, vertical)| {
+                    (
+                        left.min(*horizontal),
+                        top.min(*vertical),
+                        right.max(*horizontal),
+                        bottom.max(*vertical),
+                    )
+                },
             )
         },
     )
+}
+
+/// The corners of the rectangle `(x, y, width, height)`.
+fn rectangle_corners((left, top, width, height): (f64, f64, f64, f64)) -> [(f64, f64); 4] {
+    [
+        (left, top),
+        (left + width, top),
+        (left + width, top + height),
+        (left, top + height),
+    ]
 }
 
 /// The context inside `clip`, as the clip sets it before it draws.
@@ -313,19 +374,24 @@ fn round_half_up(value: f64) -> f64 {
 
 /// Draw `clip` and its children onto `canvas` with `context`, taking the
 /// textures from `textures`; one not loaded (`None`) draws nothing.
+/// [`ControlFlow::Break`] where a far background's callback throws: the
+/// page draws nothing more of the stage.
 pub(crate) fn render_recursively(
     clip: &Clip,
     context: Context,
     canvas: &mut Pixmap,
     textures: &[Option<Pixmap>],
-) {
+) -> ControlFlow<()> {
     if !clip.visible {
-        return;
+        return ControlFlow::Continue(());
     }
     if clip.alpha <= 0.0 {
-        return;
+        return ControlFlow::Continue(());
     }
     let inside = enter(context, clip);
+    if let Some(far) = &clip.prerender {
+        far_fill(canvas, inside, far, textures)?;
+    }
     if let Some(operations) = &clip.graphics {
         let (left, top, right, bottom) = bounds(operations);
         #[expect(clippy::float_cmp, reason = "The canvas code compares exactly")]
@@ -340,14 +406,130 @@ pub(crate) fn render_recursively(
                         textures,
                     ),
                     Operation::Fill(fill) => fill_rectangle(canvas, inside, fill),
+                    Operation::Bitmap(fill) => fill_bitmap(canvas, inside, fill, textures),
                 }
             }
         }
     }
     for child in &clip.children {
-        render_recursively(child, inside, canvas, textures);
+        render_recursively(child, inside, canvas, textures)?;
+    }
+    ControlFlow::Continue(())
+}
+
+/// The pattern paint of `texture` under `context`'s opacity and blend
+/// mode, anchored at the user space's origin, smoothed.
+fn pattern_paint(texture: &Pixmap, context: Context) -> Paint<'_> {
+    let mut shader: Shader<'_> = Pattern::new(
+        texture.as_ref(),
+        SpreadMode::Repeat,
+        FilterQuality::Bilinear,
+        1.0,
+        Transform::identity(),
+    );
+    if let Some(opacity) = context.alpha.to_f32() {
+        shader.apply_opacity(opacity);
+    }
+    Paint {
+        shader,
+        anti_alias: true,
+        blend_mode: context.blending.blend_mode(),
+        ..Paint::default()
     }
 }
+
+/// The closed path through `corners`, each moved by `shift`.
+fn polygon(corners: &[(f64, f64)], shift: (f64, f64)) -> Option<tiny_skia::Path> {
+    let mut path = PathBuilder::new();
+    for (index, (horizontal, vertical)) in corners.iter().enumerate() {
+        let point = (
+            (horizontal + shift.0).to_f32()?,
+            (vertical + shift.1).to_f32()?,
+        );
+        if index == 0 {
+            path.move_to(point.0, point.1);
+        } else {
+            path.line_to(point.0, point.1);
+        }
+    }
+    path.close();
+    path.finish()
+}
+
+/// A bitmap fill drawn as it is under `context`
+/// ([`BitmapFill`]).
+fn fill_bitmap(
+    canvas: &mut Pixmap,
+    context: Context,
+    fill: &BitmapFill,
+    textures: &[Option<Pixmap>],
+) {
+    let Some(Some(texture)) = textures.get(fill.texture) else {
+        return;
+    };
+    let (offset_horizontal, offset_vertical) = fill.translate;
+    let moved = context.matrix.translate(offset_horizontal, offset_vertical);
+    let Some(transform) = moved.to_transform() else {
+        return;
+    };
+    let Some(path) = polygon(&fill.corners, (-offset_horizontal, -offset_vertical)) else {
+        return;
+    };
+    let paint = pattern_paint(texture, context);
+    canvas.fill_path(&path, &paint, FillRule::Winding, transform, None);
+}
+
+/// A far background's callback under `context` ([`FarFill`]).
+fn far_fill(
+    canvas: &mut Pixmap,
+    context: Context,
+    far: &FarFill,
+    textures: &[Option<Pixmap>],
+) -> ControlFlow<()> {
+    let (left, top, width, height) = far.rectangle;
+    let Some(texture_index) = far.texture else {
+        return ControlFlow::Break(());
+    };
+    let Some(Some(texture)) = textures.get(texture_index) else {
+        return ControlFlow::Continue(());
+    };
+    let corners = rectangle_corners(far.rectangle);
+    let (Some(clip_path), Some(clip_transform)) =
+        (polygon(&corners, (0.0, 0.0)), context.matrix.to_transform())
+    else {
+        return ControlFlow::Continue(());
+    };
+    let Some(mut mask) = Mask::new(canvas.width(), canvas.height()) else {
+        return ControlFlow::Continue(());
+    };
+    mask.fill_path(&clip_path, FillRule::Winding, true, clip_transform);
+    let (camera_horizontal, camera_vertical) = far.camera;
+    let mut matrix = context
+        .matrix
+        .translate(-camera_horizontal / far.zoom, -camera_vertical / far.zoom);
+    let scale = (FAR_COVER.0 / far.size.0).max(FAR_COVER.1 / far.size.1) / far.zoom;
+    #[expect(clippy::float_cmp, reason = "The callback compares exactly")]
+    let is_scaled = scale != 1.0;
+    if is_scaled {
+        matrix = matrix.scale(scale, scale);
+    }
+    let filled = rectangle_corners((
+        (camera_horizontal / far.zoom + left) / scale,
+        (camera_vertical / far.zoom + top) / scale,
+        width / scale,
+        height / scale,
+    ));
+    let (Some(path), Some(transform)) = (polygon(&filled, (0.0, 0.0)), matrix.to_transform())
+    else {
+        return ControlFlow::Continue(());
+    };
+    let paint = pattern_paint(texture, context);
+    canvas.fill_path(&path, &paint, FillRule::Winding, transform, Some(&mask));
+    ControlFlow::Continue(())
+}
+
+/// The stage's size a far background's image covers.
+const FAR_COVER: (f64, f64) = (800.0, 400.0);
 
 /// `drawImage` with nine arguments under `context`, sampled bilinearly as
 /// a canvas with image smoothing on draws it; the image through the

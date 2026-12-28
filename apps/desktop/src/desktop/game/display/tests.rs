@@ -2,8 +2,10 @@
 //! the frame a part's clip draws, and a texture drawn through the list.
 use crate::desktop::game::display::sheet::{Frame, Part, SHEET_RESOLUTION, part_of_files};
 use crate::desktop::game::display::{
-    Blending, Clip, Context, DrawImage, Matrix, Operation, enter, render_recursively,
+    BitmapFill, Blending, Clip, Context, DrawImage, FarFill, Matrix, Operation, RectangleFill,
+    enter, render_recursively,
 };
+use pb2_game::map_load::level::{BackgroundFill, BackgroundImage, ClipRef};
 use tiny_skia::{BlendMode, Color, Pixmap};
 
 /// Whether two matrices agree to rounding.
@@ -183,7 +185,7 @@ fn a_texture_lands_where_the_clip_puts_it() -> Result<(), String> {
         ..Clip::default()
     };
     let mut canvas = Pixmap::new(4, 4).ok_or("pixmap")?;
-    render_recursively(&picture, Context::default(), &mut canvas, &textures);
+    let _ = render_recursively(&picture, Context::default(), &mut canvas, &textures);
     let at = |canvas: &Pixmap, column: u32, row: u32| {
         canvas
             .pixel(column, row)
@@ -203,7 +205,7 @@ fn a_texture_lands_where_the_clip_puts_it() -> Result<(), String> {
         },
     ] {
         let mut empty = Pixmap::new(4, 4).ok_or("pixmap")?;
-        render_recursively(&hidden, Context::default(), &mut empty, &textures);
+        let _ = render_recursively(&hidden, Context::default(), &mut empty, &textures);
         assert!(empty.pixels().iter().all(|pixel| pixel.alpha() == 0));
     }
     Ok(())
@@ -330,7 +332,7 @@ fn a_texture_clip_fills_its_box() -> Result<(), String> {
         matrix: Matrix::IDENTITY.scale(1.5, 1.5),
         ..Context::default()
     };
-    render_recursively(&clip, context, &mut canvas, &[]);
+    let _ = render_recursively(&clip, context, &mut canvas, &[]);
     assert_eq!(channels(&canvas, 2, 2), Some((0, 0, 0, 255)));
     assert_eq!(channels(&canvas, 0, 0), Some((255, 255, 255, 255)));
     let edge = channels(&canvas, 1, 2).ok_or("edge")?;
@@ -340,11 +342,13 @@ fn a_texture_clip_fills_its_box() -> Result<(), String> {
 }
 
 /// The walls' layers sit at the `game` clip's place and zoom; the back
-/// layer holds the door textures at their doors' places, then the box
-/// textures, then the box edge sprite; the front layer the textures
+/// layer holds the shared background sprite, then the door textures at
+/// their doors' places, then the box textures, then the box edge sprite;
+/// the front layer its shared background sprite, then the textures
 /// around the map.
 #[test]
 fn the_walls_layers_follow_the_loader() {
+    use crate::desktop::game::display::backgrounds::{BackgroundPlaces, backgrounds};
     use crate::desktop::game::display::walls::layers;
     use pb2_game::map_load::level::TextureClip;
     let mut game = pb2_game::page::Game::default();
@@ -370,25 +374,171 @@ fn the_walls_layers_follow_the_loader() {
     };
     game.level.box_textures = vec![box_texture.clone()];
     game.level.front_textures = vec![box_texture.clone(), box_texture];
-    let (back, front) = layers(&game, (400.0, 215.0), None);
+    let none = |_: BackgroundImage, _: Option<[f64; 3]>| None;
+    let made = backgrounds(
+        &game.level,
+        (&BackgroundPlaces::default(), (None, None)),
+        ((400.0, 215.0), 0.5),
+        &none,
+    );
+    let (back, front) = layers(&game, (400.0, 215.0), None, made);
     for layer in [&back, &front] {
         assert_eq!((layer.horizontal, layer.vertical), (400.0, 215.0));
         assert_eq!((layer.scale_x, layer.scale_y), (0.5, 0.5));
     }
-    assert_eq!(back.children.len(), 3);
+    assert_eq!(back.children.len(), 4);
     let door = back
         .children
-        .first()
+        .get(1)
         .map(|clip| (clip.horizontal, clip.vertical, clip.scale_x));
     assert_eq!(door, Some((50.0, 60.0, 0.3)));
     let wall = back
         .children
-        .get(1)
+        .get(2)
         .map(|clip| (clip.horizontal, clip.vertical, clip.scale_x));
     assert_eq!(wall, Some((-10.0, 20.0, 2.0)));
     assert_eq!(
-        back.children.get(2).map(|clip| clip.graphics.is_none()),
+        back.children.get(3).map(|clip| clip.graphics.is_none()),
         Some(true)
     );
-    assert_eq!(front.children.len(), 2);
+    assert_eq!(front.children.len(), 3);
+}
+
+/// A background fill of `image` into `sprite`, at `rectangle`.
+fn background(
+    sprite: Option<ClipRef>,
+    image: BackgroundImage,
+    (rectangle, is_far): ((f64, f64, f64, f64), bool),
+) -> BackgroundFill {
+    BackgroundFill {
+        index: 0.0,
+        foreground: false,
+        sprite,
+        offset: (0.0, 0.0),
+        image,
+        tint: None,
+        rectangle,
+        is_far,
+    }
+}
+
+/// The backgrounds go where the loader adds their sprites: the far one
+/// first, then the shared sprite with its precached canvas of the plain
+/// fills, then the attached one at the place its door moved it to.
+#[test]
+fn the_backgrounds_take_their_sprites() {
+    use crate::desktop::game::display::backgrounds::{BackgroundPlaces, backgrounds};
+    use pb2_game::bullet_logic::events::BulletEvent;
+    use pb2_game::contact::{Event, Events};
+    use pb2_game::map_load::level::{Attachment, AttachmentChild, Level};
+    let library = BackgroundImage::Library("panel_tile");
+    let square = (0.0, 0.0, 10.0, 10.0);
+    let mut level = Level {
+        background_fills: vec![
+            background(None, library, (square, false)),
+            background(
+                Some(ClipRef::BackgroundSprite(0)),
+                BackgroundImage::Missing,
+                (square, true),
+            ),
+            background(Some(ClipRef::BackgroundSprite(1)), library, (square, false)),
+            background(None, library, ((5.0, 5.0, 2.0, 2.0), false)),
+        ],
+        ..Level::default()
+    };
+    level.attachments = vec![Attachment {
+        parent: pb2_game::map_load::level::MapText::Undefined,
+        child: AttachmentChild::Clip(ClipRef::BackgroundSprite(1)),
+        kind: 1.0,
+        id: None,
+        foreground: Some(false),
+        resolved: pb2_game::map_load::level::AttachmentResolved::default(),
+    }];
+    let mut places = BackgroundPlaces::default();
+    places.follow(&Events(vec![Event::Bullet(
+        BulletEvent::AttachmentClipFollows(0.0, 30.0, 40.0, 0.0),
+    )]));
+    let texture = |_: BackgroundImage, _: Option<[f64; 3]>| Some((7, (2.0, 2.0)));
+    let shared = DrawImage {
+        texture: 3,
+        source: (0.0, 0.0, 10.0, 10.0),
+        destination: (0.0, 0.0, 10.0, 10.0),
+    };
+    let (back, front) = backgrounds(
+        &level,
+        (&places, (Some(shared), None)),
+        ((0.0, 0.0), 1.0),
+        &texture,
+    );
+    assert_eq!(front.far.len() + front.attached.len(), 0);
+    assert_eq!(back.far.len(), 1);
+    assert!(back.far.first().and_then(|clip| clip.prerender).is_some());
+    assert_eq!(back.shared.graphics.as_ref().map(Vec::len), Some(1));
+    assert_eq!(front.shared.graphics.as_ref().map(Vec::len), Some(0));
+    let shared_fills = crate::desktop::game::display::backgrounds::shared_fills(&level, false);
+    assert_eq!(shared_fills.len(), 2);
+    let attached = back
+        .attached
+        .first()
+        .map(|clip| (clip.horizontal, clip.vertical));
+    assert_eq!(attached, Some((30.0, 40.0)));
+}
+
+/// A bitmap fill tiles its image from the matrix's translation: with a
+/// two-pixel image of a red and a blue column moved by one unit, the
+/// first column of the fill is blue.
+#[test]
+fn a_bitmap_fill_tiles_from_its_translation() -> Result<(), &'static str> {
+    let mut image = Pixmap::new(2, 1).ok_or("pixmap")?;
+    if let Some(pixel) = image.pixels_mut().get_mut(0) {
+        *pixel = tiny_skia::ColorU8::from_rgba(255, 0, 0, 255).premultiply();
+    }
+    if let Some(pixel) = image.pixels_mut().get_mut(1) {
+        *pixel = tiny_skia::ColorU8::from_rgba(0, 0, 255, 255).premultiply();
+    }
+    let clip = Clip {
+        graphics: Some(vec![Operation::Bitmap(BitmapFill {
+            texture: 0,
+            translate: (1.0, 0.0),
+            corners: [(0.0, 0.0), (4.0, 0.0), (4.0, 1.0), (0.0, 1.0)],
+        })]),
+        ..Clip::default()
+    };
+    let mut canvas = Pixmap::new(4, 1).ok_or("pixmap")?;
+    let _ = render_recursively(&clip, Context::default(), &mut canvas, &[Some(image)]);
+    let first = canvas.pixel(0, 0).map(|pixel| (pixel.red(), pixel.blue()));
+    assert!(first.is_some_and(|(red, blue)| blue > red));
+    Ok(())
+}
+
+/// A far background of a library image throws in its callback: the
+/// stage draws nothing after it.
+#[test]
+fn a_far_library_background_stops_the_drawing() -> Result<(), &'static str> {
+    let far = Clip {
+        prerender: Some(FarFill {
+            texture: None,
+            size: (0.0, 0.0),
+            rectangle: (0.0, 0.0, 4.0, 4.0),
+            camera: (0.0, 0.0),
+            zoom: 1.0,
+        }),
+        ..Clip::default()
+    };
+    let after = Clip {
+        graphics: Some(vec![Operation::Fill(RectangleFill {
+            rectangle: (0.0, 0.0, 4.0, 4.0),
+            color: [255, 255, 255, 255],
+        })]),
+        ..Clip::default()
+    };
+    let stage = Clip {
+        children: vec![far, after],
+        ..Clip::default()
+    };
+    let mut canvas = Pixmap::new(4, 4).ok_or("pixmap")?;
+    let flow = render_recursively(&stage, Context::default(), &mut canvas, &[]);
+    assert!(flow.is_break());
+    assert!(canvas.pixels().iter().all(|pixel| pixel.alpha() == 0));
+    Ok(())
 }

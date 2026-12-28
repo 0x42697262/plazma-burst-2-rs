@@ -458,6 +458,41 @@ pub struct Background {
     pub cast: bool,
 }
 
+/// The bitmap a background tiles its rectangle with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BackgroundImage {
+    /// A library bitmap, by its name: the material `"0"` to `"16"`.
+    Library(&'static str),
+    /// `BitmapData.GetMissingImageBitmapData()`, two by two pixels of
+    /// `#FF000066`, which a custom image's material draws until its image
+    /// loads.
+    Missing,
+}
+
+/// A background as the loader draws it ([`crate::map_load::events::MapEvent::Background`]):
+/// a bitmap fill of its rectangle in the shared background sprite of its
+/// side (`graphics_3d`, or `graphics_3d_front` in front) or in a sprite of
+/// its own (an attachment's, or a far background's).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BackgroundFill {
+    /// The background's index in `bgx`.
+    pub index: f64,
+    /// It is drawn in front of the characters.
+    pub foreground: bool,
+    /// Its own sprite, `None` for the shared sprite of its side.
+    pub sprite: Option<ClipRef>,
+    /// The fill matrix's translation, `u` and `v`.
+    pub offset: (f64, f64),
+    /// The bitmap.
+    pub image: BackgroundImage,
+    /// The color transform's multipliers it is drawn through.
+    pub tint: Option<[f64; 3]>,
+    /// `x`, `y`, `w`, `h`.
+    pub rectangle: (f64, f64, f64, f64),
+    /// A far background: its sprite's prerender callback fills it.
+    pub is_far: bool,
+}
+
 /// A `Sprite` a trigger made or draws into: its display properties the
 /// trigger actions set. What it draws is display
 /// ([`crate::trigger::events::TriggerEvent::SpriteDrawn`]).
@@ -475,10 +510,14 @@ pub struct TriggerSprite {
     pub scale_y: f64,
     /// `alpha`.
     pub alpha: f64,
+    /// `parent`: the layer case 383 added the sprite to, `None` for
+    /// `null`.
+    pub parent: Option<crate::trigger::events::SpriteLayer>,
 }
 
 impl Default for TriggerSprite {
-    /// A new `Sprite`: at the origin, unturned, at scale 1 and opaque.
+    /// A new `Sprite`: at the origin, unturned, at scale 1, opaque and in
+    /// no layer.
     fn default() -> Self {
         Self {
             position_horizontal: 0.0,
@@ -487,6 +526,7 @@ impl Default for TriggerSprite {
             scale_x: 1.0,
             scale_y: 1.0,
             alpha: 1.0,
+            parent: None,
         }
     }
 }
@@ -530,6 +570,16 @@ pub struct Level {
     /// triggers make by name, each key with its sprite in
     /// [`Level::sprites`], in the order the keys were added.
     pub trigger_sprites: Vec<(String, usize)>,
+    /// The prototype of `trigger_sprites`: `None` for `Object.prototype`,
+    /// else the sprite case 383 made under the key `__proto__` last, in
+    /// [`Level::sprites`].
+    pub trigger_sprites_prototype: Option<usize>,
+    /// The own property `frame_to_label` of `trigger_sprites` where the
+    /// prototype sprite's frame label getter made it: a plain object that
+    /// maps the text of each value of the sprite `label_to_frame` held to
+    /// the name of its last property of that value. `None` where the
+    /// object has no such own plain object.
+    pub trigger_sprites_labels: Option<Vec<(String, String)>>,
     /// The sprites `trigger_sprites` and `overlay_sprite_made` hold, by
     /// identity: a sprite a later one replaced under its key stays here.
     pub sprites: Vec<TriggerSprite>,
@@ -542,7 +592,10 @@ pub struct Level {
     pub error_log: Vec<ScriptValue>,
     /// `overlay_sprite_made`, the sprite the drawing cases draw into: a
     /// new sprite at the level start, or the one case 384 picks; its index
-    /// in [`Level::sprites`], `None` for `undefined`.
+    /// in [`Level::sprites`]. `None` for `undefined`, and for any other
+    /// value with no `graphics` case 384 can pick through the prototype
+    /// (a number, a method, an object of the prototype sprite): every
+    /// reader draws into it, which throws for each of them alike.
     pub overlay_sprite_made: Option<usize>,
     /// `load_count`: maps loaded, incremented at 10538.
     pub load_count: f64,
@@ -617,6 +670,10 @@ pub struct Level {
     /// panels under and on the boxes, in drawing order: its
     /// `graphics.draw_operations`, which only the display reads.
     pub edge_panels: Vec<EdgePanel>,
+    /// The backgrounds the last load drew, in order
+    /// ([`crate::map_load::events::MapEvent::Background`]); only the display reads
+    /// them.
+    pub background_fills: Vec<BackgroundFill>,
     /// Door clips by door index.
     pub doors: Vec<DoorClip>,
     /// Region records by region index.

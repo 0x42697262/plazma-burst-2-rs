@@ -1308,6 +1308,25 @@ impl StrValue {
     }
 }
 
+/// A clip's `rotation` and `alpha`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ClipLook {
+    /// `rotation`, in degrees.
+    pub rotation: f64,
+    /// `alpha`.
+    pub alpha: f64,
+}
+
+impl Default for ClipLook {
+    /// A new clip's: unturned and opaque.
+    fn default() -> Self {
+        Self {
+            rotation: 0.0,
+            alpha: 1.0,
+        }
+    }
+}
+
 /// Simulation globals accessed by player contact.
 #[derive(Default, Debug, Clone)]
 #[expect(
@@ -2097,6 +2116,9 @@ pub struct State {
     /// `game.scaleX` and `game.scaleY`, set to `game_scale` when it
     /// changes.
     pub game_clip_scale: (f64, f64),
+    /// `game.rotation` and `game.alpha`, which only a trigger sprite's
+    /// layer (case 383's prototype sprite's `parent`) changes; display.
+    pub game_clip_look: ClipLook,
     /// Zoom applied to the clips, `lgame_scale`: 1 where it is declared.
     pub lgame_scale: f64,
     /// Screen shake, `SHAKEAMMOUT`: 0 where it is declared.

@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "Fill",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`beginBitmapFill` of a `Graphics`",
+          "file": "game/scripts/flash.js",
+          "lines": "2866–2889",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "bounds",
       "kind": "fn",
       "original": [
@@ -34,6 +49,21 @@
     },
     {
       "item": "precache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`Graphics.UpdateBitmapIfNeeded` and `drawOnto`",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "precache_fills",
       "kind": "fn",
       "original": [
         {

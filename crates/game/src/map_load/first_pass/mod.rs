@@ -14,8 +14,9 @@ use crate::map_load::barrel::{create_barrel, make_barrel_clip};
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::custom_image::{add_image, background_custom_image};
 use crate::map_load::level::{
-    ActionTarget, Attachment, AttachmentChild, AttachmentResolved, Background, ClipRef, DoorClip,
-    Level, MapText, RegionRecord, StartBarrel, SwitchClip, TimerRecord, TriggerRecord,
+    ActionTarget, Attachment, AttachmentChild, AttachmentResolved, Background, BackgroundFill,
+    BackgroundImage, ClipRef, DoorClip, Level, MapText, RegionRecord, StartBarrel, SwitchClip,
+    TimerRecord, TriggerRecord,
 };
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::vehicle::element::add_vehicle;
@@ -40,10 +41,60 @@ pub(crate) const ATTRIBUTES_LINE: Site = Site::Attributes1;
 const TRIGGER_ACTIONS: u32 = 100;
 
 /// Materials of a background with a library tile, `"0"` to
-/// `"16"`.
-const LIBRARY_MATERIALS: [&str; 17] = [
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
+/// `"16"`, and the library bitmap each tiles.
+const LIBRARY_MATERIALS: [(&str, &str); 17] = [
+    ("0", "panel_tile"),
+    ("1", "ground_tile"),
+    ("2", "panel2_tile"),
+    ("3", "white"),
+    ("4", "slider_tile"),
+    ("5", "panel3_tile"),
+    ("6", "red"),
+    ("7", "green"),
+    ("8", "blue"),
+    ("9", "panel4_tile"),
+    ("10", "panel5_tile"),
+    ("11", "panel6_tile"),
+    ("12", "panel7_tile"),
+    ("13", "panel8_tile"),
+    ("14", "pixel_wall"),
+    ("15", "pixel_bg"),
+    ("16", "pixel_open_door"),
 ];
+
+/// The length of a color text a background is tinted by: `#` and six
+/// hexadecimal digits.
+const TINT_LENGTH: usize = 7;
+
+/// The channel shifts of a color number, red, green and blue.
+const TINT_SHIFTS: [i32; 3] = [16, 8, 0];
+
+/// One channel of a color number.
+const CHANNEL_MASK: i32 = 0xFF;
+
+/// A channel's largest value and the multiplier it gives at it.
+const CHANNEL_SCALE: (f64, f64) = (255.0, 2.0);
+
+/// The multipliers a library background's bitmap is drawn through, from
+/// its color `""+b.c`: where the text is not `"undefined"` and has seven
+/// code units, `parseInt(text.substr(1),16)` (NaN giving 0) gives each
+/// channel `c` the multiplier `c/255*2`. A method's text is never seven
+/// units long.
+fn tint_of(color: &MapText) -> Option<[f64; 3]> {
+    let MapText::Text(text) = color else {
+        return None;
+    };
+    if utf16_length(text) != TINT_LENGTH {
+        return None;
+    }
+    let digits =
+        crate::script_text::parse_int_hexadecimal(&crate::script_text::after_first_unit(text));
+    let whole = pb2_js_number::to_int32(digits);
+    Some(TINT_SHIFTS.map(|shift| {
+        let channel = f64::from((whole >> shift) & CHANNEL_MASK);
+        channel / CHANNEL_SCALE.0 * CHANNEL_SCALE.1
+    }))
+}
 
 /// Name the background check compares the player's name with.
 const AUTHOR_NAME: &str = ".:Eric Gurt:.";
@@ -182,6 +233,45 @@ fn add_box(
     Ok(())
 }
 
+/// The backgrounds drawn after the last
+/// [`MapEvent::BackgroundShapesMade`], in order.
+pub(crate) fn background_fills(events: &[MapEvent]) -> Vec<BackgroundFill> {
+    let first = events
+        .iter()
+        .rposition(|event| matches!(event, MapEvent::BackgroundShapesMade))
+        .map_or(0, |found| found + 1);
+    events
+        .get(first..)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|event| {
+            let MapEvent::Background {
+                index,
+                foreground,
+                sprite,
+                offset,
+                image,
+                tint,
+                rectangle,
+                is_far,
+            } = event
+            else {
+                return None;
+            };
+            Some(BackgroundFill {
+                index: *index,
+                foreground: *foreground,
+                sprite: *sprite,
+                offset: *offset,
+                image: *image,
+                tint: *tint,
+                rectangle: *rectangle,
+                is_far: *is_far,
+            })
+        })
+        .collect()
+}
+
 /// A background: its sprite, its tile and its drawing, then its place in
 /// `bgx`, `bgy`, `bgw`, `bgh` and `bg_cast`. A background with a value
 /// that is not a number is skipped. A material naming a custom image
@@ -247,7 +337,11 @@ fn add_background(
         events.push(MapEvent::ClipMade(made));
     }
     let material = attributes.get("m");
-    let is_library = LIBRARY_MATERIALS.iter().any(|known| material.is(known));
+    let library = LIBRARY_MATERIALS
+        .iter()
+        .find(|(known, _)| material.is(known))
+        .map(|(_, image)| *image);
+    let is_library = library.is_some();
     let mut is_drawn = is_library;
     if !is_library {
         let text = match &material {
@@ -269,11 +363,20 @@ fn add_background(
         }
     }
     if is_drawn {
+        let image = library.map_or(BackgroundImage::Missing, BackgroundImage::Library);
+        let tint = match image {
+            BackgroundImage::Library(_) => tint_of(&attributes.get("c")),
+            BackgroundImage::Missing => None,
+        };
         events.push(MapEvent::Background {
             index: level.backgrounds_total,
             foreground,
             sprite,
             offset: (offset_horizontal, offset_vertical),
+            image,
+            tint,
+            rectangle: (horizontal, vertical, width, height),
+            is_far,
         });
     }
     if input.background_check {

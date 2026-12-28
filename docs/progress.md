@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 56401 of 93111 (60.6%) |
+| Original lines translated (all game scripts) | 57630 of 93111 (61.9%) |
 | Functions checked against the original | 101 of 3694 |
 
 ## Milestones
@@ -57,11 +57,11 @@ Translated: 15387 of 15606 original lines (98.6%).
 
 Doors, regions and triggers run, so a campaign level can be finished.
 
-Translated: 6271 of 6458 original lines (97.1%).
+Translated: 6274 of 6458 original lines (97.2%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 97.1% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 97.2% | ✅ checked |
 
 - ✅ A campaign level is played to its end on crates/game
 
@@ -79,11 +79,11 @@ Players' replay-grade recordings run in the original and in crates/game with the
 
 Every trigger action type runs, so any custom map plays
 
-Translated: 6271 of 6458 original lines (97.1%).
+Translated: 6274 of 6458 original lines (97.2%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 97.1% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 97.2% | ✅ checked |
 
 - ✅ Every action type but the five that read the page and the chat (50, 229, 422, 463 and 510, left to the page layer) is translated and replayed (replay_trigger_runner)
 
@@ -91,7 +91,7 @@ Translated: 6271 of 6458 original lines (97.1%).
 
 - ❌ Every action type is translated
 
-- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 383, 461)
+- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 461)
 
 ## By file
 
@@ -101,7 +101,8 @@ Scripts with the most translated lines first; the rest are not started.
 |---|---:|---:|---:|
 | frame2.js | 34217 | 44717 | 76.5% |
 | guns.js | 6703 | 6889 | 97.3% |
-| actions.js | 6292 | 6506 | 96.7% |
+| actions.js | 6295 | 6506 | 96.8% |
+| flash.js | 1580 | 4274 | 37.0% |
 | libs/flash.js | 1333 | 7555 | 17.6% |
 | frame18.js | 1037 | 1794 | 57.8% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
@@ -110,7 +111,6 @@ Scripts with the most translated lines first; the rest are not started.
 | connection.js | 809 | 1269 | 63.8% |
 | spritesheets.js | 691 | 2729 | 25.3% |
 | quicksave.js | 511 | 518 | 98.6% |
-| flash.js | 375 | 4274 | 8.8% |
 
 ## Checked functions
 

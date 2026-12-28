@@ -38,7 +38,7 @@ pub(crate) mod screens;
 mod songs;
 pub(crate) mod sound;
 pub(crate) mod subjects;
-mod trigger_sprites;
+pub(crate) mod trigger_sprites;
 mod triggers;
 mod values;
 mod variables;

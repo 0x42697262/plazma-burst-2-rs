@@ -24,10 +24,23 @@ pub(crate) struct Precached {
     pub(crate) origin: (f64, f64),
 }
 
+/// One bitmap fill of a precached graphics: its image (`None` where it
+/// is not loaded, which draws nothing, as an image that failed to load
+/// does), its matrix's translation and its four corners.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Fill<'image> {
+    /// The image.
+    pub(crate) texture: Option<&'image Pixmap>,
+    /// The matrix's `tx` and `ty`, `(0, 0)` without a matrix.
+    pub(crate) translate: (f64, f64),
+    /// The corners in drawing order.
+    pub(crate) corners: [(f64, f64); 4],
+}
+
 /// The bounds `moveTo` and `lineTo` widen from `(0, 0, 0, 0)`: left,
 /// top, right, bottom.
-fn bounds(panels: &[EdgePanel]) -> (f64, f64, f64, f64) {
-    panels.iter().flat_map(|panel| panel.corners).fold(
+fn bounds(fills: &[Fill<'_>]) -> (f64, f64, f64, f64) {
+    fills.iter().flat_map(|fill| fill.corners).fold(
         (0.0, 0.0, 0.0, 0.0),
         |(left, top, right, bottom), (horizontal, vertical)| {
             (
@@ -49,7 +62,22 @@ pub(crate) fn precache<'image>(
     panels: &[EdgePanel],
     image: &dyn Fn(&str) -> Option<&'image Pixmap>,
 ) -> Option<Precached> {
-    let (left, top, right, bottom) = bounds(panels);
+    let fills: Vec<Fill<'image>> = panels
+        .iter()
+        .map(|panel| Fill {
+            texture: image(panel.texture),
+            translate: panel.translate,
+            corners: panel.corners,
+        })
+        .collect();
+    precache_fills(&fills)
+}
+
+/// Draw the bitmap fills `fills` into a precache canvas; `None` where the
+/// bounds are a point (the graphics draws nothing) or the canvas cannot
+/// be made.
+pub(crate) fn precache_fills(fills: &[Fill<'_>]) -> Option<Precached> {
+    let (left, top, right, bottom) = bounds(fills);
     #[expect(clippy::float_cmp, reason = "The canvas code compares exactly")]
     let is_point = left == right && top == bottom;
     if is_point {
@@ -59,11 +87,11 @@ pub(crate) fn precache<'image>(
     let width = (right - left).max(1.0).to_u32()?;
     let height = (bottom - top).max(1.0).to_u32()?;
     let mut canvas = Pixmap::new(width, height)?;
-    for panel in panels {
-        let Some(texture) = image(panel.texture) else {
+    for fill in fills {
+        let Some(texture) = fill.texture else {
             continue;
         };
-        fill_panel(&mut canvas, (left, top), panel, texture);
+        fill_panel(&mut canvas, (left, top), fill, texture);
     }
     Some(Precached {
         canvas,
@@ -74,7 +102,7 @@ pub(crate) fn precache<'image>(
 /// One bitmap fill: the context moved by `-origin` and the matrix's
 /// translation, the corners less that translation, the pattern anchored
 /// at the moved origin; smoothed as the canvas samples a pattern.
-fn fill_panel(canvas: &mut Pixmap, origin: (f64, f64), panel: &EdgePanel, texture: &Pixmap) {
+fn fill_panel(canvas: &mut Pixmap, origin: (f64, f64), panel: &Fill<'_>, texture: &Pixmap) {
     let (offset_horizontal, offset_vertical) = panel.translate;
     let moved_horizontal = -origin.0 + offset_horizontal;
     let moved_vertical = -origin.1 + offset_vertical;

@@ -307,6 +307,7 @@ pub fn load_map_to(
     top_edges::set_snow_flag(state, level);
     top_edges::draw_top_edges(state, world, level, (deadline, date_now), events)?;
     level.edge_panels = box_edges::edge_panels(events);
+    level.background_fills = first_pass::background_fills(events);
     stop_address::set(&mut level.stop_address, 13.0);
     if stop == Checkpoint::Light {
         return Ok(());

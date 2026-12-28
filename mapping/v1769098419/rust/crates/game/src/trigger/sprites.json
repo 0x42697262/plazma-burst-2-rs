@@ -108,6 +108,27 @@
       "notes": []
     },
     {
+      "item": "add_child",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`addChildAt`",
+          "file": "game/scripts/flash.js",
+          "lines": "1261–1305",
+          "note": ""
+        },
+        {
+          "description": "`detachChildAt`",
+          "file": "game/scripts/flash.js",
+          "lines": "1024–1035",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "sprite_layer",
       "kind": "fn",
       "original": [
@@ -286,6 +307,36 @@
           "description": "`$pАTIТ`",
           "file": "game/scripts/actions.js",
           "lines": "4924–4926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "number_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "part of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4830",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "write_property",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4829–4831",
           "note": ""
         }
       ],

@@ -373,3 +373,81 @@ fn methods_have_their_lengths() {
     assert_eq!(method_length("constructor"), 1.0);
     assert_eq!(method_length("toString"), 0.0);
 }
+
+/// The voice literal's entries.
+fn voice_entries() -> Vec<(String, VariableValue)> {
+    vec![
+        variable("pitch", VariableValue::Number(1.0)),
+        variable("volume", VariableValue::Number(1.0)),
+        variable("voice", VariableValue::Text("English".to_owned())),
+        variable("rate", VariableValue::Number(1.0)),
+    ]
+}
+
+/// `object.volume=value` at `site`, then the bits of `object.volume`.
+fn store_volume(
+    caches: &mut pb2_game::level_variables::StoreCaches,
+    object: &mut pb2_game::level_variables::PlainObject,
+    site: Site,
+    value: f64,
+) -> Option<u64> {
+    pb2_game::level_variables::store_object_property(
+        caches,
+        object,
+        (site, "volume".to_owned()),
+        VariableValue::Number(value),
+    );
+    match object.get("volume", &LevelVariables::default()) {
+        Some(VariableValue::Number(found)) => Some(found.to_bits()),
+        _ => None,
+    }
+}
+
+/// The objects of one literal share its maps and fields, as the pinned V8
+/// keeps them (tools/oracle/literal-maps.ts): after a site stored a double
+/// into one twice, a NaN it stores into an object made after keeps its
+/// bits; into one made before, left on the deprecated map, its first store
+/// gives the canonical NaN and its second keeps them; a fresh object's
+/// first store and a site's first store give the canonical NaN.
+#[test]
+fn objects_of_one_literal_share_their_maps() {
+    use pb2_game::level_variables::{PlainObject, StoreCaches};
+    const CANONICAL: u64 = 0x7FF8_0000_0000_0000;
+    let computed = f64::from_bits(0xFFFE_FFFF_FFF6_FFFF);
+    let (site, other) = (Site::SetVoiceVolume, Site::SetVoicePitch);
+    let mut caches = StoreCaches::default();
+    let mut first = PlainObject::literal(&mut caches, voice_entries());
+    store_volume(&mut caches, &mut first, site, 0.5);
+    let mut second = PlainObject::literal(&mut caches, voice_entries());
+    assert_eq!(second.map, first.map);
+    assert_eq!(
+        store_volume(&mut caches, &mut second, site, computed),
+        Some(computed.to_bits())
+    );
+    let mut caches = StoreCaches::default();
+    let mut first = PlainObject::literal(&mut caches, voice_entries());
+    let mut second = PlainObject::literal(&mut caches, voice_entries());
+    store_volume(&mut caches, &mut first, site, 0.5);
+    store_volume(&mut caches, &mut first, site, 0.25);
+    assert_eq!(
+        store_volume(&mut caches, &mut second, site, computed),
+        Some(CANONICAL)
+    );
+    assert_eq!(
+        store_volume(&mut caches, &mut second, site, computed),
+        Some(computed.to_bits())
+    );
+    let mut caches = StoreCaches::default();
+    let mut fresh = PlainObject::literal(&mut caches, voice_entries());
+    assert_eq!(
+        store_volume(&mut caches, &mut fresh, site, computed),
+        Some(CANONICAL)
+    );
+    let mut caches = StoreCaches::default();
+    let mut first = PlainObject::literal(&mut caches, voice_entries());
+    store_volume(&mut caches, &mut first, other, 0.5);
+    assert_eq!(
+        store_volume(&mut caches, &mut first, site, computed),
+        Some(CANONICAL)
+    );
+}

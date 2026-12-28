@@ -182,39 +182,78 @@ pub struct PlainObject {
     /// The object's prototype: `None` for `Object.prototype`, else the
     /// object a store of `__proto__` gave it.
     pub prototype: Option<VariableValue>,
+    /// The object keeps the maps of the object literals of its property
+    /// names ([`LiteralShape`]): an object literal made it, and no store
+    /// gave it a property or a prototype since.
+    pub is_literal_shape: bool,
+}
+
+/// The maps every object of the object literals of one list of property
+/// names shares: V8 takes a literal's map from the native context's cache
+/// and its transitions by name, so the objects of any literal of the same
+/// names share their maps, and a field's representation and constness
+/// belong to the map: a store into one object generalizes the field of
+/// all, and an object made later takes the current map. An object left on
+/// a deprecated map moves to the current one in the runtime at its next
+/// store, which then writes a NaN canonical, and the store site caches the
+/// current map (tools/oracle/literal-maps.ts).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct LiteralShape {
+    /// The literal's current map.
+    map: u64,
+    /// Its fields, in the literal's order.
+    fields: Vec<Field>,
 }
 
 impl PlainObject {
-    /// The object an object literal of these properties makes: each
-    /// property a field of the representation of its value, written once,
-    /// and a map of its own.
-    ///
-    /// # Quirk
-    /// V8 gives every object of one literal the same maps, so a store site
-    /// that saw one may find another in its cache; each object here takes
-    /// maps of its own, which only the bits of a NaN stored into a second
-    /// object at a site that stored into the first could tell.
+    /// The object an object literal makes of these properties: the
+    /// current map and fields of the literals of these names where one
+    /// made an object before, else a new map with each property a field of
+    /// the representation of its value, written once.
     #[must_use]
     pub fn literal(caches: &mut StoreCaches, entries: Vec<(String, VariableValue)>) -> Self {
-        let properties = entries
+        let names: Vec<String> = entries.iter().map(|(name, _)| name.clone()).collect();
+        let shape = caches.literals.get(&names).cloned();
+        let properties: Vec<LevelVariable> = entries
             .into_iter()
-            .map(|(name, value)| {
-                let representation = Representation::of(&value);
+            .enumerate()
+            .map(|(index, (name, value))| {
+                let field = shape
+                    .as_ref()
+                    .and_then(|found| found.fields.get(index).copied())
+                    .unwrap_or(Field {
+                        representation: Representation::of(&value),
+                        constness: Constness::Const,
+                    });
                 LevelVariable {
                     name,
-                    value: representation.hold(value),
-                    field: Some(Field {
-                        representation,
-                        constness: Constness::Const,
-                    }),
+                    value: field.representation.hold(value),
+                    field: Some(field),
                 }
             })
             .collect();
+        let map = if let Some(found) = shape {
+            found.map
+        } else {
+            let map = caches.new_map();
+            caches.literals.insert(
+                names,
+                LiteralShape {
+                    map,
+                    fields: properties
+                        .iter()
+                        .filter_map(|property| property.field)
+                        .collect(),
+                },
+            );
+            map
+        };
         Self {
             properties,
             is_dictionary: false,
-            map: caches.new_map(),
+            map,
             prototype: None,
+            is_literal_shape: true,
         }
     }
 
@@ -283,8 +322,50 @@ const DEFAULT_SEPARATOR: &str = ",";
 
 /// What a plain object that does not own `name` reads for it: a value of
 /// `Object.prototype`, or `undefined`.
-fn inherited_value(name: &str) -> VariableValue {
+fn inherited_value(name: &str, heap: &LevelVariables) -> VariableValue {
+    if let Some((_, value)) = heap.object_prototype.iter().find(|(key, _)| key == name) {
+        return value.clone();
+    }
     Inherited::of_name(name).map_or(VariableValue::Undefined, VariableValue::Inherited)
+}
+
+/// `Object.prototype[name]=value`, which a trigger's sprite case writes
+/// through the key `__proto__` before any prototype sprite: an
+/// enumerable property every object of the page then inherits, added last
+/// or replaced where it is.
+pub fn store_object_prototype(heap: &mut LevelVariables, name: &str, value: VariableValue) {
+    match heap
+        .object_prototype
+        .iter_mut()
+        .find(|(key, _)| key == name)
+    {
+        Some(entry) => entry.1 = value,
+        None => heap.object_prototype.push((String::from(name), value)),
+    }
+}
+
+/// `x`, a name a sprite case can give `Object.prototype`.
+pub const HORIZONTAL_NAME: &str = "x";
+
+/// The number a sprite case gave `Object.prototype` under `name`, which
+/// an object without that own property reads; `None` where none did.
+#[must_use]
+pub fn object_prototype_number(heap: &LevelVariables, name: &str) -> Option<f64> {
+    heap.object_prototype
+        .iter()
+        .find_map(|(key, value)| match value {
+            VariableValue::Number(number) if key == name => Some(*number),
+            _ => None,
+        })
+}
+
+/// The names of the properties a trigger gave `Object.prototype`, in the
+/// order `for in` lists them.
+fn object_prototype_keys(heap: &LevelVariables) -> Vec<String> {
+    heap.object_prototype
+        .iter()
+        .map(|(key, _)| key.clone())
+        .collect()
 }
 
 /// The own `length` of an array.
@@ -312,7 +393,13 @@ pub fn look_up_in_prototype(
     heap: &LevelVariables,
 ) -> Option<VariableValue> {
     match prototype {
-        None | Some(VariableValue::Inherited(Inherited::Prototype)) => Some(inherited_value(name)),
+        None
+        | Some(
+            VariableValue::Inherited(Inherited::Prototype)
+            | VariableValue::Undefined
+            | VariableValue::Number(_)
+            | VariableValue::Text(_),
+        ) => Some(inherited_value(name, heap)),
         Some(VariableValue::Array(id)) => {
             let array = heap.arrays.get(id.0)?;
             if let Some(index) = array_index(name) {
@@ -332,7 +419,7 @@ pub fn look_up_in_prototype(
             if crate::trigger::array_keys::is_inherited(name) && !is_inherited_name(name) {
                 return None;
             }
-            Some(inherited_value(name))
+            Some(inherited_value(name, heap))
         }
         Some(VariableValue::Object(id)) => heap.objects.get(id.0)?.get(name, heap),
         Some(VariableValue::Inherited(Inherited::Method(_))) => {
@@ -341,10 +428,7 @@ pub fn look_up_in_prototype(
             if is_function_member || !is_object_member && name == LENGTH_NAME {
                 return None;
             }
-            Some(inherited_value(name))
-        }
-        Some(VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_)) => {
-            Some(inherited_value(name))
+            Some(inherited_value(name, heap))
         }
     }
 }
@@ -619,13 +703,38 @@ pub fn store_property(
 
 /// `object[name]=value` (or `object.name=value`) by the store at `site`
 /// into a plain object a trigger action made, as [`store_property`]
-/// stores into the variables object.
+/// stores into the variables object. An object that keeps its literal's
+/// maps ([`LiteralShape`]) takes the current fields first and gives them
+/// back after; left on a deprecated map, its store misses the site's cache
+/// and the site then caches the current map. A store that adds a property
+/// or a prototype gives it maps of its own.
 pub fn store_object_property(
     caches: &mut StoreCaches,
     object: &mut PlainObject,
     (site, name): (Site, String),
     value: VariableValue,
 ) {
+    let names: Vec<String> = object
+        .properties
+        .iter()
+        .map(|property| property.name.clone())
+        .collect();
+    let shape = if object.is_literal_shape {
+        caches.literals.get(&names).cloned()
+    } else {
+        None
+    };
+    let mut deprecated = None;
+    if let Some(found) = &shape {
+        if object.map != found.map {
+            deprecated = Some((object.map, found.map));
+        }
+        for (property, field) in object.properties.iter_mut().zip(found.fields.iter()) {
+            property.field = Some(*field);
+        }
+    }
+    let count = object.properties.len();
+    let prototype = object.prototype.clone();
     store_into(
         caches,
         &mut Properties {
@@ -634,8 +743,33 @@ pub fn store_object_property(
             map: &mut object.map,
             prototype: &mut object.prototype,
         },
-        (site, name),
+        (site, name.clone()),
         value,
+    );
+    if !object.is_literal_shape {
+        return;
+    }
+    let is_own_shape = object.properties.len() != count || object.prototype != prototype;
+    if is_own_shape {
+        object.is_literal_shape = false;
+        return;
+    }
+    if let Some((old, current)) = deprecated
+        && object.map == old
+    {
+        caches.follow(site, old, current);
+        object.map = current;
+    }
+    caches.literals.insert(
+        names,
+        LiteralShape {
+            map: object.map,
+            fields: object
+                .properties
+                .iter()
+                .filter_map(|property| property.field)
+                .collect(),
+        },
     );
 }
 
@@ -786,6 +920,9 @@ pub struct StoreCaches {
     sites: alloc::collections::BTreeMap<Site, SiteCache>,
     /// The last map number given; the map of `{}` is 0.
     last_map: u64,
+    /// The maps and fields of the object literals' objects, by their list
+    /// of property names.
+    literals: alloc::collections::BTreeMap<Vec<String>, LiteralShape>,
 }
 
 impl StoreCaches {
@@ -810,6 +947,13 @@ impl StoreCaches {
                     *map = current;
                 }
             }
+            let mut kept: Vec<u64> = Vec::new();
+            for map in maps.iter() {
+                if !kept.contains(map) {
+                    kept.push(*map);
+                }
+            }
+            *maps = kept;
         }
     }
 
@@ -1049,6 +1193,22 @@ pub struct LevelVariables {
     /// in the order they were added. They stay for the page, as the
     /// methods do.
     pub method_properties: Vec<(&'static str, String, VariableValue)>,
+    /// The enumerable properties a trigger's sprite cases gave
+    /// `Object.prototype` (through `trigger_sprites.__proto__`), in the
+    /// order they were added, which every object of the page inherits
+    /// where it does not own the name: a lookup that falls through reads
+    /// them and `for in` lists them after the object's own names. They
+    /// stay for the page.
+    ///
+    /// # Incomplete
+    /// The reads that fall through to them are modeled where the trigger
+    /// runner and the frame read them in `target/custom-trigger106` and
+    /// `target/frame-whole-prototype-values` (the level variables, their
+    /// `for in` in [`replace_with_variables`], `trigger_sprites`, the health
+    /// bar's `x`). A map loaded after they were written (the loader's
+    /// attribute holder of an element without the attribute) and the
+    /// quick save's `for in` copies were not captured: they read none.
+    pub object_prototype: Vec<(String, VariableValue)>,
 }
 
 impl LevelVariables {
@@ -1077,6 +1237,7 @@ impl LevelVariables {
             arrays: self.arrays,
             objects: self.objects,
             method_properties: self.method_properties,
+            object_prototype: self.object_prototype,
             ..Self::default()
         }
     }
@@ -1113,6 +1274,7 @@ impl LevelVariables {
             objects: Vec::new(),
             prototype: None,
             method_properties: Vec::new(),
+            object_prototype: Vec::new(),
         }
     }
 }
@@ -1188,6 +1350,11 @@ fn inherited_keys(prototype: Option<&VariableValue>, heap: &LevelVariables) -> V
                 .map(|index| number_to_string(count_number(index)))
                 .collect();
             keys.extend(array.named.iter().map(|(name, _)| name.clone()));
+            for key in object_prototype_keys(heap) {
+                if !keys.contains(&key) {
+                    keys.push(key);
+                }
+            }
             keys
         }),
         Some(VariableValue::Object(id)) => heap.objects.get(id.0).map_or_else(Vec::new, |object| {
@@ -1205,7 +1372,7 @@ fn inherited_keys(prototype: Option<&VariableValue>, heap: &LevelVariables) -> V
             | VariableValue::Number(_)
             | VariableValue::Text(_)
             | VariableValue::Inherited(_),
-        ) => Vec::new(),
+        ) => object_prototype_keys(heap),
     }
 }
 

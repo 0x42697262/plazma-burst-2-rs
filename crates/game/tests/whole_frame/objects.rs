@@ -1548,10 +1548,15 @@ pub(crate) fn load_object_global(
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
+            let added = core::mem::take(&mut game.state.level_variables.object_prototype);
             game.state.level_variables = crate::whole_frame::variables::load(
                 value,
                 input.get(crate::whole_frame::variables::ALIASES),
             )?;
+            game.state.level_variables.object_prototype = added;
+        }
+        name if name.starts_with(crate::whole_frame::variables::OBJECT_PROTOTYPE) => {
+            crate::whole_frame::variables::load_object_prototype(game, name, value)?;
         }
         crate::whole_frame::variables::ALIASES | crate::whole_frame::variables::CARRIED_ALIASES => {
         }
@@ -1639,6 +1644,12 @@ pub(crate) fn load_object_global(
                 number(field(value, "scale_x")?)?,
                 number(field(value, "scale_y")?)?,
             );
+            if let (Some(rotation), Some(alpha)) = (value.get("rotation"), value.get("alpha")) {
+                game.state.game_clip_look = pb2_game::contact::ClipLook {
+                    rotation: number(rotation)?,
+                    alpha: number(alpha)?,
+                };
+            }
         }
         "darkness" => {
             game.state.darkness_alpha = number(field(value, "alpha")?)?;
@@ -1860,6 +1871,9 @@ pub(crate) fn dump_object_global(
             Value::Object(fields)
         }
         "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
+        name if name.starts_with(crate::whole_frame::variables::OBJECT_PROTOTYPE) => {
+            crate::whole_frame::variables::dump_object_prototype(game, name)
+        }
         "carried_values" => crate::whole_frame::variables::dump_in(
             &game.state.carried_values,
             &game.state.level_variables,
@@ -2006,6 +2020,11 @@ pub(crate) fn dump_object_global(
             );
             fields.insert("scale_x".to_owned(), hex(game.state.game_clip_scale.0));
             fields.insert("scale_y".to_owned(), hex(game.state.game_clip_scale.1));
+            if fields.contains_key("rotation") && fields.contains_key("alpha") {
+                let look = game.state.game_clip_look;
+                fields.insert("rotation".to_owned(), hex(look.rotation));
+                fields.insert("alpha".to_owned(), hex(look.alpha));
+            }
             Value::Object(fields)
         }
         "level_end_force" => json!(match game.state.level_end_force {

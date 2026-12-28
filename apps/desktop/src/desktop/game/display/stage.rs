@@ -4,21 +4,25 @@
 //!
 //! The stage's first child is the sky, a clip of the part of separate
 //! files `sky` at the frame the level gives (`sky.currentFrame`); then
-//! `graphics_3d` and `graphics_3d_front` with the walls
+//! `graphics_3d` and `graphics_3d_front` with the backgrounds
+//! ([`crate::desktop::game::display::backgrounds`]) and the walls
 //! ([`crate::desktop::game::display::walls`]). The `game` layer between
 //! them, the HUD and the cursor are drawn by
 //! [`crate::desktop::game::draw`] in shapes, over the stage.
 //!
 //! The sky takes the color transform and visibility the frame handler's
 //! events give it ([`SkyLook`]).
-use crate::desktop::game::display::precache::{Precached, precache};
+use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+use crate::desktop::game::display::color::ColorTransform;
+use crate::desktop::game::display::precache::{Fill, Precached, precache, precache_fills};
 use crate::desktop::game::display::sheet::{Part, drawable_of, part_of_files};
 use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::display::{Clip, Context, DrawImage, Matrix, render_recursively};
 use num_traits::ToPrimitive;
-use pb2_game::map_load::level::EdgePanel;
+use pb2_game::map_load::level::{BackgroundFill, BackgroundImage, EdgePanel};
 use pb2_game::page::Game;
 use std::collections::BTreeMap;
+use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 use tiny_skia::{Color, FilterQuality, Pixmap, PixmapPaint, Transform};
 
@@ -35,6 +39,13 @@ const SKY_FRAMES: usize = 18;
 /// sky's.
 const EDGES_TEXTURE: usize = SKY_FRAMES;
 
+/// The textures of the back and the front shared background sprites'
+/// precached canvases, after the box edge sprite's.
+const SHARED_BACKGROUND_TEXTURES: (usize, usize) = (EDGES_TEXTURE + 1, EDGES_TEXTURE + 2);
+
+/// The textures the stage makes before the backgrounds' images.
+const FIXED_TEXTURES: usize = EDGES_TEXTURE + 3;
+
 /// The extensions a library bitmap's file has, tried in order.
 const IMAGE_EXTENSIONS: [&str; 2] = ["png", "jpg"];
 
@@ -47,6 +58,8 @@ pub(crate) struct StageView<'game> {
     pub(crate) camera: (f64, f64),
     /// The sky clip's color transform and visibility.
     pub(crate) sky: &'game SkyLook,
+    /// The places of the background sprites that follow doors.
+    pub(crate) backgrounds: &'game BackgroundPlaces,
 }
 
 /// The sky's file of a frame, from 1.
@@ -71,7 +84,28 @@ pub(crate) struct Stage {
     /// Where the precached canvas of the box edge sprite goes, `None`
     /// where it draws nothing.
     edges_origin: Option<(f64, f64)>,
+    /// The backgrounds' images by their bitmap and tint (its multipliers'
+    /// bits): their place in `textures` and their size.
+    background_images: Vec<(BackgroundKey, LoadedImage)>,
+    /// The backgrounds the shared sprites were precached from.
+    background_fills: Vec<BackgroundFill>,
+    /// Where the precached canvases of the back and the front shared
+    /// background sprites go, `None` where one draws nothing.
+    shared_origins: [Option<(f64, f64)>; 2],
 }
+
+/// A loaded image's place in the stage's textures and its width and
+/// height.
+type LoadedImage = (usize, (f64, f64));
+
+/// A background's bitmap and the bits of its tint's multipliers.
+type BackgroundKey = (BackgroundImage, Option<[u64; 3]>);
+
+/// The missing image's side, `BitmapData(2,2,true,'#FF000066')`.
+const MISSING_SIDE: u32 = 2;
+
+/// The missing image's color, red, green, blue and alpha.
+const MISSING_COLOR: [u8; 4] = [0xFF, 0x00, 0x00, 0x66];
 
 impl std::fmt::Debug for Stage {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -93,12 +127,15 @@ impl Stage {
         }
         Some(Self {
             root: root.to_path_buf(),
-            textures: vec![None; SKY_FRAMES + 1],
+            textures: vec![None; FIXED_TEXTURES],
             sky,
             canvas,
             images: BTreeMap::new(),
             edge_panels: Vec::new(),
             edges_origin: None,
+            background_images: Vec::new(),
+            background_fills: Vec::new(),
+            shared_origins: [None, None],
         })
     }
 
@@ -141,6 +178,109 @@ impl Stage {
         self.images.insert(name, decoded);
     }
 
+    /// Load each background's image once: the library bitmap, drawn
+    /// through its tint where it has one, or the missing image.
+    fn load_backgrounds(&mut self, fills: &[BackgroundFill]) {
+        for fill in fills {
+            let key = background_key(fill.image, fill.tint);
+            if self
+                .background_images
+                .iter()
+                .any(|(found, _)| *found == key)
+            {
+                continue;
+            }
+            let image = match fill.image {
+                BackgroundImage::Library(name) => {
+                    self.load_image(name);
+                    self.images
+                        .get(name)
+                        .cloned()
+                        .flatten()
+                        .map(|loaded| match fill.tint {
+                            Some(multipliers) => {
+                                ColorTransform::of_numbers(multipliers).apply(&loaded)
+                            }
+                            None => loaded,
+                        })
+                }
+                BackgroundImage::Missing => missing_image(),
+            };
+            let Some(image) = image else {
+                continue;
+            };
+            let size = (f64::from(image.width()), f64::from(image.height()));
+            self.textures.push(Some(image));
+            let index = self.textures.len() - 1;
+            self.background_images.push((key, (index, size)));
+        }
+    }
+
+    /// Precache the shared background sprites of `level` where its
+    /// backgrounds changed.
+    fn update_shared_backgrounds(&mut self, level: &pb2_game::map_load::level::Level) {
+        if self.background_fills == level.background_fills {
+            return;
+        }
+        let mut made = Vec::new();
+        for foreground in [false, true] {
+            let fills: Vec<Fill<'_>> =
+                crate::desktop::game::display::backgrounds::shared_fills(level, foreground)
+                    .into_iter()
+                    .map(|fill| {
+                        let (left, top, width, height) = fill.rectangle;
+                        Fill {
+                            texture: self.image_of(fill.image, fill.tint),
+                            translate: fill.offset,
+                            corners: [
+                                (left, top),
+                                (left + width, top),
+                                (left + width, top + height),
+                                (left, top + height),
+                            ],
+                        }
+                    })
+                    .collect();
+            made.push(precache_fills(&fills));
+        }
+        let mut made = made.into_iter();
+        let (back, front) = (made.next().flatten(), made.next().flatten());
+        self.shared_origins = [
+            back.as_ref().map(|found| found.origin),
+            front.as_ref().map(|found| found.origin),
+        ];
+        if let Some(slot) = self.textures.get_mut(SHARED_BACKGROUND_TEXTURES.0) {
+            *slot = back.map(|found| found.canvas);
+        }
+        if let Some(slot) = self.textures.get_mut(SHARED_BACKGROUND_TEXTURES.1) {
+            *slot = front.map(|found| found.canvas);
+        }
+        self.background_fills.clone_from(&level.background_fills);
+    }
+
+    /// A background's loaded image.
+    fn image_of(&self, image: BackgroundImage, tint: Option<[f64; 3]>) -> Option<&Pixmap> {
+        let key = background_key(image, tint);
+        let (index, _) = self
+            .background_images
+            .iter()
+            .find(|(found, _)| *found == key)
+            .map(|(_, place)| *place)?;
+        self.textures.get(index)?.as_ref()
+    }
+
+    /// A precached canvas `texture` as its clip draws it at `origin`.
+    fn precached_image(&self, texture: usize, origin: Option<(f64, f64)>) -> Option<DrawImage> {
+        let (left, top) = origin?;
+        let canvas = self.textures.get(texture)?.as_ref()?;
+        let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+        Some(DrawImage {
+            texture,
+            source: (0.0, 0.0, size.0, size.1),
+            destination: (left, top, size.0, size.1),
+        })
+    }
+
     /// Precache the box edge sprite of `panels` where they changed.
     fn update_edges(&mut self, panels: &[EdgePanel]) {
         if self.edge_panels == panels {
@@ -161,14 +301,7 @@ impl Stage {
 
     /// The box edge sprite's canvas as its clip draws it.
     fn edges_image(&self) -> Option<DrawImage> {
-        let (left, top) = self.edges_origin?;
-        let canvas = self.textures.get(EDGES_TEXTURE)?.as_ref()?;
-        let size = (f64::from(canvas.width()), f64::from(canvas.height()));
-        Some(DrawImage {
-            texture: EDGES_TEXTURE,
-            source: (0.0, 0.0, size.0, size.1),
-            destination: (left, top, size.0, size.1),
-        })
+        self.precached_image(EDGES_TEXTURE, self.edges_origin)
     }
 
     /// The display list of `view`: the stage with the sky, as its look
@@ -180,10 +313,29 @@ impl Stage {
             visible: view.sky.visible,
             ..Clip::default()
         };
+        let images = &self.background_images;
+        let texture_of = |image: BackgroundImage, tint: Option<[f64; 3]>| {
+            let key = background_key(image, tint);
+            images
+                .iter()
+                .find(|(found, _)| *found == key)
+                .map(|(_, place)| *place)
+        };
+        let shared = (
+            self.precached_image(SHARED_BACKGROUND_TEXTURES.0, self.shared_origins[0]),
+            self.precached_image(SHARED_BACKGROUND_TEXTURES.1, self.shared_origins[1]),
+        );
+        let backgrounds = crate::desktop::game::display::backgrounds::backgrounds(
+            &view.game.level,
+            (view.backgrounds, shared),
+            (view.camera, view.game.state.game_scale),
+            &texture_of,
+        );
         let (back, front) = crate::desktop::game::display::walls::layers(
             view.game,
             view.camera,
             self.edges_image(),
+            backgrounds,
         );
         Clip {
             children: vec![sky, back, front],
@@ -194,25 +346,34 @@ impl Stage {
     /// Draw the stage into the game canvas, cleared, with the context
     /// scaled by the render resolution, then the canvas onto `frame`
     /// with `stage`, the transform of stage units to the frame's pixels;
-    /// what it draws is `view`.
-    pub(crate) fn draw(&mut self, frame: &mut Pixmap, stage: Transform, view: &StageView<'_>) {
+    /// what it draws is `view`. [`ControlFlow::Break`] where the page's
+    /// drawing threw (a far background of a library image): what the
+    /// canvas holds by then is shown, and the page draws nothing more.
+    pub(crate) fn draw(
+        &mut self,
+        frame: &mut Pixmap,
+        stage: Transform,
+        view: &StageView<'_>,
+    ) -> ControlFlow<()> {
         if let Some(whole) = view.game.level.sky_frame.to_usize() {
             self.load_sky_frame(whole);
         }
         self.update_edges(&view.game.level.edge_panels);
+        self.load_backgrounds(&view.game.level.background_fills);
+        self.update_shared_backgrounds(&view.game.level);
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {
             matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),
             ..Context::default()
         };
-        render_recursively(
+        let flow = render_recursively(
             &self.stage_clip(view),
             context,
             &mut self.canvas,
             &self.textures,
         );
         let Some(shrink) = (1.0 / RENDER_RESOLUTION).to_f32() else {
-            return;
+            return flow;
         };
         let paint = PixmapPaint {
             quality: FilterQuality::Bilinear,
@@ -226,5 +387,20 @@ impl Stage {
             stage.pre_scale(shrink, shrink),
             None,
         );
+        flow
     }
+}
+
+/// The key of a background's image.
+fn background_key(image: BackgroundImage, tint: Option<[f64; 3]>) -> BackgroundKey {
+    (image, tint.map(|multipliers| multipliers.map(f64::to_bits)))
+}
+
+/// `BitmapData.GetMissingImageBitmapData()`: two by two pixels of
+/// `#FF000066`.
+fn missing_image() -> Option<Pixmap> {
+    let mut image = Pixmap::new(MISSING_SIDE, MISSING_SIDE)?;
+    let [red, green, blue, alpha] = MISSING_COLOR;
+    image.fill(Color::from_rgba8(red, green, blue, alpha));
+    Some(image)
 }

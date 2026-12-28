@@ -175,6 +175,16 @@ pub enum TriggerEvent {
     /// A sprite of [`crate::map_load::level::Level::sprites`] is added to
     /// a layer (case 383); display only.
     SpriteAdded(usize, SpriteLayer),
+    /// A sprite of [`crate::map_load::level::Level::sprites`] in a layer
+    /// that case 383 adds to another leaves its layer first; display
+    /// only.
+    SpriteDetached(usize, SpriteLayer),
+    /// A property of a layer that the prototype sprite of
+    /// `trigger_sprites` was added to, which cases 413 to 415, 419 and
+    /// 433 set through its `parent`, and the number it takes (the opacity
+    /// already divided by 100); display, and for `game` also the clip's
+    /// place and scale the frame reads.
+    LayerChanged(SpriteLayer, LayerProperty, f64),
     /// A drawing call on the `graphics` of a sprite of
     /// [`crate::map_load::level::Level::sprites`]; display only.
     SpriteDrawn(usize, SpriteDrawing),
@@ -189,6 +199,24 @@ pub enum SpriteLayer {
     Game,
     /// `graphics_3d_front`: anything else, NaN included.
     Front,
+}
+
+/// The display property of a layer that [`TriggerEvent::LayerChanged`]
+/// sets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayerProperty {
+    /// `x`.
+    Horizontal,
+    /// `y`.
+    Vertical,
+    /// `rotation`.
+    Rotation,
+    /// `scaleX`.
+    ScaleHorizontal,
+    /// `scaleY`.
+    ScaleVertical,
+    /// `alpha`.
+    Opacity,
 }
 
 /// A call on a sprite's `graphics`, with its arguments.

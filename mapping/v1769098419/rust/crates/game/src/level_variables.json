@@ -33,6 +33,51 @@
       ]
     },
     {
+      "item": "store_object_prototype",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the sprite cases on `Object.prototype`",
+          "file": "game/scripts/actions.js",
+          "lines": "4829–4925",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HORIZONTAL_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eТоM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41316",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "object_prototype_number",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a property read that falls through to `Object.prototype`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41316",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "write_variable",
       "kind": "fn",
       "original": [],

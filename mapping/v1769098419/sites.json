@@ -129,6 +129,12 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `add_character` (`crates/game/src/map_load/second_pass.rs`): given to `character_at`."
     },
+    "AddChildType": {
+      "script": "flash_api",
+      "line": 1279,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `make_sprite`: `addChildAt` throws for a value that is no clip, the text a frame label getter gives."
+    },
     "AddDamageOverTime": {
       "script": "triggers",
       "line": 6079,
@@ -2451,11 +2457,23 @@
       "rust": "crates/game/src/trigger/decor_looks.rs",
       "description": "In `follow_gun` (`crates/game/src/trigger/decor_looks.rs`): given to `run_on_move`."
     },
+    "FrameChangedCall": {
+      "script": "flash_api",
+      "line": 943,
+      "rust": "crates/game/src/trigger/sprite_lookup.rs",
+      "description": "In `store_new_sprite`: the `onFrameChanged` setter calls the value it keeps, a sprite, which is no function, and throws."
+    },
     "FrameEntry": {
       "script": "sprite_sheets",
       "line": 364,
       "rust": "crates/game/src/part_clip.rs",
       "description": "`FRAME_ENTRY_LINE` (`crates/game/src/part_clip.rs`): The line where the frame logic reads the size of the frame's sheet entry, `part_frames_entry.frame_count`, which throws when the entry is `undefined`."
+    },
+    "FrameLabelRead": {
+      "script": "flash_api",
+      "line": 966,
+      "rust": "crates/game/src/trigger/sprite_lookup.rs",
+      "description": "In `frame_label`: the frame label getter reads `frame_to_label[currentFrame]`, which throws where `frame_to_label` is `null`."
     },
     "FullVolume": {
       "script": "game",

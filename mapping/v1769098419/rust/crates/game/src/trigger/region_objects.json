@@ -15,7 +15,9 @@
       ],
       "flash": [],
       "incomplete": [],
-      "notes": []
+      "notes": [
+        "Open (case 461), left to the multiplayer work: a barrel whose model is none of bar_orange, bar_blue, bar_red (only a multiplayer server's barrels can be) leaves the runner's `var` local `mc` as an earlier action of the same runner call left it (actions.js:5073–5094): a character (`mens[...]`, cases at actions.js:2653–2696, 4094–4146, 4350–4416), a door, an earlier barrel clip, or undefined. `$сOoНН(mc)` (frame2.js:3785) and `create_barrel` (frame2.js:15127) then register that same object as a new barrel, so one object is in two lists (barrels and mens, or barrels twice) and every later write through one list shows in the other. Closing it needs (1) the runner's `mc` kept as an object reference with identity across actions of one call, (2) World lists that can share one object (a barrel slot that is a character or another barrel by identity), and (3) a live multiplayer match whose server sends a barrel of another model, to capture and replay it (tools/oracle player capture of a match; no authored single-player map can make such a barrel)."
+      ]
     },
     {
       "item": "move_to_vehicle",

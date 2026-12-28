@@ -163,6 +163,13 @@ const soundTransformFields = ["_volume", "_leftToLeft", "_leftToRight", "_rightT
  */
 const soundCallbackFields = ["_proxied_update_callback"];
 
+// The properties case 383's sprite cases can give Object.prototype through
+// trigger_sprites.__proto__ (prototype-reads.ts), which every object of the
+// page then inherits: each a global of the sample (since
+// target/custom-trigger106), undefined until a map writes it.
+const objectPrototypeGlobals = ["x", "y", "rotation", "scaleX", "scaleY", "alpha"]
+  .map((name) => "Object.prototype." + name);
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -254,7 +261,7 @@ const scopes = {
     // (frame2.js:10514), which the sent state reads (libs/flash.js:441).
     extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
       "multiplayer.pending_connection", "multiplayer.lobby_connection.ping", "multiplayer.network", "$I1ТеH0",
-      "$1IHOН"] },
+      "$1IHOН", ...objectPrototypeGlobals] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
     closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],
@@ -278,7 +285,9 @@ const scopes = {
     },
     // The level's variables and the key binds, as the trigger scope reads
     // them (the variables since target/frame-whole-gravitator2).
-    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO"],
+    // Since target/frame-whole-prototype-values also the sprites triggers
+    // make by name, `$НсAОМ`.
+    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO", "$НсAОМ"],
     follows: [],
     blocks: [],
   },
@@ -340,7 +349,7 @@ const scopes = {
     // flare_power.
     extraGlobals: {
       [placeOf("exec_trigger")]: ["$opOpТ", "$MрHpА", "ok", "u", "v", "$Т0TpA", "$cеНlН", "i",
-        "$HlОеН", "$TOcHе", "$HTрМp", "$OОоНo", "$рHoеH"],
+        "$HlОеН", "$TOcHе", "$HTрМp", "$OОоНo", "$рHoеH", ...objectPrototypeGlobals],
     },
     follows: [],
     blocks: [],

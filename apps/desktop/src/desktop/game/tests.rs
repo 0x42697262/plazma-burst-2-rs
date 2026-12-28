@@ -187,6 +187,7 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
         camera: host.layers.position(&page.game.state, drawn),
         cursor: page.pointer.stage_mouse,
         sky: host.sky,
+        backgrounds: host.backgrounds.clone(),
     };
     crate::desktop::game::draw::draw(&mut frame, &mut assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
@@ -354,8 +355,9 @@ fn stage_and_screenshot_of(
         game: &page.game,
         camera,
         sky: &host.sky,
+        backgrounds: &host.backgrounds,
     };
-    assets.stage.draw(
+    let _ = assets.stage.draw(
         &mut frame,
         tiny_skia::Transform::from_translate(0.0, SCREENSHOT_WINDOW.2),
         &view,
@@ -550,6 +552,89 @@ fn the_walls_match_the_oracle_screenshot() -> Result<(), String> {
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!("walls: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
     assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The grass of the backgrounds map's floor under the backgrounds, which
+/// the screenshot shows up to 9 darker where the backgrounds cast shadows
+/// (up to 3 under the one that does not, `s="false"`, and 1 where none
+/// is behind): the lights' drawing, which the stage does not draw yet.
+const BACKGROUND_SHADOWS: Area = (0, 300, 800, 325);
+
+/// The largest difference of a channel between the app's backgrounds and
+/// the oracle's: `ffmpeg` and the pinned Chrome decode the drawn files up
+/// to 35 apart (`tools/oracle/image-decode.ts`: `panel3_tile.jpg` 35,
+/// `panel4_tile.jpg` 16, which the tint `#ff8000` doubles in red, the
+/// others at most 7).
+const BACKGROUNDS_TOLERANCE: u8 = 35;
+
+/// The backgrounds map's fills in the shared background sprites (twelve
+/// library bitmaps, two tinted, one tiled from an offset, one in front),
+/// precached at one pixel a unit, with the floor and walls match the
+/// oracle's screenshot (`target/screens/backgrounds`) outside what the
+/// stage does not draw yet, within [`BACKGROUNDS_TOLERANCE`]. Ignored: it
+/// needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_backgrounds_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("backgrounds", "screens/backgrounds", SCREENSHOT_FRAMES)?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.push(BACKGROUND_SHADOWS);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!(
+        "backgrounds: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= BACKGROUNDS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// The backgrounds attached to a moving door (one in front) follow it
+/// to where it is after the screenshot's frames, beside a plain one, and
+/// match the oracle's screenshot (`target/screens/background_attached`)
+/// outside what the stage does not draw yet, within
+/// [`BACKGROUNDS_TOLERANCE`]. Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_attached_backgrounds_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "background_attached",
+        "screens/background_attached",
+        SCREENSHOT_FRAMES,
+    )?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "background_attached: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= BACKGROUNDS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// A far background of a library image throws in its sprite's callback
+/// at every drawing: the oracle's screenshot of the `background_far` map
+/// (`target/screens/background_far`) shows the sky and nothing after it,
+/// HUD and player included, and so does the app's stage, within
+/// [`SKY_TOLERANCE`] over the whole window. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn a_far_background_stops_the_drawing_as_in_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "background_far",
+        "screens/background_far",
+        SCREENSHOT_FRAMES,
+    )?;
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
+    eprintln!(
+        "background_far: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
 

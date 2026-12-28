@@ -552,6 +552,7 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
     whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::mix::apply_loop_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::display::apply_decor_masks(&events, &mut actual);
+    whole_frame::trigger_sprites::apply_keys_listed_at_exit(&input, &wanted, &mut actual);
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     whole_frame::subjects::apply_mc3(&game.state, &mut actual, &wanted);
     whole_frame::subjects::apply_former_gun(&mut game.state, &input, &wanted, &mut actual);
