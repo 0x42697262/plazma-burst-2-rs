@@ -81,6 +81,22 @@ pub(crate) fn onmade_unlisted(
     crate::gun_frame::goto_and_stop_unlisted(gun, MADE_FRAME).ok_or(LoadError::Thrown(ONMADE_LINE))
 }
 
+/// The weapon slot and the two shop prices the class's first frame sets.
+/// The equipment screen reads these after making an unlisted preview clip.
+pub(crate) fn shop_metadata(state: &State, model: &str) -> Option<(f64, f64, f64)> {
+    let class = crate::map_load::gun_class::class_of(model)?;
+    let mut gun = Gun {
+        model: model.into(),
+        ..Gun::default()
+    };
+    let mut record = GunRecord {
+        class,
+        ..GunRecord::default()
+    };
+    class_script(state, &mut gun, &mut record).ok()?;
+    Some((gun.wep, record.cost, record.costupg))
+}
+
 /// The statements of the `onmade` script of the clip's class.
 ///
 /// # Errors

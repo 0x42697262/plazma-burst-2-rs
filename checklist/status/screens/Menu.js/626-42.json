@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/menu_screen.rs::menu_click",
+  "function_checked": "ui_screens::menu_click_runs_the_button_action_and_sound"
+}

@@ -282,6 +282,7 @@ pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
         if !game.state.mp_mode {
             game.state.level_end_force = LevelEnd::Credits;
             game.state.campaign.game_beaten = true;
+            game.state.main_timeline.final_assault_unlocked = true;
             let (hard, normal, every) = GAME_BADGES;
             if game.state.pro_bots {
                 badge(game, hard, Site::BeatGame1)?;

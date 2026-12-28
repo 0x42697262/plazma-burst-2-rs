@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/menu_screen.rs::dispose_menu_screen",
+  "function_checked": "main_timeline::the_credits_back_action_loads_the_final_assault_or_the_menu"
+}

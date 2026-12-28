@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/credits_screen.rs::credits_mouse_wheel",
+  "function_checked": "main_timeline::the_credits_wheel_and_hover_follow_the_original"
+}

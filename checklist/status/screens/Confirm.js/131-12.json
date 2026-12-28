@@ -1,3 +1,4 @@
 {
-  "translated": "crates/game/src/quick_save.rs::close_confirm"
+  "translated": "crates/game/src/quick_save.rs::close_confirm",
+  "function_checked": "ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::confirm_cancel_closes_without_an_answer"
 }

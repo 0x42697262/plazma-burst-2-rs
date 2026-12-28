@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/custom_map_screen.rs::create_custom_map_screen",
+  "function_checked": "main_timeline::entering_the_custom_map_screen_uses_the_page_parameter"
+}

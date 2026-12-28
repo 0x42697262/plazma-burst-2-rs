@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/difficulty_screen.rs",
+  "items": [
+    {
+      "item": "TITLE_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oecOl`, `$ОTрНA` and level number",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "86–95",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HINT_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$осMH0` and `$AHlTM`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DIFFICULTY_NAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IНOАc`, `$AрHеc`, `$eHAрО` and `$ОoTНl`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Difficulty",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "difficulty button kinds",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "45–48",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DIFFICULTY_DESCRIPTIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "difficulty descriptions",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "143, 176, 211, 246",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_difficulty_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateDifficultyScreen",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "7–58",
+          "note": ""
+        },
+        {
+          "description": "screen clip declaration",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "4–5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_difficulty_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeDifficultyScreen",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "60–63",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "66–306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "choose_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty button clicks",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "118–141, 151–174, 186–209, 221–244",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cancel_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty Cancel button",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "51–54",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hover_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty button hover",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "142–149, 175–182, 210–217, 245–252",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "press_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty button mouse-down",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "145–146, 178–179, 213–214, 248–249",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "leave_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty button mouse-out",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "148–149, 181–182, 216–217, 251–252",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

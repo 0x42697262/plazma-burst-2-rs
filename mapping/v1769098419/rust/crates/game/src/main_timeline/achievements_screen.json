@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/achievements_screen.rs",
+  "items": [
+    {
+      "item": "ROW_VERTICAL_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "98",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COUNT_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МpМHо`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TITLE_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1Н0М1`, `$Нcр1p` and `$рHOI`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REACHED_STATUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals and initial status in `$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "87–104",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IN_PROGRESS_STATUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "107–112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOCKED_STATUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "115–118",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNDEFINED_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`String(undefined)` for a missing badge entry",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "121–123",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AchievementRow",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`temp` row in `$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "60–125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_achievements_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateAchievementsScreen",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "7–30",
+          "note": ""
+        },
+        {
+          "description": "screen clip declaration",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "4–5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_achievements_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeAchievementsScreen",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "32–35",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "achievements_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "achievements Done button",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "258–263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hover_achievements_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "achievements Done hover",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "265–268",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "press_achievements_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "achievements Done mouse-down",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "270–273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_achievements",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "38–300",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "number_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рМ1ее[i]+$МpМHо+$MAосT[i]`",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "123",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

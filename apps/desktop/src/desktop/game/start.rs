@@ -53,6 +53,12 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
             PageTimeoutCall::ShrinkDarkness
             | PageTimeoutCall::LeaveFailedLevel
             | PageTimeoutCall::AwardLevelBadge
+            | PageTimeoutCall::NamePromptDone
+            | PageTimeoutCall::MenuReleaseButton
+            | PageTimeoutCall::MenuMapRedirect
+            | PageTimeoutCall::MenuHueTextReset
+            | PageTimeoutCall::SettingsExportStatusReset
+            | PageTimeoutCall::SettingsClearCountdown
             | PageTimeoutCall::QuickSave
             | PageTimeoutCall::QuickLoad,
             _,

@@ -225,6 +225,21 @@
       ]
     },
     {
+      "item": "PageTimeoutCall::NamePromptDone",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "anonymous function in `$pМ1eTp`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "38–46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::previous_frame",
       "kind": "field",
       "original": [],
@@ -325,6 +340,177 @@
       ]
     },
     {
+      "item": "MainTimeline::custom_map_parameter",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`this.loaderInfo.parameters.$Mеlpрp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19847–19848",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::login_parameter",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`this.loaderInfo.parameters[$0cрО]`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "50–53",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::name_prompt_candidate",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AМellc`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "59",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::mp_nick",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$AооАA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::credits",
+      "kind": "field",
+      "original": [
+        {
+          "description": "credits closure state",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "424–499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::equipment_hero",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`globalThis.$lMAHор`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "18",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::menu",
+      "kind": "field",
+      "original": [
+        {
+          "description": "main menu closure state",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "4–10, 458–1056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::settings",
+      "kind": "field",
+      "original": [
+        {
+          "description": "settings closure state",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "4–12, 85–775",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::confirm",
+      "kind": "field",
+      "original": [
+        {
+          "description": "confirm closure state",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "5, 65–143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::final_assault_unlocked",
+      "kind": "field",
+      "original": [
+        {
+          "description": "final assault flag",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "471",
+          "note": ""
+        },
+        {
+          "description": "final assault flag",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "392–409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainTimeline::redirect_tester_available",
+      "kind": "field",
+      "original": [
+        {
+          "description": "redirect tester availability",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "996–999",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::skin_color_head",
       "kind": "field",
       "original": [],
@@ -402,6 +588,12 @@
           "description": "`stage._onFrameChanged`",
           "file": "game/scripts/flash.js",
           "lines": "3423–3559",
+          "note": ""
+        },
+        {
+          "description": "alert labels",
+          "file": "game/scripts/flash.js",
+          "lines": "3519–3527",
           "note": ""
         }
       ],

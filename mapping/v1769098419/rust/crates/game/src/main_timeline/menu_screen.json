@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/menu_screen.rs",
+  "items": [
+    {
+      "item": "BUTTON_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu button count",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "127, 141, 287, 474",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PARTICLE_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu ship count",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "127, 836, 856",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUTTON_COUNT_NUMBER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu button count",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "127, 141, 287, 474",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PARTICLE_COUNT_NUMBER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu ship count",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "127, 836, 856",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUTTON_LAYOUT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu button layout",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "159, 575, 734",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PANEL_LAYOUT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu panel layout",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "562–564",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAME_MILLISECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu frame timing",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "851",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHIP_TIMING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu ship timing",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "858–867",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHIP_ANIMATION_SECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu ship animation delay",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "76, 92–94",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TITLE_TIMING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu title timing",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "832, 872–882",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HUE_TIMING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu hue timing",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "1027–1051",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MENU_TEXTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu texts",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "36–38, 744–753, 806–810, 874–880",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUTTON_TEXTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu button captions",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "744–753",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MENU_URLS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu link URLs",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "650, 690, 701",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SAVE_SYNC_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "save synchronization warning",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "496–502",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NAME_FILTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "menu name filter",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "788–810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MenuButton",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "menu button clips",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "141–160, 286–345, 378–409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MenuParticle",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "menu ship clips",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "69–135, 836–840, 856–868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MenuPanel",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "menu panel state",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "474–475, 562–564, 784–890, 898–935",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Menu",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "menu closure state",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "4–10, 69–125, 180–233, 458–1056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_menu_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateMenuScreen",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "12–435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "redraw_menu_layout",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu layout callback",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "348–412",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_menu",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu start routine",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "458–1056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remove_menu_item",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "remove menu item",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "755–765",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "terminal_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "terminal name filtering",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "788–810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_before_action",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "empty menu action",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "589–597",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_embed_allowed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "embed redirect test",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "599–623",
+          "note": ""
+        },
+        {
+          "description": "embed redirect test",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "599–623",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_pointer_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "pointer move handler",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "180–205",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_mouse_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu mouse move",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "725–740",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_mouse_out",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu mouse out",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "207–210, 566–569",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_mouse_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu mouse down",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "211–229, 570–587",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "release_menu_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu button release timeout",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "220–227",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_click",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu click handler",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "626–717",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_enter_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu enter frame",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "848–947",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_mouse_wheel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu mouse wheel",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "1022–1052",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_menu_hue_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu hue reset timeout",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "1046–1051",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "open_menu_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu map redirect timeout",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "423–433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_menu_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeMenuScreen",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "437–455",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

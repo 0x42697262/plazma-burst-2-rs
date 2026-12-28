@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/equipment_screen.rs::equipment_done",
+  "function_checked": "main_timeline::the_equipment_done_button_returns_to_the_campaign"
+}

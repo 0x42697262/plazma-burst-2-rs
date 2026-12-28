@@ -53,6 +53,141 @@
       ]
     },
     {
+      "item": "ScreenEvent::CreateCustomMapScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "7–78",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::DisposeCustomMapScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "screen disposal",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "80–87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CustomMapInput",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "map-id field assignment",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "105–108",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CustomMapButtons",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "button and input listeners",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "111–192",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CustomMapInputFocus",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "input focus",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "187",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CreateDifficultyScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "7–58",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::DifficultyTitle",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "title assignment",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "86–95",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::DifficultyHint",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "hint assignment",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::DifficultyButtons",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "button listeners",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "118–252",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::CreateMissionFailedScreen",
       "kind": "variant",
       "original": [],
@@ -83,6 +218,81 @@
       ]
     },
     {
+      "item": "ScreenEvent::CreateEquipmentScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "7–105",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::EquipmentHeroName",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "hero title assignment",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::EquipmentScore",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "score assignment",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "163",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::EquipmentRow",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "row construction",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "161–477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::EquipmentButtons",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "button listeners",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "129–138, 400–470",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::DisposeAchievementsScreen",
       "kind": "variant",
       "original": [],
@@ -91,6 +301,66 @@
       "notes": [
         "`HUD.DisposeAchievementsScreen()`\n(game/scripts/screens/Achievements.js:32–35): its clip leaves the\nstage."
       ]
+    },
+    {
+      "item": "ScreenEvent::CreateAchievementsScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "7–30",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::AchievementsRow",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "row construction",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "60–125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::AchievementsCount",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "title assignment",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "128",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::AchievementsButtons",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "button listeners",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "258–273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "ScreenEvent::DisposeNamePromptScreen",
@@ -103,14 +373,111 @@
       ]
     },
     {
+      "item": "ScreenEvent::CreateNamePromptScreen",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "7–35",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::NamePromptRequest",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "name request",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "156–187",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::CreateCreditsScreen",
       "kind": "variant",
-      "original": [],
+      "original": [
+        {
+          "description": "display construction",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "181–503",
+          "note": ""
+        }
+      ],
       "flash": [],
       "incomplete": [],
       "notes": [
         "The display part of `HUD.CreateCreditsScreen()`\n(game/scripts/screens/Credits.js:183–499): the credits text, its\nlinks, the scroll handlers on the clip (which read `Date.now()`\ninto their own closure) and the back button. It writes only its\nclosure's locals and the globals `$оНОТAH` and `$cIНoО1`, the back\naction a key runs later (game/scripts/main.js:1425) and its text."
       ]
+    },
+    {
+      "item": "ScreenEvent::CreditsScroll",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "content position assignment",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "447–465",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CreditsTextAlpha",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "hover opacity assignments",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "468–474",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CreditsLink",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "link navigation",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "304–310, 367–373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::CreditsFinalAssault",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "final assault map request",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "383–387",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "ScreenEvent::DisposeCreditsScreen",
@@ -271,6 +638,36 @@
       "notes": [
         "`play_sound_full(s_info_act)` (`$Аоео0($АААеI)`, frame2.js:3723),\nthe click of a screen's button; it writes only the sound globals."
       ]
+    },
+    {
+      "item": "ScreenEvent::InfoOverSound",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$1ccМр`",
+          "file": "game/scripts/sounds.js",
+          "lines": "4",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::InfoDownSound",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$pHpсA`",
+          "file": "game/scripts/sounds.js",
+          "lines": "5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "ScreenEvent::MissionFailedTip",

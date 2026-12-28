@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/confirm_screen.rs",
+  "items": [
+    {
+      "item": "DEFAULT_ALERT_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default alert text",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "19",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_OK_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default OK caption",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24, 40",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_CANCEL_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default Cancel caption",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24, 40",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_PROMPT_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default prompt text",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_PROMPT_OK_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default prompt OK caption",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ConfirmMode",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "confirm modes",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "10–12, 68–103",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Confirm",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "confirm closure state",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "5, 65–103, 131–143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_confirm_open",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "confirm clip getter",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "14–17",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_alert_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateAlertScreen",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "19–22",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_prompt_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.АMMAe",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24–38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_input_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "prompt input mode",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24–38, 89–103",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_default_prompt_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "default prompt",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "24–38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_confirm_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.ссМТ",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "40–130",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_confirm_input",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "confirm input value",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "91–103, 121, 125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "confirm_ok",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "confirm OK actions",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "121, 125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "confirm_cancel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "confirm Cancel action",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "126",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_confirm_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.$ТTTсH1",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "131–143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

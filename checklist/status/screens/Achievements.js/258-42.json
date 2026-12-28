@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/achievements_screen.rs::achievements_done",
+  "function_checked": "ui_screens::achievements_done_keeps_its_button_sounds"
+}

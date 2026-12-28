@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/name_prompt_screen.rs::dispose_name_prompt_screen",
+  "function_checked": "main_timeline::leaving_the_name_prompt_disposes_of_it"
+}

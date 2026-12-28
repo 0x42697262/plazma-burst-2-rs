@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/menu_screen.rs::menu_enter_frame",
+  "function_checked": "ui_screens::menu_frame_starts_every_ship_with_three_draws"
+}

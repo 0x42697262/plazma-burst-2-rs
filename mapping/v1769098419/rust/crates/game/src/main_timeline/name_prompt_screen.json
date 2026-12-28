@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/name_prompt_screen.rs",
+  "items": [
+    {
+      "item": "PROMPT_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$HНTA1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLACEHOLDERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1оAT1`, `$AeHТр`, `$еIIо1` and `$ерсT1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RANDOM_NAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`options` in `$НpHАI`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "99–124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INITIAL_MULTIPLAYER_NICKNAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Hеер`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_name_prompt_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateNamePromptScreen",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "7–193",
+          "note": ""
+        },
+        {
+          "description": "screen clip declaration",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "4–5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_name_prompt_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeNamePromptScreen",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "194–197",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "finish_name_prompt",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `$pМ1eTp`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "38–46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "schedule_name_prompt_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pМ1eTp`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "36–47",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "request_name_prompt",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pсНoco`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "156–187",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "advance_name_prompt_candidate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НpHАI`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "61–154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_prompt_response",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous callback in `$pсНoco`",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "158–185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

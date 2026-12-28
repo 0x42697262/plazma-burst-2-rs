@@ -261,7 +261,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0lМpcр` | `exp_type_death_in_approved` | EXP_TYPE_DEATH_IN_APPROVED | frame2.js:43784 | MainTimeline.as:2909 | automatic | — |
 | `$0oIoН` | `mp_last_clear_shot_time` | MP_last_clear_shot_time | frame2.js:31850 | MainTimeline.as:31749 | manual | — |
 | `$0pТНМ` | `meat_mode` | MEAT_MODE | frame2.js:2362 | MainTimeline.as:1137 | manual | — |
-| `$0АIcc` | `proxy_name` | PROXY_NAME | frame2.js:2396 | MainTimeline.as:1187 | automatic | crates/game/src/main_timeline/campaign_screen.rs::PROXY_NAME, crates/game/src/map_load/char_props.rs::PROXY_NAME, crates/game/src/trigger/messages.rs::PROXY_NAME |
+| `$0АIcc` | `proxy_name` | PROXY_NAME | frame2.js:2396 | MainTimeline.as:1187 | automatic | crates/game/src/main_timeline/campaign_screen.rs::PROXY_NAME, crates/game/src/main_timeline/equipment_screen.rs::PROXY_NAME, crates/game/src/map_load/char_props.rs::PROXY_NAME, crates/game/src/trigger/messages.rs::PROXY_NAME |
 | `$0АТсHl` | `tnds` | tnds | frame2.js:10496 | MainTimeline.as:2693 | automatic | — |
 | `$0МMOM` | `nextsh_i2` | nextsh_i2 | frame2.js:6792 | MainTimeline.as:2629 | automatic | — |
 | `$0Ме1А` | `mens` | mens | frame2.js:4691 | MainTimeline.as:2353 | automatic | — |
@@ -319,7 +319,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$AНMee` | `color_enemy` | color_enemy | frame2.js:4167 | MainTimeline.as:1533 | automatic | crates/game/src/spawn.rs::COLOR_ENEMY |
 | `$AОHMT` | `key_pick` | key_pick | frame2.js:4740 | MainTimeline.as:2447 | automatic | — |
 | `$AоАе0` | `trigger_player_killer` | TRIGGER_PLAYER_KILLER | frame2.js:367 | MainTimeline.as:831 | automatic | — |
-| `$AооАA` | `mp_nick` | MP_nick | frame2.js:2398 | MainTimeline.as:1191 | automatic | — |
+| `$AооАA` | `mp_nick` | MP_nick | frame2.js:2398 | MainTimeline.as:1191 | automatic | crates/game/src/main_timeline/mod.rs::MainTimeline::mp_nick |
 | `$AрMсA` | `atom_interpolation_samples` | — | frame2.js:4535 | — | manual | — |
 | `$AрреО` | `cr_i4` | cr_i4 | frame2.js:6988 | MainTimeline.as:2631 | automatic | — |
 | `$H1Il0` | `tooltip_updated` | tooltip_updated | frame2.js:4065 | MainTimeline.as:1415 | automatic | — |
@@ -712,7 +712,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$оТТAe` | `pushh` | pushh | frame2.js:4522 | MainTimeline.as:2255 | automatic | — |
 | `$ооeep` | `lamps_y` | lamps_y | frame2.js:4845 | MainTimeline.as:2523 | automatic | — |
 | `$ооlIOo` | `near_box_bsp_empty` | NearBoxBSP_empty | frame2.js:10288 | MainTimeline.as:2655 | automatic | — |
-| `$ооlcl` | `inventory_c` | inventoryC | frame2.js:2487 | MainTimeline.as:1309 | automatic | — |
+| `$ооlcl` | `inventory_c` | inventoryC | frame2.js:2487 | MainTimeline.as:1309 | automatic | crates/game/src/campaign.rs::Campaign::inventory_c |
 | `$орcMА` | `pushstab` | pushstab | frame2.js:35967 | MainTimeline.as:32156 | manual | — |
 | `$орeМo` | `triggerstotal` | triggerstotal | frame2.js:4708 | MainTimeline.as:2373 | automatic | — |
 | `$орpТcо` | `m_shape` | mShape | frame2.js:10053 | MainTimeline.as:2637 | automatic | crates/game/src/map_load/box_edges.rs::edge_panels |
@@ -728,7 +728,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$рcAeH` | `bgh` | bgh | frame2.js:4508 | MainTimeline.as:2237 | automatic | — |
 | `$рcpоНА` | `phys_stress` | phys_stress | frame2.js:25001 | MainTimeline.as:2831 | automatic | — |
 | `$рeМрp` | `ablood` | ablood | frame2.js:4629 | MainTimeline.as:2303 | automatic | — |
-| `$рlААН` | `inventory_d` | inventoryD | frame2.js:2488 | MainTimeline.as:1311 | automatic | — |
+| `$рlААН` | `inventory_d` | inventoryD | frame2.js:2488 | MainTimeline.as:1311 | automatic | crates/game/src/campaign.rs::Campaign::inventory_d |
 | `$рpТcо` | `mp_real_deaths` | MP_real_deaths | frame2.js:1106 | MainTimeline.as:31422 | manual | — |
 | `$рАIpН` | `vc_fresh` | vc_fresh | frame2.js:8561 | MainTimeline.as:2851 | automatic | — |
 | `$рАНlI` | `i5` | i5 | frame2.js:1090 | MainTimeline.as:907 | automatic | — |
@@ -1234,7 +1234,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `floor` | `floor` | floor | — | — | automatic | — |
 | `gotoAndPlay` | `goto_and_play` | gotoAndPlay | — | — | automatic | — |
 | `gotoAndStop` | `goto_and_stop` | gotoAndStop | — | — | automatic | crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop, crates/game/src/map_load/info.rs::sky_frame, crates/game/src/part_clip.rs::FIRST_FRAME, crates/game/src/part_clip.rs::go_to_model |
-| `graphics` | `graphics` | graphics | — | — | automatic | — |
+| `graphics` | `graphics` | graphics | — | — | automatic | crates/game/src/main_timeline/settings_screen.rs::build_graphics_tab |
 | `gui` | `gui` | gui | — | — | automatic | — |
 | `head` | `head` | head | — | — | automatic | — |
 | `hit` | `hit` | hit | — | — | automatic | — |
@@ -1296,7 +1296,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `sqrt` | `sqrt` | sqrt | — | — | automatic | — |
 | `stand` | `stand` | stand | — | — | automatic | — |
 | `stat` | `stat` | stat | — | — | automatic | — |
-| `stop` | `stop` | stop | — | — | automatic | — |
+| `stop` | `stop` | stop | — | — | automatic | crates/game/src/main_timeline/screens.rs::stop_timeline |
 | `substr` | `substr` | substr | — | — | automatic | — |
 | `substring` | `substring` | substring | — | — | automatic | — |
 | `target` | `target` | target | — | — | automatic | — |

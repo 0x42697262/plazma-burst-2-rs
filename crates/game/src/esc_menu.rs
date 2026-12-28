@@ -247,6 +247,7 @@ pub fn dispose_settings(
     }
     events.push(Event::SaveGame);
     state.respawn.settings_shown = false;
+    state.main_timeline.settings.export_shown = false;
     events.push(Event::Screen(ScreenEvent::DisposeSettings));
     if state.esc_menu.settings_kind == Some(SettingsKind::Window) {
         state.frame_close.menu_shown = true;

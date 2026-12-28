@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/credits_screen.rs::dispose_credits_screen",
+  "function_checked": "main_timeline::leaving_the_credits_disposes_of_them_after_the_new_screen"
+}

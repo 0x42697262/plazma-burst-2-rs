@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/difficulty_screen.rs::show_difficulty",
+  "function_checked": "main_timeline::the_difficulty_hint_and_custom_map_title_follow_the_modes"
+}

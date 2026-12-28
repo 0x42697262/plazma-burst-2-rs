@@ -158,6 +158,10 @@ pub fn create_credits_screen(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     events.push(Event::Screen(ScreenEvent::CreateCreditsScreen));
+    events.push(Event::Screen(ScreenEvent::CreditsFinalAssaultAvailable(
+        state.main_timeline.final_assault_unlocked,
+    )));
+    state.main_timeline.credits = crate::main_timeline::credits_screen::Credits::new(clock());
     reset_vol(state);
     crate::gravitator_sound::update_gravitator_vol(state, world, level, events, clock)
 }
@@ -170,6 +174,10 @@ pub fn reset_vol(state: &mut State) {
         state.sound_mix.vol2_custom_volume = state.sound_mix.custom_music_volume;
     }
 }
+
+/// The page's `stop` function is empty, so stopping the timeline has no
+/// effect.
+pub fn stop_timeline() {}
 
 /// `myCursor.gotoAndStop(frame)`: the cursor and its clip take the frame
 /// and stop, at full size, the text showing from the aiming frame on and

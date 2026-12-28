@@ -1,3 +1,4 @@
 {
-  "translated": "crates/game/src/main_timeline/screens.rs::create_credits_screen"
+  "translated": "crates/game/src/main_timeline/screens.rs::create_credits_screen",
+  "function_checked": "main_timeline::the_credits_stop_the_game_and_build_their_screen; ui_screens::credits_arrays_match_the_layout_counts"
 }

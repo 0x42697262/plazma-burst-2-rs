@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/settings_screen.rs",
+  "items": [
+    {
+      "item": "TAB_TITLES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "settings tab titles",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "437, 463, 475, 514, 603",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPORT_WARNING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "export warning",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "610–620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPORT_SUCCESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "export success text",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "750",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPORT_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "export error text",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "755",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPORT_ENCODING_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "export encoding error",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "659–660",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLEAR_COUNTDOWN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "clear save countdown",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "691, 698, 731",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPORT_STATUS_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "export status delay",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "654",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Settings",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "settings closure state",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "4–12, 85–775",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SettingsControl",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "settings control display state",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "176–602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SettingsTab",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "settings tab display state",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "85–602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_settings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateSettings",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "14–775",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "settings_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings Done button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "39–43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "settings_back",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings Back button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "60–63",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "select_settings_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings tab action",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "127–137",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_section",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings section helper",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "117–171",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_choice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings choice helper",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "421–430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_slider",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings slider helper",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "253–420",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_label",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings label helper",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "198–212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_settings_column",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings column layout",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "176–180",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "advance_settings_row",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings row layout",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "181–191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "advance_settings_spacing",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings row spacing",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "431–435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_graphics_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "graphics settings tab",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "437–462",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_audio_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "audio settings tab",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "463–474",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_gameplay_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "gameplay settings tab",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "475–513",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_controls_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "controls overview tab",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "514–602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "build_export_tab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export settings tab",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "603–758",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "encode_export_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export encoding",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "630–637",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_export_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export decoding",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "622–629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prepare_settings_export",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export text setup",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "657–674",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "read_setting",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings control values",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "439–508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_setting",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings control callbacks",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "439–508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "toggle_setting",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings choice button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "393–407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_setting_slider",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "settings slider drag",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "279–305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_settings_export_status",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export status timeout",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "639–655",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_settings_export_status",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "export status reset",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "646–654",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_settings_clear_countdown",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "clear save button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "686–737",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "advance_settings_clear_countdown",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "clear save countdown",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "692–732",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_settings_game_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "apply game state button",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "738–757",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

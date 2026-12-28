@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/menu_screen.rs::menu_mouse_wheel",
+  "function_checked": "ui_screens::menu_wheel_wraps_and_schedules_its_reset"
+}

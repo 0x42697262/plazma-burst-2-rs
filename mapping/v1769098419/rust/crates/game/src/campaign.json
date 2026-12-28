@@ -108,6 +108,81 @@
       ]
     },
     {
+      "item": "Campaign::inventory_c",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$ооlcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2487, 2527–2548",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Campaign::inventory_d",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$рlААН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2488, 2553–2573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MARINE_SHOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "marine shop stock",
+          "file": "game/scripts/frame2.js",
+          "lines": "2527–2548",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOIR_SHOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Noir Lime shop stock",
+          "file": "game/scripts/frame2.js",
+          "lines": "2553–2573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOP_UPGRADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "shop upgrade literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "2527–2573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "add_item_to_hero1",
       "kind": "fn",
       "original": [

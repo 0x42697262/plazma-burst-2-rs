@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/custom_map_screen.rs",
+  "items": [
+    {
+      "item": "CUSTOM_MAP_NORMALIZATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "recent map id normalization",
+          "file": "game/scripts/frame2.js",
+          "lines": "44–49",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_custom_map_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateCustomMapScreen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "7–78",
+          "note": ""
+        },
+        {
+          "description": "screen clip declaration",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "4–5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_custom_map_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeCustomMapScreen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "80–87",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_map_link_clicked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map instructions link",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "36–46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_custom_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map Play button",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "111–125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_map_id_clicked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map Get Map ID button",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "143–165",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cancel_custom_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map Cancel button",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "170–185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hover_custom_map_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map button hover",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "127–130, 157–160, 177–180",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "press_custom_map_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map button mouse-down",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "132–135, 162–165, 182–185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_map_input_clicked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map input mouse-down",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "189–192",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_custom_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "90–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

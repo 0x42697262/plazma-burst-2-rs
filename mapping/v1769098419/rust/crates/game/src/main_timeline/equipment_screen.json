@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/equipment_screen.rs",
+  "items": [
+    {
+      "item": "HEROES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "hero argument",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "7, 121–123",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROXY_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0АIcc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2396",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HERO_SUFFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МelОp`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLACEHOLDER_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$peTНp`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROW_LAYOUT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "row layout",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "164–165, 223–224, 473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PRICE_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ppНеО` and `$pМсоH`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PRICE_HTML",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АОeOс`, `$рoА1о`, `$lоOТe` and `$срАc`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UPGRADE_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОAlро` and `$pрА0p`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PRICE_LABELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$elН0О` and `$МcАo0`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TITLE_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "title alpha",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "364–367",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0lТe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFECATOR_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оОOA0`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAXIMUMS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "grenade and upgrade limits",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "327, 412, 445",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BATTLESUIT_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "battlesuit models",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "81–89",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EquipmentRow",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`temp` row in `$AАeАOА`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "161–477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_equipment_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateEquipmentScreen",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "7–105",
+          "note": ""
+        },
+        {
+          "description": "screen clip declaration",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "4–5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_equipment_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeEquipmentScreen",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "107–110",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_equipment",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "113–481",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "price_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еIеНОl`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "154–160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "redraw_equipment",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AАeАOА`",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "161–477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous Done callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "129–133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_equipment_battlesuit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous battlesuit callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "81–90",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_equipment_campaign_ability",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous campaign-ability callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "93–96",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_row_hover",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous row mouse-over callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "466–467",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_row_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous row mouse-down callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "469–470",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_row_clicked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous row click callback",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "402–465",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

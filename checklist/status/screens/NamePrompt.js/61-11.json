@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/name_prompt_screen.rs::advance_name_prompt_candidate",
+  "function_checked": "main_timeline::the_name_prompt_advances_placeholders_and_accepts_a_random_name"
+}

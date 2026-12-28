@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/settings_screen.rs::show_settings_export_status",
+  "function_checked": "ui_screens::settings_apply_imports_saves_and_reports_success"
+}

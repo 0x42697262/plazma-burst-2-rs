@@ -235,6 +235,7 @@ pub fn close_dialogs(
 /// ([`ScreenEvent::CloseConfirm`]).
 pub fn close_confirm(state: &mut State, events: &mut Events) {
     state.esc_menu.confirm_shown = false;
+    state.main_timeline.confirm = crate::main_timeline::confirm_screen::Confirm::default();
     events.push(Event::Screen(ScreenEvent::CloseConfirm));
 }
 

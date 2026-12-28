@@ -131,6 +131,12 @@ impl Page {
         .ok_or(PageStop::Draws)?;
         settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
         settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
+        page.game.state.main_timeline.custom_cursor = page.settings.custom_cursor;
+        page.game.state.main_timeline.lock_cursor = page.settings.lock_cursor;
+        page.game.state.main_timeline.settings.framerate = page.settings.framerate;
+        page.game.state.main_timeline.settings.render_resolution = page.settings.render_resolution;
+        page.game.state.main_timeline.settings.cursor_sensitivity =
+            page.settings.cursor_sensitivity;
         let (width, height) = start.window;
         input::resize(&mut page, width, height);
         main_loop::start(&mut page, host);
@@ -317,6 +323,44 @@ impl Game {
                 let shared = core::cell::RefCell::new(clock);
                 let timer = || (shared.borrow_mut())();
                 crate::badge::award_level_badge(state, &mut events, &timer)
+            }
+            PageTimeoutCall::NamePromptDone => {
+                crate::main_timeline::name_prompt_screen::finish_name_prompt(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    clock,
+                )
+            }
+            PageTimeoutCall::MenuReleaseButton => {
+                crate::main_timeline::menu_screen::release_menu_button(state);
+                Some(())
+            }
+            PageTimeoutCall::MenuMapRedirect => crate::main_timeline::menu_screen::open_menu_map(
+                state,
+                world,
+                level,
+                &mut events,
+                clock,
+            ),
+            PageTimeoutCall::MenuHueTextReset => {
+                crate::main_timeline::menu_screen::clear_menu_hue_text(state, &mut events);
+                Some(())
+            }
+            PageTimeoutCall::SettingsExportStatusReset => {
+                crate::main_timeline::settings_screen::clear_settings_export_status(
+                    state,
+                    &mut events,
+                );
+                Some(())
+            }
+            PageTimeoutCall::SettingsClearCountdown => {
+                crate::main_timeline::settings_screen::advance_settings_clear_countdown(
+                    state,
+                    &mut events,
+                );
+                Some(())
             }
             PageTimeoutCall::QuickSave => {
                 crate::quick_save::save_now(state, world, level, &mut events, clock)

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/achievements_screen.rs::show_achievements",
+  "function_checked": "main_timeline::entering_achievements_builds_a_row_for_every_badge"
+}

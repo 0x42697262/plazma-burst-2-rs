@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/settings_screen.rs::advance_settings_clear_countdown",
+  "function_checked": "ui_screens::settings_export_round_trips_and_counts_down"
+}

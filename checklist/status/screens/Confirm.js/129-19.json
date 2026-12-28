@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/confirm_screen.rs::create_confirm_screen",
+  "function_checked": "ui_screens::confirm_alert_opens_answers_and_closes"
+}

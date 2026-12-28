@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/confirm_screen.rs::create_prompt_screen",
+  "function_checked": "ui_screens::confirm_cancel_closes_without_an_answer"
+}

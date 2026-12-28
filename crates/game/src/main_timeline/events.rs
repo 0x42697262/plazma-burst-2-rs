@@ -19,10 +19,88 @@ pub enum ScreenEvent {
     /// `HUD.DisposeLoadingScreen()`: the loading clip leaves the stage
     /// (`MovieClip.RemoveIfPossible`).
     DisposeLoadingScreen,
+    /// The main menu's backdrop, logo and copyright text.
+    CreateMenuScreen,
+    /// The page starts the menu's looping audio.
+    MenuStartAudio,
+    /// The main menu's thirty drifting ships and the one highlighted ship.
+    MenuShips,
+    /// The main menu's pointer layer and its move, out, down and click
+    /// listeners; the handlers run on later inputs.
+    MenuPointerListeners,
+    /// `stage.addEventListener(MouseEvent.MOUSE_WHEEL, …)`: the menu's
+    /// hue wheel listener is attached.
+    MenuWheelListener,
+    /// The main menu's eight button elements, ghost elements and overlays.
+    MenuButtons,
+    /// The main menu's first layout pass, before its animation starts.
+    MenuInitialLayout,
+    /// The main menu's button panel and pointer layer take this visibility.
+    MenuLayersVisible(bool),
+    /// `darkness.alpha` on the main menu; display only.
+    MenuDarknessAlpha(f64),
+    /// The main menu's panel position, scale and text opacities.
+    MenuPanel(crate::main_timeline::menu_screen::MenuPanel),
+    /// The main menu's welcome and copyright text fields.
+    MenuText(alloc::string::String, alloc::string::String),
+    /// One main-menu button's current display state.
+    MenuButton(crate::main_timeline::menu_screen::MenuButton),
+    /// One main-menu ship's current display state.
+    MenuParticle(crate::main_timeline::menu_screen::MenuParticle),
+    /// The ship panel's hue filter.
+    MenuHue(f64),
+    /// The menu's hue readout, or `None` where its text is empty.
+    MenuHueText(Option<f64>),
+    /// `Mouse.hide()` or `Mouse.show()` for the game's custom cursor.
+    MenuCursorHidden(bool),
+    /// The page runs its redirect tester.
+    MenuRedirectTest,
+    /// `navigateToURL(new URLRequest(url), "_blank")` from a menu button.
+    MenuNavigate(&'static str),
+    /// The page starts multiplayer from the menu button.
+    MenuStartMultiplayer,
+    /// The page loads a campaign or custom map by id.
+    PageLoadMap(alloc::string::String),
+    /// `HUD.DisposeMenuScreen()`: the menu clip and pointer layer leave
+    /// the stage and their listeners are removed.
+    DisposeMenuScreen,
     /// `HUD.DisposeCampaignScreen()`: the campaign clip leaves the stage.
     DisposeCampaignScreen,
     /// `HUD.DisposeDifficultyScreen()`: its clip leaves the stage.
     DisposeDifficultyScreen,
+    /// The display part of `HUD.CreateCustomMapScreen()`: the backdrop,
+    /// instructions, web link, map-id field and Play, Cancel and Get Map ID
+    /// buttons are added above the fade clip.
+    CreateCustomMapScreen,
+    /// `HUD.DisposeCustomMapScreen()`: the clip leaves the stage, the alert
+    /// screen closes and the map-id field's global becomes `null`.
+    DisposeCustomMapScreen,
+    /// The custom map screen's map-id field takes this text; display only.
+    CustomMapInput(alloc::string::String),
+    /// The custom map screen's Play, Cancel and Get Map ID buttons take
+    /// their mouse listeners; the handlers run on later inputs.
+    CustomMapButtons,
+    /// `stage.focus` becomes the custom map screen's map-id field; display
+    /// only.
+    CustomMapInputFocus,
+    /// The custom-map screen's instructions link asks the page to open a URL.
+    CustomMapLink(&'static str),
+    /// The custom-map screen asks the page to remember a recent map id.
+    RememberCustomMap(alloc::string::String),
+    /// The custom-map input's mouse-down asks the page for its keyboard.
+    CustomMapInputClicked,
+    /// The display part of `HUD.CreateDifficultyScreen()`: the backdrop,
+    /// level title, description, four difficulty buttons and Cancel button
+    /// are added above the fade clip. The backdrop is the screen's own clip.
+    CreateDifficultyScreen,
+    /// The difficulty screen's level or map title; display only.
+    DifficultyTitle(alloc::string::String),
+    /// The difficulty screen's instruction and current difficulty; display
+    /// only.
+    DifficultyHint(alloc::string::String),
+    /// The four difficulty buttons and Cancel button take their mouse
+    /// listeners; the handlers run on later inputs.
+    DifficultyButtons,
     /// The display part of `HUD.CreateMissionFailedScreen()`: the
     /// backdrop, the two captions `txt` and `cap` and six buttons are
     /// added, and their clips are kept in globals that only this screen's
@@ -32,16 +110,69 @@ pub enum ScreenEvent {
     DisposeMissionFailedScreen,
     /// `HUD.DisposeEquipmentScreen()`: its clip leaves the stage.
     DisposeEquipmentScreen,
+    /// The display part of `HUD.CreateEquipmentScreen()`: the backdrop,
+    /// title, hero preview, hero-specific controls and Done button.
+    CreateEquipmentScreen {
+        /// The hero, 0 for the marine and 1 for Noir Lime.
+        hero: f64,
+        /// The title's initial placeholder text.
+        name: alloc::string::String,
+        /// The battlesuit control's value, for the marine only.
+        battlesuit: Option<bool>,
+        /// The campaign-ability control's value, for the marine only.
+        campaign_ability: Option<f64>,
+    },
+    /// The equipment screen's hero title; display only.
+    EquipmentHeroName(alloc::string::String),
+    /// The equipment screen's credit count; display only.
+    EquipmentScore(f64),
+    /// One equipment row: its model, prices, ownership, upgrade and texts.
+    EquipmentRow(crate::main_timeline::equipment_screen::EquipmentRow),
+    /// The equipment screen's Done button and row controls take their
+    /// listeners; the handlers run on later inputs.
+    EquipmentButtons,
     /// `HUD.DisposeAchievementsScreen()`: its clip leaves the stage.
     DisposeAchievementsScreen,
+    /// The display part of `HUD.CreateAchievementsScreen()`: the backdrop,
+    /// title, panel and Done button are added above the fade clip. The
+    /// backdrop is the screen's own clip, which only its dispose call reads.
+    CreateAchievementsScreen,
+    /// One achievement row: its title, count, vertical position and the
+    /// frame, color and text of its reached, in-progress or locked state.
+    /// Only the screen's clips take these values.
+    AchievementsRow(crate::main_timeline::achievements_screen::AchievementRow),
+    /// `globalThis.achievements_title.text`: "Achievements (unlocked ",
+    /// the reached count, " of ", the total and ")"; display only.
+    AchievementsCount(alloc::string::String),
+    /// The Done button's click, mouse-over and mouse-down listeners are
+    /// attached; their handlers run on later inputs.
+    AchievementsButtons,
     /// `HUD.DisposeNamePromptScreen()`: its clip leaves the stage.
     DisposeNamePromptScreen,
+    /// The display part of `HUD.CreateNamePromptScreen()`: the black
+    /// backdrop is added above the fade clip.
+    CreateNamePromptScreen,
+    /// The name request shows this initial value in its input field; the
+    /// host returns the answer through
+    /// [`crate::main_timeline::name_prompt_screen::name_prompt_response`].
+    NamePromptRequest(&'static str, alloc::string::String),
     /// The display part of `HUD.CreateCreditsScreen()`: the credits text,
-    /// its links, the scroll handlers on the clip (which read
-    /// `Date.now()` into their own closure) and the back button. It
-    /// writes only its closure's locals and the globals `credits_back`
-    /// and `back_button`, the back action a key runs later and its text.
+    /// its links, the scroll handlers on the clip and the back button. The
+    /// scroll state is
+    /// [`crate::main_timeline::credits_screen::Credits`]; the back action a
+    /// key runs later is
+    /// [`crate::main_timeline::credits_screen::credits_back`].
     CreateCreditsScreen,
+    /// Whether the credits layout includes the final-assault button.
+    CreditsFinalAssaultAvailable(bool),
+    /// The credits content clip takes this vertical position; display only.
+    CreditsScroll(f64),
+    /// A credits text field takes this opacity; display only.
+    CreditsTextAlpha(f64, f64),
+    /// A credits link asks the page to open this URL.
+    CreditsLink(alloc::string::String),
+    /// The final assault action asks the page to load this campaign map.
+    CreditsFinalAssault(&'static str),
     /// `HUD.DisposeCreditsScreen()`: its clip leaves the stage.
     DisposeCreditsScreen,
     /// `custom_songs[index].channel.stop()` where that entry and its
@@ -98,6 +229,10 @@ pub enum ScreenEvent {
     /// `play_sound_full(s_info_act)`, the click of a screen's button; it
     /// writes only the sound globals.
     InfoActSound,
+    /// `play_sound_full(s_info)`, a screen button's mouse-over sound.
+    InfoOverSound,
+    /// `play_sound_full(s_info_off)`, a screen button's mouse-down sound.
+    InfoDownSound,
     /// `cap.text` takes the tip of this index among the twenty texts of
     /// the original when the index is one of 0 to 19; display only. The
     /// index itself is the global `i`, kept in
@@ -150,6 +285,33 @@ pub enum ScreenEvent {
     /// get their mouse handlers; the handlers run on later clicks in the
     /// menu, inputs not translated here.
     SettingsScreenShown,
+    /// The settings screen's backdrop and Done or Back button.
+    CreateSettings(crate::esc_menu::SettingsKind),
+    /// One settings tab: its section headings and controls, in source
+    /// order. Only the selected tab has controls.
+    SettingsTab(crate::main_timeline::settings_screen::SettingsTab),
+    /// The settings screen's tab buttons take their mouse handlers.
+    SettingsButtons,
+    /// A settings choice asks the page to resize the window.
+    SettingsResize,
+    /// A settings choice asks the page to change fullscreen state.
+    SettingsFullscreen(f64),
+    /// A settings choice asks the page to change sprite detail.
+    SettingsSpriteDetails(f64),
+    /// The multiplayer log panel takes this visibility.
+    SettingsLogsVisible(bool),
+    /// The export tab's encoded game-state text.
+    SettingsExportText(alloc::string::String),
+    /// The export tab's status line, or `None` when it is empty.
+    SettingsExportStatus(Option<&'static str>),
+    /// The clear-save countdown's current number of seconds.
+    SettingsClearCountdown(f64),
+    /// The clear-save countdown finished and the page clears its save.
+    SettingsClearSaveData,
+    /// The page reloads the settings after an import or a cleared save.
+    SettingsReload,
+    /// The page decodes this exported game state.
+    SettingsImportGameState(alloc::string::String),
     /// `myCursor.txt.htmlText=""` without tooltips; display only.
     ClearCursorText,
     /// `sound_button.gotoAndStop(1)` and
@@ -201,6 +363,30 @@ pub enum ScreenEvent {
     /// update their page elements; display only. Its flag is
     /// [`crate::esc_menu::EscMenu::confirm_shown`].
     CloseConfirm,
+    /// The alert or prompt clip is built with its text, captions, optional
+    /// input and the label its OK action returns to.
+    CreateConfirmScreen {
+        /// The message shown in the clip.
+        text: alloc::string::String,
+        /// The OK button's caption.
+        ok_text: alloc::string::String,
+        /// The Cancel button's caption, empty when only OK shows.
+        cancel_text: alloc::string::String,
+        /// Whether the clip has an input field.
+        has_input: bool,
+        /// The clip's layout and input mode.
+        mode: crate::main_timeline::confirm_screen::ConfirmMode,
+        /// The input's initial value.
+        initial_value: alloc::string::String,
+        /// The frame label the OK action returns to.
+        return_label: Option<crate::main_timeline::FrameLabel>,
+    },
+    /// The confirm input takes this text.
+    ConfirmInput(alloc::string::String),
+    /// The confirm OK action finished with this input value, if any.
+    ConfirmAnswered(Option<alloc::string::String>),
+    /// The confirm Cancel action finished.
+    ConfirmCancelled,
     /// The chat input box's text field shows this text (emojis replaced);
     /// display only. The text is
     /// [`crate::main_timeline::level_start::LevelStart::gamechat_input_text`].

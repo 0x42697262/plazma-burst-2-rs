@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/settings_screen.rs::toggle_setting",
+  "function_checked": "ui_screens::settings_toggle_remembers_the_last_nonzero_value"
+}

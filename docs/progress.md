@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 53523 of 93111 (57.5%) |
-| Functions checked against the original | 91 of 3694 |
+| Original lines translated (all game scripts) | 57151 of 93111 (61.4%) |
+| Functions checked against the original | 154 of 3694 |
 
 ## Milestones
 
@@ -99,18 +99,18 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 33574 | 44717 | 75.1% |
+| frame2.js | 33632 | 44717 | 75.2% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6246 | 6506 | 96.0% |
+| screens/Menu.js | 1049 | 1057 | 99.2% |
 | frame18.js | 1037 | 1794 | 57.8% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
 | main.js | 951 | 1661 | 57.3% |
 | screens/GameScene.js | 932 | 1235 | 75.5% |
+| screens/Settings.js | 793 | 800 | 99.1% |
 | spritesheets.js | 691 | 2729 | 25.3% |
 | quicksave.js | 511 | 518 | 98.6% |
-| screens/EscMenu.js | 375 | 382 | 98.2% |
-| screens/Credits.js | 323 | 508 | 63.6% |
-| screens/MissionFailed.js | 319 | 333 | 95.8% |
+| screens/Credits.js | 500 | 508 | 98.4% |
 
 ## Checked functions
 
@@ -206,4 +206,67 @@ Scripts with the most translated lines first; the rest are not started.
 | `dialog_say` | `$оеIТМ` frame2.js:43718–43767 | replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise) |
 | `?` | `constructor` libs/xml.js:10–140 | replay_map_xml (every element of the 36 test maps and c24a, key by key) |
 | `?` | `$сOAМpO` libs/xml.js:171–178 | replay_map_xml (c24a, packed) |
+| `?` | `CreateAchievementsScreen` screens/Achievements.js:7–30 | main_timeline::entering_achievements_builds_a_row_for_every_badge |
+| `?` | `$HI1еoI` screens/Achievements.js:38–300 | main_timeline::entering_achievements_builds_a_row_for_every_badge |
+| `?` | `` screens/Achievements.js:258–263 | ui_screens::achievements_done_keeps_its_button_sounds |
+| `?` | `$plАAO` screens/Confirm.js:14–17 | ui_screens::confirm_alert_opens_answers_and_closes |
+| `?` | `CreateAlertScreen` screens/Confirm.js:19–22 | ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::alert_frame_labels_build_a_confirm_screen |
+| `?` | `$OАMMAe` screens/Confirm.js:24–38 | ui_screens::confirm_prompt_returns_its_input |
+| `?` | `$oМоlHо` screens/Confirm.js:26–30 | ui_screens::confirm_prompt_returns_its_input |
+| `?` | `$HТ0оОН` screens/Confirm.js:31–35 | ui_screens::confirm_cancel_closes_without_an_answer |
+| `?` | `$MссМТ` screens/Confirm.js:40–130 | ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::confirm_prompt_returns_its_input |
+| `?` | `action` screens/Confirm.js:121–121 | ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::confirm_prompt_returns_its_input |
+| `?` | `action` screens/Confirm.js:125–125 | ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::confirm_prompt_returns_its_input |
+| `?` | `action` screens/Confirm.js:126–126 | ui_screens::confirm_cancel_closes_without_an_answer |
+| `?` | `` screens/Confirm.js:129–129 | ui_screens::confirm_alert_opens_answers_and_closes |
+| `?` | `$ТTTсH1` screens/Confirm.js:131–143 | ui_screens::confirm_alert_opens_answers_and_closes; ui_screens::confirm_cancel_closes_without_an_answer |
+| `?` | `` screens/Confirm.js:142–142 | ui_screens::confirm_alert_opens_answers_and_closes |
+| `?` | `CreateCreditsScreen` screens/Credits.js:181–503 | main_timeline::the_credits_stop_the_game_and_build_their_screen; ui_screens::credits_arrays_match_the_layout_counts |
+| `?` | `` screens/Credits.js:292–312 | main_timeline::the_credits_link_click_is_throttled_and_requires_hover |
+| `?` | `` screens/Credits.js:355–375 | main_timeline::the_credits_link_click_is_throttled_and_requires_hover |
+| `?` | `$cН1eМc` screens/Credits.js:383–387 | main_timeline::the_credits_back_action_loads_the_final_assault_or_the_menu |
+| `?` | `$оНОТAH` screens/Credits.js:399–409 | main_timeline::the_credits_back_action_loads_the_final_assault_or_the_menu |
+| `?` | `$АссАрT` screens/Credits.js:435–477 | main_timeline::the_credits_layout_and_auto_scroll_follow_the_original |
+| `?` | `$llOТe1` screens/Credits.js:483–499 | main_timeline::the_credits_wheel_and_hover_follow_the_original |
+| `?` | `DisposeCreditsScreen` screens/Credits.js:504–507 | main_timeline::leaving_the_credits_disposes_of_them_after_the_new_screen |
+| `?` | `CreateCustomMapScreen` screens/CustomMap.js:7–78 | main_timeline::entering_the_custom_map_screen_uses_the_page_parameter |
+| `?` | `DisposeCustomMapScreen` screens/CustomMap.js:80–87 | main_timeline::leaving_the_custom_map_screen_disposes_of_it |
+| `?` | `$HI1еoI` screens/CustomMap.js:90–193 | main_timeline::the_custom_map_screen_defaults_to_an_empty_map_id |
+| `?` | `` screens/CustomMap.js:111–125 | ui_screens::custom_map_play_refuses_an_empty_id; ui_screens::custom_map_play_normalizes_the_recent_id |
+| `?` | `CreateDifficultyScreen` screens/Difficulty.js:7–58 | main_timeline::entering_difficulty_points_at_the_level_and_shows_its_hint |
+| `?` | `DisposeDifficultyScreen` screens/Difficulty.js:60–63 | main_timeline::leaving_difficulty_disposes_of_its_screen |
+| `?` | `$HI1еoI` screens/Difficulty.js:66–306 | main_timeline::the_difficulty_hint_and_custom_map_title_follow_the_modes |
+| `?` | `CreateEquipmentScreen` screens/Equipment.js:7–105 | main_timeline::entering_the_marine_equipment_screen_redraws_the_shop |
+| `?` | `$HI1еoI` screens/Equipment.js:113–481 | main_timeline::entering_the_marine_equipment_screen_redraws_the_shop |
+| `?` | `` screens/Equipment.js:129–133 | main_timeline::the_equipment_done_button_returns_to_the_campaign |
+| `?` | `$еIеНОl` screens/Equipment.js:154–160 | main_timeline::buying_equipment_spends_credits_and_adds_the_model |
+| `?` | `$AАeАOА` screens/Equipment.js:161–477 | main_timeline::entering_the_marine_equipment_screen_redraws_the_shop |
+| `?` | `` screens/Equipment.js:402–465 | main_timeline::buying_equipment_trades_in_the_same_weapon_slot |
+| `?` | `CreateLoadingScreen` screens/Loading.js:7–35 | main_timeline::the_loading_screen_is_created_then_disposed |
+| `?` | `DisposeLoadingScreen` screens/Loading.js:36–39 | main_timeline::the_loading_screen_is_created_then_disposed |
+| `?` | `CreateMenuScreen` screens/Menu.js:12–435 | ui_screens::menu_creation_preserves_button_order_and_hidden_entries |
+| `?` | `onmousedown` screens/Menu.js:211–229 | ui_screens::menu_mouse_down_schedules_the_release |
+| `?` | `DisposeMenuScreen` screens/Menu.js:437–455 | main_timeline::the_credits_back_action_loads_the_final_assault_or_the_menu |
+| `?` | `$HI1еoI` screens/Menu.js:458–1056 | ui_screens::menu_creation_preserves_button_order_and_hidden_entries |
+| `?` | `$OOMOHA` screens/Menu.js:599–623 | ui_screens::menu_embed_test_allows_only_the_game_pages |
+| `?` | `` screens/Menu.js:626–717 | ui_screens::menu_click_runs_the_button_action_and_sound |
+| `?` | `$еоOTН` screens/Menu.js:848–947 | ui_screens::menu_frame_starts_every_ship_with_three_draws |
+| `?` | `$AHO1O1` screens/Menu.js:1022–1052 | ui_screens::menu_wheel_wraps_and_schedules_its_reset |
+| `?` | `CreateNamePromptScreen` screens/NamePrompt.js:7–193 | main_timeline::entering_the_name_prompt_requests_an_empty_name |
+| `?` | `$pМ1eTp` screens/NamePrompt.js:36–47 | main_timeline::the_name_prompt_uses_the_login_parameter |
+| `?` | `` screens/NamePrompt.js:38–46 | main_timeline::the_name_prompt_uses_the_login_parameter |
+| `?` | `$НpHАI` screens/NamePrompt.js:61–154 | main_timeline::the_name_prompt_advances_placeholders_and_accepts_a_random_name |
+| `?` | `$pсНoco` screens/NamePrompt.js:156–187 | main_timeline::the_name_prompt_cancel_and_unchanged_name_do_not_save |
+| `?` | `` screens/NamePrompt.js:158–185 | main_timeline::the_name_prompt_cancel_and_unchanged_name_do_not_save |
+| `?` | `DisposeNamePromptScreen` screens/NamePrompt.js:194–197 | main_timeline::leaving_the_name_prompt_disposes_of_it |
+| `?` | `CreateSettings` screens/Settings.js:14–775 | ui_screens::settings_creation_builds_the_graphics_tab_once |
+| `?` | `$Il0НOl` screens/Settings.js:85–773 | ui_screens::settings_creation_builds_the_graphics_tab_once |
+| `?` | `$МeНМoc` screens/Settings.js:253–420 | ui_screens::settings_slider_clamps_and_rounds |
+| `?` | `` screens/Settings.js:279–305 | ui_screens::settings_slider_clamps_and_rounds |
+| `?` | `action` screens/Settings.js:393–407 | ui_screens::settings_toggle_remembers_the_last_nonzero_value |
+| `?` | `$l0MеА0` screens/Settings.js:421–430 | ui_screens::settings_toggle_remembers_the_last_nonzero_value |
+| `?` | `` screens/Settings.js:441–441 | ui_screens::settings_effects_quality_sets_ragdoll_collisions |
+| `?` | `$Тооl1е` screens/Settings.js:639–655 | ui_screens::settings_apply_imports_saves_and_reports_success |
+| `?` | `$pcOIТp` screens/Settings.js:692–732 | ui_screens::settings_export_round_trips_and_counts_down |
+| `?` | `action` screens/Settings.js:738–757 | ui_screens::settings_apply_imports_saves_and_reports_success |
 | `?` | `$оTрсрp` spritesheets.js:808–832 | replay_on_enter_frame (3 whole-frame samples of the gravitator test map, target/frame-whole-gravitator2: a decoration case 34 turns into antigravity joins the set and one it turns into stone leaves it, with the hum's mix bitwise); the loader's join on a hand-built load (a_gravitator_decoration_joins_its_set, apps/desktop) |

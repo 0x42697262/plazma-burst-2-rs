@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/name_prompt_screen.rs::finish_name_prompt",
+  "function_checked": "main_timeline::the_name_prompt_uses_the_login_parameter"
+}

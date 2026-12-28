@@ -1,0 +1,5 @@
+{
+  "translated": "crates/game/src/main_timeline/menu_screen.rs::menu_embed_allowed",
+  "function_checked": "ui_screens::menu_embed_test_allows_only_the_game_pages",
+  "dead_candidate": "defined but never called"
+}

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/name_prompt_screen.rs::name_prompt_response",
+  "function_checked": "main_timeline::the_name_prompt_cancel_and_unchanged_name_do_not_save"
+}

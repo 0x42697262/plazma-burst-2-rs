@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/loading_screen.rs::create_loading_screen",
+  "function_checked": "main_timeline::the_loading_screen_is_created_then_disposed"
+}

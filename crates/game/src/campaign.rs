@@ -40,7 +40,49 @@ pub struct Campaign {
     pub inventory_a: Vec<InventoryItem>,
     /// `inventory_b`: Noir Lime's guns.
     pub inventory_b: Vec<InventoryItem>,
+    /// `inventory_c`: the marine's shop stock.
+    pub inventory_c: Vec<InventoryItem>,
+    /// `inventory_d`: Noir Lime's shop stock.
+    pub inventory_d: Vec<InventoryItem>,
 }
+
+/// The marine's shop stock, in the order the page adds it.
+const MARINE_SHOP: [&str; 15] = [
+    "gun_pistol",
+    "gun_pistol2",
+    "gun_apistol",
+    "gun_rifle",
+    "gun_real_rifle",
+    "gun_arifle",
+    "gun_shotgun",
+    "gun_arifle2",
+    "gun_rl",
+    "gun_raygun",
+    "gun_plasmagun",
+    "gun_railgun",
+    "gun_bfg",
+    "gun_defibrillator",
+    "item_grenade",
+];
+
+/// Noir Lime's shop stock, in the order the page adds it.
+const NOIR_SHOP: [&str; 12] = [
+    "gun_pistol2",
+    "gun_apistol",
+    "gun_real_rifle",
+    "gun_arifle",
+    "gun_real_shotgun",
+    "gun_arifle2",
+    "gun_rl",
+    "gun_plasmagun",
+    "gun_railgun",
+    "gun_railgun2",
+    "gun_defibrillator",
+    "item_grenade",
+];
+
+/// The upgrade level every shop entry is added with.
+const SHOP_UPGRADE: f64 = 3.0;
 
 impl Default for Campaign {
     fn default() -> Self {
@@ -53,8 +95,21 @@ impl Default for Campaign {
             game_beaten: false,
             inventory_a: Vec::new(),
             inventory_b: Vec::new(),
+            inventory_c: shop_stock(&MARINE_SHOP),
+            inventory_d: shop_stock(&NOIR_SHOP),
         }
     }
+}
+
+/// The shop stock as the page's `add_shop_item` calls leave it.
+fn shop_stock(models: &[&str]) -> Vec<InventoryItem> {
+    models
+        .iter()
+        .map(|model| InventoryItem {
+            model: String::from(*model),
+            upg: crate::script_value::ScriptValue::Number(SHOP_UPGRADE),
+        })
+        .collect()
 }
 
 /// Keep a gun for the marine: a new item at the end of `inventory_a`.

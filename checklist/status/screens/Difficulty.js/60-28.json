@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/difficulty_screen.rs::dispose_difficulty_screen",
+  "function_checked": "main_timeline::leaving_difficulty_disposes_of_its_screen"
+}

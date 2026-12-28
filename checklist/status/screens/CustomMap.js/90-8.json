@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/custom_map_screen.rs::show_custom_map",
+  "function_checked": "main_timeline::the_custom_map_screen_defaults_to_an_empty_map_id"
+}
