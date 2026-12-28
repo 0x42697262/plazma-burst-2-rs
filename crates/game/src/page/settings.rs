@@ -130,6 +130,8 @@ pub enum SettingTarget {
     CursorSensitivity,
     /// `SCREEN_FADE_EFFECTS`.
     ScreenFadeEffects,
+    /// `super_computer`.
+    SuperComputer,
     /// `lite_phys`.
     LitePhys,
     /// `UNLIMITED_SCREEN_REFRESH_RATE`.
@@ -197,7 +199,7 @@ impl SettingDefault {
 
 /// The saved settings this crate reads, in the order the page registers
 /// them.
-pub const SETTINGS: [Setting; 17] = [
+pub const SETTINGS: [Setting; 18] = [
     Setting {
         key: "plays",
         default: SettingDefault::Number(1.0),
@@ -232,6 +234,12 @@ pub const SETTINGS: [Setting; 17] = [
         key: "SCREEN_FADE_EFFECTS",
         default: SettingDefault::Boolean(true),
         target: SettingTarget::ScreenFadeEffects,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "super_computer",
+        default: SettingDefault::Boolean(true),
+        target: SettingTarget::SuperComputer,
         after_load: AfterLoad::Nothing,
     },
     Setting {
@@ -443,6 +451,7 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
         SettingTarget::LockCursor => page.lock_cursor = number_of(value),
         SettingTarget::CursorSensitivity => page.cursor_sensitivity = number_of(value),
         SettingTarget::ScreenFadeEffects => state.hud.screen_fade_effects = boolean_of(value),
+        SettingTarget::SuperComputer => state.super_computer = boolean_of(value),
         SettingTarget::LitePhys => state.lite_phys = boolean_of(value),
         SettingTarget::UnlimitedScreenRefreshRate => {
             state.unlimited_screen_refresh_rate = boolean_of(value);
@@ -468,6 +477,7 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
         SettingTarget::LockCursor => SaveValue::Number(page.lock_cursor),
         SettingTarget::CursorSensitivity => SaveValue::Number(page.cursor_sensitivity),
         SettingTarget::ScreenFadeEffects => SaveValue::Boolean(state.hud.screen_fade_effects),
+        SettingTarget::SuperComputer => SaveValue::Boolean(state.super_computer),
         SettingTarget::LitePhys => SaveValue::Boolean(state.lite_phys),
         SettingTarget::UnlimitedScreenRefreshRate => {
             SaveValue::Boolean(state.unlimited_screen_refresh_rate)
