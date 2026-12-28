@@ -86,10 +86,14 @@ pub fn key_up(page: &mut Page, host: &mut impl PageHost, key_code: u32) -> Resul
 /// the pointer lock of `LOCK_CURSOR` and the debug drag of the right
 /// button (debug mode only) are not translated.
 pub fn mouse_down(page: &mut Page) -> Result<(), PageStop> {
-    if page.game.state.main_timeline.listeners.mouse_down
-        && crate::key_handlers::mouse_down(&mut page.game.state).is_none()
-    {
-        return Err(PageStop::MouseHandler);
+    if page.game.state.main_timeline.listeners.mouse_down {
+        let mut events = Events::default();
+        let game = &mut page.game;
+        let handled =
+            crate::key_handlers::mouse_down(&mut game.state, &game.world, &game.level, &mut events);
+        if handled.is_none() {
+            return Err(PageStop::MouseHandler);
+        }
     }
     Ok(())
 }

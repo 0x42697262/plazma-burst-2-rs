@@ -496,6 +496,50 @@
           "file": "game/scripts/frame2.js",
           "lines": "27857–27861",
           "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27846",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27927–27928",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27990",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28099–28107",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "27929–27989, 27991–28098"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "TEAM_BUTTONS_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27990",
+          "note": ""
         }
       ],
       "flash": [],

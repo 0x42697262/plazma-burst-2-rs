@@ -932,8 +932,10 @@ every grant (its page position from `mens`, the game layer and the
 canvas, main.js:1309–1310 inverted), takes its rocket launcher's slot at
 tick 5 and holds the left button for 4 ticks at each shot; `duel.jsonl`
 records what each client holds at its shots. A client with no shot gets
-no input: the first page's input handlers run between its ticks, which
-the replays of that time do not run.
+no input. The events sent to the first page go to `page-inputs.jsonl`,
+each with the page's dispatch count when it was sent
+(`Math.random.dispatches()`); the page handles them before its next
+dispatch, and the replay of the time between its ticks runs them there.
 
 ```sh
 PB2_LOBBY_DUEL=b20,b45,b70,b95,b120,b145,b170 PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=entry PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
@@ -946,8 +948,17 @@ target/mp-duel5: on `orinslc-nyove-rocket` Second fires two rockets
 (ticks 22 and 173, its launcher reloading between), which explode near
 it and kill it at 173; Observer receives the projectiles made and
 removed, the damage reports, Second's changed weapon properties and its
-death. `replay_duel_network` replays its intervals; the first sync (tick
-1) and the death (173) stop where the translation ends.
+death. `replay_duel_network` replays its intervals, the first sync (tick
+1) and the death (173) included.
+
+target/mp-duel7 (`PB2_LOBBY_DUEL=a20,b45,a70,b95,a120,b145,a170`, the
+same steps): Observer aims at Second every tick and fires its
+defibrillator at 20, 70, 120 and 170 (it holds no rocket launcher); its
+pointer moves, presses and releases are in `page-inputs.jsonl`.
+`replay_duel_both_network` replays its intervals with them (a pointer
+event outside the 800 by 600 window reaches nothing; the browser keeps an
+event's place as a float); Observer's projectile message of its shots is
+sent through its connection.
 
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the

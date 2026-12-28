@@ -1003,6 +1003,210 @@ fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
     Ok(frames)
 }
 
+/// An input event sent to the first page of a match capture
+/// (`page-inputs.jsonl`, tools/oracle/lobby.ts `firstInputs`), with the
+/// page's dispatch count when it was sent.
+struct PageInput {
+    /// The event's type: `keydown`, `keyup`, `mousedown`, `mouseup` or
+    /// `pointermove`.
+    kind: String,
+    /// The dispatches before it.
+    counter: u64,
+    /// `keyCode`.
+    key_code: u32,
+    /// `key`.
+    key: Option<String>,
+    /// `ctrlKey`.
+    ctrl: bool,
+    /// The event's place in the window, `x` and `y`.
+    place: (f64, f64),
+}
+
+/// The input events of a match capture, none where it logged none.
+fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
+    let path = root.join("page-inputs.jsonl");
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let mut inputs = Vec::new();
+    for line in std::fs::read_to_string(path)?.lines() {
+        let row: Value = serde_json::from_str(line)?;
+        inputs.push(PageInput {
+            kind: field(&row, "type")?.as_str().ok_or("type")?.to_owned(),
+            counter: field(&row, "counter")?.as_u64().ok_or("counter")?,
+            key_code: u32::try_from(row.get("keyCode").and_then(Value::as_u64).unwrap_or(0))?,
+            key: row.get("key").and_then(Value::as_str).map(str::to_owned),
+            ctrl: row.get("ctrlKey").and_then(Value::as_bool).unwrap_or(false),
+            place: (
+                row.get("x").and_then(Value::as_f64).unwrap_or(f64::NAN),
+                row.get("y").and_then(Value::as_f64).unwrap_or(f64::NAN),
+            ),
+        });
+    }
+    Ok(inputs)
+}
+
+/// The window of the pages of a match capture (tools/oracle/lobby.ts
+/// `viewport`): a pointer event outside it reaches no element.
+const CAPTURE_WINDOW: (f64, f64) = (800.0, 600.0);
+
+/// The recorded log panel: the match captures do not record it; the
+/// level's game scene made it hidden (`pb2_game::main_timeline::game_scene`)
+/// and no step of theirs opens it.
+const LOG_PANEL: &str = "@log_panel";
+
+/// The page between the network's work and the next dispatch: the input
+/// events sent after the dispatch of the recorded tick `tick` run as the
+/// window's handlers (`pb2_game::page::input`: the game's key handlers,
+/// its mouse handlers while the level listens, as `add_listeners` made it
+/// at the level's start, the log panel hidden where the capture does not
+/// record it ([`LOG_PANEL`]); a pointer move inside the window keeps the
+/// pointer's place). Then the next dispatch starts: the pointer's move is
+/// taken (`apply_mouse_move`, from the stage mouse the last tick left),
+/// the cursor follows it, the stage's timer listener runs and the cursor
+/// advances, as the page's `enter_frame` does before the game's frame
+/// handler. Returns the stage mouse.
+fn run_page(
+    game: &mut Game,
+    events: &mut Events,
+    (inputs, trace, tick): (&[PageInput], &Value, usize),
+    (left, clock): (&serde_json::Map<String, Value>, f64),
+) -> ReplayResult<(f64, f64)> {
+    let counter = field(trace, "ticks")?
+        .as_array()
+        .and_then(|ticks| ticks.get(tick))
+        .and_then(|traced| traced.get("expected"))
+        .and_then(|expected| expected.get("counter"))
+        .and_then(Value::as_u64)
+        .ok_or("no dispatch count")?;
+    let mut page = pb2_game::page::Page::default();
+    page.game.state = std::mem::take(&mut game.state);
+    page.game.world = std::mem::take(&mut game.world);
+    page.game.level = std::mem::take(&mut game.level);
+    let (width, height) = CAPTURE_WINDOW;
+    let settings = page.settings;
+    page.layout.resize(&settings, width, height);
+    page.pointer.has_moved = false;
+    page.pointer.stage_mouse = (
+        left.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
+        left.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
+    );
+    let listeners = &mut page.game.state.main_timeline.listeners;
+    listeners.mouse_down = true;
+    listeners.mouse_up = true;
+    if !left.contains_key(LOG_PANEL) {
+        page.game.state.main_timeline.mp_logs_shown = Some(false);
+    }
+    let ran = run_inputs(&mut page, events, inputs, counter, clock);
+    let finished = ran.and_then(|()| {
+        pb2_game::page::pointer::apply_mouse_move(
+            &mut page.pointer,
+            &page.layout,
+            &mut page.game.state,
+        );
+        pb2_game::page::cursor::follow_pointer(&mut page);
+        let state = &mut page.game.state;
+        pb2_game::timeouts::run_timeouts(
+            state,
+            &mut page.game.world,
+            &mut page.game.level,
+            events,
+            &mut || clock,
+        )
+        .ok_or("the timer listener stopped")?;
+        pb2_game::page::cursor::advance_cursor(&mut page);
+        Ok(())
+    });
+    game.state = std::mem::take(&mut page.game.state);
+    game.world = std::mem::take(&mut page.game.world);
+    game.level = std::mem::take(&mut page.game.level);
+    finished?;
+    Ok(page.pointer.stage_mouse)
+}
+
+/// The bits of a double below those a float keeps.
+const FLOAT_DROPPED_BITS: u32 = 29;
+
+/// `value` rounded to the nearest float (ties to even), as the browser
+/// keeps an input event's place: a normal number of a float's range.
+fn float32(value: f64) -> f64 {
+    let bits = value.to_bits();
+    let dropped = bits & ((1_u64 << FLOAT_DROPPED_BITS) - 1);
+    let kept = bits >> FLOAT_DROPPED_BITS;
+    let half = 1_u64 << (FLOAT_DROPPED_BITS - 1);
+    let rounds_up = dropped > half || (dropped == half && kept & 1 == 1);
+    let rounded = if rounds_up {
+        kept + 1
+    } else {
+        kept
+    };
+    f64::from_bits(rounded << FLOAT_DROPPED_BITS)
+}
+
+/// The input events of dispatch count `counter`, in order.
+fn run_inputs(
+    page: &mut pb2_game::page::Page,
+    events: &mut Events,
+    inputs: &[PageInput],
+    counter: u64,
+    clock: f64,
+) -> ReplayResult<()> {
+    let (width, height) = CAPTURE_WINDOW;
+    for input in inputs.iter().filter(|input| input.counter == counter) {
+        let game = &mut page.game;
+        let ran = match input.kind.as_str() {
+            "keydown" => {
+                let press = pb2_game::chat_input::KeyPress {
+                    code: input.key_code,
+                    key: input.key.clone(),
+                    ctrl: input.ctrl,
+                };
+                let handled = pb2_game::key_handlers::key_down(
+                    &mut game.state,
+                    &mut game.world,
+                    &mut game.level,
+                    events,
+                    &press,
+                    &mut || clock,
+                );
+                handled.or_else(|| pb2_game::thrown::catch(&mut game.state).map(|_| ()))
+            }
+            "keyup" => pb2_game::key_handlers::key_up(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                events,
+                input.key_code,
+                &mut || clock,
+            ),
+            "mousedown" if game.state.main_timeline.listeners.mouse_down => {
+                pb2_game::key_handlers::mouse_down(
+                    &mut game.state,
+                    &game.world,
+                    &game.level,
+                    events,
+                )
+            }
+            "mouseup" if game.state.main_timeline.listeners.mouse_up => {
+                pb2_game::key_handlers::mouse_up(&mut game.state);
+                Some(())
+            }
+            "pointermove" => {
+                let (horizontal, vertical) = (float32(input.place.0), float32(input.place.1));
+                let is_inside =
+                    (0.0..width).contains(&horizontal) && (0.0..height).contains(&vertical);
+                if is_inside {
+                    pb2_game::page::input::pointer_move(page, horizontal, vertical);
+                }
+                Some(())
+            }
+            _ => Some(()),
+        };
+        ran.ok_or_else(|| format!("the {} handler stopped", input.kind))?;
+    }
+    Ok(())
+}
+
 /// The clock of the time between two ticks: virtual time stands while a
 /// task runs, so every read of a task gives its time; `performance.now()`
 /// is the recorded one of the frame that follows.
@@ -1104,7 +1308,7 @@ fn replay_between(
     before: &Value,
     after: &Value,
     trace: &Value,
-    frames: &[SocketFrame],
+    (frames, inputs): (&[SocketFrame], &[PageInput]),
 ) -> ReplayResult<Option<Between>> {
     let left = object(field(field(before, "output")?, "globals")?)?;
     let entry = object(field(field(after, "input")?, "globals")?)?;
@@ -1224,14 +1428,13 @@ fn replay_between(
         )
         .map_err(stop)?;
     }
-    pb2_game::timeouts::run_timeouts(
-        &mut game.state,
-        &mut game.world,
-        &mut game.level,
+    let before_index = tick_index.checked_sub(1).ok_or("no tick before")?;
+    let stage_mouse = run_page(
+        &mut game,
         &mut events,
-        &mut || clock,
-    )
-    .ok_or("the timer listener stopped")?;
+        (inputs, trace, before_index),
+        (left, clock),
+    )?;
     let left_draws = game.state.draws.len();
     let sent: Vec<String> = game
         .state
@@ -1258,6 +1461,12 @@ fn replay_between(
         .transpose()?;
     wanted.remove(whole_frame::network::NETWORK);
     let wanted = Value::Object(wanted);
+    let (mouse_horizontal, mouse_vertical) = stage_mouse;
+    for (key, value) in [("mouseX", mouse_horizontal), ("mouseY", mouse_vertical)] {
+        if actual_globals.contains_key(key) {
+            actual_globals.insert(key.to_owned(), whole_frame::hex(value));
+        }
+    }
     let mut actual = Value::Object(actual_globals);
     whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
@@ -1323,7 +1532,7 @@ fn has_due_game_timer(globals: &serde_json::Map<String, Value>, clock: f64) -> R
 
 /// The samples of a match capture, read while they are replayed, its trace
 /// and its frames.
-type MatchCapture = (Samples, Value, Vec<SocketFrame>);
+type MatchCapture = (Samples, Value, Vec<SocketFrame>, Vec<PageInput>);
 
 /// The trace of a match capture, which records its network.
 const MATCH_TRACE: &str = "entry.pb2trace";
@@ -1345,7 +1554,8 @@ fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
     }
     let trace: Value = serde_json::from_str(&std::fs::read_to_string(trace_path)?)?;
     let frames = socket_frames(&root.join(capture))?;
-    Ok(Some((samples, trace, frames)))
+    let inputs = page_inputs(&root.join(capture))?;
+    Ok(Some((samples, trace, frames, inputs)))
 }
 
 /// The time between every two recorded ticks of a match on a local
@@ -1394,23 +1604,38 @@ const UNTRANSLATED_STOP: &str = "(Untranslated at ";
 /// reports, changed properties and death reach the first client.
 const DUEL_ROOT: &str = "target/mp-duel5";
 
-/// [`replay_match_network`] on `target/mp-duel5`: the other player's
-/// projectiles made and removed, its damage reports and changed weapon
-/// properties. The messages whose handlers are not translated yet (the
-/// first sync's skin, a player's death) stop their interval, which is
-/// reported; every other interval must match.
+/// [`replay_match_network`] on `target/mp-duel5`: the first sync, the
+/// other player's projectiles made and removed, its damage reports and
+/// changed weapon properties, and its death.
 ///
 /// Ignored by default: it reads the local capture. Run with `--ignored`.
 #[test]
 #[ignore = "reads the local match capture target/mp-duel5; run with --ignored"]
 fn replay_duel_network() -> ReplayResult<()> {
-    replay_network(DUEL_ROOT, "replay_duel_network", Stops::Reported)
+    replay_network(DUEL_ROOT, "replay_duel_network", Stops::Fail)
+}
+
+/// The capture of a duel where both clients fire, the first sampled: the
+/// first page's key and mouse events between its ticks
+/// (`page-inputs.jsonl`) run before its next dispatch.
+const DUEL_BOTH_ROOT: &str = "target/mp-duel7";
+
+/// [`replay_match_network`] on `target/mp-duel7`, with the first page's
+/// input events ([`run_inputs`]). The messages whose handlers are not
+/// translated yet stop their interval, which is reported; every other
+/// interval must match.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-duel7; run with --ignored"]
+fn replay_duel_both_network() -> ReplayResult<()> {
+    replay_network(DUEL_BOTH_ROOT, "replay_duel_both_network", Stops::Reported)
 }
 
 /// The time between every two recorded ticks of the match capture
 /// `capture` ([`replay_between`]), reported under `name`.
 fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {
-    let Some((mut samples, trace, frames)) = match_network(capture)? else {
+    let Some((mut samples, trace, frames, inputs)) = match_network(capture)? else {
         return Ok(());
     };
     let mut replayed = 0;
@@ -1430,7 +1655,7 @@ fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {
         if field(before, "tick")?.as_u64() != Some(tick - 1) {
             continue;
         }
-        let found = replay_between(before, after, &trace, &frames);
+        let found = replay_between(before, after, &trace, (&frames, &inputs));
         match found {
             Ok(None) => {
                 skipped += 1;
@@ -1486,7 +1711,7 @@ fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {
 #[test]
 #[ignore = "reads the local match capture target/mp-net1; run with --ignored"]
 fn replay_respawn_queue_answer() -> ReplayResult<()> {
-    let Some((mut samples, trace, frames)) = match_network(MATCH_NETWORK_ROOT)? else {
+    let Some((mut samples, trace, frames, inputs)) = match_network(MATCH_NETWORK_ROOT)? else {
         return Ok(());
     };
     let mut replayed = 0;
@@ -1508,8 +1733,8 @@ fn replay_respawn_queue_answer() -> ReplayResult<()> {
         {
             continue;
         }
-        let between =
-            replay_between(before, after, &trace, &frames)?.ok_or("a game timer is due")?;
+        let between = replay_between(before, after, &trace, (&frames, &inputs))?
+            .ok_or("a game timer is due")?;
         eprintln!(
             "replay_respawn_queue_answer: tick {tick}, draws {:?}, {} differences",
             between.draws,

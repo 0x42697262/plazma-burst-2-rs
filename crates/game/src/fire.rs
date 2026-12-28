@@ -17,6 +17,7 @@ use crate::script_value::ScriptValue;
 use crate::shot::{Aim, apply_recoil, is_fast_firing, shoot_bullet};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
 use alloc::vec;
+use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
@@ -253,7 +254,26 @@ fn shoot(
         bullet += 1.0;
     }
     if is_synced {
+        let mut parts = Vec::new();
+        if batch.is_named {
+            parts.push(crate::multiplayer::SendPart::Number(
+                crate::multiplayer::MessageType::ProjectileCreate.number(),
+            ));
+        }
+        parts.extend(
+            batch
+                .values
+                .iter()
+                .map(|value| crate::multiplayer::encoded(*value)),
+        );
         events.push(Event::SendProjectileBatch(batch.values));
+        let mut date_now = || clock();
+        crate::multiplayer::event(
+            state,
+            &parts,
+            &mut crate::multiplayer::SendClock(&mut date_now),
+        )
+        .ok()?;
     }
     if is_simulated_here(state, &mover)? {
         let angle = state.xx;

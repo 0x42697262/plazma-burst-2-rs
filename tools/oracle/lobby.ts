@@ -81,6 +81,14 @@ const released = new Set<string>();
 /** The tick at which each client of a duel takes its rocket launcher. */
 const duelSwitch = 5;
 
+/**
+ * The input events sent to the first page of a duel, for
+ * `page-inputs.jsonl`: each with the page's dispatch count when it was
+ * sent (`Math.random.dispatches()`); the page handles it before its next
+ * dispatch.
+ */
+const firstInputs: Record<string, unknown>[] = [];
+
 /** The weapon slot that holds a client's rocket launcher, or `null`. */
 const rocketSlot = () => {
   if (typeof $0Ме1А === "undefined") return null;
@@ -349,22 +357,31 @@ try {
             seen: await client.evaluate(duelView) }) + "\n");
         if (!target) continue;
         const events: Promise<unknown>[] = [];
+        const counter = mark === "a" ? await client.evaluate(() => Math.random.dispatches()) : null;
+        /** Notes an event sent to the first page. */
+        const logged = (type: string, keyCode: number | null, key: string | null) => {
+          if (mark === "a") firstInputs.push({ type, counter, tick: ticksRecorded, keyCode, key, ...target });
+        };
         if (ticksRecorded === duelSwitch || ticksRecorded === duelSwitch + 1) {
           const slot = await client.evaluate(rocketSlot);
           if (slot !== null) {
             const key = { windowsVirtualKeyCode: 48 + slot, code: "Digit" + slot, key: String(slot) };
             const type = ticksRecorded === duelSwitch ? "keyDown" : "keyUp";
             events.push(clientSession.send("Input.dispatchKeyEvent", { type, ...key }));
+            logged(type === "keyDown" ? "keydown" : "keyup", key.windowsVirtualKeyCode, key.key);
           }
         }
         events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...target }));
+        logged("pointermove", null, null);
         for (const shot of duel) {
           if (shot.client !== mark) continue;
           if (ticksRecorded === shot.tick && !pressed.has(mark + shot.tick))
             events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...target }));
+          if (ticksRecorded === shot.tick && !pressed.has(mark + shot.tick)) logged("mousedown", null, null);
           if (ticksRecorded === shot.tick) pressed.add(mark + shot.tick);
           if (ticksRecorded === shot.tick + duelPress && !released.has(mark + shot.tick))
             events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...target }));
+          if (ticksRecorded === shot.tick + duelPress && !released.has(mark + shot.tick)) logged("mouseup", null, null);
           if (ticksRecorded === shot.tick + duelPress) released.add(mark + shot.tick);
         }
         if (mark === "a") pending.push(...events);
@@ -398,6 +415,8 @@ try {
       { name: "lobby", hash: "", campaign: true }, undefined, counted);
     await snapshots.finish();
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
+    if (duel.some((shot) => shot.client === "a"))
+      await writeFile(output + "/page-inputs.jsonl", firstInputs.map((input) => JSON.stringify(input) + "\n").join(""), { flag: "wx" });
   }
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
   complete = true;

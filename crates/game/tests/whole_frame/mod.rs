@@ -49,7 +49,7 @@ use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
 use serde_json::{Map, Value};
 
-pub(crate) use values::{ReplayResult, field, flag, is_number, number, object};
+pub(crate) use values::{ReplayResult, field, flag, hex, is_number, number, object};
 
 /// One sample's game state.
 #[derive(Debug, Default, Clone)]
