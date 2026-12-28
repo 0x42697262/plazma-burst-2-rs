@@ -10,7 +10,7 @@
 //! resolution 2.
 use crate::desktop::game::display::{DrawImage, Operation};
 use num_traits::ToPrimitive;
-use tiny_skia::{FilterQuality, Pixmap, PixmapPaint, Transform};
+use tiny_skia::Pixmap;
 
 /// The resolution the sprite sheets are kept at.
 pub(crate) const SHEET_RESOLUTION: f64 = 2.0;
@@ -85,16 +85,7 @@ pub(crate) fn drawable_of(file: &Pixmap) -> Option<Pixmap> {
     let ratio = SHEET_RESOLUTION / FILE_RESOLUTION;
     let width = (f64::from(file.width()) * ratio).round().to_u32()?;
     let height = (f64::from(file.height()) * ratio).round().to_u32()?;
-    let mut drawable = Pixmap::new(width, height)?;
-    let transform = Transform::from_scale(
-        (f64::from(width) / f64::from(file.width())).to_f32()?,
-        (f64::from(height) / f64::from(file.height())).to_f32()?,
-    );
-    let paint = PixmapPaint {
-        quality: FilterQuality::Bilinear,
-        ..PixmapPaint::default()
-    };
-    drawable.draw_pixmap(0, 0, file.as_ref(), &paint, transform, None);
+    let drawable = crate::desktop::game::display::sampling::drawn_at_size(file, (width, height))?;
     Some(drawable)
 }
 

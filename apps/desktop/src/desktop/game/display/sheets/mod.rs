@@ -14,7 +14,7 @@ use crate::desktop::game::display::sheet::{Frame, Part, SHEET_RESOLUTION};
 use num_traits::ToPrimitive;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use tiny_skia::{FilterQuality, Pixmap, PixmapPaint, Transform};
+use tiny_skia::Pixmap;
 
 /// The sheets in the order the page loads them.
 pub(crate) const SHEETS: [&str; 11] = [
@@ -162,16 +162,8 @@ pub(crate) fn sheet_drawable(picture: &Pixmap) -> Option<Pixmap> {
     let ratio = SHEET_RESOLUTION / SHEET_SCALE;
     let width = (f64::from(picture.width()) * ratio).round().to_u32()?;
     let height = (f64::from(picture.height()) * ratio).round().to_u32()?;
-    let mut drawable = Pixmap::new(width, height)?;
-    let transform = Transform::from_scale(
-        (f64::from(width) / f64::from(picture.width())).to_f32()?,
-        (f64::from(height) / f64::from(picture.height())).to_f32()?,
-    );
-    let paint = PixmapPaint {
-        quality: FilterQuality::Bilinear,
-        ..PixmapPaint::default()
-    };
-    drawable.draw_pixmap(0, 0, picture.as_ref(), &paint, transform, None);
+    let drawable =
+        crate::desktop::game::display::sampling::drawn_at_size(picture, (width, height))?;
     Some(drawable)
 }
 

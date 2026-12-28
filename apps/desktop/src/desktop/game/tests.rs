@@ -772,14 +772,14 @@ fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
 /// The largest difference of a channel between the app's decorations and
 /// the oracle's: the sheet drawables agree to 1
 /// (`the_sheet_drawables_match_the_browsers`), the frames drawn off the
-/// pixel grid to 1 (`the_fractional_draws_match_the_browsers`), the
-/// shrinking of the canvas to the window to 1 (`tools/oracle/canvas-scale.ts`
-/// on the app's canvas); the sky's JPEG decodes up to
-/// [`SKY_TOLERANCE`] apart, and a decoration drawn scaled (the mirrored
-/// `mined_barrel`) is filtered by tiny-skia's bilinear weights in full
-/// precision where the browser's take sixteenths: up to 8 on the game
-/// canvas there, 5 on the window.
-const DECORATIONS_TOLERANCE: u8 = 8;
+/// pixel grid, scaled, mirrored and turned to 1, 3 on a turned edge
+/// (`the_fractional_draws_match_the_browsers`,
+/// `the_transformed_draws_match_the_browsers`), the shrinking of the
+/// canvas to the window to 1 (`tools/oracle/canvas-scale.ts`); the sky's
+/// JPEG decodes up to [`SKY_TOLERANCE`] apart, and the window's
+/// shrinking adds 1: measured 5 on the window (five values), 5 on the
+/// game canvas.
+const DECORATIONS_TOLERANCE: u8 = 5;
 
 /// The decorations map's decorations (fifteen models of `decor copy` at
 /// depths 0, 1 and 2, turned, scaled and mirrored, one tinted by case 232

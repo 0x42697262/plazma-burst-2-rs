@@ -18,6 +18,7 @@ pub(crate) mod color;
 pub(crate) mod decors;
 pub(crate) mod lights;
 pub(crate) mod precache;
+pub(crate) mod sampling;
 pub(crate) mod sheet;
 pub(crate) mod sheets;
 pub(crate) mod sky;
@@ -25,10 +26,11 @@ pub(crate) mod stage;
 pub(crate) mod walls;
 
 use crate::desktop::game::display::color::ColorTransform;
+use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
 use num_traits::ToPrimitive;
 use std::ops::ControlFlow;
 use tiny_skia::{
-    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, Rect, Shader,
+    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, Shader,
     SpreadMode, Transform,
 };
 
@@ -568,14 +570,15 @@ fn far_fill(
 /// The stage's size a far background's image covers.
 const FAR_COVER: (f64, f64) = (800.0, 400.0);
 
-/// `drawImage` with nine arguments under `context`, sampled bilinearly as
-/// a canvas with image smoothing on draws it: the destination rectangle
-/// is filled with the image mapped onto it, the filter reading the
-/// image's pixels around the source rectangle too, as the canvas's
-/// specification asks, and clamping at the image's edges. The edges of
-/// the rectangle are smoothed only where the transform turns or skews it
-/// or it covers less than a pixel, as the canvas decides. The image goes
-/// through the clip's color transform where it has one.
+/// `drawImage` with nine arguments under `context`, through the canvas's
+/// bilinear filter ([`crate::desktop::game::display::sampling`]): the
+/// destination rectangle is filled with the image mapped onto it, the
+/// filter reading the image's pixels around the source rectangle too, as
+/// the canvas's specification asks, and clamping at the image's edges.
+/// The edges of the rectangle are smoothed only where the transform turns
+/// or skews it or it covers less than a pixel, as the canvas decides;
+/// otherwise each is rounded to a whole pixel. The image goes through the
+/// clip's color transform where it has one.
 fn draw_image(
     canvas: &mut Pixmap,
     context: Context,
@@ -593,169 +596,70 @@ fn draw_image(
     if let Some(transform) = color_transform {
         part = transform.apply(&part);
     }
-    let mut placed = Matrix::IDENTITY
+    let placed = Matrix::IDENTITY
         .translate(left, top)
         .scale(width / source_width, height / source_height)
         .translate(part_left - source_left, part_top - source_top);
     let device = context.matrix.multiply(placed);
-    if let Some((moved, whole)) = fractional_translation(device)
-        .and_then(|(fraction, whole)| Some((shifted(&part, fraction)?, whole)))
-    {
-        part = moved;
-        placed = placed.translate(whole.0 - device.translate_x, whole.1 - device.translate_y);
-    }
     let Some(opacity) = context.alpha.to_f32() else {
         return;
     };
-    let anti_alias = is_smoothed(context.matrix, (width, height));
-    let (rectangle, user, shader) = if anti_alias {
-        (rectangle_of(operation.destination), context.matrix, placed)
+    let coverage = if is_smoothed(context.matrix, (width, height)) {
+        let corners =
+            rectangle_corners(operation.destination).map(|corner| apply(context.matrix, corner));
+        let is_upright = context.matrix.skew_x == 0.0 && context.matrix.skew_y == 0.0;
+        let rectangle = is_upright.then(|| {
+            corners.iter().fold(
+                (
+                    f64::INFINITY,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::NEG_INFINITY,
+                ),
+                |(left, top, right, bottom), (horizontal, vertical)| {
+                    (
+                        left.min(*horizontal),
+                        top.min(*vertical),
+                        right.max(*horizontal),
+                        bottom.max(*vertical),
+                    )
+                },
+            )
+        });
+        Coverage::Smoothed(corners, rectangle)
     } else {
-        (
-            snapped_rectangle(context.matrix, operation.destination),
-            Matrix::IDENTITY,
-            context.matrix.multiply(placed),
-        )
+        Coverage::Snapped(snapped_rectangle(context.matrix, operation.destination))
     };
-    let (Some(rectangle), Some(shader_transform), Some(transform)) =
-        (rectangle, shader.to_transform(), user.to_transform())
-    else {
-        return;
-    };
-    let paint = Paint {
-        shader: Pattern::new(
-            part.as_ref(),
-            SpreadMode::Pad,
-            FilterQuality::Bilinear,
-            opacity,
-            shader_transform,
-        ),
+    let mixing = Mixing {
+        opacity,
         blend_mode: context.blending.blend_mode(),
-        anti_alias,
-        force_hq_pipeline: false,
     };
-    canvas.fill_rect(rectangle, &paint, transform, None);
+    let _ = draw_filtered(canvas, &part, (device, coverage), mixing);
 }
 
-/// The canvas's pixels a rectangle `(x, y, width, height)` that `matrix`
-/// keeps a rectangle covers without smoothing, as Skia rounds its edges:
-/// each to `floor(edge + 0.5)`.
-fn snapped_rectangle(
-    matrix: Matrix,
-    (left, top, width, height): (f64, f64, f64, f64),
-) -> Option<Rect> {
-    let corners = [(left, top), (left + width, top + height)].map(|(horizontal, vertical)| {
-        (
-            matrix.scale_x * horizontal + matrix.skew_x * vertical + matrix.translate_x,
-            matrix.skew_y * horizontal + matrix.scale_y * vertical + matrix.translate_y,
-        )
-    });
-    let [(first_x, first_y), (second_x, second_y)] = corners;
-    let snap = |edge: f64| (edge + 0.5).floor().to_f32();
-    Rect::from_ltrb(
-        snap(first_x.min(second_x))?,
-        snap(first_y.min(second_y))?,
-        snap(first_x.max(second_x))?,
-        snap(first_y.max(second_y))?,
+/// The point `(x, y)` through `matrix`.
+fn apply(matrix: Matrix, (horizontal, vertical): (f64, f64)) -> (f64, f64) {
+    (
+        matrix.scale_x * horizontal + matrix.skew_x * vertical + matrix.translate_x,
+        matrix.skew_y * horizontal + matrix.scale_y * vertical + matrix.translate_y,
     )
 }
 
-/// The fractional parts of the translation of `device`, a transform from
-/// an image's pixels to the canvas's, and its whole parts, where it only
-/// moves by a fraction of a pixel; `None` where it scales, turns, skews
-/// or moves by whole pixels.
-#[expect(clippy::float_cmp, reason = "Whether a transform only moves is exact")]
-fn fractional_translation(device: Matrix) -> Option<((f64, f64), (f64, f64))> {
-    let only_moves = device.scale_x == 1.0
-        && device.scale_y == 1.0
-        && device.skew_x == 0.0
-        && device.skew_y == 0.0;
-    let whole = (device.translate_x.floor(), device.translate_y.floor());
-    let fraction = (device.translate_x - whole.0, device.translate_y - whole.1);
-    let is_whole = fraction.0 == 0.0 && fraction.1 == 0.0;
-    if !only_moves || is_whole || !fraction.0.is_finite() || !fraction.1.is_finite() {
-        return None;
-    }
-    Some((fraction, whole))
-}
-
-/// The weight of the pixel before the sample of an image moved by
-/// `fraction` of a pixel: the sample falls `1 - fraction` past it, which
-/// the pinned browser's filter takes in sixteenths, rounded down
-/// (`tools/oracle/fraction-draw.ts`: the drawings moved by 0.1, 0.2, 0.4
-/// and 0.9 match the weights 1/16, 3/16, 6/16 and 14/16 alone).
-fn previous_weight(fraction: f64) -> f64 {
-    if fraction <= 0.0 {
-        return 0.0;
-    }
-    let past = ((1.0 - fraction) * WEIGHT_STEPS).floor() / WEIGHT_STEPS;
-    1.0 - past
-}
-
-/// The steps of a pixel the browser's bilinear filter weighs in.
-const WEIGHT_STEPS: f64 = 16.0;
-
-/// `image` moved by the fraction `(horizontal, vertical)` of a pixel and
-/// sampled bilinearly at the canvas's pixel centers, as the browser's
-/// bilinear filter samples an image the transform only moves by a
-/// fraction (which tiny-skia samples nearest), the edges clamped: one
-/// pixel wider and higher where it moves, its pixels at the whole part of
-/// the move. A moved pixel `k` is `weight*image[k-1] +
-/// (1-weight)*image[k]`, the weight of [`previous_weight`].
-fn shifted(image: &Pixmap, (horizontal, vertical): (f64, f64)) -> Option<Pixmap> {
-    let extra = |fraction: f64| u32::from(fraction > 0.0);
-    let (width, height) = (image.width(), image.height());
-    let mut moved = Pixmap::new(width + extra(horizontal), height + extra(vertical))?;
-    let source = image.pixels();
-    let at = |column: i64, row: i64| {
-        let column = column.clamp(0, i64::from(width) - 1);
-        let row = row.clamp(0, i64::from(height) - 1);
-        let index = usize::try_from(row * i64::from(width) + column).ok()?;
-        source.get(index).copied()
-    };
-    let (weight_x, weight_y) = (
-        previous_weight(horizontal).to_f32()?,
-        previous_weight(vertical).to_f32()?,
-    );
-    let moved_width = moved.width();
-    for (index, pixel) in moved.pixels_mut().iter_mut().enumerate() {
-        let column = i64::try_from(index).ok()? % i64::from(moved_width);
-        let row = i64::try_from(index).ok()? / i64::from(moved_width);
-        let corners = [
-            (at(column - 1, row - 1)?, weight_x * weight_y),
-            (at(column, row - 1)?, (1.0 - weight_x) * weight_y),
-            (at(column - 1, row)?, weight_x * (1.0 - weight_y)),
-            (at(column, row)?, (1.0 - weight_x) * (1.0 - weight_y)),
-        ];
-        let channel = |read: fn(tiny_skia::PremultipliedColorU8) -> u8| {
-            let sum: f32 = corners
-                .iter()
-                .map(|(color, weight)| f32::from(read(*color)) * weight)
-                .sum();
-            sum.round().clamp(0.0, CHANNEL_TOP).to_u8()
-        };
-        let alpha = channel(tiny_skia::PremultipliedColorU8::alpha)?;
-        let clamp = |value: Option<u8>| value.map(|found| found.min(alpha));
-        *pixel = tiny_skia::PremultipliedColorU8::from_rgba(
-            clamp(channel(tiny_skia::PremultipliedColorU8::red))?,
-            clamp(channel(tiny_skia::PremultipliedColorU8::green))?,
-            clamp(channel(tiny_skia::PremultipliedColorU8::blue))?,
-            alpha,
-        )?;
-    }
-    Some(moved)
-}
-
-/// The largest value of a channel.
-const CHANNEL_TOP: f32 = 255.0;
-
-/// The rectangle `(x, y, width, height)` in single precision.
-fn rectangle_of((left, top, width, height): (f64, f64, f64, f64)) -> Option<Rect> {
-    Rect::from_xywh(
-        left.to_f32()?,
-        top.to_f32()?,
-        width.to_f32()?,
-        height.to_f32()?,
+/// The canvas's pixels `(left, top, right, bottom)` a rectangle
+/// `(x, y, width, height)` that `matrix` keeps a rectangle covers without
+/// smoothing, as Skia rounds its edges: each to `floor(edge + 0.5)`.
+fn snapped_rectangle(
+    matrix: Matrix,
+    (left, top, width, height): (f64, f64, f64, f64),
+) -> (f64, f64, f64, f64) {
+    let (first_x, first_y) = apply(matrix, (left, top));
+    let (second_x, second_y) = apply(matrix, (left + width, top + height));
+    let snap = |edge: f64| (edge + 0.5).floor();
+    (
+        snap(first_x.min(second_x)),
+        snap(first_y.min(second_y)),
+        snap(first_x.max(second_x)),
+        snap(first_y.max(second_y)),
     )
 }
 
