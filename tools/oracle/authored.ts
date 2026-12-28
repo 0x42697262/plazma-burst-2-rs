@@ -161,6 +161,7 @@ export const maps = [
   "background_attached",
   "background_far",
   "lights",
+  "decorations",
   "prototype_values",
 ];
 

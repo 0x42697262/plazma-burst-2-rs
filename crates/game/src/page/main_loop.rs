@@ -226,7 +226,9 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
 /// cursor's ([`crate::page::cursor::follow_pointer`]), the game's timer
 /// lists, the cursor's animation
 /// ([`crate::page::cursor::advance_cursor`], added at the page's start
-/// after the scripts), then the game's frame handler while it listens.
+/// after the scripts), then the game's frame handler while it listens,
+/// then those of the display clips, which the host runs
+/// ([`PageHost::display_frame_listeners`]).
 ///
 /// # Errors
 /// [`PageStop::TimerLists`] or [`PageStop::Frame`] where they return
@@ -247,6 +249,7 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
     page.game.take_timeouts(host);
     crate::page::cursor::advance_cursor(page);
     if !page.game.state.main_timeline.listeners.enter_frame {
+        host.display_frame_listeners(&page.game);
         return Ok(());
     }
     host.supply(&mut page.game.state);
@@ -272,6 +275,7 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
     }
     host.frame_handler_ended(events);
     page.game.take_timeouts(host);
+    host.display_frame_listeners(&page.game);
     Ok(())
 }
 

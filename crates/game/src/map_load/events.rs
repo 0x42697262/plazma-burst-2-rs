@@ -121,10 +121,12 @@ pub enum MapEvent {
         index: f64,
         /// The label.
         label: alloc::string::String,
+        /// What the `on_move` the frame logic runs after the change reads.
+        placement: crate::map_load::decor::DecorPlacement,
     },
     /// `if(mc.on_move) mc.on_move()`: the method its frame logic may
-    /// define moves its sprites.
-    DecorMoved(f64),
+    /// define moves its sprites, from what it reads of the clip.
+    DecorMoved(f64, crate::map_load::decor::DecorPlacement),
     /// The multiplayer interface is cleared and remade.
     HudReset,
     /// A lens flare clip is made for flare `index`.

@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/mod.rs",
+  "items": [
+    {
+      "item": "GLOW_TINT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the glow's color transform in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "661",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAYS_LOOP_END",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the rays' loop in the decoration's animation",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "757–766",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAYS_LOOP_BACK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the rays' loop in the decoration's animation",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "757–766",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ANIMATION_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the speed of the decoration's animation",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "692",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_BITMAP_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the default bitmap of `Bitmap`",
+          "file": "game/scripts/flash.js",
+          "lines": "2280",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`reset_rays` in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "575–579",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAYS2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`reset_rays` in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "575–579",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::follow_load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the decoration's layer in `load_map`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11777–11782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::change_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`beforeFrameChange` and `afterFrameChange` of the decoration's frame logic",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "837–865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::animate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the decoration's animation on its frame listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "683–806",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "frame_sprites",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the frame logic of frames 5 to 11",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "868–903",
+          "note": ""
+        },
+        {
+          "description": "the frame logic of frames 17, 33 and 34",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1002–1021",
+          "note": ""
+        },
+        {
+          "description": "the frame logic of frames 71 and 74",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1055–1091",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `on_move` of `draw_ray`, `draw_ray_still` and `draw_ray_turned`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "582–681",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "advance",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the loop over the sprites of the decoration's animation",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "722–790",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decor_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the decoration clip's frame change logic",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "321–420",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "occlusion_test",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`SpriteSheets.occlusion_test`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1225–1323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

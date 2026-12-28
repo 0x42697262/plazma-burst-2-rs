@@ -1,0 +1,21 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<decor uid="#decor*1" model="stone" x="-330" y="-30" />
+<decor uid="#decor*2" model="stone2" x="-200" y="-40" r="30" sx="0.8" />
+<decor uid="#decor*3" model="column_red" x="-120" y="-56" />
+<decor uid="#decor*4" model="back_lamp_vertical" x="-250" y="-100" />
+<decor uid="#decor*5" model="back_lamp_horizontal" x="-262" y="-112" />
+<decor uid="#decor*6" model="wall_lamp_right_on" x="150" y="-125" />
+<decor uid="#decor*7" model="static_barrel2" x="200" y="-22" f="2" />
+<decor uid="#decor*8" model="static_barrel1" x="214" y="-26" />
+<decor uid="#decor*9" model="darkstar_pot_tree1" x="300" y="-40" />
+<decor uid="#decor*10" model="mined_barrel" x="355" y="-20" sx="-1.5" sy="1.5" />
+<decor uid="#decor*11" model="antigravity" x="260" y="-120" />
+<decor uid="#decor*12" model="teleport" x="-330" y="-130" />
+<decor uid="#decor*13" model="ray_left" x="120" y="-60" />
+<decor uid="#decor*14" model="antigravity_left" x="385" y="-90" />
+<decor uid="#decor*15" model="darkstar_crate" x="-150" y="-20" f="0" />
+<trigger uid="#trigger*1" x="0" y="-320" enabled="true" maxcalls="1" actions_1_type="232" actions_1_targetA="#decor*1" actions_1_targetB="#ff8040" actions_2_type="298" actions_2_targetA="#decor*3" actions_2_targetB="0.5" />
+<timer uid="#timer*1" x="0" y="-300" enabled="true" maxcalls="1" target="#trigger*1" delay="0" />

@@ -381,8 +381,13 @@ fn the_walls_layers_follow_the_loader() {
         ((400.0, 215.0), 0.5),
         &none,
     );
-    let (back, front) = layers(&game, (400.0, 215.0), None, (made, None));
-    for layer in [&back, &front] {
+    let no_decors = crate::desktop::game::display::decors::DecorClips {
+        game_layer: Vec::new(),
+        front: (Vec::new(), Vec::new()),
+    };
+    let made_layers = layers(&game, (400.0, 215.0), (None, no_decors), (made, None));
+    let (back, front) = (made_layers.back, made_layers.front);
+    for layer in [&back, &front, &made_layers.game] {
         assert_eq!((layer.horizontal, layer.vertical), (400.0, 215.0));
         assert_eq!((layer.scale_x, layer.scale_y), (0.5, 0.5));
     }
@@ -541,4 +546,98 @@ fn a_far_library_background_stops_the_drawing() -> Result<(), &'static str> {
     assert!(flow.is_break());
     assert!(canvas.pixels().iter().all(|pixel| pixel.alpha() == 0));
     Ok(())
+}
+
+/// The drawings of `tools/oracle/fraction-draw.ts`: `sx`, `sy`, `dx` and
+/// `dy` of each.
+const FRACTION_OFFSETS: [(f64, f64, f64, f64); 4] = [
+    (0.5, 0.5, 10.5, 20.5),
+    (0.5, 0.0, 10.25, 20.75),
+    (1.0, 0.5, 10.9, 20.1),
+    (800.5, 800.5, 3.6, 7.3),
+];
+
+/// The side of the drawn square of `tools/oracle/fraction-draw.ts`.
+const FRACTION_SIDE: f64 = 700.0;
+
+/// The largest difference of a premultiplied channel between the app's
+/// and the browser's drawing of an image a fraction of a pixel off the
+/// grid: the browser's canvas is written as a PNG (its pixels divided by
+/// their alpha) and read back here, each rounding once; the filter's
+/// weights agree.
+const FRACTION_TOLERANCE: u8 = 1;
+
+/// A sheet drawable drawn a fraction of a pixel off the grid, from a
+/// source a half pixel in, equals the pinned browser's drawing
+/// (`target/screens/fraction`, `tools/oracle/fraction-draw.ts`, from the
+/// browser's drawable `target/screens/sheets/decorations.png`) within
+/// [`FRACTION_TOLERANCE`]. Ignored: it needs the browser's drawings.
+#[test]
+#[ignore = "needs the browser's drawings under target/"]
+fn the_fractional_draws_match_the_browsers() -> Result<(), String> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/screens");
+    let drawable = Pixmap::load_png(folder.join("sheets/decorations.png"))
+        .map_err(|error| error.to_string())?;
+    let textures = [Some(drawable)];
+    for (index, (source_left, source_top, left, top)) in FRACTION_OFFSETS.iter().enumerate() {
+        let browser = Pixmap::load_png(folder.join(format!("fraction/fraction-{index}.png")))
+            .map_err(|error| error.to_string())?;
+        let mut canvas = Pixmap::new(1600, 800).ok_or("no canvas")?;
+        let clip = Clip {
+            graphics: Some(vec![Operation::Image(DrawImage {
+                texture: 0,
+                source: (*source_left, *source_top, FRACTION_SIDE, FRACTION_SIDE),
+                destination: (*left, *top, FRACTION_SIDE, FRACTION_SIDE),
+            })]),
+            ..Clip::default()
+        };
+        let _ = render_recursively(&clip, Context::default(), &mut canvas, &textures);
+        let mut largest = 0_u8;
+        let mut above = [0_u64; 4];
+        for (one, other) in canvas.pixels().iter().zip(browser.pixels()) {
+            for difference in [
+                one.red().abs_diff(other.red()),
+                one.green().abs_diff(other.green()),
+                one.blue().abs_diff(other.blue()),
+                one.alpha().abs_diff(other.alpha()),
+            ] {
+                largest = largest.max(difference);
+                for (limit, counted) in [0_u8, 2, 4, 8].iter().zip(above.iter_mut()) {
+                    if difference > *limit {
+                        *counted += 1;
+                    }
+                }
+            }
+        }
+        eprintln!("fraction {index}: largest difference {largest}, above 0, 2, 4, 8: {above:?}");
+        assert!(largest <= FRACTION_TOLERANCE, "fraction {index}: {largest}");
+    }
+    Ok(())
+}
+
+/// An image moved by a fraction of a pixel weighs the pixel before each
+/// sample by what is left of the fraction in sixteenths, rounded down:
+/// moved by 0.1 the sample falls 0.9 past it, 14/16, so the pixel before
+/// weighs 2/16.
+#[test]
+#[expect(clippy::float_cmp, reason = "The weights are sixteenths, exact")]
+fn a_fraction_weighs_in_sixteenths() {
+    use crate::desktop::game::display::previous_weight;
+    assert_eq!(previous_weight(0.0), 0.0);
+    assert_eq!(previous_weight(0.1), 0.125);
+    assert_eq!(previous_weight(0.9), 0.9375);
+    assert_eq!(previous_weight(0.25), 0.25);
+}
+
+/// Without smoothing, a drawn image covers the pixels between its edges
+/// each rounded to `floor(edge + 0.5)`.
+#[test]
+fn an_unsmoothed_image_rounds_its_edges() {
+    use crate::desktop::game::display::snapped_rectangle;
+    let doubled = Matrix::IDENTITY.scale(2.0, 2.0);
+    let rectangle = snapped_rectangle(doubled, (5.25, 1.0, 10.0, 2.25));
+    assert_eq!(
+        rectangle.map(|found| (found.left(), found.top(), found.right(), found.bottom())),
+        Some((11.0, 2.0, 31.0, 7.0))
+    );
 }

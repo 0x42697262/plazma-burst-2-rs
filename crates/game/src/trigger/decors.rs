@@ -88,8 +88,11 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
             .get_mut(at)
             .ok_or(Stop::Thrown(Site::SetDecorModel5))?;
         record.bitmap_visible = false;
-        game.events
-            .push(Event::Trigger(TriggerEvent::DecorFrame(index, key)));
+        let placement =
+            crate::map_load::decor::DecorPlacement::of(record, &game.state.level_variables.arrays);
+        game.events.push(Event::Trigger(TriggerEvent::DecorFrame(
+            index, key, placement,
+        )));
     } else {
         let record = game
             .level

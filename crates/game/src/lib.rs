@@ -317,7 +317,7 @@ pub mod spatial;
 pub mod spawn;
 
 #[cfg(feature = "physics")]
-mod sprite_sheet;
+pub mod sprite_sheet;
 
 #[cfg(feature = "physics")]
 pub mod stability;

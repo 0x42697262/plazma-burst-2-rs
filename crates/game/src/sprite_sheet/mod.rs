@@ -10,7 +10,8 @@ use crate::sprite_sheet::frames::{PART_FRAMES, RESOURCE_PARTS};
 
 /// `SpriteSheets.recognized_parts[name].frames.length`: `None` where the
 /// part is `null` or not listed, on which reading its frames throws.
-pub(crate) fn part_frames(name: &str) -> Option<f64> {
+#[must_use]
+pub fn part_frames(name: &str) -> Option<f64> {
     PART_FRAMES
         .iter()
         .find(|(part, _)| *part == name)

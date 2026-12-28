@@ -426,6 +426,7 @@ impl Session {
                 sky: self.host.sky,
                 backgrounds: self.host.backgrounds.clone(),
                 lights: &self.host.lights,
+                decors: &self.host.decors,
             };
             draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);

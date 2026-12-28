@@ -971,3 +971,17 @@ map made one. The desktop app's screenshot tests draw the stage at that place
 (`apps/desktop/src/desktop/game/tests.rs`). `node tools/oracle/image-decode.ts
 <image> …` prints how far the pinned Chrome's decoding of an image is from
 `ffmpeg`'s, the app's decoder: the tolerance of a comparison comes from it.
+The capture also writes the game canvas itself (`canvas.png`, 1600 by 800).
+Three tools measure the steps between a file and the window apart:
+`node tools/oracle/sheet-drawable.ts target/screens/sheets assets/<sheet>.png …`
+writes the drawable Chrome makes of a sprite sheet (the picture at half its
+size), `node tools/oracle/fraction-draw.ts target/screens/sheets/decorations.png
+target/screens/fraction` draws it a fraction of a pixel off the grid as the
+frames are drawn, and `node tools/oracle/canvas-scale.ts target/screens/<map>`
+shows the app's own game canvas (`app-canvas.png`, written by the screenshot
+tests) the way the page shows its canvas and writes Chrome's window of it
+(`canvas-scaled.png`). The app's drawables and fractional drawings match them
+to 1 (`the_sheet_drawables_match_the_browsers`,
+`the_fractional_draws_match_the_browsers`, which found that Chrome's bilinear
+filter weighs a fraction in sixteenths, rounded down), and the app's window
+of its canvas matches Chrome's to 1.

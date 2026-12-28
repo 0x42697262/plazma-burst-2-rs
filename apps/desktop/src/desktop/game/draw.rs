@@ -41,6 +41,8 @@ pub(crate) struct View<'host> {
     pub(crate) backgrounds: crate::desktop::game::display::backgrounds::BackgroundPlaces,
     /// The light map and `shadowbmp`.
     pub(crate) lights: &'host crate::desktop::game::display::lights::LightMapLook,
+    /// The decorations' clips and sprites.
+    pub(crate) decors: &'host crate::desktop::game::display::decors::DecorLook,
 }
 
 /// The `game` clip's transform: world units to the frame's pixels.
@@ -258,6 +260,7 @@ pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &
         sky: &view.sky,
         backgrounds: &view.backgrounds,
         lights: view.lights,
+        decors: view.decors,
     };
     if assets.stage.draw(frame, view.stage, &stage).is_break() {
         return;

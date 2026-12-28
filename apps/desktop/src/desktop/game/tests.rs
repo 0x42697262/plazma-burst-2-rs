@@ -189,6 +189,7 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
         sky: host.sky,
         backgrounds: host.backgrounds.clone(),
         lights: &host.lights,
+        decors: &host.decors,
     };
     crate::desktop::game::draw::draw(&mut frame, &mut assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
@@ -358,6 +359,7 @@ fn stage_and_screenshot_of(
         sky: &host.sky,
         backgrounds: &host.backgrounds,
         lights: &host.lights,
+        decors: &host.decors,
     };
     let _ = assets.stage.draw(
         &mut frame,
@@ -366,6 +368,11 @@ fn stage_and_screenshot_of(
     );
     frame
         .save_png(root.join("app.png"))
+        .map_err(|error| error.to_string())?;
+    assets
+        .stage
+        .canvas()
+        .save_png(root.join("app-canvas.png"))
         .map_err(|error| error.to_string())?;
     if let (Some(light_map), _) = host.lights.pixels() {
         light_map
@@ -759,5 +766,41 @@ fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
         "light map difference {light_map}"
     );
     assert!(largest <= LIGHTS_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The largest difference of a channel between the app's decorations and
+/// the oracle's: the sheet drawables agree to 1
+/// (`the_sheet_drawables_match_the_browsers`), the frames drawn off the
+/// pixel grid to 1 (`the_fractional_draws_match_the_browsers`), the
+/// shrinking of the canvas to the window to 1 (`tools/oracle/canvas-scale.ts`
+/// on the app's canvas); the sky's JPEG decodes up to
+/// [`SKY_TOLERANCE`] apart, and a decoration drawn scaled (the mirrored
+/// `mined_barrel`) is filtered by tiny-skia's bilinear weights in full
+/// precision where the browser's take sixteenths: up to 8 on the game
+/// canvas there, 5 on the window.
+const DECORATIONS_TOLERANCE: u8 = 8;
+
+/// The decorations map's decorations (fifteen models of `decor copy` at
+/// depths 0, 1 and 2, turned, scaled and mirrored, one tinted by case 232
+/// and one at half opacity by case 298, the rays of `antigravity` and
+/// `antigravity_left`, the second rays of `teleport` and the additive glow
+/// of `ray_left`, animated for the screenshot's frames) over the floor
+/// match the oracle's screenshot (`target/screens/decorations`) outside
+/// what the stage does not draw yet, within [`DECORATIONS_TOLERANCE`].
+/// Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_decorations_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("decorations", "screens/decorations", SCREENSHOT_FRAMES)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "decorations: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
     Ok(())
 }

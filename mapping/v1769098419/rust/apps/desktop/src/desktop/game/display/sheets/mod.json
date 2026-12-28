@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/sheets/mod.rs",
+  "items": [
+    {
+      "item": "SHEETS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the sheets `load_sprite_sheets` loads",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2146–2156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RECOGNIZED_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`SpriteSheets.recognized_parts`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "36–97",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "part_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the part name of a symbol",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2558–2562",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sheet_drawable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the sheet's drawable",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2285–2298",
+          "note": ""
+        },
+        {
+          "description": "the sheet's drawable",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2401–2407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "frames_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the frames of a symbol",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2586–2595",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SpriteSheets::load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the parts of a sheet's data",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "2565–2611",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -96,6 +96,47 @@ pub struct DecorRecord {
     pub blend_mode: Option<String>,
 }
 
+/// What a decoration's `on_move` reads of its clip when it runs: the
+/// sprites it moves take their place, turn and scale from these, and
+/// keep them until it runs again. Display only.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DecorPlacement {
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
+    /// `rotation` as `+` reads it: a number, `undefined`, or the text an
+    /// array, a plain object or a text gives (`ToPrimitive`).
+    pub rotation: crate::level_variables::VariableValue,
+    /// `scaleX` as `*` reads it (`ToNumber`).
+    pub scale_x: f64,
+    /// `scaleY` as `*` reads it.
+    pub scale_y: f64,
+}
+
+impl DecorPlacement {
+    /// The placement of `record` now, its values read through `arrays`.
+    #[must_use]
+    pub fn of(record: &DecorRecord, arrays: &[crate::level_variables::ScriptArray]) -> Self {
+        use crate::level_variables::VariableValue;
+        let rotation = match &record.rotation {
+            VariableValue::Undefined => VariableValue::Undefined,
+            VariableValue::Number(number) => VariableValue::Number(*number),
+            VariableValue::Text(_)
+            | VariableValue::Array(_)
+            | VariableValue::Object(_)
+            | VariableValue::Inherited(_) => VariableValue::Text(record.rotation.to_text(arrays)),
+        };
+        Self {
+            position_horizontal: record.position_horizontal,
+            position_vertical: record.position_vertical,
+            rotation,
+            scale_x: record.scale_x.to_number(arrays),
+            scale_y: record.scale_y.to_number(arrays),
+        }
+    }
+}
+
 /// Frames whose frame logic makes a text field `txt` (`text`, `text2`
 /// and `text3`).
 pub const TEXT_FRAMES: [usize; 3] = [41, 42, 43];
@@ -315,6 +356,7 @@ pub(crate) fn add_decor(
     events.push(MapEvent::DecorFrame {
         index,
         label: record.label.clone(),
+        placement: DecorPlacement::of(&record, &[]),
     });
     let frame = frame_of(&record.label);
     make_text_field(&mut record, frame);
@@ -335,7 +377,10 @@ pub(crate) fn add_decor(
         if let Some(stored) = level.decors.get_mut(at) {
             move_decor(stored, frame);
         }
-        events.push(MapEvent::DecorMoved(index));
+        events.push(MapEvent::DecorMoved(
+            index,
+            DecorPlacement::of(&record, &[]),
+        ));
     }
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
@@ -362,7 +407,8 @@ pub(crate) fn add_decor(
 
 /// The frame a label names, frame 1 first; `None` for a label the clip
 /// does not have.
-pub(crate) fn frame_of(label: &str) -> Option<usize> {
+#[must_use]
+pub fn frame_of(label: &str) -> Option<usize> {
     DECOR_LABELS
         .iter()
         .position(|known| *known == label)

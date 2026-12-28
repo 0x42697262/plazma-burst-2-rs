@@ -91,8 +91,9 @@ pub enum TriggerEvent {
     /// animation, a display step, reads it.
     RegionButton(f64, f64),
     /// `decors[index].gotoAndStop(label)`: the decoration's clip
-    /// shows this frame.
-    DecorFrame(f64, String),
+    /// shows this frame; the `on_move` its frame logic runs after the
+    /// change reads the placement.
+    DecorFrame(f64, String, crate::map_load::decor::DecorPlacement),
     /// `spawn_level_logic_error_if_needed(new Error(), "Trigger "+uid+", Action #"+number+": Character with ID \""+A+"\" wasn't found.")`:
     /// the trigger's `uid`, the action number and A as text; the log
     /// line, and with `enable_level_logic_errors` the chat line.
@@ -122,8 +123,9 @@ pub enum TriggerEvent {
     /// `decors[index].on_move()`: the decoration's sprites in other
     /// layers follow its place, scale and turn; display only, beyond the
     /// position frame 76 copies
-    /// ([`crate::map_load::decor::DecorRecord::moved_position`]).
-    DecorOnMove(f64),
+    /// ([`crate::map_load::decor::DecorRecord::moved_position`]), from
+    /// the placement it reads.
+    DecorOnMove(f64, crate::map_load::decor::DecorPlacement),
     /// The tint case 232 gives decoration `index` and each of its
     /// children: `transform.colorTransform` with these red, green and blue
     /// multipliers and `_use_color_transform`; display only.
