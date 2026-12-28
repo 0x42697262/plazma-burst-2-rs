@@ -903,6 +903,16 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
         fields.insert(name.to_owned(), Value::Object(part));
     }
     let mut text = object(field(recorded, "txt")?)?.clone();
+    let (offset_horizontal, offset_vertical) = cursor_text_offset();
+    let (cursor_horizontal, cursor_vertical) = state.cursor_position;
+    for (key, value) in [
+        ("position_horizontal", cursor_horizontal + offset_horizontal),
+        ("position_vertical", cursor_vertical + offset_vertical),
+    ] {
+        if text.contains_key(key) {
+            text.insert(key.to_owned(), hex(value));
+        }
+    }
     text.insert(
         "_htmlText".to_owned(),
         state
@@ -914,6 +924,26 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     fields.insert("txt".to_owned(), Value::Object(text));
     Ok(Value::Object(fields))
 }
+
+/// The place of the cursor's text field `txt` from the cursor's: the
+/// cursor's `x` and `y` setters move it with the clip, by the
+/// offsets its `init` gives it.
+#[expect(
+    clippy::manual_midpoint,
+    reason = "The original's arithmetic, in its order"
+)]
+fn cursor_text_offset() -> (f64, f64) {
+    let (left, width) = CURSOR_TEXT_HORIZONTAL;
+    let (top, height) = CURSOR_TEXT_VERTICAL;
+    ((left + width / 2.0) / 2.0, (top + height) / 2.0)
+}
+
+/// The numbers of the text field's horizontal offset,
+/// `(-93.95+347.95/2)/2`.
+const CURSOR_TEXT_HORIZONTAL: (f64, f64) = (-93.95, 347.95);
+
+/// The numbers of its vertical offset, `(26.75+9)/2`.
+const CURSOR_TEXT_VERTICAL: (f64, f64) = (26.75, 9.0);
 
 /// A recorded object with one field replaced.
 fn with_field(recorded: &Value, key: &str, value: Value) -> ReplayResult<Value> {

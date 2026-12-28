@@ -607,16 +607,30 @@ pub fn key_up(
 
 /// The fire button went down: nothing while a confirm dialog, the menu,
 /// the log panel, the settings, the second panel or the sticker panel
-/// shows; else the fire button counts as pressed unless the click only
-/// closes the pause panel (`Disable_next_click`, set where the page
-/// regains the focus) or a mouse down was seen, and the next click counts
-/// again. `None` where the original throws (no log panel) or, in a
-/// multiplayer match, reaches its team and hero buttons, not translated.
+/// shows; else, inside the anti-tamper check
+/// ([`crate::frame::var_change_prevent_start`],
+/// [`crate::frame::var_change_prevent_end`]), the fire button counts as
+/// pressed unless the click only closes the pause panel
+/// (`Disable_next_click`, set where the page regains the focus) or a
+/// mouse down was seen, and the next click counts again. The block of a
+/// click near the stage's top is empty in the original. `None` where the
+/// original throws (no log panel) or the check stops.
+///
+/// # Incomplete
+/// In a multiplayer match, the loop over the hero slots while the second
+/// panel shows (a `dead_candidate`: the handler returned at its start
+/// while that panel shows) and the team buttons of game mode 3, which
+/// hit-test their clips at the mouse, stop.
 #[expect(
     clippy::collapsible_else_if,
     reason = "Keep the original nested tests and empty branch"
 )]
-pub fn mouse_down(state: &mut State) -> Option<()> {
+pub fn mouse_down(
+    state: &mut State,
+    world: &World,
+    level: &Level,
+    events: &mut Events,
+) -> Option<()> {
     if state.esc_menu.confirm_shown
         || state.frame_close.menu_shown
         || state.main_timeline.mp_logs_shown?
@@ -626,6 +640,7 @@ pub fn mouse_down(state: &mut State) -> Option<()> {
     {
         return Some(());
     }
+    crate::frame::var_change_prevent_start(state, world, level)?;
     let start = &mut state.main_timeline.level_start;
     if start.disable_next_click && state.esc_menu.pause_panel_shown {
     } else {
@@ -636,10 +651,18 @@ pub fn mouse_down(state: &mut State) -> Option<()> {
     }
     state.main_timeline.level_start.disable_next_click = false;
     if state.mp_mode {
-        return None;
+        if state.frame_close.panel_shown {
+            return None;
+        }
+        if state.game_mode == TEAM_BUTTONS_MODE {
+            return None;
+        }
     }
-    Some(())
+    crate::frame::var_change_prevent_end(state, world, level, events)
 }
+
+/// The game mode whose HUD shows the team buttons a click can press.
+const TEAM_BUTTONS_MODE: f64 = 3.0;
 
 /// The fire button went up.
 pub fn mouse_up(state: &mut State) {
