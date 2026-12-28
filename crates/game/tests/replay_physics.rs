@@ -204,7 +204,6 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("last_contact", &mut player.last_contact),
         ("voice_quiet_until", &mut player.voice_quiet_until),
         ("regentim", &mut player.regentim),
-        ("scale", &mut player.scale),
         ("lastshotby", &mut player.lastshotby),
         ("char", &mut player.char),
         ("ch_leg1_max", &mut player.ch_leg1_max),
@@ -223,6 +222,9 @@ fn player(value: &Value) -> ReplayResult<Player> {
     ] {
         set_if(value, key, target)?;
     }
+    let mut scale = player.scale_number(&[]);
+    set_if(value, "scale", &mut scale)?;
+    player.scale = pb2_game::level_variables::VariableValue::Number(scale);
     for (key, target) in [
         ("b_toe", &mut player.b_toe),
         ("b_body", &mut player.b_body),
@@ -319,7 +321,7 @@ fn player_json(player: &Player) -> Value {
         "is_ghost": player.is_ghost, "inwater": player.inwater,
     });
     let limbs = json!({
-        "scale": hex(player.scale), "lastshotby": hex(player.lastshotby),
+        "scale": hex(player.scale_number(&[])), "lastshotby": hex(player.lastshotby),
         "char": hex(player.char), "b_brk1": hex(pb2_game::atom::id_number(player.b_brk1)), "b_brk2": hex(pb2_game::atom::id_number(player.b_brk2)),
         "ch_leg1_max": hex(player.ch_leg1_max), "ch_leg2_max": hex(player.ch_leg2_max),
         "ch_leg1_damp": hex(player.ch_leg1_damp), "ch_leg2_damp": hex(player.ch_leg2_damp),

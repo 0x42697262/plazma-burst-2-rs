@@ -285,7 +285,8 @@ pub(crate) fn heal_by_variable_value(game: &mut Game, action: Action) -> Result<
             crate::level_variables::VariableValue::Undefined => health + value.to_number(arrays),
             crate::level_variables::VariableValue::Text(_)
             | crate::level_variables::VariableValue::Array(_)
-            | crate::level_variables::VariableValue::Object(_) => {
+            | crate::level_variables::VariableValue::Object(_)
+            | crate::level_variables::VariableValue::Inherited(_) => {
                 let mut joined = crate::number_text::number_to_string(health);
                 joined.push_str(&value.to_text(arrays));
                 crate::script_value::string_to_number(&joined)
@@ -1142,7 +1143,10 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
         let target_horizontal = place.position_horizontal + place.width / 2.0;
         let mut target_vertical = place.position_vertical + place.height / 2.0;
         if is_single_player {
-            target_vertical += 0.0 + moved.sit * game.state.sitmax * moved.scale;
+            target_vertical += 0.0
+                + moved.sit
+                    * game.state.sitmax
+                    * moved.scale_number(&game.state.level_variables.arrays);
         }
         if moved.stability > 0.0 {
             game.state.horizontal_contact = target_horizontal - moved.position_horizontal;
@@ -1153,7 +1157,9 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
             let toe_vertical = element(&game.world.atoms.ay, moved.b_toe)
                 .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
             game.state.horizontal_contact = target_horizontal - toe_horizontal;
-            game.state.vertical_contact = target_vertical - TOE_HEIGHT * moved.scale - toe_vertical;
+            game.state.vertical_contact = target_vertical
+                - TOE_HEIGHT * moved.scale_number(&game.state.level_variables.arrays)
+                - toe_vertical;
         }
         let target = character_mut(game, &first, Site::Teleport7)?;
         target.position_horizontal = target_horizontal;

@@ -35,13 +35,14 @@ pub const IDENTITY_MATRIX: [f64; 20] = [
 ];
 
 /// Whether a level variable's value is true for `||`: not `undefined`,
-/// 0, NaN or the empty text; an array always is.
+/// 0, NaN or the empty text; an array, a plain object and a value of
+/// `Object.prototype` always are.
 fn is_truthy(value: &VariableValue) -> bool {
     match value {
         VariableValue::Undefined => false,
         VariableValue::Number(number) => *number != 0.0 && !number.is_nan(),
         VariableValue::Text(text) => !text.is_empty(),
-        VariableValue::Array(_) | VariableValue::Object(_) => true,
+        VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => true,
     }
 }
 

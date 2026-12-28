@@ -176,7 +176,9 @@ fn variable_summand(value: &VariableValue, arrays: &[ScriptArray]) -> Summand {
         VariableValue::Undefined => Summand::Value(ScriptValue::Undefined),
         VariableValue::Number(number) => Summand::Number(*number),
         VariableValue::Text(text) => Summand::Text(text.clone()),
-        VariableValue::Array(_) | VariableValue::Object(_) => Summand::Text(value.to_text(arrays)),
+        VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => {
+            Summand::Text(value.to_text(arrays))
+        }
     }
 }
 
@@ -230,6 +232,22 @@ fn gun_checksum(world: &World, arrays: &[ScriptArray], index: f64) -> Option<Sum
 /// A number to protect.
 fn number(value: f64) -> ProtectedValue<'static> {
     ProtectedValue::Value(ScriptValue::Number(value))
+}
+
+/// A level variable's value to protect, as `var_hash` tests it: a text
+/// is hashed as a text, any other value by its number (`v*…`).
+fn protected_variable<'text>(
+    value: &'text VariableValue,
+    arrays: &[ScriptArray],
+) -> ProtectedValue<'text> {
+    match value {
+        VariableValue::Text(text) => ProtectedValue::Text(text),
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => number(value.to_number(arrays)),
+    }
 }
 
 /// A boolean to protect.
@@ -287,7 +305,7 @@ pub(crate) fn store_protected_values(
         number(state.pushstotal),
         number(state.game_mode),
         number(me.stability),
-        number(me.scale),
+        protected_variable(&me.scale, &state.level_variables.arrays),
         number(me.position_horizontal),
         number(me.position_vertical),
         number(me.tox),

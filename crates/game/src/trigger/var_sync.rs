@@ -133,7 +133,10 @@ pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Resul
     }
     if game.level.allow_var_sync {
         if game.state.mp_mode {
-            if matches!(value, VariableValue::Array(_) | VariableValue::Object(_)) {
+            if matches!(
+                value,
+                VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_)
+            ) {
                 return Err(Stop::Untranslated(sites.array));
             }
             game.events.push(Event::Trigger(TriggerEvent::SyncVariable(

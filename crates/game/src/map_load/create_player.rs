@@ -120,7 +120,7 @@ pub(crate) fn create_player(
     assign_voice(player, record, START_VOICE)
         .ok_or(LoadError::Unrepresentable(Site::CreatePlayer3))?;
     player.jump_scale = 1.0;
-    player.scale = 1.0;
+    player.scale = crate::level_variables::VariableValue::Number(1.0);
     player.sword_spam_strength = 1.0;
     if !state.force_custom_map {
         if !state.mp_mode {

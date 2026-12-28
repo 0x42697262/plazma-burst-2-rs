@@ -132,7 +132,7 @@ pub(crate) fn copy_traits(
         game.level,
         game.events,
         at,
-        source.scale,
+        source.scale.clone(),
     )
     .ok_or(Stop::Untranslated(Site::CopyTraits8))?;
     copy_looks(game, at, (copied, &source), Site::CopyTraits9)?;

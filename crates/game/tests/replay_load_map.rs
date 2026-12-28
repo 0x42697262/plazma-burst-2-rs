@@ -2050,7 +2050,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("can_drop_guns", json!(player.can_drop_guns)),
             ("is_ghost", json!(player.is_ghost)),
             ("jump_scale", hex(player.jump_scale)),
-            ("scale", hex(player.scale)),
+            ("scale", hex(player.scale_number(&[]))),
             ("sword_spam_strength", hex(player.sword_spam_strength)),
             ("@set_blending", function.clone()),
             ("mp_controlled", json!(player.mp_controlled)),
@@ -2370,5 +2370,11 @@ fn scale_json(scale: &pb2_game::level_variables::VariableValue) -> Value {
         pb2_game::level_variables::VariableValue::Text(found) => json!(found),
         pb2_game::level_variables::VariableValue::Array(found) => json!(["array", found.0]),
         pb2_game::level_variables::VariableValue::Object(found) => json!(["object", found.0]),
+        pb2_game::level_variables::VariableValue::Inherited(
+            pb2_game::level_variables::Inherited::Method(name),
+        ) => json!(["function", name]),
+        pb2_game::level_variables::VariableValue::Inherited(
+            pb2_game::level_variables::Inherited::Prototype,
+        ) => json!(["prototype"]),
     }
 }

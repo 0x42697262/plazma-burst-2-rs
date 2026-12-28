@@ -46,7 +46,8 @@ impl Search<'_> {
                 VariableValue::Undefined
                 | VariableValue::Number(_)
                 | VariableValue::Array(_)
-                | VariableValue::Object(_),
+                | VariableValue::Object(_)
+                | VariableValue::Inherited(_),
             ) => false,
         }
     }
@@ -62,9 +63,10 @@ fn holds(
     line: Site,
 ) -> Result<bool, Stop> {
     match value {
-        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Object(_) => {
-            Err(Stop::Thrown(line))
-        }
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => Err(Stop::Thrown(line)),
         VariableValue::Text(text) => Ok(text.contains(search.to_text(arrays, line)?.as_str())),
         VariableValue::Array(id) => {
             let array = arrays.get(id.0).ok_or(Stop::Untranslated(line))?;
@@ -149,7 +151,14 @@ pub(crate) fn set_length(game: &mut Game, action: Action) -> Result<(), Stop> {
     let measured = variable(game, &measured_name, Site::SetLength3)?;
     let length = match &measured {
         VariableValue::Undefined => return Err(Stop::Thrown(Site::SetLength3)),
-        VariableValue::Number(_) | VariableValue::Object(_) => VariableValue::Undefined,
+        VariableValue::Number(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(crate::level_variables::Inherited::Prototype) => {
+            VariableValue::Undefined
+        }
+        VariableValue::Inherited(crate::level_variables::Inherited::Method(name)) => {
+            VariableValue::Number(crate::level_variables::method_length(name))
+        }
         VariableValue::Text(text) => {
             VariableValue::Number(count(utf16_length(text), Site::SetLength3)?)
         }
@@ -224,7 +233,8 @@ fn separator_of(game: &Game, value: &VariableValue) -> Option<String> {
         VariableValue::Number(_)
         | VariableValue::Text(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => Some(value.to_text(&game.state.level_variables.arrays)),
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => Some(value.to_text(&game.state.level_variables.arrays)),
     }
 }
 
@@ -332,7 +342,9 @@ pub(crate) fn take_element(
     let index = js_floor(string_to_number(&replaced));
     let element = match &current {
         VariableValue::Undefined => return Err(Stop::Thrown(Site::TakeElement)),
-        VariableValue::Number(_) | VariableValue::Object(_) => VariableValue::Undefined,
+        VariableValue::Number(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => {
+            VariableValue::Undefined
+        }
         VariableValue::Text(text) => code_unit(text, index),
         VariableValue::Array(id) => game
             .state
@@ -428,7 +440,10 @@ pub(crate) fn slice_variable(
             .arrays
             .get(id.0)
             .map_or(0, |array| array.elements.len()),
-        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Object(_) => {
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => {
             return Err(Stop::Thrown(line));
         }
     };
@@ -465,7 +480,10 @@ pub(crate) fn slice_variable(
                 .unwrap_or_default();
             VariableValue::Array(game.state.level_variables.new_array(elements))
         }
-        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Object(_) => {
+        VariableValue::Undefined
+        | VariableValue::Number(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => {
             return Err(Stop::Thrown(line));
         }
     };

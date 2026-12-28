@@ -51,7 +51,10 @@ fn is_named(name: Option<&VariableValue>, arrays: &[crate::level_variables::Scri
     };
     match value {
         VariableValue::Undefined | VariableValue::Number(_) => true,
-        VariableValue::Text(_) | VariableValue::Array(_) | VariableValue::Object(_) => {
+        VariableValue::Text(_)
+        | VariableValue::Array(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => {
             let text = value.to_text(arrays);
             text != EMPTY_SLOT && text != PENDING_NICKNAME
         }

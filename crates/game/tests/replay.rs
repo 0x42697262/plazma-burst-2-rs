@@ -582,7 +582,9 @@ fn replay_collision() -> ReplayResult<()> {
             inwater: flag(field(values, "inwater")?)?,
             position_horizontal: number(field(values, "position_horizontal")?)?,
             position_vertical: number(field(values, "position_vertical")?)?,
-            scale: number(field(values, "scale")?)?,
+            scale: pb2_game::level_variables::VariableValue::Number(number(field(
+                values, "scale",
+            )?)?),
             sit: number(field(values, "sit")?)?,
             tox: number(field(values, "tox")?)?,
             toy: number(field(values, "toy")?)?,
@@ -795,7 +797,12 @@ fn replay_collision() -> ReplayResult<()> {
             player.position_vertical,
             field(values, "position_vertical")?,
         )?;
-        compare_number(label, "scale", player.scale, field(values, "scale")?)?;
+        compare_number(
+            label,
+            "scale",
+            player.scale_number(&[]),
+            field(values, "scale")?,
+        )?;
         compare_number(label, "sit", player.sit, field(values, "sit")?)?;
         compare_number(label, "tox", player.tox, field(values, "tox")?)?;
         compare_number(label, "toy", player.toy, field(values, "toy")?)?;
@@ -1494,7 +1501,6 @@ fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
         ("alpha", &mut player.alpha),
         ("voice_quiet_until", &mut player.voice_quiet_until),
         ("side", &mut player.side),
-        ("scale", &mut player.scale),
         ("lastshotby", &mut player.lastshotby),
         ("char", &mut player.char),
         ("team", &mut player.team),
@@ -1512,6 +1518,8 @@ fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
     ] {
         *target = number(field(values, key)?)?;
     }
+    player.scale =
+        pb2_game::level_variables::VariableValue::Number(number(field(values, "scale")?)?);
     for (key, target) in [
         ("b_brk1", &mut player.b_brk1),
         ("b_brk2", &mut player.b_brk2),

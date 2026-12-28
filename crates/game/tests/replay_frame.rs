@@ -179,6 +179,12 @@ fn dump_slot(slot: Slot<'_>) -> Value {
             VariableValue::Text(found) => json!(found.clone()),
             VariableValue::Array(found) => json!(["array", found.0]),
             VariableValue::Object(found) => json!(["object", found.0]),
+            VariableValue::Inherited(pb2_game::level_variables::Inherited::Method(name)) => {
+                json!(["function", name])
+            }
+            VariableValue::Inherited(pb2_game::level_variables::Inherited::Prototype) => {
+                json!(["prototype"])
+            }
         },
         Slot::Script(target) => script_json(*target),
     }
@@ -220,7 +226,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "idd" => Slot::Number(&mut player.idd),
         "stability" => Slot::Number(&mut player.stability),
         "sit" => Slot::Number(&mut player.sit),
-        "scale" => Slot::Number(&mut player.scale),
+        "scale" => Slot::Scale(&mut player.scale),
         "key_fall" => Slot::Flag(&mut player.key_fall),
         "@holding_vehicle" => Slot::Number(&mut player.holding_vehicle),
         "alpha" => Slot::Number(&mut player.alpha),

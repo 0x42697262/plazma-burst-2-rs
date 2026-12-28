@@ -29,7 +29,7 @@ use alloc::vec::Vec;
 pub mod events;
 pub mod filters;
 
-mod array_keys;
+pub(crate) mod array_keys;
 mod barrel_actions;
 mod carried;
 mod character_copies;

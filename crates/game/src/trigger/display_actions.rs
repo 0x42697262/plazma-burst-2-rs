@@ -35,7 +35,8 @@ fn multiplier(value: VariableValue) -> VariableValue {
         VariableValue::Number(_)
         | VariableValue::Text(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => value,
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => value,
     }
 }
 

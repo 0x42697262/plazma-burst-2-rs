@@ -85,14 +85,21 @@ pub(crate) fn push_players(
 /// The boxes of `mover` and `pushed` overlap.
 fn overlaps(state: &State, mover: &Player, pushed: &Player) -> bool {
     let sitmax = state.sitmax;
-    mover.position_horizontal + OWN_HALF_WIDTH * mover.scale
-        > pushed.position_horizontal - OTHER_HALF_WIDTH * pushed.scale
-        && mover.position_horizontal - OWN_HALF_WIDTH * mover.scale
-            < pushed.position_horizontal + OTHER_HALF_WIDTH * pushed.scale
-        && mover.position_vertical - mover.sit * sitmax * mover.scale
-            > pushed.position_vertical - CHARACTER_HEIGHT * pushed.scale
-        && mover.position_vertical - CHARACTER_HEIGHT * mover.scale
-            < pushed.position_vertical - pushed.sit * sitmax * pushed.scale
+    mover.position_horizontal + OWN_HALF_WIDTH * mover.scale_number(&state.level_variables.arrays)
+        > pushed.position_horizontal
+            - OTHER_HALF_WIDTH * pushed.scale_number(&state.level_variables.arrays)
+        && mover.position_horizontal
+            - OWN_HALF_WIDTH * mover.scale_number(&state.level_variables.arrays)
+            < pushed.position_horizontal
+                + OTHER_HALF_WIDTH * pushed.scale_number(&state.level_variables.arrays)
+        && mover.position_vertical
+            - mover.sit * sitmax * mover.scale_number(&state.level_variables.arrays)
+            > pushed.position_vertical
+                - CHARACTER_HEIGHT * pushed.scale_number(&state.level_variables.arrays)
+        && mover.position_vertical
+            - CHARACTER_HEIGHT * mover.scale_number(&state.level_variables.arrays)
+            < pushed.position_vertical
+                - pushed.sit * sitmax * pushed.scale_number(&state.level_variables.arrays)
 }
 
 /// Push `mc` and `mens[other]` apart: sideways where the weighted
@@ -113,8 +120,9 @@ fn push_pair(
     center.vertical =
         ScriptValue::Number(math_abs(pushed.position_vertical - mover.position_vertical));
     let is_on_top = mover.position_vertical
-        < pushed.position_vertical - CHARACTER_HEIGHT * pushed.scale
-            + mover.sit * sitmax * mover.scale
+        < pushed.position_vertical
+            - CHARACTER_HEIGHT * pushed.scale_number(&state.level_variables.arrays)
+            + mover.sit * sitmax * mover.scale_number(&state.level_variables.arrays)
             + STANDING_DEPTH;
     if is_on_top {
         center.horizontal = ScriptValue::Number(0.0);
@@ -170,9 +178,13 @@ fn stack(state: &mut State, world: &mut World, other: usize) -> Option<()> {
     let mover = player(world, own)?;
     let pushed = player(world, other)?;
     state.horizontal_contact = (mover.position_vertical
-        - (CHARACTER_HEIGHT - mover.sit * sitmax) * mover.scale / 2.0
+        - (CHARACTER_HEIGHT - mover.sit * sitmax)
+            * mover.scale_number(&state.level_variables.arrays)
+            / 2.0
         + pushed.position_vertical
-        - (CHARACTER_HEIGHT - pushed.sit * sitmax) * pushed.scale / 2.0)
+        - (CHARACTER_HEIGHT - pushed.sit * sitmax)
+            * pushed.scale_number(&state.level_variables.arrays)
+            / 2.0)
         / 2.0;
     state.vertical_contact = (mover.toy * mover.mobility + pushed.toy * pushed.mobility)
         / js_max(1.0, mover.mobility + pushed.mobility);
@@ -180,11 +192,14 @@ fn stack(state: &mut State, world: &mut World, other: usize) -> Option<()> {
     let shared = state.vertical_contact;
     if mover.position_vertical < pushed.position_vertical {
         if mover.toy >= pushed.toy {
-            let mover_lift = mover.sit * sitmax / 2.0 * mover.scale;
+            let mover_lift =
+                mover.sit * sitmax / 2.0 * mover.scale_number(&state.level_variables.arrays);
             player_mut(world, own)?.position_vertical = middle + mover_lift;
             let pushed = player_mut(world, other)?;
             if !pushed.stand {
-                pushed.position_vertical = middle + CHARACTER_HEIGHT * pushed.scale - mover_lift;
+                pushed.position_vertical = middle
+                    + CHARACTER_HEIGHT * pushed.scale_number(&state.level_variables.arrays)
+                    - mover_lift;
             }
             player_mut(world, own)?.toy = shared;
             player_mut(world, other)?.toy = shared;

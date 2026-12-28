@@ -52,7 +52,9 @@ fn loosely_equals_true(value: &VariableValue, arrays: &[ScriptArray]) -> bool {
         VariableValue::Undefined => false,
         VariableValue::Number(number) => *number == string_to_number(TRUE_TEXT),
         VariableValue::Text(text) => text == TRUE_TEXT,
-        VariableValue::Array(_) | VariableValue::Object(_) => value.to_text(arrays) == TRUE_TEXT,
+        VariableValue::Array(_) | VariableValue::Object(_) | VariableValue::Inherited(_) => {
+            value.to_text(arrays) == TRUE_TEXT
+        }
     }
 }
 

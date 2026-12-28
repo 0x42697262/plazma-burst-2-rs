@@ -61,16 +61,50 @@ fn bend_limbs(state: &mut State, mover: &Player, points: [Point; 6]) -> LimbBone
     } else {
         let is_bent = mover.models.leg1_upper.strict_number() == Some(BENT_LEG_MODEL);
         let leg = (LEG_LENGTH, LEG_FULL_PHASE);
-        bones.legs[0] = leg_bone(state, phase(toe, leg1, leg, mover.scale), is_bent);
-        bones.legs[1] = leg_bone(state, phase(toe, leg2, leg, mover.scale), is_bent);
+        bones.legs[0] = leg_bone(
+            state,
+            phase(
+                toe,
+                leg1,
+                leg,
+                mover.scale_number(&state.level_variables.arrays),
+            ),
+            is_bent,
+        );
+        bones.legs[1] = leg_bone(
+            state,
+            phase(
+                toe,
+                leg2,
+                leg,
+                mover.scale_number(&state.level_variables.arrays),
+            ),
+            is_bent,
+        );
     }
     if mover.brk_arms {
         bones.arms[0] = arm_bone(state, ARM_FULL_PHASE);
         bones.arms[1] = arm_bone(state, ARM_FULL_PHASE);
     } else {
         let arm = (ARM_LENGTH, ARM_FULL_PHASE);
-        bones.arms[0] = arm_bone(state, phase(body, arm1, arm, mover.scale));
-        bones.arms[1] = arm_bone(state, phase(body, arm2, arm, mover.scale));
+        bones.arms[0] = arm_bone(
+            state,
+            phase(
+                body,
+                arm1,
+                arm,
+                mover.scale_number(&state.level_variables.arrays),
+            ),
+        );
+        bones.arms[1] = arm_bone(
+            state,
+            phase(
+                body,
+                arm2,
+                arm,
+                mover.scale_number(&state.level_variables.arrays),
+            ),
+        );
     }
     bones
 }

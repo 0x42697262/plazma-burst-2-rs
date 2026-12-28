@@ -246,7 +246,7 @@ fn make_copy(
         game.level,
         game.events,
         at,
-        source.scale,
+        source.scale.clone(),
     )
     .ok_or(Stop::Untranslated(Site::MakeCopy2))?;
     let local_team = slot(game.state.mp_myid)

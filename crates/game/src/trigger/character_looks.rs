@@ -1,8 +1,7 @@
 //! Actions on a character's name, size and a gun's push, a decoration's
 //! width and a door's surface link color.
-use crate::character_scale::SMALLEST_SCALE;
 use crate::contact::Event;
-use crate::level_variables::{ScriptArray, VariableValue};
+use crate::level_variables::VariableValue;
 use crate::script_text::utf16_length;
 use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
@@ -143,7 +142,7 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
             game.level,
             game.events,
             index,
-            scale,
+            VariableValue::Number(scale),
         )
         .ok_or(Stop::Untranslated(Site::SetScale3))?;
     } else {
@@ -192,26 +191,11 @@ pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Sto
     Ok(())
 }
 
-/// The number `set_player_scale` goes on with for the variable value
-/// `value`: a number as it is, 0.001 for any other value below 0.001
-/// (`scale<0.001`, `ToNumber` of its text); `None` for any other value,
-/// which it would keep as the character's `scale`.
-fn held_scale(value: &VariableValue, arrays: &[ScriptArray]) -> Option<f64> {
-    if let VariableValue::Number(number) = value {
-        return Some(*number);
-    }
-    if value.to_number(arrays) < SMALLEST_SCALE {
-        return Some(SMALLEST_SCALE);
-    }
-    None
-}
-
-/// Case 221: character A takes the scale variable B holds
-/// (`set_player_scale`, as case 220). A value that is not a number and
-/// not below 0.001 would be stored as the character's `scale`, which
-/// holds only numbers here, and stops; before it a multiplayer app
-/// leaves, and a character that does not exist throws where its scale is
-/// read.
+/// Case 221: character A takes the scale variable B holds, as it is
+/// (`set_player_scale`, as case 220): a text, an array, a plain object,
+/// a method or `undefined` too, which every later reader takes by its
+/// number. A character that does not exist throws where its scale is
+/// read, unless a multiplayer app leaves first.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetScaleFromVariable1)?;
@@ -219,17 +203,6 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     let at = first
         .slot()
         .filter(|index| game.world.mens.get(*index).is_some());
-    let Some(scale) = held_scale(&value, &game.state.level_variables.arrays) else {
-        if game.state.mp_mode {
-            if game.state.mp_app {
-                return Ok(());
-            }
-        }
-        if at.is_none() {
-            return Err(Stop::Thrown(Site::SetScaleFromVariable3));
-        }
-        return Err(Stop::Untranslated(Site::SetScaleFromVariable3));
-    };
     if let Some(index) = at {
         crate::character_scale::set_player_scale(
             game.state,
@@ -237,7 +210,7 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
             game.level,
             game.events,
             index,
-            scale,
+            value,
         )
         .ok_or(Stop::Untranslated(Site::SetScaleFromVariable3))?;
     } else {
@@ -306,7 +279,7 @@ pub(crate) fn set_scale_by_variables(
         game.level,
         game.events,
         at,
-        scale,
+        VariableValue::Number(scale),
     )
     .ok_or(Stop::Untranslated(Site::SetScaleByVariables3))
 }

@@ -364,12 +364,12 @@ fn break_legs(
             set(
                 &mut chains.chdef,
                 hurt.ch_leg1_max,
-                BROKEN_LEG_LENGTH * hurt.scale,
+                BROKEN_LEG_LENGTH * hurt.scale_number(&state.level_variables.arrays),
             )?;
             set(
                 &mut chains.chdef,
                 hurt.ch_leg2_max,
-                BROKEN_LEG_LENGTH * hurt.scale,
+                BROKEN_LEG_LENGTH * hurt.scale_number(&state.level_variables.arrays),
             )?;
             write(
                 &mut chains.chio,
@@ -405,12 +405,12 @@ fn break_legs(
         set(
             &mut chains.chdef,
             hurt.ch_leg1_max,
-            WHOLE_LEG_LENGTH * hurt.scale,
+            WHOLE_LEG_LENGTH * hurt.scale_number(&state.level_variables.arrays),
         )?;
         set(
             &mut chains.chdef,
             hurt.ch_leg2_max,
-            WHOLE_LEG_LENGTH * hurt.scale,
+            WHOLE_LEG_LENGTH * hurt.scale_number(&state.level_variables.arrays),
         )?;
         write(
             &mut chains.chio,

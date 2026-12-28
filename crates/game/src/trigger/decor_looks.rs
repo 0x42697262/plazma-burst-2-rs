@@ -63,8 +63,8 @@ fn run_on_move(game: &mut Game, index: f64, line: Site) -> Result<(), Stop> {
     Ok(())
 }
 
-/// `level_variables[name]`; a name inherited from `Object.prototype`
-/// stops at `line`.
+/// `level_variables[name]` ([`read_variable`]); a lookup through a
+/// prototype that is not modeled stops at `line`.
 fn variable(game: &Game, name: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
     let key = name.to_text().ok_or(Stop::Untranslated(line))?;
     read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))

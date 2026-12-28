@@ -91,7 +91,7 @@ Translated: 6225 of 6458 original lines (96.4%).
 
 - ❌ Every action type is translated
 
-- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 221, 252, 383, 461)
+- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 383, 461)
 
 ## By file
 

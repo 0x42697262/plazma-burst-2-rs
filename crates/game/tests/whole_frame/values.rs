@@ -4,7 +4,7 @@
 
 use pb2_game::contact::Hit;
 use pb2_game::last_shot_by_gun::LastShotByGun;
-use pb2_game::level_variables::VariableValue;
+use pb2_game::level_variables::{Inherited, VariableValue};
 use pb2_game::number_array::NumberArray;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
@@ -119,14 +119,37 @@ pub(crate) enum Slot<'target> {
     Plains(&'target mut Vec<VariableValue>),
 }
 
-/// A recorded value a level variable can hold that is no array or object.
+/// A recorded value a level variable can hold that is no array or object:
+/// `undefined`, a number, a text or a value of `Object.prototype`.
 pub(crate) fn plain(value: &Value) -> ReplayResult<VariableValue> {
     Ok(match value {
         found if is_undefined(found) => VariableValue::Undefined,
         found if is_number(found) => VariableValue::Number(number(found)?),
         Value::String(text) => VariableValue::Text(text.clone()),
-        _ => return Err(format!("expected a plain value, got {value}").into()),
+        found => inherited(found).ok_or_else(|| format!("expected a plain value, got {value}"))?,
     })
+}
+
+/// A value of `Object.prototype` as the sampler records it: a method as
+/// `["function", name]`, the prototype as `["prototype"]`.
+pub(crate) fn inherited(value: &Value) -> Option<VariableValue> {
+    let list = value.as_array()?;
+    match (list.first()?.as_str()?, list.get(1)) {
+        ("function", Some(Value::String(name))) => match Inherited::of_name(name)? {
+            Inherited::Method(found) => Some(VariableValue::Inherited(Inherited::Method(found))),
+            Inherited::Prototype => None,
+        },
+        ("prototype", None) => Some(VariableValue::Inherited(Inherited::Prototype)),
+        _ => None,
+    }
+}
+
+/// [`inherited`] as the sampler records it.
+pub(crate) fn inherited_json(value: Inherited) -> Value {
+    match value {
+        Inherited::Method(name) => json!(["function", name]),
+        Inherited::Prototype => json!(["prototype"]),
+    }
 }
 
 /// [`plain`] as a sample records it.
@@ -137,6 +160,7 @@ pub(crate) fn plain_json(value: &VariableValue) -> Value {
         VariableValue::Text(found) => json!(found.clone()),
         VariableValue::Array(found) => json!(["array", found.0]),
         VariableValue::Object(found) => json!(["object", found.0]),
+        VariableValue::Inherited(found) => inherited_json(*found),
     }
 }
 

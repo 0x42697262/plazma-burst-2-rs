@@ -669,14 +669,18 @@ fn climb_up(
     character.stability = 0.5;
     character.sit = 1.0;
     (character.tox, character.toy) = door_speed;
-    state.horizontal_contact =
-        ledge_horizontal + character.side * 5.0 * character.scale - character.position_horizontal;
-    state.vertical_contact =
-        ledge_vertical + sitmax * character.scale - character.position_vertical;
+    state.horizontal_contact = ledge_horizontal
+        + character.side * 5.0 * character.scale_number(&state.level_variables.arrays)
+        - character.position_horizontal;
+    state.vertical_contact = ledge_vertical
+        + sitmax * character.scale_number(&state.level_variables.arrays)
+        - character.position_vertical;
     state.horizontal_contact = -state.horizontal_contact;
     state.vertical_contact = -state.vertical_contact;
-    character.position_horizontal = ledge_horizontal + character.side * 5.0 * character.scale;
-    character.position_vertical = ledge_vertical + sitmax * character.scale;
+    character.position_horizontal = ledge_horizontal
+        + character.side * 5.0 * character.scale_number(&state.level_variables.arrays);
+    character.position_vertical =
+        ledge_vertical + sitmax * character.scale_number(&state.level_variables.arrays);
     events.push(Event::ShiftCharacterClips(
         crate::atom::index_value(rider_slot)?,
         state.horizontal_contact,

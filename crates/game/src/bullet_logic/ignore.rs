@@ -61,13 +61,14 @@ pub(crate) fn is_ignored(
                 let body_vertical = number_at(&world.atoms.ay, character.b_body);
                 let is_near = character.io
                     && (dist2_d(body_horizontal, body_vertical, current.nx, current.ny)
-                        < PLAYER_REACH * character.scale
+                        < PLAYER_REACH * character.scale_number(&state.level_variables.arrays)
                         || dist2_d(
                             body_horizontal,
                             body_vertical,
                             current.flight.lx.to_number(),
                             current.flight.ly.to_number(),
-                        ) < PLAYER_REACH * character.scale);
+                        ) < PLAYER_REACH
+                            * character.scale_number(&state.level_variables.arrays));
                 !is_near
             } else {
                 state.fun_time_spend > item.time + OTHER_TIME

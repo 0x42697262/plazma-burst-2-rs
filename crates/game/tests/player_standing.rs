@@ -32,7 +32,7 @@ fn character(index: u8, horizontal: f64, vertical: f64) -> Player {
         team: f64::from(index),
         hea: 100.0,
         stability: 1.0,
-        scale: 1.0,
+        scale: pb2_game::level_variables::VariableValue::Number(1.0),
         mobility: 1.0,
         jump_scale: 1.0,
         side: 1.0,

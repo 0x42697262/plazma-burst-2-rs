@@ -442,7 +442,8 @@ pub(crate) fn go_to_and_stop_value(
         VariableValue::Undefined
         | VariableValue::Number(_)
         | VariableValue::Array(_)
-        | VariableValue::Object(_) => go_to_and_stop(bullet, frame.to_number(arrays)),
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(_) => go_to_and_stop(bullet, frame.to_number(arrays)),
     }
 }
 

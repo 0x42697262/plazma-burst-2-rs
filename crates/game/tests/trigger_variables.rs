@@ -78,16 +78,22 @@ fn run(
 }
 
 /// `__proto__` takes no number or text (its setter ignores them), a name
-/// such as `toString` reads a function the variables cannot hold, and
-/// the other names of `Object.prototype` become own variables when set.
+/// such as `toString` reads the method of `Object.prototype`, which a
+/// variable then holds, and the other names of `Object.prototype` become
+/// own variables when set.
 #[test]
 fn inherited_names() {
     let (ran, _, variables) = run(&[(100.0, text("__proto__"), number(5.0))], Vec::new());
     assert_eq!(ran, Some(true));
     assert!(variables.is_empty());
-    let (ran, events, _) = run(&[(125.0, text("a"), text("toString"))], Vec::new());
-    assert_eq!(ran, None);
-    assert_eq!(stop_of(&events), Some((Some(125), Site::CopyVariable)));
+    let (ran, _, variables) = run(&[(125.0, text("a"), text("toString"))], Vec::new());
+    assert_eq!(ran, Some(true));
+    assert_eq!(
+        variables.first().map(|variable| &variable.value),
+        Some(&VariableValue::Inherited(
+            pb2_game::level_variables::Inherited::Method("toString")
+        ))
+    );
     let (ran, _, variables) = run(
         &[
             (100.0, text("valueOf"), text("x")),

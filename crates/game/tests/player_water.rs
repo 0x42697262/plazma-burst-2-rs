@@ -37,7 +37,7 @@ fn world() -> World {
             hmax: 100.0,
             incar: -1.0,
             stability: 1.0,
-            scale: 1.0,
+            scale: pb2_game::level_variables::VariableValue::Number(1.0),
             b_body: Some(0.0),
             b_toe: Some(1.0),
             tarx: 100.0,

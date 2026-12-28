@@ -174,3 +174,68 @@ fn an_array_is_not_sent() {
         Some((Some(223), Site::SyncKinds5))
     );
 }
+
+/// Run one trigger of the actions `(type, A, B)` in a level with no
+/// character, gun or region; the state after it and what it returned.
+fn run_actions(actions: &[(f64, &str, &str)]) -> (State, Events, Option<bool>) {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+            region_call_flag: None,
+        })],
+        ..World::default()
+    };
+    let text = |value: &str| ActionTarget::Text(MapText::Text(value.to_owned()));
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: f64::from(u32::try_from(actions.len()).unwrap_or(0)),
+            actions_type: actions.iter().map(|(kind, _, _)| *kind).collect(),
+            actions_target_a: actions.iter().map(|(_, first, _)| text(first)).collect(),
+            actions_target_b: actions.iter().map(|(_, _, second)| text(second)).collect(),
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    (state, events, ran)
+}
+
+/// A voice part given to a method of `Object.prototype` stays on the
+/// method; given to `Object.prototype` itself, which every object of the
+/// page would then inherit, it stops.
+#[test]
+fn voice_parts_of_inherited_values() {
+    let (state, _, ran) = run_actions(&[(199.0, "valueOf", "1.25")]);
+    assert_eq!(ran, Some(true));
+    assert_eq!(
+        state.level_variables.method_properties,
+        vec![(
+            "valueOf",
+            "volume".to_owned(),
+            pb2_game::level_variables::VariableValue::Number(1.25)
+        )]
+    );
+    let (_, events, ran) = run_actions(&[(199.0, "__proto__", "1")]);
+    assert_eq!(ran, None);
+    assert_eq!(
+        pb2_game::trigger::stop_of(&events),
+        Some((Some(199), Site::SetVoiceVolume))
+    );
+}

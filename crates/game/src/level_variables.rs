@@ -57,6 +57,111 @@ pub enum VariableValue {
     /// A plain object, held by reference as an array is: the voice case
     /// 198 makes, which [`LevelVariables::objects`] holds.
     Object(ObjectId),
+    /// What a plain object gives for a name it does not own that
+    /// `Object.prototype` has: one of its methods, or the prototype itself
+    /// (`level_variables["toString"]`, `level_variables["__proto__"]`).
+    Inherited(Inherited),
+}
+
+/// A value of `Object.prototype`: a method, by its property name, or the
+/// prototype itself. One of each exists for the page, so two equal
+/// values are the same object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Inherited {
+    /// The method `Object.prototype[name]`, a function.
+    Method(&'static str),
+    /// `Object.prototype` itself, which `__proto__` gives.
+    Prototype,
+}
+
+/// The name `Function.prototype.toString` gives a native method that its
+/// property name does not: `constructor` is the function `Object`.
+///
+/// Original: ECMA-262 `Object.prototype.constructor`
+const CONSTRUCTOR: (&str, &str) = ("constructor", "Object");
+
+/// What `Function.prototype.toString` writes around a native function's
+/// name, in the pinned V8.
+///
+/// Original: V8 `NativeCodeFunctionSourceString`, src/objects/js-function.cc
+const NATIVE_TEXT: (&str, &str) = ("function ", "() { [native code] }");
+
+/// The method the game replaces with a function of its own, whose text is
+/// its source.
+const REPLACED_METHOD: &str = "toString";
+
+/// The methods of `Object.prototype` whose `length`, the number of
+/// parameters they declare, is not 0: `Object` itself, the getter and
+/// setter definers and the tests of one value. The others (`toString`,
+/// the game's of no parameters, `valueOf`, `toLocaleString`) have 0.
+///
+/// Original: ECMA-262 `Object` (length 1) and `Object.prototype`, Annex B
+const METHOD_LENGTHS: [(&str, f64); 8] = [
+    ("constructor", 1.0),
+    ("__defineGetter__", 2.0),
+    ("__defineSetter__", 2.0),
+    ("hasOwnProperty", 1.0),
+    ("__lookupGetter__", 1.0),
+    ("__lookupSetter__", 1.0),
+    ("isPrototypeOf", 1.0),
+    ("propertyIsEnumerable", 1.0),
+];
+
+/// `method.length` of the method `Object.prototype[name]`.
+#[must_use]
+pub fn method_length(name: &str) -> f64 {
+    METHOD_LENGTHS
+        .iter()
+        .find(|(method, _)| *method == name)
+        .map_or(0.0, |(_, length)| *length)
+}
+
+impl Inherited {
+    /// What a plain object that does not own `name` reads for it from
+    /// `Object.prototype`; `None` for a name the prototype does not have.
+    #[must_use]
+    pub fn of_name(name: &str) -> Option<Self> {
+        if name == PROTOTYPE_NAME {
+            return Some(Self::Prototype);
+        }
+        INHERITED_NAMES
+            .iter()
+            .find(|inherited| **inherited == name)
+            .map(|inherited| Self::Method(inherited))
+    }
+
+    /// `String(value)`: a method's source text, which
+    /// `Function.prototype.toString` gives (`function valueOf() { [native
+    /// code] }`; the game's own `toString` its source), and the
+    /// prototype's text, which the game's `toString` gives it as the
+    /// original did, `"[object Object]"`.
+    ///
+    /// # Quirk
+    /// The game's `toString` throws instead where its multiplayer flag is
+    /// set, as it does for every plain object; the plain objects of
+    /// [`VariableValue::Object`] do not model it either.
+    #[must_use]
+    pub fn to_text(self) -> String {
+        match self {
+            Self::Prototype => String::from(OBJECT_TEXT),
+            Self::Method(name) if name == REPLACED_METHOD => {
+                String::from(crate::original_names::REPLACED_TO_STRING_SOURCE)
+            }
+            Self::Method(name) => {
+                let (property, function) = CONSTRUCTOR;
+                let shown = if name == property {
+                    function
+                } else {
+                    name
+                };
+                let (before, after) = NATIVE_TEXT;
+                let mut text = String::from(before);
+                text.push_str(shown);
+                text.push_str(after);
+                text
+            }
+        }
+    }
 }
 
 /// A plain object of [`LevelVariables::objects`], by its place there.
@@ -74,6 +179,9 @@ pub struct PlainObject {
     pub is_dictionary: bool,
     /// The number of the object's map ([`StoreCaches`]).
     pub map: u64,
+    /// The object's prototype: `None` for `Object.prototype`, else the
+    /// object a store of `__proto__` gave it.
+    pub prototype: Option<VariableValue>,
 }
 
 impl PlainObject {
@@ -106,13 +214,14 @@ impl PlainObject {
             properties,
             is_dictionary: false,
             map: caches.new_map(),
+            prototype: None,
         }
     }
 
-    /// `object[name]`: an own property's value, `undefined` for any other
-    /// name; `None` for a name `Object.prototype` gives.
+    /// `object[name]`: an own property's value, else what its prototype
+    /// gives ([`look_up_in_prototype`]); `None` where that is not modeled.
     #[must_use]
-    pub fn get(&self, name: &str) -> Option<VariableValue> {
+    pub fn get(&self, name: &str, heap: &LevelVariables) -> Option<VariableValue> {
         if let Some(found) = self
             .properties
             .iter()
@@ -120,10 +229,10 @@ impl PlainObject {
         {
             return Some(found.value.clone());
         }
-        if INHERITED_NAMES.contains(&name) {
-            return None;
+        if name == PROTOTYPE_NAME {
+            return Some(prototype_value(self.prototype.as_ref()));
         }
-        Some(VariableValue::Undefined)
+        look_up_in_prototype(self.prototype.as_ref(), name, heap)
     }
 }
 
@@ -172,6 +281,88 @@ fn array_text(arrays: &[ScriptArray], id: ArrayId) -> String {
 /// Original: ECMA-262 `Array.prototype.join`, step 3
 const DEFAULT_SEPARATOR: &str = ",";
 
+/// What a plain object that does not own `name` reads for it: a value of
+/// `Object.prototype`, or `undefined`.
+fn inherited_value(name: &str) -> VariableValue {
+    Inherited::of_name(name).map_or(VariableValue::Undefined, VariableValue::Inherited)
+}
+
+/// The own `length` of an array.
+const LENGTH_NAME: &str = "length";
+
+/// A count as a JavaScript number.
+fn count_number(count: usize) -> f64 {
+    u32::try_from(count).map_or(f64::MAX, f64::from)
+}
+
+/// `object[name]` for a name the object does not own but `__proto__`
+/// (whose getter gives the object's own prototype), through its
+/// prototype `prototype` (`None` for `Object.prototype`): an array gives
+/// its elements, its `length` and the properties a voice case gave it,
+/// a plain object its own properties, and both then `Object.prototype`'s
+/// values ([`Inherited`]); `Object.prototype` gives its values, and
+/// `undefined` for any other name. The arrays and plain objects are those
+/// of `heap`. `None` where the lookup reaches what is not modeled: a
+/// property of `Array.prototype` or `Function.prototype` (`push`,
+/// `call`, …) and a method's own `length` and `name`.
+#[must_use]
+pub fn look_up_in_prototype(
+    prototype: Option<&VariableValue>,
+    name: &str,
+    heap: &LevelVariables,
+) -> Option<VariableValue> {
+    match prototype {
+        None | Some(VariableValue::Inherited(Inherited::Prototype)) => Some(inherited_value(name)),
+        Some(VariableValue::Array(id)) => {
+            let array = heap.arrays.get(id.0)?;
+            if let Some(index) = array_index(name) {
+                let element = usize::try_from(index)
+                    .ok()
+                    .and_then(|at| array.elements.get(at));
+                return Some(element.map_or(VariableValue::Undefined, |text| {
+                    VariableValue::Text(text.clone())
+                }));
+            }
+            if name == LENGTH_NAME {
+                return Some(VariableValue::Number(count_number(array.elements.len())));
+            }
+            if let Some((_, value)) = array.named.iter().find(|(named, _)| named == name) {
+                return Some(value.clone());
+            }
+            if crate::trigger::array_keys::is_inherited(name) && !is_inherited_name(name) {
+                return None;
+            }
+            Some(inherited_value(name))
+        }
+        Some(VariableValue::Object(id)) => heap.objects.get(id.0)?.get(name, heap),
+        Some(VariableValue::Inherited(Inherited::Method(_))) => {
+            let is_object_member = is_inherited_name(name);
+            let is_function_member = FUNCTION_MEMBERS.contains(&name);
+            if is_function_member || !is_object_member && name == LENGTH_NAME {
+                return None;
+            }
+            Some(inherited_value(name))
+        }
+        Some(VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_)) => {
+            Some(inherited_value(name))
+        }
+    }
+}
+
+/// The own properties of a function and of `Function.prototype` in the
+/// pinned browser that `Object.prototype` does not have.
+///
+/// Original: ECMA-262 `Function.prototype` and function instances, Chrome 156
+const FUNCTION_MEMBERS: [&str; 7] = [
+    "length",
+    "name",
+    "arguments",
+    "caller",
+    "apply",
+    "bind",
+    "call",
+];
+
 /// The properties a plain object inherits from `Object.prototype`: a
 /// variable of one of these names that the object does not own reads a
 /// function, or the prototype for `__proto__`.
@@ -214,9 +405,11 @@ impl VariableValue {
     fn to_separator(&self, arrays: &[ScriptArray]) -> String {
         match self {
             Self::Undefined => String::from(DEFAULT_SEPARATOR),
-            Self::Number(_) | Self::Text(_) | Self::Array(_) | Self::Object(_) => {
-                self.to_text(arrays)
-            }
+            Self::Number(_)
+            | Self::Text(_)
+            | Self::Array(_)
+            | Self::Object(_)
+            | Self::Inherited(_) => self.to_text(arrays),
         }
     }
 
@@ -230,6 +423,7 @@ impl VariableValue {
             Self::Text(found) => found.clone(),
             Self::Array(id) => array_text(arrays, *id),
             Self::Object(_) => String::from(OBJECT_TEXT),
+            Self::Inherited(inherited) => inherited.to_text(),
         }
     }
 
@@ -242,13 +436,14 @@ impl VariableValue {
             Self::Text(found) => parse_float(found),
             Self::Array(id) => parse_float(&array_text(arrays, *id)),
             Self::Object(_) => parse_float(OBJECT_TEXT),
+            Self::Inherited(inherited) => parse_float(&inherited.to_text()),
         }
     }
 
     /// The number arithmetic reads, `Number(value)`: `undefined` is the
     /// pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`], an
-    /// array or a plain object the number of its text (`ToPrimitive`
-    /// calls its `toString`).
+    /// array, a plain object or a value of `Object.prototype` the number
+    /// of its text (`ToPrimitive` calls its `toString`).
     #[must_use]
     pub fn to_number(&self, arrays: &[ScriptArray]) -> f64 {
         match self {
@@ -257,6 +452,7 @@ impl VariableValue {
             Self::Text(found) => string_to_number(found),
             Self::Array(id) => string_to_number(&array_text(arrays, *id)),
             Self::Object(_) => string_to_number(OBJECT_TEXT),
+            Self::Inherited(inherited) => string_to_number(&inherited.to_text()),
         }
     }
 
@@ -268,9 +464,11 @@ impl VariableValue {
     pub fn loosely_equals_number(&self, number: f64, arrays: &[ScriptArray]) -> bool {
         match self {
             Self::Undefined => false,
-            Self::Number(_) | Self::Text(_) | Self::Array(_) | Self::Object(_) => {
-                self.to_number(arrays) == number
-            }
+            Self::Number(_)
+            | Self::Text(_)
+            | Self::Array(_)
+            | Self::Object(_)
+            | Self::Inherited(_) => self.to_number(arrays) == number,
         }
     }
 
@@ -280,7 +478,11 @@ impl VariableValue {
     pub fn strictly_equals_number(&self, number: f64) -> bool {
         match self {
             Self::Number(found) => *found == number,
-            Self::Undefined | Self::Text(_) | Self::Array(_) | Self::Object(_) => false,
+            Self::Undefined
+            | Self::Text(_)
+            | Self::Array(_)
+            | Self::Object(_)
+            | Self::Inherited(_) => false,
         }
     }
 
@@ -295,17 +497,20 @@ impl VariableValue {
             (Self::Text(first), Self::Text(second)) => first == second,
             (Self::Array(first), Self::Array(second)) => first == second,
             (Self::Object(first), Self::Object(second)) => first == second,
+            (Self::Inherited(first), Self::Inherited(second)) => first == second,
             (
                 Self::Undefined
                 | Self::Number(_)
                 | Self::Text(_)
                 | Self::Array(_)
-                | Self::Object(_),
+                | Self::Object(_)
+                | Self::Inherited(_),
                 Self::Undefined
                 | Self::Number(_)
                 | Self::Text(_)
                 | Self::Array(_)
-                | Self::Object(_),
+                | Self::Object(_)
+                | Self::Inherited(_),
             ) => false,
         }
     }
@@ -318,7 +523,7 @@ impl VariableValue {
         match self {
             Self::Undefined => Self::Number(crate::script_value::UNDEFINED_NUMBER + number),
             Self::Number(found) => Self::Number(*found + number),
-            Self::Text(_) | Self::Array(_) | Self::Object(_) => {
+            Self::Text(_) | Self::Array(_) | Self::Object(_) | Self::Inherited(_) => {
                 let mut joined = self.to_text(arrays);
                 joined.push_str(&number_to_string(number));
                 Self::Text(joined)
@@ -327,12 +532,24 @@ impl VariableValue {
     }
 }
 
-/// `level_variables[name]`: the value of an own property, or `undefined`.
-/// `None` where `name` is a property the object inherits from
-/// `Object.prototype` (a function, or the prototype itself), which no
-/// [`VariableValue`] holds.
+/// `level_variables[name]`: the value of an own property, else what the
+/// object's prototype gives: a value of `Object.prototype` for a name it
+/// has ([`Inherited`]), or `undefined`. `None` where a store of
+/// `__proto__` gave the object a prototype whose lookup is not modeled
+/// ([`look_up_in_prototype`]).
 #[must_use]
 pub fn read_variable(variables: &LevelVariables, name: &str) -> Option<VariableValue> {
+    read_variable_in(variables, name, variables)
+}
+
+/// [`read_variable`] on an object kept as the variables are (the carried
+/// values), whose arrays and plain objects are those of `heap`.
+#[must_use]
+pub fn read_variable_in(
+    variables: &LevelVariables,
+    name: &str,
+    heap: &LevelVariables,
+) -> Option<VariableValue> {
     if let Some(found) = variables
         .properties
         .iter()
@@ -340,10 +557,17 @@ pub fn read_variable(variables: &LevelVariables, name: &str) -> Option<VariableV
     {
         return Some(found.value.clone());
     }
-    if INHERITED_NAMES.contains(&name) {
-        return None;
+    if name == PROTOTYPE_NAME {
+        return Some(prototype_value(variables.prototype.as_ref()));
     }
-    Some(VariableValue::Undefined)
+    look_up_in_prototype(variables.prototype.as_ref(), name, heap)
+}
+
+/// What `object.__proto__` reads, the getter of `Object.prototype` called
+/// on the object: its prototype, `Object.prototype` where no store gave it
+/// another.
+fn prototype_value(prototype: Option<&VariableValue>) -> VariableValue {
+    prototype.map_or(VariableValue::Inherited(Inherited::Prototype), Clone::clone)
 }
 
 /// The NaN V8's runtime writes into a field it keeps as a double, the
@@ -386,6 +610,7 @@ pub fn store_property(
             list: &mut variables.properties,
             is_dictionary: &mut variables.is_dictionary,
             map: &mut variables.map,
+            prototype: &mut variables.prototype,
         },
         (site, name),
         value,
@@ -407,6 +632,7 @@ pub fn store_object_property(
             list: &mut object.properties,
             is_dictionary: &mut object.is_dictionary,
             map: &mut object.map,
+            prototype: &mut object.prototype,
         },
         (site, name),
         value,
@@ -422,6 +648,8 @@ struct Properties<'object> {
     is_dictionary: &'object mut bool,
     /// The object's map.
     map: &'object mut u64,
+    /// The object's prototype.
+    prototype: &'object mut Option<VariableValue>,
 }
 
 /// The store of [`store_property`] into any plain object.
@@ -432,6 +660,7 @@ fn store_into(
     value: VariableValue,
 ) {
     if name == PROTOTYPE_NAME {
+        set_prototype(caches, variables, value);
         return;
     }
     let is_element = array_index(&name).is_some();
@@ -498,6 +727,29 @@ fn store_into(
         }),
     });
     *variables.map = caches.new_map();
+}
+
+/// `object.__proto__=value`: an array, a plain object or a value of
+/// `Object.prototype` becomes the object's prototype, and the object takes
+/// a new map; any other value changes nothing (the setter ignores it).
+///
+/// # Quirk
+/// A prototype whose chain holds the object would throw; no value a
+/// variable holds can lead back to the variables object, so it never does.
+fn set_prototype(caches: &mut StoreCaches, variables: &mut Properties<'_>, value: VariableValue) {
+    match value {
+        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_) => {}
+        VariableValue::Inherited(Inherited::Prototype) => {
+            *variables.prototype = None;
+            *variables.map = caches.new_map();
+        }
+        VariableValue::Array(_)
+        | VariableValue::Object(_)
+        | VariableValue::Inherited(Inherited::Method(_)) => {
+            *variables.prototype = Some(value);
+            *variables.map = caches.new_map();
+        }
+    }
 }
 
 /// The most maps a store site's cache holds for one name.
@@ -663,7 +915,8 @@ impl Representation {
             VariableValue::Undefined
             | VariableValue::Text(_)
             | VariableValue::Array(_)
-            | VariableValue::Object(_) => Self::HeapObject,
+            | VariableValue::Object(_)
+            | VariableValue::Inherited(_) => Self::HeapObject,
         }
     }
 
@@ -787,6 +1040,15 @@ pub struct LevelVariables {
     /// The plain objects the variables hold or held, by [`ObjectId`], kept
     /// as [`LevelVariables::arrays`] are.
     pub objects: Vec<PlainObject>,
+    /// The object's prototype: `None` for `Object.prototype`, else the
+    /// object a store of `__proto__` gave it.
+    pub prototype: Option<VariableValue>,
+    /// The properties the voice cases gave a method of `Object.prototype`
+    /// (`level_variables["valueOf"].volume=1`), which every value of that
+    /// method then has: the method's name, the property's name and value,
+    /// in the order they were added. They stay for the page, as the
+    /// methods do.
+    pub method_properties: Vec<(&'static str, String, VariableValue)>,
 }
 
 impl LevelVariables {
@@ -814,6 +1076,7 @@ impl LevelVariables {
         Self {
             arrays: self.arrays,
             objects: self.objects,
+            method_properties: self.method_properties,
             ..Self::default()
         }
     }
@@ -848,6 +1111,8 @@ impl LevelVariables {
             map: 0,
             arrays: Vec::new(),
             objects: Vec::new(),
+            prototype: None,
+            method_properties: Vec::new(),
         }
     }
 }
@@ -889,24 +1154,77 @@ fn array_index(name: &str) -> Option<u64> {
         .filter(|index| *index < ARRAY_INDEX_LIMIT)
 }
 
-/// The variables in the order `for(var key in level_variables)` visits
+/// The own names of a list of properties in the order `for in` visits
 /// them: array indices ascending, then the other names in the order they
 /// were added (ECMA-262 `OrdinaryOwnPropertyKeys`).
-fn enumeration_order(variables: &LevelVariables) -> Vec<&LevelVariable> {
-    let variables = &variables.properties;
-    let mut indexed: Vec<(u64, &LevelVariable)> = variables
+fn own_order(properties: &[LevelVariable]) -> Vec<String> {
+    let mut indexed: Vec<(u64, &LevelVariable)> = properties
         .iter()
         .filter_map(|variable| array_index(&variable.name).map(|index| (index, variable)))
         .collect();
     indexed.sort_by_key(|(index, _)| *index);
-    let mut ordered: Vec<&LevelVariable> =
-        indexed.into_iter().map(|(_, variable)| variable).collect();
+    let mut ordered: Vec<String> = indexed
+        .into_iter()
+        .map(|(_, variable)| variable.name.clone())
+        .collect();
     ordered.extend(
-        variables
+        properties
             .iter()
-            .filter(|variable| array_index(&variable.name).is_none()),
+            .filter(|variable| array_index(&variable.name).is_none())
+            .map(|variable| variable.name.clone()),
     );
     ordered
+}
+
+/// The enumerable names an object of prototype `prototype` inherits, in
+/// the order `for in` visits them: an array's indices, then the
+/// properties a voice case gave it; a plain object's own names, then
+/// those of its prototype. `Object.prototype`, a method and the array's
+/// prototype have none.
+fn inherited_keys(prototype: Option<&VariableValue>, heap: &LevelVariables) -> Vec<String> {
+    match prototype {
+        Some(VariableValue::Array(id)) => heap.arrays.get(id.0).map_or_else(Vec::new, |array| {
+            let mut keys: Vec<String> = (0..array.elements.len())
+                .map(|index| number_to_string(count_number(index)))
+                .collect();
+            keys.extend(array.named.iter().map(|(name, _)| name.clone()));
+            keys
+        }),
+        Some(VariableValue::Object(id)) => heap.objects.get(id.0).map_or_else(Vec::new, |object| {
+            let mut keys = own_order(&object.properties);
+            for key in inherited_keys(object.prototype.as_ref(), heap) {
+                if !keys.contains(&key) {
+                    keys.push(key);
+                }
+            }
+            keys
+        }),
+        None
+        | Some(
+            VariableValue::Undefined
+            | VariableValue::Number(_)
+            | VariableValue::Text(_)
+            | VariableValue::Inherited(_),
+        ) => Vec::new(),
+    }
+}
+
+/// The variables in the order `for(var key in level_variables)` visits
+/// them, each with `level_variables[key]`: the own names ([`own_order`]),
+/// then the enumerable names the prototype gives that no own name hides.
+fn enumeration_order(variables: &LevelVariables) -> Vec<(String, VariableValue)> {
+    let mut keys = own_order(&variables.properties);
+    for key in inherited_keys(variables.prototype.as_ref(), variables) {
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    keys.into_iter()
+        .map(|key| {
+            let value = read_variable(variables, &key).unwrap_or_default();
+            (key, value)
+        })
+        .collect()
 }
 
 /// The length of a text in UTF-16 code units, JavaScript's `length`.
@@ -947,19 +1265,19 @@ fn split_join(text: &str, separator: &str, replacement: &str) -> String {
 #[must_use]
 pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String {
     let mut text = String::from(text);
-    let mut found: Vec<&LevelVariable> = Vec::new();
+    let mut found: Vec<(String, VariableValue)> = Vec::new();
     for variable in enumeration_order(variables) {
-        if text.contains(variable.name.as_str()) {
-            found.push(variable);
-            let length = utf16_length(&variable.name);
+        if text.contains(variable.0.as_str()) {
+            found.push(variable.clone());
+            let length = utf16_length(&variable.0);
             let mut is_added = false;
             let mut position = 0;
             while position < found.len() {
                 let is_longer = found
                     .get(position)
-                    .is_some_and(|listed| length > utf16_length(&listed.name));
+                    .is_some_and(|listed| length > utf16_length(&listed.0));
                 if is_longer {
-                    found.insert(position, variable);
+                    found.insert(position, variable.clone());
                     is_added = true;
                     break;
                 }
@@ -970,12 +1288,8 @@ pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String 
             }
         }
     }
-    for variable in found {
-        text = split_join(
-            &text,
-            &variable.name,
-            &variable.value.to_separator(&variables.arrays),
-        );
+    for (name, value) in found {
+        text = split_join(&text, &name, &value.to_separator(&variables.arrays));
     }
     text
 }
