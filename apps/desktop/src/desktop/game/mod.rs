@@ -143,10 +143,11 @@ impl Session {
         assets: Assets,
         draws: Draws,
         window: (f64, f64),
+        audio: crate::desktop::audio::Audio,
     ) -> Result<Self, String> {
         let text =
             std::fs::read_to_string(map).map_err(|error| format!("{} — {error}", map.display()))?;
-        let mut host: Host<fn() -> f64> = Host::new(date_now, draws);
+        let mut host: Host<fn() -> f64> = Host::with_audio(date_now, draws, audio);
         let save = SaveFile::open();
         let (page, stop) = match start::load(text, save.data(), window, &mut host) {
             Ok(page) => (Some(page), None),
@@ -200,6 +201,7 @@ impl Session {
     /// Run the page's timers that are due: the catch-up timer, then the
     /// game's timeouts.
     fn run_timers(&mut self) {
+        self.host.update_audio();
         let now = date_now();
         let visibility = self.visibility;
         let is_catch_up_due = self
@@ -241,6 +243,7 @@ impl Session {
 
     /// One animation frame of the browser: the page's two callbacks.
     fn animation_frame(&mut self) {
+        self.host.update_audio();
         let result = self.with_host(pb2_game::page::main_loop::tick_frame);
         self.follow(result);
         let result = self.with_host(pb2_game::page::main_loop::render_frame);
@@ -508,6 +511,9 @@ impl App {
                     Visibility::Visible
                 };
                 self.session.visibility = visibility;
+                self.session
+                    .host
+                    .set_visibility(visibility == Visibility::Visible);
             }
             WindowEvent::CursorMoved { position, .. } => {
                 self.session.pointer(position.x, position.y);
@@ -611,8 +617,9 @@ impl ApplicationHandler for App {
 pub(crate) fn run(settings: &crate::desktop::settings::Settings) -> Result<(), String> {
     let map = std::env::var_os("PB2_MAP").map_or_else(|| PathBuf::from(DEFAULT_MAP), PathBuf::from);
     let assets = Assets::load(&settings.assets)?;
+    let audio = crate::desktop::audio::Audio::new(settings.assets.clone())?;
     let window = (f64::from(settings.window[0]), f64::from(settings.window[1]));
-    let session = Session::start(&map, assets, Draws::from_system()?, window)?;
+    let session = Session::start(&map, assets, Draws::from_system()?, window, audio)?;
     if let Some(stop) = session.stop {
         eprintln!("{stop}");
     }

@@ -22,6 +22,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "PageHost::events",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "delivery of sound events to the host",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "195–374",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

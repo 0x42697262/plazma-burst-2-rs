@@ -239,14 +239,15 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
     let mut events = Events::default();
     host.supply(&mut page.game.state);
     let game = &mut page.game;
-    crate::timeouts::run_timeouts(
+    let timers = crate::timeouts::run_timeouts(
         &mut game.state,
         &mut game.world,
         &mut game.level,
         &mut events,
         &mut || host.date_now(),
-    )
-    .ok_or(PageStop::TimerLists)?;
+    );
+    host.events(&page.game, &events);
+    timers.ok_or(PageStop::TimerLists)?;
     page.game.take_timeouts(host);
     crate::page::cursor::advance_cursor(page);
     if !page.game.state.main_timeline.listeners.enter_frame {
@@ -267,6 +268,7 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
         input,
         &mut || host.date_now(),
     );
+    host.events(&page.game, &events);
     if finished.is_none() {
         if page.game.state.draws.is_empty() {
             return Err(PageStop::Draws);

@@ -3,6 +3,7 @@
 //! (to say where a tick stopped), the moment the page last asked to draw,
 //! and the interpolation samples of the `game` clip, which the frame
 //! handler sends as events.
+use crate::desktop::audio::Audio;
 use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::draws::Draws;
 use pb2_game::contact::{Event, Events, State};
@@ -68,6 +69,7 @@ impl Layers {
 pub(crate) struct Host<Clock: FnMut() -> f64> {
     clock: Clock,
     draws: Draws,
+    audio: Option<Audio>,
     /// The game before the running frame handler, and the clock values it
     /// read.
     pub(crate) frame: Option<(Box<Game>, Vec<f64>)>,
@@ -91,6 +93,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
         Self {
             clock,
             draws,
+            audio: None,
             frame: None,
             drawn_at: None,
             layers: Layers::default(),
@@ -98,6 +101,27 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             effects: 0,
             frames: 0,
             wants_save: false,
+        }
+    }
+
+    /// A host that sends the game's sound events to `audio`.
+    pub(crate) fn with_audio(clock: Clock, draws: Draws, audio: Audio) -> Self {
+        let mut host = Self::new(clock, draws);
+        host.audio = Some(audio);
+        host
+    }
+
+    /// Change the audio output's page-visibility gain.
+    pub(crate) fn set_visibility(&mut self, is_visible: bool) {
+        if let Some(audio) = &mut self.audio {
+            audio.set_visible(is_visible);
+        }
+    }
+
+    /// Play delayed sounds whose time has come.
+    pub(crate) fn update_audio(&mut self) {
+        if let Some(audio) = &mut self.audio {
+            audio.update();
         }
     }
 }
@@ -134,6 +158,14 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
                 Event::SaveGame => self.wants_save = true,
                 _ => {}
             }
+        }
+    }
+
+    fn events(&mut self, game: &Game, events: &Events) {
+        let Self { audio, frame, .. } = self;
+        if let Some(audio) = audio {
+            let before = frame.as_ref().map_or(game, |(before, _)| before.as_ref());
+            audio.follow(before, game, events);
         }
     }
 

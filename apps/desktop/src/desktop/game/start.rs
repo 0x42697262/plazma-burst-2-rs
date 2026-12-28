@@ -116,14 +116,15 @@ pub(crate) fn retry<Clock: FnMut() -> f64>(
     let mut events = Events::default();
     host.supply(&mut page.game.state);
     let game = &mut page.game;
-    pb2_game::main_timeline::screens::retry_mission(
+    let retried = pb2_game::main_timeline::screens::retry_mission(
         &mut game.state,
         &mut game.world,
         &mut game.level,
         &mut events,
         &mut || host.date_now(),
-    )
-    .ok_or(Stop::FrameChange)?;
+    );
+    host.events(&page.game, &events);
+    retried.ok_or(Stop::FrameChange)?;
     page.game.take_timeouts(host);
     Ok(())
 }

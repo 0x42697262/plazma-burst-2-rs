@@ -1206,7 +1206,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `ch2` | `ch2` | ch2 | — | — | automatic | — |
 | `ch3` | `ch3` | ch3 | — | — | automatic | crates/game/src/crosshair.rs::show_line, crates/game/src/crosshair.rs::set_sprite_alpha, crates/game/src/crosshair.rs::set_sprite_scale |
 | `ch4` | `ch4` | ch4 | — | — | automatic | crates/game/src/crosshair.rs::show_line, crates/game/src/crosshair.rs::set_sprite_alpha, crates/game/src/crosshair.rs::set_sprite_scale |
-| `channel` | `channel` | channel | — | — | automatic | — |
+| `channel` | `channel` | channel | — | — | automatic | apps/desktop/src/desktop/audio/backend.rs::Channel::stop |
 | `char` | `char` | char | — | — | automatic | — |
 | `charAt` | `char_at` | charAt | — | — | automatic | — |
 | `child` | `child` | child | — | — | automatic | — |

@@ -19,7 +19,9 @@ pub fn load_now(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageSto
     let before = page.game.clone();
     let mut events = Events::default();
     host.supply(&mut page.game.state);
-    let ran = load_body(page, host, &mut events)?;
+    let ran = load_body(page, host, &mut events);
+    host.events(&page.game, &events);
+    let ran = ran?;
     let is_page_error = ran.is_none() && crate::thrown::catch(&mut page.game.state).is_some();
     if ran.is_none() && !is_page_error {
         return Err(PageStop::Timeout(
