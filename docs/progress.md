@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 54750 of 93111 (58.8%) |
+| Original lines translated (all game scripts) | 54756 of 93111 (58.8%) |
 | Functions checked against the original | 91 of 3694 |
 
 ## Milestones
@@ -57,11 +57,11 @@ Translated: 15344 of 15606 original lines (98.3%).
 
 Doors, regions and triggers run, so a campaign level can be finished.
 
-Translated: 6225 of 6458 original lines (96.4%).
+Translated: 6231 of 6458 original lines (96.5%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 96.4% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 96.5% | ✅ checked |
 
 - ✅ A campaign level is played to its end on crates/game
 
@@ -79,11 +79,11 @@ Players' replay-grade recordings run in the original and in crates/game with the
 
 Every trigger action type runs, so any custom map plays
 
-Translated: 6225 of 6458 original lines (96.4%).
+Translated: 6231 of 6458 original lines (96.5%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 96.4% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 96.5% | ✅ checked |
 
 - ✅ Every action type but the five that read the page and the chat (50, 229, 422, 463 and 510, left to the page layer) is translated and replayed (replay_trigger_runner)
 
@@ -91,7 +91,7 @@ Translated: 6225 of 6458 original lines (96.4%).
 
 - ❌ Every action type is translated
 
-- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 383 writing a property of `Object.prototype`, 461)
+- ❌ Every translated case runs on every value a map can give it, with no stop of the translation (open: 461)
 
 ## By file
 
@@ -101,7 +101,7 @@ Scripts with the most translated lines first; the rest are not started.
 |---|---:|---:|---:|
 | frame2.js | 33574 | 44717 | 75.1% |
 | guns.js | 6703 | 6889 | 97.3% |
-| actions.js | 6246 | 6506 | 96.0% |
+| actions.js | 6252 | 6506 | 96.1% |
 | flash.js | 1523 | 4274 | 35.6% |
 | frame18.js | 1037 | 1794 | 57.8% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |

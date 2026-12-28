@@ -27,6 +27,24 @@ const WORLD_LAYER_MOST: f64 = 1.0;
 /// The floored B that adds a sprite to `game`.
 const GAME_LAYER: f64 = 2.0;
 
+/// The display properties the sprite cases write, by their names.
+const HORIZONTAL_NAME: &str = crate::level_variables::HORIZONTAL_NAME;
+
+/// See [`HORIZONTAL_NAME`].
+const VERTICAL_NAME: &str = "y";
+
+/// See [`HORIZONTAL_NAME`].
+const ROTATION_NAME: &str = "rotation";
+
+/// See [`HORIZONTAL_NAME`].
+const SCALE_HORIZONTAL_NAME: &str = "scaleX";
+
+/// See [`HORIZONTAL_NAME`].
+const SCALE_VERTICAL_NAME: &str = "scaleY";
+
+/// See [`HORIZONTAL_NAME`].
+const OPACITY_NAME: &str = "alpha";
+
 /// Case 433 gives the opacity in percent.
 const PERCENT: f64 = 100.0;
 
@@ -377,10 +395,10 @@ fn number_of(game: &Game, value: &TargetValue, line: Site) -> Result<f64, Stop> 
 /// keeps it ([`crate::contact::State::game_clip_look`] and its place and
 /// scale, which the camera and the anti-tamper read).
 ///
-/// # Incomplete
 /// `Object.prototype` (`__proto__` before case 383 made a prototype
-/// sprite) would take the property, which every object of the game that
-/// lacks it then reads and every `for in` lists: it stops.
+/// sprite) takes it as an enumerable property, which every object of the
+/// page that lacks it then reads and every `for in` lists
+/// ([`crate::level_variables::LevelVariables::object_prototype`]).
 fn write_property(
     game: &mut Game,
     (target, line): (SpriteLookup, Site),
@@ -406,7 +424,22 @@ fn write_property(
         }
         SpriteLookup::Inert | SpriteLookup::Label => Ok(()),
         SpriteLookup::Missing => Err(Stop::Thrown(line)),
-        SpriteLookup::ObjectPrototype => Err(Stop::Untranslated(line)),
+        SpriteLookup::ObjectPrototype => {
+            let name = match property {
+                LayerProperty::Horizontal => HORIZONTAL_NAME,
+                LayerProperty::Vertical => VERTICAL_NAME,
+                LayerProperty::Rotation => ROTATION_NAME,
+                LayerProperty::ScaleHorizontal => SCALE_HORIZONTAL_NAME,
+                LayerProperty::ScaleVertical => SCALE_VERTICAL_NAME,
+                LayerProperty::Opacity => OPACITY_NAME,
+            };
+            crate::level_variables::store_object_prototype(
+                &mut game.state.level_variables,
+                name,
+                crate::level_variables::VariableValue::Number(number),
+            );
+            Ok(())
+        }
         SpriteLookup::Layer(layer) => {
             if layer == SpriteLayer::Game {
                 let state = &mut *game.state;

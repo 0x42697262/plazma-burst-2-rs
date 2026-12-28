@@ -5,6 +5,7 @@
 //! order, of the variables holding the same one, and this module loads one
 //! array (or plain object) for each and compares the same names after the
 //! call. A plain object is recorded as its properties by name.
+use crate::whole_frame::trigger_sprites::{own_key, recorded_key};
 use crate::whole_frame::values::{ReplayResult, hex, is_number, is_undefined, number, object};
 use pb2_game::level_variables::{
     ArrayId, Field, LevelVariable, LevelVariables, ObjectId, PlainObject, VariableValue,
@@ -54,6 +55,41 @@ fn elements(value: &[Value]) -> ReplayResult<Vec<String>> {
         .collect()
 }
 
+/// The start of the globals that record a property case 383's sprite
+/// cases can give `Object.prototype` (`Object.prototype.x`, …).
+pub(crate) const OBJECT_PROTOTYPE: &str = "Object.prototype.";
+
+/// Load the global `name` (`Object.prototype.<property>`): a number the
+/// page gave `Object.prototype`, or `undefined` for none. A sample does not
+/// record the order the properties were added in: they are added in the
+/// order of the sample's globals.
+pub(crate) fn load_object_prototype(
+    game: &mut crate::whole_frame::Game,
+    name: &str,
+    value: &Value,
+) -> ReplayResult<()> {
+    let property = name
+        .strip_prefix(OBJECT_PROTOTYPE)
+        .ok_or("prototype global")?;
+    let added = &mut game.state.level_variables.object_prototype;
+    added.retain(|(key, _)| key != property);
+    if !crate::whole_frame::values::is_undefined(value) {
+        added.push((property.to_owned(), plain_value(value)?));
+    }
+    Ok(())
+}
+
+/// The global `name` (`Object.prototype.<property>`) after the call.
+pub(crate) fn dump_object_prototype(game: &crate::whole_frame::Game, name: &str) -> Value {
+    let property = name.strip_prefix(OBJECT_PROTOTYPE).unwrap_or(name);
+    game.state
+        .level_variables
+        .object_prototype
+        .iter()
+        .find(|(key, _)| key == property)
+        .map_or_else(|| json!(["undefined"]), |(_, value)| simple_value(value))
+}
+
 /// Load `level_variables` from `value`, each array once for the variables
 /// `aliases` (the recorded [`ALIASES`]) name together. A variable holds an
 /// array only where `aliases` names it: `undefined` is recorded as
@@ -78,11 +114,11 @@ pub(crate) fn load(value: &Value, aliases: Option<&Value>) -> ReplayResult<Level
                 made.insert(first.to_owned(), json!([id.0]));
                 id
             };
-            properties.push((name.clone(), VariableValue::Object(id)));
+            properties.push((own_key(name), VariableValue::Object(id)));
             continue;
         }
         let (Some(first), Some(array)) = (first, recorded_value.as_array()) else {
-            properties.push((name.clone(), plain_value(recorded_value)?));
+            properties.push((own_key(name), plain_value(recorded_value)?));
             continue;
         };
         let id = if let Some(Value::Number(known)) = made.get(first) {
@@ -92,7 +128,7 @@ pub(crate) fn load(value: &Value, aliases: Option<&Value>) -> ReplayResult<Level
             made.insert(first.to_owned(), json!(id.0));
             id
         };
-        properties.push((name.clone(), VariableValue::Array(id)));
+        properties.push((own_key(name), VariableValue::Array(id)));
     }
     let arrays = variables.arrays;
     let objects = variables.objects;
@@ -180,7 +216,7 @@ pub(crate) fn dump_in(variables: &LevelVariables, heap: &LevelVariables) -> Valu
                         crate::whole_frame::values::inherited_json(*found)
                     }
                 };
-                (variable.name.clone(), value)
+                (recorded_key(&variable.name), value)
             })
             .collect(),
     )

@@ -1523,10 +1523,15 @@ pub(crate) fn load_object_global(
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
+            let added = core::mem::take(&mut game.state.level_variables.object_prototype);
             game.state.level_variables = crate::whole_frame::variables::load(
                 value,
                 input.get(crate::whole_frame::variables::ALIASES),
             )?;
+            game.state.level_variables.object_prototype = added;
+        }
+        name if name.starts_with(crate::whole_frame::variables::OBJECT_PROTOTYPE) => {
+            crate::whole_frame::variables::load_object_prototype(game, name, value)?;
         }
         crate::whole_frame::variables::ALIASES | crate::whole_frame::variables::CARRIED_ALIASES => {
         }
@@ -1841,6 +1846,9 @@ pub(crate) fn dump_object_global(
             Value::Object(fields)
         }
         "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
+        name if name.starts_with(crate::whole_frame::variables::OBJECT_PROTOTYPE) => {
+            crate::whole_frame::variables::dump_object_prototype(game, name)
+        }
         "carried_values" => crate::whole_frame::variables::dump_in(
             &game.state.carried_values,
             &game.state.level_variables,

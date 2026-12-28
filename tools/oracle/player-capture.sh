@@ -168,6 +168,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         inherited_values) scene_run inherited_values inherited_values entry 12 ;;
         sprite_prototype) scene_run sprite_prototype sprite_prototype entry 10 ;;
         sprite_accessors) scene_run sprite_accessors sprite_accessors entry 10 ;;
+        prototype_values) scene_run prototype_values prototype_values entry 12 ;;
         voice_literals) scene_run voice_literals voice_literals entry 6 ;;
         keyed) scene_run keyed keyed entry 11 ;;
         plain_guns) scene_run plain_guns plain_guns throw 12 ;;

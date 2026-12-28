@@ -962,7 +962,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$eHоНс` | `len2` | len2 | — | — | automatic | — |
 | `$eMо1p` | `s_alpha` | s_alpha | — | — | automatic | — |
 | `$eoОpА` | `stability` | stability | — | — | automatic | — |
-| `$eТоM` | `position_horizontal` | x | — | — | manual | — |
+| `$eТоM` | `position_horizontal` | x | — | — | manual | crates/game/src/level_variables.rs::HORIZONTAL_NAME |
 | `$eоТlO` | `stat_averange_max` | stat_averange_max | — | — | automatic | — |
 | `$eрlсe` | `typ` | typ | — | — | automatic | — |
 | `$eрoeе` | `spx` | spx | — | — | automatic | — |

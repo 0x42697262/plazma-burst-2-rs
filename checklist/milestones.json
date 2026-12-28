@@ -100,7 +100,7 @@
           "done": false
         },
         {
-          "what": "Every translated case runs on every value a map can give it, with no stop of the translation (open: 383 writing a property of `Object.prototype`, 461)",
+          "what": "Every translated case runs on every value a map can give it, with no stop of the translation (open: 461)",
           "done": false
         }
       ]

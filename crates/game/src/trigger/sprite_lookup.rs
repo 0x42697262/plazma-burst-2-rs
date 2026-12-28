@@ -323,7 +323,8 @@ fn store_own(level: &mut Level, key: &str, sprite: usize) {
 /// properties and its class's members, the getters run with the object as
 /// `this` (`visible` reads `_visible`, the frame label getters
 /// [`frame_label`]) and the setters without getter read `undefined`; a
-/// method of `Object.prototype`; else `undefined`.
+/// method of `Object.prototype` or a number a sprite case gave it; else
+/// `undefined`.
 ///
 /// # Errors
 /// The frame label getter throws ([`frame_label`]).
@@ -367,7 +368,13 @@ pub(crate) fn resolve(game: &mut Game, key: &str) -> Result<SpriteLookup, Stop> 
             return Ok(SpriteLookup::Inert);
         }
     }
-    if is_inherited_name(key) {
+    let is_added = game
+        .state
+        .level_variables
+        .object_prototype
+        .iter()
+        .any(|(name, _)| name == key);
+    if is_inherited_name(key) || is_added {
         return Ok(SpriteLookup::Inert);
     }
     Ok(SpriteLookup::Missing)

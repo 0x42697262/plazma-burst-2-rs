@@ -222,11 +222,28 @@ fn the_parent_layer_takes_the_property() {
 }
 
 /// Before any prototype sprite, `__proto__` reads `Object.prototype`,
-/// whose property the translation does not write: it stops.
+/// which takes the property: every variable of that name the map has not
+/// set reads it, and `for in` lists it after the own names, so that a key
+/// holding `x` has the number written in.
 #[test]
-fn object_prototype_takes_no_property() {
-    let run = run_actions(&[(413.0, "__proto__", "v_x")]);
-    assert_eq!(run.ran, None);
+fn object_prototype_takes_the_property() {
+    let run = run_actions(&[
+        (413.0, "__proto__", "v_x"),
+        (125.0, "v_c", "x"),
+        (383.0, "s_x", "2"),
+    ]);
+    assert_eq!(run.ran, Some(true));
+    assert_eq!(
+        pb2_game::level_variables::object_prototype_number(&run.state.level_variables, "x")
+            .map(f64::to_bits),
+        Some(12.5_f64.to_bits())
+    );
+    let copied = pb2_game::level_variables::read_variable(&run.state.level_variables, "v_c");
+    assert_eq!(
+        copied,
+        Some(pb2_game::level_variables::VariableValue::Number(12.5))
+    );
+    assert!(own(&run, "s_12.5").is_some());
 }
 
 /// A sprite the object owns under `hasOwnProperty` is no function: the

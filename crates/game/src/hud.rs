@@ -44,7 +44,9 @@ pub struct Hud {
     pub health_frame: f64,
     /// What the health bar's `scaleX` accessor kept, `hp`.
     pub health_scale: f64,
-    /// The health bar's `x`: the accessor object `hp` has none.
+    /// The health bar's own `x`: the accessor object `hp` has none, so
+    /// reading it falls through to a number a trigger gave
+    /// `Object.prototype`, if any.
     pub health_horizontal: ScriptValue,
     /// What the trailing bar's `scaleX` accessor kept, `hp_over`.
     pub health_trail_scale: f64,
@@ -138,6 +140,10 @@ pub fn update_bars(state: &mut State, world: &World, locals: &mut FrameLocals) -
     if has_damage_over_time {
         target_frame = damage_frame;
     }
+    let inherited_horizontal = crate::level_variables::object_prototype_number(
+        &state.level_variables,
+        crate::level_variables::HORIZONTAL_NAME,
+    );
     let hud = &mut state.hud;
     if hud.health_frame != target_frame {
         hud.health_frame = target_frame;
@@ -151,7 +157,11 @@ pub fn update_bars(state: &mut State, world: &World, locals: &mut FrameLocals) -
         let shrunk = hud.health_trail_scale - TRAIL_STEP;
         set_bar_scale(&mut hud.health_trail_scale, shrunk, hud.render_scale);
     }
-    hud.health_trail_horizontal = Some(hud.health_horizontal);
+    let health_horizontal = match (&hud.health_horizontal, inherited_horizontal) {
+        (ScriptValue::Undefined, Some(number)) => ScriptValue::Number(number),
+        (own, _) => *own,
+    };
+    hud.health_trail_horizontal = Some(health_horizontal);
     if !hud.screen_fade_effects {
         if state.darkness_visible {
             if state.mp_mode {

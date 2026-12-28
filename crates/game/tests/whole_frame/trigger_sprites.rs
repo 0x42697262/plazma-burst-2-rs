@@ -55,19 +55,20 @@ fn renamed_keys() -> &'static BTreeMap<String, String> {
 }
 
 /// The key a sample records for the own key `key`.
-fn recorded_key(key: &str) -> String {
+pub(crate) fn recorded_key(key: &str) -> String {
     renamed_keys()
         .get(key)
         .cloned()
         .unwrap_or_else(|| key.to_owned())
 }
 
-/// The own key a sample recorded as `recorded`: the first key the table
-/// renames to it, else itself.
-fn own_key(recorded: &str) -> String {
+/// The own key a sample recorded as `recorded`: the first plain key (no
+/// obfuscated `$` identifier, which no map names) the table renames to it,
+/// else itself.
+pub(crate) fn own_key(recorded: &str) -> String {
     renamed_keys()
         .iter()
-        .find(|(_, name)| *name == recorded)
+        .find(|(key, name)| *name == recorded && !key.starts_with('$'))
         .map_or_else(|| recorded.to_owned(), |(key, _)| key.clone())
 }
 

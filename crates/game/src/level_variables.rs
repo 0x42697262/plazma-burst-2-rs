@@ -322,8 +322,50 @@ const DEFAULT_SEPARATOR: &str = ",";
 
 /// What a plain object that does not own `name` reads for it: a value of
 /// `Object.prototype`, or `undefined`.
-fn inherited_value(name: &str) -> VariableValue {
+fn inherited_value(name: &str, heap: &LevelVariables) -> VariableValue {
+    if let Some((_, value)) = heap.object_prototype.iter().find(|(key, _)| key == name) {
+        return value.clone();
+    }
     Inherited::of_name(name).map_or(VariableValue::Undefined, VariableValue::Inherited)
+}
+
+/// `Object.prototype[name]=value`, which a trigger's sprite case writes
+/// through the key `__proto__` before any prototype sprite: an
+/// enumerable property every object of the page then inherits, added last
+/// or replaced where it is.
+pub fn store_object_prototype(heap: &mut LevelVariables, name: &str, value: VariableValue) {
+    match heap
+        .object_prototype
+        .iter_mut()
+        .find(|(key, _)| key == name)
+    {
+        Some(entry) => entry.1 = value,
+        None => heap.object_prototype.push((String::from(name), value)),
+    }
+}
+
+/// `x`, a name a sprite case can give `Object.prototype`.
+pub const HORIZONTAL_NAME: &str = "x";
+
+/// The number a sprite case gave `Object.prototype` under `name`, which
+/// an object without that own property reads; `None` where none did.
+#[must_use]
+pub fn object_prototype_number(heap: &LevelVariables, name: &str) -> Option<f64> {
+    heap.object_prototype
+        .iter()
+        .find_map(|(key, value)| match value {
+            VariableValue::Number(number) if key == name => Some(*number),
+            _ => None,
+        })
+}
+
+/// The names of the properties a trigger gave `Object.prototype`, in the
+/// order `for in` lists them.
+fn object_prototype_keys(heap: &LevelVariables) -> Vec<String> {
+    heap.object_prototype
+        .iter()
+        .map(|(key, _)| key.clone())
+        .collect()
 }
 
 /// The own `length` of an array.
@@ -351,7 +393,13 @@ pub fn look_up_in_prototype(
     heap: &LevelVariables,
 ) -> Option<VariableValue> {
     match prototype {
-        None | Some(VariableValue::Inherited(Inherited::Prototype)) => Some(inherited_value(name)),
+        None
+        | Some(
+            VariableValue::Inherited(Inherited::Prototype)
+            | VariableValue::Undefined
+            | VariableValue::Number(_)
+            | VariableValue::Text(_),
+        ) => Some(inherited_value(name, heap)),
         Some(VariableValue::Array(id)) => {
             let array = heap.arrays.get(id.0)?;
             if let Some(index) = array_index(name) {
@@ -371,7 +419,7 @@ pub fn look_up_in_prototype(
             if crate::trigger::array_keys::is_inherited(name) && !is_inherited_name(name) {
                 return None;
             }
-            Some(inherited_value(name))
+            Some(inherited_value(name, heap))
         }
         Some(VariableValue::Object(id)) => heap.objects.get(id.0)?.get(name, heap),
         Some(VariableValue::Inherited(Inherited::Method(_))) => {
@@ -380,10 +428,7 @@ pub fn look_up_in_prototype(
             if is_function_member || !is_object_member && name == LENGTH_NAME {
                 return None;
             }
-            Some(inherited_value(name))
-        }
-        Some(VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Text(_)) => {
-            Some(inherited_value(name))
+            Some(inherited_value(name, heap))
         }
     }
 }
@@ -1148,6 +1193,22 @@ pub struct LevelVariables {
     /// in the order they were added. They stay for the page, as the
     /// methods do.
     pub method_properties: Vec<(&'static str, String, VariableValue)>,
+    /// The enumerable properties a trigger's sprite cases gave
+    /// `Object.prototype` (through `trigger_sprites.__proto__`), in the
+    /// order they were added, which every object of the page inherits
+    /// where it does not own the name: a lookup that falls through reads
+    /// them and `for in` lists them after the object's own names. They
+    /// stay for the page.
+    ///
+    /// # Incomplete
+    /// The reads that fall through to them are modeled where the trigger
+    /// runner and the frame read them in `target/custom-trigger106` and
+    /// `target/frame-whole-prototype-values` (the level variables, their
+    /// `for in` in [`replace_with_variables`], `trigger_sprites`, the health
+    /// bar's `x`). A map loaded after they were written (the loader's
+    /// attribute holder of an element without the attribute) and the
+    /// quick save's `for in` copies were not captured: they read none.
+    pub object_prototype: Vec<(String, VariableValue)>,
 }
 
 impl LevelVariables {
@@ -1176,6 +1237,7 @@ impl LevelVariables {
             arrays: self.arrays,
             objects: self.objects,
             method_properties: self.method_properties,
+            object_prototype: self.object_prototype,
             ..Self::default()
         }
     }
@@ -1212,6 +1274,7 @@ impl LevelVariables {
             objects: Vec::new(),
             prototype: None,
             method_properties: Vec::new(),
+            object_prototype: Vec::new(),
         }
     }
 }
@@ -1287,6 +1350,11 @@ fn inherited_keys(prototype: Option<&VariableValue>, heap: &LevelVariables) -> V
                 .map(|index| number_to_string(count_number(index)))
                 .collect();
             keys.extend(array.named.iter().map(|(name, _)| name.clone()));
+            for key in object_prototype_keys(heap) {
+                if !keys.contains(&key) {
+                    keys.push(key);
+                }
+            }
             keys
         }),
         Some(VariableValue::Object(id)) => heap.objects.get(id.0).map_or_else(Vec::new, |object| {
@@ -1304,7 +1372,7 @@ fn inherited_keys(prototype: Option<&VariableValue>, heap: &LevelVariables) -> V
             | VariableValue::Number(_)
             | VariableValue::Text(_)
             | VariableValue::Inherited(_),
-        ) => Vec::new(),
+        ) => object_prototype_keys(heap),
     }
 }
 
