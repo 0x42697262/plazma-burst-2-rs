@@ -2266,6 +2266,10 @@ pub struct State {
     /// `next_map_temp`: the name `goto_map` was last given, `None` for
     /// `undefined` where it is declared.
     pub next_map_temp: Option<String>,
+    /// The custom maps already rated in this page, by the name
+    /// `next_map_temp` had (the object the page declares empty, whose
+    /// keys a level start of a forced custom map sets to `true`).
+    pub rated_custom_maps: alloc::collections::BTreeSet<String>,
     /// `chat_lastid`: the last chat line of the match seen, -1 for none.
     pub chat_lastid: f64,
     /// The globals of the main timeline's frame change and its callees.

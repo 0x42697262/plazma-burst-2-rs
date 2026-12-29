@@ -483,12 +483,6 @@
       "rust": "crates/game/src/alert.rs",
       "description": "In `alerted`: reading the enemy spotted lines of a voice that is no voice of the table throws"
     },
-    "AllowExperience": {
-      "script": "level_start",
-      "line": 1732,
-      "rust": "crates/game/src/main_timeline/start_game/finish.rs",
-      "description": "In `allow_experience` (`crates/game/src/main_timeline/start_game/finish.rs`): where the translation ends."
-    },
     "AngleOfVariables": {
       "script": "triggers",
       "line": 3016,

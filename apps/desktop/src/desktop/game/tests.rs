@@ -952,22 +952,14 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
 /// view, which the stage does not draw yet.
 const CHARACTERS_GUI: [Area; 2] = [(535, 185, 610, 215), (665, 185, 740, 215)];
 
-/// The head of the characters map's teammate of character 3 (head frame
-/// 60, through the palette's first matrix): up to 15 apart on 61 values
-/// inside the head, the body and limbs of the same character within 4.
-/// Not the cause: its place and turn (moved by 0.5 units or turned by 2
-/// degrees it differs more), the `skins` drawable (within 1 of the
-/// browser's), the identity matrix filter (the browser's filtered
-/// drawable equals its plain one) or the drawing of frame 60 under the
-/// same transform alone (within 1 of the browser's). The cause is not
-/// found.
-const SKINNED_HEAD: Area = (680, 238, 712, 262);
-
 /// The characters map: the player and two teammates of characters 0 and
 /// 3 facing left, one of them in a pusher of no stability, match the
 /// oracle's screenshot (`target/screens/characters`) outside what the
-/// stage does not draw yet, within [`DECORATIONS_TOLERANCE`]. A teammate
-/// at (-320,-80) and one dropped from (-170,-700) are hidden in both.
+/// stage does not draw yet, within [`DECORATIONS_TOLERANCE`]: character
+/// 3 keeps its own head (frame 3) as a custom map's character does, where
+/// a campaign level gives it the hero's (`skin_model[1]`, 60). A teammate
+/// at (-320,-80) (character 5, which the game hides) and one dropped
+/// from (-170,-700) (unseen, asleep) are hidden in both.
 /// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -977,14 +969,12 @@ fn the_characters_match_the_oracle_screenshot() -> Result<(), String> {
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(CHARACTERS_GUI);
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
-    excluded.push(SKINNED_HEAD);
-    let (outside_head, _, _) = difference_outside(&app, &original, &excluded);
     eprintln!(
-        "characters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}; outside the skinned head {outside_head}"
+        "characters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
     assert!(
-        outside_head <= DECORATIONS_TOLERANCE,
-        "largest difference {outside_head}"
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
     );
     Ok(())
 }

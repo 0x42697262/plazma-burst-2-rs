@@ -1611,7 +1611,7 @@ fn the_page_starts_a_screenshot_map_as_the_oracle_did() -> ReplayResult<()> {
         window: ORACLE_VIEW,
         cached_maps: Vec::new(),
     };
-    let mut page = Page::start(start, &mut host).map_err(|stop| format!("{stop:?}"))?;
+    let mut page = Page::start_custom_map(start, &mut host).map_err(|stop| format!("{stop:?}"))?;
     pb2_game::page::input::pointer_move(&mut page, ORACLE_POINTER.0, ORACLE_POINTER.1);
     let (first, step) = STATES_STEPS;
     host.now += first;

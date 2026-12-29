@@ -119,6 +119,28 @@ impl Page {
     /// [`PageStop::Draws`] where the declarations run out of draws,
     /// [`PageStop::FrameChange`] where the level start stops.
     pub fn start(start: LevelStart, host: &mut impl PageHost) -> Result<Self, PageStop> {
+        Self::start_from(start, host, MapChoice::Direct)
+    }
+
+    /// [`Page::start`] of a map the player typed into the custom map
+    /// screen: before the level starts, the screen's frame script resets
+    /// the volumes and the gravitator's sound, zeroes `fun_time_spend` and
+    /// sets `force_custom_map` (custom maps keep their characters' own
+    /// heads, among others), as the page does when it shows the screen.
+    ///
+    /// # Errors
+    /// As [`Page::start`], and [`PageStop::FrameChange`] where the
+    /// gravitator's sound stops.
+    pub fn start_custom_map(start: LevelStart, host: &mut impl PageHost) -> Result<Self, PageStop> {
+        Self::start_from(start, host, MapChoice::CustomMapScreen)
+    }
+
+    /// [`Page::start`] with the way the player chose the map.
+    fn start_from(
+        start: LevelStart,
+        host: &mut impl PageHost,
+        choice: MapChoice,
+    ) -> Result<Self, PageStop> {
         let mut page = Self {
             save: start.save,
             ..Self::default()
@@ -145,9 +167,38 @@ impl Page {
             has_blood_overlays: true,
             ..state.main_timeline.load_input.clone()
         };
+        match choice {
+            MapChoice::Direct => {}
+            MapChoice::CustomMapScreen => {
+                let before = page.game.clone();
+                let game = &mut page.game;
+                let mut events = crate::contact::Events::default();
+                crate::main_timeline::screens::reset_vol(&mut game.state);
+                crate::gravitator_sound::update_gravitator_vol(
+                    &mut game.state,
+                    &game.world,
+                    &mut game.level,
+                    &mut events,
+                    &mut || host.date_now(),
+                )
+                .ok_or_else(|| PageStop::FrameChange(FrameLabel::Custom, Box::new(before)))?;
+                game.state.fun_time_spend = 0.0;
+                game.state.force_custom_map = true;
+                host.frame_change_ended(events);
+            }
+        }
         page.game.change_frame(FrameLabel::Gaming, host)?;
         Ok(page)
     }
+}
+
+/// How the player came to the level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MapChoice {
+    /// The page starts the level at once.
+    Direct,
+    /// Through the custom map screen.
+    CustomMapScreen,
 }
 
 /// The game's state between tasks of the page.

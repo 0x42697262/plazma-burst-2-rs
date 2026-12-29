@@ -6,6 +6,7 @@ use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
 use crate::main_timeline::{PageTimeout, PageTimeoutCall};
 use crate::site::Site;
+use alloc::string::String;
 
 /// Milliseconds after which the darkness shrinks without screen fade
 /// effects.
@@ -77,19 +78,35 @@ pub(crate) fn add_menu_parts(state: &State, events: &mut Events) {
 }
 
 /// Experience may be earned; a forced custom map in single player is
-/// rated once.
-///
-/// # Errors
-/// [`StartError::Untranslated`] where a forced custom map in single
-/// player is played, which reads the map's id `map_id` and calls
-/// the experience task `exp_task`, not translated.
-pub(crate) fn allow_experience(state: &mut State) -> Result<(), StartError> {
+/// rated once per page: where its name (`next_map_temp`, `"undefined"`
+/// without one) is not rated yet, or is `dm0`, it is marked and the
+/// experience task of a custom map runs ([`crate::limb_break::exp_task`],
+/// which only traces that the tasks are disabled).
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn allow_experience(state: &mut State, events: &mut Events) {
     state.main_timeline.level_start.can_get_exp_for_level = true;
-    if state.force_custom_map && !state.mp_mode {
-        return Err(StartError::Untranslated(Site::AllowExperience));
+    if state.force_custom_map {
+        if !state.mp_mode {
+            let name = state
+                .next_map_temp
+                .clone()
+                .unwrap_or_else(|| String::from(UNDEFINED_NAME));
+            if !state.rated_custom_maps.contains(&name) || name == ALWAYS_RATED_MAP {
+                state.rated_custom_maps.insert(name);
+                crate::limb_break::exp_task(events, CUSTOM_MAP_TASK);
+            }
+        }
     }
-    Ok(())
 }
+
+/// The key `undefined` gives as an object's property name.
+const UNDEFINED_NAME: &str = "undefined";
+
+/// The map rated at each start, `dm0`.
+const ALWAYS_RATED_MAP: &str = "dm0";
+
+/// The experience task of playing a custom map.
+const CUSTOM_MAP_TASK: f64 = 21.0;
 
 /// The stage's six listeners of the level, the sound's volume, and the
 /// pointer lock; or, where the map did not load, the game stops and the

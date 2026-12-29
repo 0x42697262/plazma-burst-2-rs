@@ -15,7 +15,9 @@ use pb2_game::page::{Game, LevelStart, Page, PageHost, PageStop};
 const NICKNAME: &str = "Player";
 
 /// Start the page on `map_text` with the save `save` in a window of
-/// `window` (its inner width and height in page pixels).
+/// `window` (its inner width and height in page pixels), as a map the
+/// player typed into the custom map screen: the window opens map files,
+/// and the oracle plays its test maps and campaign levels that way too.
 ///
 /// # Errors
 /// [`Stop`] where the page's declarations run out of draws, or the level
@@ -34,7 +36,7 @@ pub(crate) fn load<Clock: FnMut() -> f64>(
         window,
         cached_maps: campaign_maps(),
     };
-    Page::start(start, host).map_err(|stop| stop_of(stop, host, FrameInput::default()))
+    Page::start_custom_map(start, host).map_err(|stop| stop_of(stop, host, FrameInput::default()))
 }
 
 /// The campaign's levels in `maps/campaign`, which the page's script

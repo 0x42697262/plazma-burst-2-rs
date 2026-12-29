@@ -4383,6 +4383,21 @@
       "notes": []
     },
     {
+      "item": "State::rated_custom_maps",
+      "kind": "field",
+      "original": [
+        {
+          "description": "the object declared empty",
+          "file": "game/scripts/frame2.js",
+          "lines": "43840",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "State::chat_lastid",
       "kind": "field",
       "original": [

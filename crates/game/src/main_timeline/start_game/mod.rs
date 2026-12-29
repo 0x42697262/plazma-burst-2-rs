@@ -92,7 +92,7 @@ pub fn start_game(
     finish::after_map(state, clock)?;
     finish::show_level(state, events, clock)?;
     finish::add_menu_parts(state, events);
-    finish::allow_experience(state)?;
+    finish::allow_experience(state, events);
     finish::add_listeners(state, level, events, loaded)
 }
 

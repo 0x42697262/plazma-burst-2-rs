@@ -110,3 +110,7 @@
   With the pinned source trees available, `node tools/inventory/generate.ts`
   checks the inventory snapshot against source. Use
   `cargo doc --workspace --document-private-items --open` for crate documentation.
+
+## Machine limits
+
+- `/tmp` is a RAM-backed tmpfs: never put build folders (`CARGO_TARGET_DIR`), sample dumps or captures there; use a folder under `target/` and delete it when done; only small files (under ~50 MB) may go in `/tmp`, removed when finished.
