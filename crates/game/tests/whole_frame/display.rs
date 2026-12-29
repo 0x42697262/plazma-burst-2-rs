@@ -4,6 +4,7 @@
 //! carries the value.
 
 use pb2_game::bullet_logic::events::BulletEvent;
+use pb2_game::character_redraw::RedrawnParts;
 use pb2_game::contact::{Event, Events, SpawnStep};
 use pb2_game::effect::EffectClass;
 use pb2_game::limb_bone::{LimbBones, Placement};
@@ -81,7 +82,7 @@ pub(crate) fn apply_display(
             | Event::InterpolateEffect(_, time) => {
                 times.push(time);
             }
-            Event::RedrawCharacter(character, time) => {
+            Event::RedrawCharacter(character, time, _) => {
                 times.push(time);
                 redrawn.push(character);
             }
@@ -182,9 +183,86 @@ pub(crate) fn apply_display(
         }
     }
     for event in &events.0 {
-        if let Event::LimbBones(character, bones) = event {
-            bend_limbs(characters, *character, bones);
+        match event {
+            Event::LimbBones(character, bones) => bend_limbs(characters, *character, bones),
+            Event::RedrawCharacter(character, _, parts) => {
+                place_parts(characters, *character, parts);
+            }
+            Event::RedrawClipScales(character) => {
+                take_part_scales(characters, wanted, *character);
+            }
+            _ => {}
         }
+    }
+}
+
+/// The parts' scales `redraw_psi` sets after a redraw, which the event
+/// does not carry: each part clip's `scaleX` and `scaleY` take their
+/// expected values.
+fn take_part_scales(characters: &mut [Value], wanted: &[Value], character: f64) {
+    let Some(slot) = pb2_game::atom::slot(character) else {
+        return;
+    };
+    let (Some(fields), Some(after)) = (
+        characters.get_mut(slot).and_then(Value::as_object_mut),
+        wanted.get(slot).and_then(Value::as_object),
+    ) else {
+        return;
+    };
+    for name in ["leg1", "leg2", "toe", "body", "arm1", "arm2", "head"] {
+        let (Some(clip), Some(expected)) = (
+            fields.get_mut(name).and_then(Value::as_object_mut),
+            after.get(name).and_then(Value::as_object),
+        ) else {
+            continue;
+        };
+        for key in ["scale_x", "scale_y"] {
+            if let (true, Some(found)) = (clip.contains_key(key), expected.get(key)) {
+                clip.insert(key.to_owned(), found.clone());
+            }
+        }
+    }
+}
+
+/// The places a redraw gives a character's `gui` (`x` and `y`) and,
+/// where it placed them, its leg, toe, body, arm and head clips (`x`,
+/// `y`, `rotation` and `scaleX`), in each recorded clip.
+fn place_parts(characters: &mut [Value], character: f64, parts: &RedrawnParts) {
+    let Some(fields) = pb2_game::atom::slot(character)
+        .and_then(|slot| characters.get_mut(slot))
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    if let Some(gui) = fields.get_mut("gui").and_then(Value::as_object_mut) {
+        set_recorded(gui, "position_horizontal", parts.gui.0);
+        set_recorded(gui, "position_vertical", parts.gui.1);
+    }
+    let Some(body_parts) = parts.body_parts else {
+        return;
+    };
+    for (name, place) in [
+        ("leg1", body_parts.leg1),
+        ("leg2", body_parts.leg2),
+        ("toe", body_parts.toe),
+        ("body", body_parts.body),
+        ("arm1", body_parts.arm1),
+        ("arm2", body_parts.arm2),
+        ("head", body_parts.head),
+    ] {
+        if let Some(clip) = fields.get_mut(name).and_then(Value::as_object_mut) {
+            set_recorded(clip, "position_horizontal", place.horizontal);
+            set_recorded(clip, "position_vertical", place.vertical);
+            set_recorded(clip, "rotation", place.rotation);
+            set_recorded(clip, "scale_x", place.scale_x);
+        }
+    }
+}
+
+/// `clip[key] = value` where the sample records `key`.
+fn set_recorded(clip: &mut Map<String, Value>, key: &str, value: f64) {
+    if clip.contains_key(key) {
+        clip.insert(key.to_owned(), hex(value));
     }
 }
 

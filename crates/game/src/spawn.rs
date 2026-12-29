@@ -202,7 +202,7 @@ pub fn spawn_player_immediately(
         body: character.brk_body,
         head: character.brk_head,
     };
-    crate::part_clip::show_models(state, &character.models, broken)?;
+    crate::part_clip::show_models(state, (events, index), &character.models, broken)?;
     let idd = world.mens.get(slot(index)?)?.idd;
     changed_gun(state, world, events, idd)?;
     let idd = world.mens.get(slot(index)?)?.idd;

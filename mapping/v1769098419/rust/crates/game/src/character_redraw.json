@@ -13,6 +13,141 @@
       ]
     },
     {
+      "item": "PartPlace",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "clip writes in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7920–8033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BodyParts",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "clips `$OМoMА` places",
+          "file": "game/scripts/frame2.js",
+          "lines": "7920–8033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RedrawnParts",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "clips `$OМoMА` places",
+          "file": "game/scripts/frame2.js",
+          "lines": "7900–8033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUI_RISE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7901",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7923–8033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_LIMB_SHIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7927–8017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7982–7988",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOULDER_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7997–8018",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NECK_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8030–8031",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "LEG_FULL_PHASE",
       "kind": "const",
       "original": [
@@ -125,6 +260,36 @@
           "description": "`$OМoMА`",
           "file": "game/scripts/frame2.js",
           "lines": "7891–8119",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_legs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7920–7929",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_arms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7995–8021",
           "note": ""
         }
       ],

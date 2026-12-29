@@ -72,7 +72,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$OcАe1` | `put_in_car` | PutInCar | frame2.js:14742 | MainTimeline.as:15378 | automatic | crates/game/src/vehicle_kinds/seat.rs::DRIVING_ZOOM, crates/game/src/vehicle_kinds/seat.rs::put_in_car |
 | `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | crates/game/src/campaign.rs::add_item_to_hero3, crates/game/src/main_timeline/page.rs::FIRST_FULL_LIST |
 | `$OАeMcI` | `walk_objects` | — | — | — | manual | — |
-| `$OМoMА` | `redraw_character` | — | frame2.js:7891 | — | manual | crates/game/src/character_redraw.rs::LEG_FULL_PHASE, crates/game/src/character_redraw.rs::LEG_LENGTH, crates/game/src/character_redraw.rs::ARM_FULL_PHASE, crates/game/src/character_redraw.rs::ARM_LENGTH, crates/game/src/character_redraw.rs::LEAST_PHASE, crates/game/src/character_redraw.rs::BENT_LEG_MODEL, crates/game/src/character_redraw.rs::bend_limbs, crates/game/src/character_redraw.rs::redraw_character |
+| `$OМoMА` | `redraw_character` | — | frame2.js:7891 | — | manual | crates/game/src/character_redraw.rs::PartPlace, crates/game/src/character_redraw.rs::BodyParts, crates/game/src/character_redraw.rs::RedrawnParts, crates/game/src/character_redraw.rs::GUI_RISE, crates/game/src/character_redraw.rs::HALF_TURN, crates/game/src/character_redraw.rs::SECOND_LIMB_SHIFT, crates/game/src/character_redraw.rs::BODY_REACH, crates/game/src/character_redraw.rs::SHOULDER_REACH, crates/game/src/character_redraw.rs::NECK_REACH, crates/game/src/character_redraw.rs::LEG_FULL_PHASE, crates/game/src/character_redraw.rs::LEG_LENGTH, crates/game/src/character_redraw.rs::ARM_FULL_PHASE, crates/game/src/character_redraw.rs::ARM_LENGTH, crates/game/src/character_redraw.rs::LEAST_PHASE, crates/game/src/character_redraw.rs::BENT_LEG_MODEL, crates/game/src/character_redraw.rs::bend_limbs, crates/game/src/character_redraw.rs::redraw_character, crates/game/src/character_redraw.rs::place_legs, crates/game/src/character_redraw.rs::place_arms |
 | `$OОМHН` | `add_item_to_hero2` | AddItemToHero2 | frame2.js:2504 | MainTimeline.as:7070 | automatic | crates/game/src/campaign.rs::add_item_to_hero2 |
 | `$T0oМp` | `math_pow2` | Math_pow2 | frame2.js:5450 | MainTimeline.as:8580 | automatic | crates/game/src/physics.rs::math_pow2 |
 | `$THIeА` | `net_code_error` | NetCodeError | frame2.js:20401 | MainTimeline.as:18782 | automatic | — |
@@ -1188,7 +1188,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `abs` | `abs` | abs | — | — | automatic | — |
 | `addChild` | `add_child` | addChild | — | — | automatic | — |
 | `addChildAt` | `add_child_at` | addChildAt | — | — | automatic | crates/game/src/trigger/sprites.rs::add_child |
-| `alpha` | `alpha` | alpha | — | — | automatic | crates/game/src/crosshair.rs::set_cursor_alpha |
+| `alpha` | `alpha` | alpha | — | — | automatic | crates/game/src/crosshair.rs::set_cursor_alpha, crates/game/src/map_load/second_pass.rs::NEW_CLIP_ALPHA |
 | `antigravity` | `antigravity` | antigravity | — | — | automatic | — |
 | `atan2` | `atan2` | atan2 | — | — | automatic | — |
 | `b1` | `b1` | b1 | — | — | automatic | — |
@@ -1238,7 +1238,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `filters` | `filters` | filters | — | — | automatic | — |
 | `floor` | `floor` | floor | — | — | automatic | — |
 | `gotoAndPlay` | `goto_and_play` | gotoAndPlay | — | — | automatic | — |
-| `gotoAndStop` | `goto_and_stop` | gotoAndStop | — | — | automatic | crates/game/src/chat_input.rs::label_frame, crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop, crates/game/src/map_load/info.rs::sky_frame, crates/game/src/part_clip.rs::FIRST_FRAME, crates/game/src/part_clip.rs::go_to_model |
+| `gotoAndStop` | `goto_and_stop` | gotoAndStop | — | — | automatic | crates/game/src/chat_input.rs::label_frame, crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop, crates/game/src/map_load/info.rs::sky_frame, crates/game/src/part_clip.rs::FIRST_FRAME, crates/game/src/part_clip.rs::go_to_model, crates/game/src/part_clip.rs::held_frame |
 | `graphics` | `graphics` | graphics | — | — | automatic | — |
 | `gui` | `gui` | gui | — | — | automatic | — |
 | `head` | `head` | head | — | — | automatic | — |

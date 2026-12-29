@@ -187,6 +187,21 @@
       ]
     },
     {
+      "item": "PartSlot",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "clips of `AssembleCharacterMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1522–1564",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "go_to_model",
       "kind": "fn",
       "original": [
@@ -218,6 +233,21 @@
       "notes": [
         "The number branch of the replaced `gotoAndStop` (spritesheets.js:1471–1479)\nand the clip's own `gotoAndStop` of a number (flash.js:1011–1015): the\nframe is held between 1 and `totalFrames`, the part's frame count since\nits frame logic was installed (spritesheets.js:1506, 353), and the frame\nlogic runs. `Math.min` and `Math.max` of NaN are NaN."
       ]
+    },
+    {
+      "item": "held_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1010–1017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "change_frame",

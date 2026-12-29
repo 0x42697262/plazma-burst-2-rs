@@ -138,6 +138,66 @@
       "notes": []
     },
     {
+      "item": "SettingTarget::SkinColor",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`skin_color_head[i]` and its kin",
+          "file": "game/scripts/frame2.js",
+          "lines": "2902–2905",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SkinColors",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the skin color settings",
+          "file": "game/scripts/frame2.js",
+          "lines": "2900–2906",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "skin_colors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the skin color settings' globals",
+          "file": "game/scripts/frame2.js",
+          "lines": "2902–2905",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "skin_colors_mut",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the skin color settings' globals",
+          "file": "game/scripts/frame2.js",
+          "lines": "2902–2905",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "SETTINGS",
       "kind": "const",
       "original": [

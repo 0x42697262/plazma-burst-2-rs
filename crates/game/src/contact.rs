@@ -545,12 +545,18 @@ pub enum Event {
     /// `gui.alpha=1; gui.visible=true` of this character index;
     /// display only.
     ShowGui(f64),
+    /// `gotoAndStop(frame)` of a part clip of this character index, the
+    /// frame held between 1 and the part's frame count: its frame logic
+    /// clears the clip's graphics and draws that frame of its sprite sheet
+    /// part, or throws where the frame is not a whole number; then the
+    /// lower arm's glow `psi` goes to the same frame. Display only.
+    PartFrame(f64, crate::part_clip::PartSlot, f64),
     /// `redraw_character` of this character index at this time: its gui,
-    /// leg, arm, body and head clips are placed at the interpolated
-    /// positions of its atoms. Display only:
+    /// leg, toe, body, arm and head clips go to these places, from the
+    /// interpolated positions of its atoms. Display only:
     /// [`crate::character_redraw::redraw_character`] makes the writes the
     /// simulation reads (the samples' times and `xx`) before it sends this.
-    RedrawCharacter(f64, f64),
+    RedrawCharacter(f64, f64, crate::character_redraw::RedrawnParts),
     /// The leg and arm bones the redraw of this character index bent:
     /// the clips they place. Display only; [`crate::limb_bone`] writes
     /// the globals.
