@@ -1012,3 +1012,41 @@ fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
     );
     Ok(())
 }
+
+/// The health bars and labels of the crouching map's characters in
+/// view, and the light markers at the lower corners of its two low boxes,
+/// which the stage does not draw yet.
+const CROUCH_NOT_DRAWN: [Area; 4] = [
+    (260, 175, 470, 220),
+    (142, 198, 178, 228),
+    (188, 198, 228, 228),
+    (268, 198, 304, 228),
+];
+
+/// The crouching map, played on the oracle's random values: at the
+/// screenshot one teammate rises from a crouch (`sit` 0.536) after its
+/// landing and the patroller jumps crouched (`sit` 1), beside the player
+/// and a teammate standing, match the oracle's screenshot
+/// (`target/screens/character_crouch`) outside what the stage does not
+/// draw yet, within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the
+/// local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "character_crouch",
+        "screens/character_crouch",
+        Frames::Recorded,
+    )?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.extend(CROUCH_NOT_DRAWN);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!(
+        "character_crouch: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}

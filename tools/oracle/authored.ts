@@ -167,6 +167,7 @@ export const maps = [
   "decor_gun",
   "characters",
   "character_states",
+  "character_crouch",
   "prototype_values",
 ];
 
