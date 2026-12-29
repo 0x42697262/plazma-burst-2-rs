@@ -82,14 +82,19 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
             move_decor(record, frame);
         }
         crate::gravitator_sound::follow_gravitator_frame(game.level, at);
+        crate::decor_listeners::change_frame(game.state, game.level, game.events, (at, frame))
+            .map_err(Stop::Thrown)?;
         let record = game
             .level
             .decors
             .get_mut(at)
             .ok_or(Stop::Thrown(Site::SetDecorModel5))?;
         record.bitmap_visible = false;
-        game.events
-            .push(Event::Trigger(TriggerEvent::DecorFrame(index, key)));
+        let placement =
+            crate::map_load::decor::DecorPlacement::of(record, &game.state.level_variables.arrays);
+        game.events.push(Event::Trigger(TriggerEvent::DecorFrame(
+            index, key, placement,
+        )));
     } else {
         let record = game
             .level

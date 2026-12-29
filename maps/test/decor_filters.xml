@@ -1,0 +1,10 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<decor uid="#decor*1" model="stone" x="-300" y="-30" />
+<decor uid="#decor*2" model="stone2" x="-160" y="-40" />
+<decor uid="#decor*3" model="column_red" x="200" y="-56" />
+<decor uid="#decor*4" model="mined_barrel" x="300" y="-20" />
+<trigger uid="#trigger*1" x="0" y="-320" enabled="true" maxcalls="1" actions_1_type="100" actions_1_targetA="m_gray" actions_1_targetB="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0" actions_2_type="349" actions_2_targetA="m_gray" actions_2_targetB=" " actions_3_type="408" actions_3_targetA="#decor*1" actions_3_targetB="m_gray" actions_4_type="232" actions_4_targetA="#decor*2" actions_4_targetB="#ff8040" actions_5_type="100" actions_5_targetA="m_odd" actions_5_targetB="1.2 0.1 -0.3 0 0.1 0 0.8 0.4 0 -0.05 0.25 0.25 0.5 0 0.2 0 0 0 0.6 0.1" actions_6_type="349" actions_6_targetA="m_odd" actions_6_targetB=" " actions_7_type="408" actions_7_targetA="#decor*2" actions_7_targetB="m_odd" actions_8_type="100" actions_8_targetA="m_short" actions_8_targetB="1,0,0" actions_9_type="349" actions_9_targetA="m_short" actions_9_targetB="," actions_10_type="408" actions_10_targetA="#decor*3" actions_10_targetB="m_short" actions_11_type="408" actions_11_targetA="#decor*4" actions_11_targetB="m_odd" />
+<timer uid="#timer*1" x="0" y="-300" enabled="true" maxcalls="1" target="#trigger*1" delay="0" />

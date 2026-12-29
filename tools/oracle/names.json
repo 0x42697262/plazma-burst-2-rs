@@ -572,5 +572,23 @@
     "line": 62,
     "flash": null,
     "evidence": "Next logic dispatch time: compared at main.js:91, clamped to t-1000 at 145–146, stepped by the rate interval at 148–149"
+  },
+  {
+    "identifier": "$срlАop",
+    "name": "lastTickEnd",
+    "kind": "global",
+    "script": "main.js",
+    "line": 70,
+    "flash": null,
+    "evidence": "Lexical binding: set to the tick's end after ENTER_FRAME at main.js:120, read as the drawing's moment at 379"
+  },
+  {
+    "identifier": "$plOеOe",
+    "name": "renderLead",
+    "kind": "global",
+    "script": "main.js",
+    "line": 68,
+    "flash": null,
+    "evidence": "Lexical binding: the average drawing time added to the drawing's moment at main.js:379"
   }
 ]

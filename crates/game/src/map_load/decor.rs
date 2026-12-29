@@ -94,6 +94,64 @@ pub struct DecorRecord {
     /// `blendMode`, which case 478 sets; `None` while the clip does not
     /// have it.
     pub blend_mode: Option<String>,
+    /// The frame logic's frame listener listens (`props.listening`): the
+    /// frames of [`crate::decor_listeners::LISTENING_FRAMES`] add it, a
+    /// frame change removes it.
+    pub listening: bool,
+    /// `mc.spin`, the turn counter of frame 76's animation; `None`
+    /// while `undefined`.
+    pub spin: Option<f64>,
+    /// The animation's count of turns seen on the screen, a variable of
+    /// the clip's frame logic.
+    pub flips_on_screen: f64,
+    /// `props.ship_exploded` of frame 15, `None` until that frame first
+    /// shows.
+    pub ship_exploded: Option<bool>,
+    /// The frame counters of frame 15's two sprites (the falkok ship and
+    /// the explosion), each `None` while `undefined`; `None` while the
+    /// clip has no such sprites.
+    pub ship_sprites: Option<[Option<f64>; 2]>,
+}
+
+/// What a decoration's `on_move` reads of its clip when it runs: the
+/// sprites it moves take their place, turn and scale from these, and
+/// keep them until it runs again. Display only.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DecorPlacement {
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
+    /// `rotation` as `+` reads it: a number, `undefined`, or the text an
+    /// array, a plain object or a text gives (`ToPrimitive`).
+    pub rotation: crate::level_variables::VariableValue,
+    /// `scaleX` as `*` reads it (`ToNumber`).
+    pub scale_x: f64,
+    /// `scaleY` as `*` reads it.
+    pub scale_y: f64,
+}
+
+impl DecorPlacement {
+    /// The placement of `record` now, its values read through `arrays`.
+    #[must_use]
+    pub fn of(record: &DecorRecord, arrays: &[crate::level_variables::ScriptArray]) -> Self {
+        use crate::level_variables::VariableValue;
+        let rotation = match &record.rotation {
+            VariableValue::Undefined => VariableValue::Undefined,
+            VariableValue::Number(number) => VariableValue::Number(*number),
+            VariableValue::Text(_)
+            | VariableValue::Array(_)
+            | VariableValue::Object(_)
+            | VariableValue::Inherited(_) => VariableValue::Text(record.rotation.to_text(arrays)),
+        };
+        Self {
+            position_horizontal: record.position_horizontal,
+            position_vertical: record.position_vertical,
+            rotation,
+            scale_x: record.scale_x.to_number(arrays),
+            scale_y: record.scale_y.to_number(arrays),
+        }
+    }
 }
 
 /// Frames whose frame logic makes a text field `txt` (`text`, `text2`
@@ -273,6 +331,7 @@ const TEXT_ENTITIES: [(&str, &str); 3] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;
 /// [`LoadError::Unrepresentable`] for a method where the original reads
 /// its source text; as `push_synonym`.
 pub(crate) fn add_decor(
+    state: &mut crate::contact::State,
     level: &mut Level,
     attributes: &Attributes,
     events: &mut Vec<MapEvent>,
@@ -315,6 +374,7 @@ pub(crate) fn add_decor(
     events.push(MapEvent::DecorFrame {
         index,
         label: record.label.clone(),
+        placement: DecorPlacement::of(&record, &[]),
     });
     let frame = frame_of(&record.label);
     make_text_field(&mut record, frame);
@@ -331,11 +391,18 @@ pub(crate) fn add_decor(
     )
     .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
     crate::gravitator_sound::follow_gravitator_frame(level, at);
+    let mut called = crate::contact::Events::default();
+    crate::decor_listeners::change_frame(state, level, &mut called, (at, frame))
+        .map_err(LoadError::Thrown)?;
+    events.extend(called.0.into_iter().map(MapEvent::Simulation));
     if record.on_move {
         if let Some(stored) = level.decors.get_mut(at) {
             move_decor(stored, frame);
         }
-        events.push(MapEvent::DecorMoved(index));
+        events.push(MapEvent::DecorMoved(
+            index,
+            DecorPlacement::of(&record, &[]),
+        ));
     }
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
@@ -362,7 +429,8 @@ pub(crate) fn add_decor(
 
 /// The frame a label names, frame 1 first; `None` for a label the clip
 /// does not have.
-pub(crate) fn frame_of(label: &str) -> Option<usize> {
+#[must_use]
+pub fn frame_of(label: &str) -> Option<usize> {
     DECOR_LABELS
         .iter()
         .position(|known| *known == label)

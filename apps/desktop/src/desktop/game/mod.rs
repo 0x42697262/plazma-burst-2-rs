@@ -421,11 +421,13 @@ impl Session {
                     (layout.top * scale).to_f32().unwrap_or_default(),
                 ),
                 time,
+                clock: self.host.drawn_clock,
                 camera: self.host.layers.position(&page.game.state, time),
                 cursor: page.pointer.stage_mouse,
-                sky: self.host.sky,
+                sky: self.host.sky.clone(),
                 backgrounds: self.host.backgrounds.clone(),
                 lights: &self.host.lights,
+                decors: &self.host.decors,
             };
             draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);

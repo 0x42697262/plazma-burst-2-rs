@@ -138,6 +138,21 @@
       "notes": []
     },
     {
+      "item": "DecorPlacement",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "what `on_move` reads of the clip",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "603–620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "TEXT_FRAMES",
       "kind": "const",
       "original": [

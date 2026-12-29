@@ -95,7 +95,7 @@ pub(crate) fn second_pass(
             .map_err(|_| LoadError::Thrown(ELEMENT_NAME_LINE))?;
         let attributes = Attributes::of(element, ATTRIBUTES_LINE)?;
         if name == "decor" {
-            add_decor(level, &attributes, events)?;
+            add_decor(state, level, &attributes, events)?;
         }
         if name == "gun" {
             add_gun(state, world, level, input, &attributes, events)?;

@@ -15,19 +15,27 @@
 //! parent's 0.2 (`opacity_replaces_the_parents`).
 pub(crate) mod backgrounds;
 pub(crate) mod color;
+pub(crate) mod decors;
+pub(crate) mod filter_cache;
 pub(crate) mod lights;
 pub(crate) mod precache;
+pub(crate) mod sampling;
 pub(crate) mod sheet;
+pub(crate) mod sheets;
 pub(crate) mod sky;
 pub(crate) mod stage;
 pub(crate) mod walls;
 
-use crate::desktop::game::display::color::ColorTransform;
+use crate::desktop::game::display::color::{ColorTransform, resolve_matrix};
+use crate::desktop::game::display::filter_cache::{FilterCache, Source};
+use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
 use num_traits::ToPrimitive;
+use pb2_game::level_variables::ScriptArray;
+use pb2_game::trigger::filters::ColorFilter;
 use std::ops::ControlFlow;
 use tiny_skia::{
-    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, PixmapPaint,
-    Rect, Shader, SpreadMode, Transform,
+    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, Shader,
+    SpreadMode, Transform,
 };
 
 /// Degrees in half a turn.
@@ -277,8 +285,16 @@ pub(crate) struct Clip {
     /// `transform.colorTransform` where it was set, which its graphics'
     /// images are drawn through (not its children's).
     pub(crate) color_transform: Option<ColorTransform>,
+    /// The first `ColorMatrixFilter` of its `filters`, which its
+    /// graphics' images are drawn through after the color transform.
+    pub(crate) color_filter: Option<ColorFilter>,
     /// `context2d_prerender_callback`, a far background's fill.
     pub(crate) prerender: Option<FarFill>,
+    /// `onOcclusionTest`: the key its result is recorded under as
+    /// `last_occlusion_result`, and the result the test gives at this
+    /// drawing; a clip whose test fails draws nothing, its children
+    /// neither.
+    pub(crate) occlusion: Option<(usize, bool)>,
     /// The children, drawn in order.
     pub(crate) children: Vec<Clip>,
 }
@@ -297,7 +313,9 @@ impl Default for Clip {
             blending: Blending::Normal,
             graphics: None,
             color_transform: None,
+            color_filter: None,
             prerender: None,
+            occlusion: None,
             children: Vec::new(),
         }
     }
@@ -306,7 +324,7 @@ impl Default for Clip {
 /// The bounds of a graphics' operations as its `drawImage` and
 /// `drawRect` widen them from `(0, 0, 0, 0)`: a graphics whose bounds are
 /// a point draws nothing.
-fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
+pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
     operations.iter().fold(
         (0.0, 0.0, 0.0, 0.0),
         |(left, top, right, bottom), operation| {
@@ -340,23 +358,33 @@ fn rectangle_corners((left, top, width, height): (f64, f64, f64, f64)) -> [(f64,
     ]
 }
 
-/// The context inside `clip`, as the clip sets it before it draws.
+/// The context inside `clip`, as the clip sets it before it draws. A
+/// canvas ignores a `translate`, `rotate` or `scale` of an argument that
+/// is not finite.
 #[expect(clippy::float_cmp, reason = "The canvas code compares exactly")]
 pub(crate) fn enter(context: Context, clip: &Clip) -> Context {
     let mut inside = context;
     if clip.round_position {
-        inside.matrix = inside
-            .matrix
-            .translate(round_half_up(clip.horizontal), round_half_up(clip.vertical));
-    } else if clip.horizontal != 0.0 || clip.vertical != 0.0 {
+        let (horizontal, vertical) = (round_half_up(clip.horizontal), round_half_up(clip.vertical));
+        if horizontal.is_finite() && vertical.is_finite() {
+            inside.matrix = inside.matrix.translate(horizontal, vertical);
+        }
+    } else if (clip.horizontal != 0.0 || clip.vertical != 0.0)
+        && clip.horizontal.is_finite()
+        && clip.vertical.is_finite()
+    {
         inside.matrix = inside.matrix.translate(clip.horizontal, clip.vertical);
     }
     if clip.rotation != 0.0 {
-        inside.matrix = inside
-            .matrix
-            .rotate(clip.rotation / HALF_TURN * core::f64::consts::PI);
+        let angle = clip.rotation / HALF_TURN * core::f64::consts::PI;
+        if angle.is_finite() {
+            inside.matrix = inside.matrix.rotate(angle);
+        }
     }
-    if clip.scale_x != 1.0 || clip.scale_y != 1.0 {
+    if (clip.scale_x != 1.0 || clip.scale_y != 1.0)
+        && clip.scale_x.is_finite()
+        && clip.scale_y.is_finite()
+    {
         inside.matrix = inside.matrix.scale(clip.scale_x, clip.scale_y);
     }
     if clip.blending != Blending::Normal {
@@ -377,11 +405,48 @@ fn round_half_up(value: f64) -> f64 {
 /// textures from `textures`; one not loaded (`None`) draws nothing.
 /// [`ControlFlow::Break`] where a far background's callback throws: the
 /// page draws nothing more of the stage.
+#[cfg(test)]
 pub(crate) fn render_recursively(
     clip: &Clip,
     context: Context,
     canvas: &mut Pixmap,
     textures: &[Option<Pixmap>],
+) -> ControlFlow<()> {
+    let mut surface = Surface {
+        canvas,
+        textures,
+        arrays: &[],
+        cache: &mut FilterCache::default(),
+        time: 0.0,
+    };
+    render_recording(clip, context, &mut surface, &mut Vec::new())
+}
+
+/// Where a drawing goes and what it reads: the canvas, the textures, the
+/// level variables' arrays a filter reads, the cache of filtered images
+/// and the drawing's `Date.now()`.
+#[derive(Debug)]
+pub(crate) struct Surface<'drawing> {
+    /// The canvas.
+    pub(crate) canvas: &'drawing mut Pixmap,
+    /// The textures.
+    pub(crate) textures: &'drawing [Option<Pixmap>],
+    /// The level variables' arrays.
+    pub(crate) arrays: &'drawing [ScriptArray],
+    /// The filtered images.
+    pub(crate) cache: &'drawing mut FilterCache,
+    /// `Date.now()` of the drawing.
+    pub(crate) time: f64,
+}
+
+/// [`render_recursively`] onto `surface`, recording in `occlusions` the
+/// result of each occlusion test the drawing reaches, in order.
+/// [`ControlFlow::Break`] also where a color matrix filter throws.
+pub(crate) fn render_recording(
+    clip: &Clip,
+    context: Context,
+    surface: &mut Surface<'_>,
+    occlusions: &mut Vec<(usize, bool)>,
 ) -> ControlFlow<()> {
     if !clip.visible {
         return ControlFlow::Continue(());
@@ -389,9 +454,15 @@ pub(crate) fn render_recursively(
     if clip.alpha <= 0.0 {
         return ControlFlow::Continue(());
     }
+    if let Some((key, is_on_screen)) = clip.occlusion {
+        occlusions.push((key, is_on_screen));
+        if !is_on_screen {
+            return ControlFlow::Continue(());
+        }
+    }
     let inside = enter(context, clip);
     if let Some(far) = &clip.prerender {
-        far_fill(canvas, inside, far, textures)?;
+        far_fill(surface.canvas, inside, far, surface.textures)?;
     }
     if let Some(operations) = &clip.graphics {
         let (left, top, right, bottom) = bounds(operations);
@@ -401,19 +472,24 @@ pub(crate) fn render_recursively(
             for operation in operations {
                 match operation {
                     Operation::Image(image) => draw_image(
-                        canvas,
+                        surface,
                         inside,
-                        (image, clip.color_transform.as_ref()),
-                        textures,
-                    ),
-                    Operation::Fill(fill) => fill_rectangle(canvas, inside, fill),
-                    Operation::Bitmap(fill) => fill_bitmap(canvas, inside, fill, textures),
+                        (
+                            image,
+                            clip.color_transform.as_ref(),
+                            clip.color_filter.as_ref(),
+                        ),
+                    )?,
+                    Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
+                    Operation::Bitmap(fill) => {
+                        fill_bitmap(surface.canvas, inside, fill, surface.textures);
+                    }
                 }
             }
         }
     }
     for child in &clip.children {
-        render_recursively(child, inside, canvas, textures)?;
+        render_recording(child, inside, surface, occlusions)?;
     }
     ControlFlow::Continue(())
 }
@@ -532,43 +608,175 @@ fn far_fill(
 /// The stage's size a far background's image covers.
 const FAR_COVER: (f64, f64) = (800.0, 400.0);
 
-/// `drawImage` with nine arguments under `context`, sampled bilinearly as
-/// a canvas with image smoothing on draws it; the image through the
+/// `drawImage` with nine arguments under `context`, through the canvas's
+/// bilinear filter ([`crate::desktop::game::display::sampling`]): the
+/// destination rectangle is filled with the image mapped onto it, the
+/// filter reading the image's pixels around the source rectangle too, as
+/// the canvas's specification asks, and clamping at the image's edges.
+/// The edges of the rectangle are smoothed only where the transform turns
+/// or skews it or it covers less than a pixel, as the canvas decides;
+/// otherwise each is rounded to a whole pixel. The image goes through the
 /// clip's color transform where it has one.
 fn draw_image(
-    canvas: &mut Pixmap,
+    surface: &mut Surface<'_>,
     context: Context,
-    (operation, color_transform): (&DrawImage, Option<&ColorTransform>),
-    textures: &[Option<Pixmap>],
-) {
-    let Some(Some(texture)) = textures.get(operation.texture) else {
-        return;
+    (operation, color_transform, color_filter): (
+        &DrawImage,
+        Option<&ColorTransform>,
+        Option<&ColorFilter>,
+    ),
+) -> ControlFlow<()> {
+    let Some(Some(texture)) = surface.textures.get(operation.texture) else {
+        return ControlFlow::Continue(());
+    };
+    let image = match filtered_image(
+        surface,
+        (operation.texture, texture),
+        (color_transform, color_filter),
+    ) {
+        Filtered::Thrown => return ControlFlow::Break(()),
+        Filtered::Cached(id) => surface.cache.image(id),
+        Filtered::Texture => Some(texture),
+    };
+    let Some(image) = image else {
+        return ControlFlow::Continue(());
     };
     let (source_left, source_top, source_width, source_height) = operation.source;
     let (left, top, width, height) = operation.destination;
-    let Some(mut part) = source_part(texture, operation.source) else {
-        return;
+    let Some((part, (part_left, part_top))) = source_part(image, operation.source) else {
+        return ControlFlow::Continue(());
     };
-    if let Some(transform) = color_transform {
-        part = transform.apply(&part);
-    }
-    let placed = context
-        .matrix
+    let placed = Matrix::IDENTITY
         .translate(left, top)
         .scale(width / source_width, height / source_height)
-        .translate(
-            source_left - source_left.floor(),
-            source_top - source_top.floor(),
-        );
-    let Some(transform) = placed.to_transform() else {
-        return;
+        .translate(part_left - source_left, part_top - source_top);
+    let device = context.matrix.multiply(placed);
+    let Some(opacity) = context.alpha.to_f32() else {
+        return ControlFlow::Continue(());
     };
-    let paint = PixmapPaint {
-        opacity: context.alpha.to_f32().unwrap_or(1.0),
+    let coverage = if is_smoothed(context.matrix, (width, height)) {
+        let corners =
+            rectangle_corners(operation.destination).map(|corner| apply(context.matrix, corner));
+        let is_upright = context.matrix.skew_x == 0.0 && context.matrix.skew_y == 0.0;
+        let rectangle = is_upright.then(|| {
+            corners.iter().fold(
+                (
+                    f64::INFINITY,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::NEG_INFINITY,
+                ),
+                |(left, top, right, bottom), (horizontal, vertical)| {
+                    (
+                        left.min(*horizontal),
+                        top.min(*vertical),
+                        right.max(*horizontal),
+                        bottom.max(*vertical),
+                    )
+                },
+            )
+        });
+        Coverage::Smoothed(corners, rectangle)
+    } else {
+        Coverage::Snapped(snapped_rectangle(context.matrix, operation.destination))
+    };
+    let mixing = Mixing {
+        opacity,
         blend_mode: context.blending.blend_mode(),
-        quality: FilterQuality::Bilinear,
     };
-    canvas.draw_pixmap(0, 0, part.as_ref(), &paint, transform, None);
+    let _ = draw_filtered(surface.canvas, &part, (device, coverage), mixing);
+    ControlFlow::Continue(())
+}
+
+/// What [`filtered_image`] gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Filtered {
+    /// The texture itself.
+    Texture,
+    /// A filtered image of the cache, by its id.
+    Cached(u64),
+    /// The matrix filter's `join` threw.
+    Thrown,
+}
+
+/// The texture `texture` at `index` through the clip's color transform,
+/// then its color matrix filter, from the cache of filtered images.
+fn filtered_image(
+    surface: &mut Surface<'_>,
+    (index, texture): (usize, &Pixmap),
+    (color_transform, color_filter): (Option<&ColorTransform>, Option<&ColorFilter>),
+) -> Filtered {
+    let mut current = None;
+    if let Some(transform) = color_transform {
+        let (key, matrix) = transform.resolve(surface.arrays);
+        current = surface
+            .cache
+            .get_or_make((Source::Texture(index), key), surface.time, |_| {
+                Some(matrix.apply(texture))
+            });
+    }
+    if let Some(filter) = color_filter {
+        let (key, matrix) = resolve_matrix(filter, surface.arrays);
+        let source = current.map_or(Source::Texture(index), Source::Filtered);
+        let made = surface
+            .cache
+            .get_or_make((source, key), surface.time, |cache| {
+                let image = match current {
+                    Some(id) => cache.image(id)?,
+                    None => texture,
+                };
+                Some(matrix?.apply(image))
+            });
+        let Some(made) = made else {
+            return Filtered::Thrown;
+        };
+        current = Some(made);
+    }
+    current.map_or(Filtered::Texture, Filtered::Cached)
+}
+
+/// The point `(x, y)` through `matrix`.
+fn apply(matrix: Matrix, (horizontal, vertical): (f64, f64)) -> (f64, f64) {
+    (
+        matrix.scale_x * horizontal + matrix.skew_x * vertical + matrix.translate_x,
+        matrix.skew_y * horizontal + matrix.scale_y * vertical + matrix.translate_y,
+    )
+}
+
+/// The canvas's pixels `(left, top, right, bottom)` a rectangle
+/// `(x, y, width, height)` that `matrix` keeps a rectangle covers without
+/// smoothing, as Skia rounds its edges: each to `floor(edge + 0.5)`.
+fn snapped_rectangle(
+    matrix: Matrix,
+    (left, top, width, height): (f64, f64, f64, f64),
+) -> (f64, f64, f64, f64) {
+    let (first_x, first_y) = apply(matrix, (left, top));
+    let (second_x, second_y) = apply(matrix, (left + width, top + height));
+    let snap = |edge: f64| (edge + 0.5).floor();
+    (
+        snap(first_x.min(second_x)),
+        snap(first_y.min(second_y)),
+        snap(first_x.max(second_x)),
+        snap(first_y.max(second_y)),
+    )
+}
+
+/// Whether the canvas smooths the edges of an image drawn into a
+/// rectangle of `size` under `matrix`: where the matrix turns or skews
+/// it, or the rectangle covers less than a pixel across or down.
+fn is_smoothed(matrix: Matrix, (width, height): (f64, f64)) -> bool {
+    let stays_rectangle = (matrix.skew_x == 0.0 && matrix.skew_y == 0.0)
+        || (matrix.scale_x == 0.0 && matrix.scale_y == 0.0);
+    if !stays_rectangle {
+        return true;
+    }
+    let across = (matrix.scale_x * width)
+        .abs()
+        .max((matrix.skew_y * width).abs());
+    let down = (matrix.scale_y * height)
+        .abs()
+        .max((matrix.skew_x * height).abs());
+    across < 1.0 || down < 1.0
 }
 
 /// `rect` then `fill` of one color under `context`, smoothed at the
@@ -606,17 +814,25 @@ fn fill_rectangle(canvas: &mut Pixmap, context: Context, fill: &RectangleFill) {
     canvas.fill_path(&path, &paint, FillRule::Winding, transform, None);
 }
 
-/// The source rectangle of `texture` as a pixmap of its own, from its
-/// whole pixels.
-fn source_part(texture: &Pixmap, source: (f64, f64, f64, f64)) -> Option<Pixmap> {
-    let (left, top, width, height) = source;
-    let rectangle = Rect::from_xywh(
-        left.floor().to_f32()?,
-        top.floor().to_f32()?,
-        width.ceil().to_f32()?,
-        height.ceil().to_f32()?,
+/// The pixels of `texture` the bilinear filter reads for the source
+/// rectangle: its whole pixels and one more on each side, within the
+/// texture, as a pixmap of their own, with the place of its corner in the
+/// texture.
+fn source_part(
+    texture: &Pixmap,
+    (left, top, width, height): (f64, f64, f64, f64),
+) -> Option<(Pixmap, (f64, f64))> {
+    let first_column = (left.floor() - 1.0).max(0.0);
+    let first_row = (top.floor() - 1.0).max(0.0);
+    let end_column = ((left + width).ceil() + 1.0).min(f64::from(texture.width()));
+    let end_row = ((top + height).ceil() + 1.0).min(f64::from(texture.height()));
+    let rectangle = tiny_skia::IntRect::from_ltrb(
+        first_column.to_i32()?,
+        first_row.to_i32()?,
+        end_column.to_i32()?,
+        end_row.to_i32()?,
     )?;
-    texture.clone_rect(rectangle.round()?)
+    Some((texture.clone_rect(rectangle)?, (first_column, first_row)))
 }
 
 #[cfg(test)]

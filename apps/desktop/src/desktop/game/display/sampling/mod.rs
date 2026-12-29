@@ -1,0 +1,244 @@
+//! The bilinear filter of the pinned browser's canvas, which `drawImage`
+//! uses with image smoothing on (Skia's raster backend): each pixel of
+//! the canvas the drawn rectangle covers takes the image at its center
+//! mapped back into the image, between the four nearest pixels' centers,
+//! the edges of the image clamped. The point is mapped back through the
+//! inverse transform in single precision. Where the transform only moves
+//! and scales the image, the weights are taken in sixteenths of a pixel,
+//! rounded down; where it turns or skews it, in full precision.
+//! Measured with `tools/oracle/fraction-draw.ts`: images moved by 0.1,
+//! 0.2, 0.4 and 0.9 of a pixel, scaled by 1.5, -1.5, 0.8, 2, 0.5 and 1.25
+//! down, and turned by 30 degrees agree with this filter to 1
+//! (`the_fractional_draws_match_the_browsers`,
+//! `the_transformed_draws_match_the_browsers`). tiny-skia's own filter
+//! weighs in full precision and samples an image it only moves nearest.
+//!
+//! The pixels a rectangle covers: without smoothing, those between its
+//! edges each rounded to `floor(edge + 0.5)`, as Skia rounds them; with
+//! smoothing, each pixel by the alpha Skia's analytic antialiasing gives
+//! it ([`coverage`]).
+pub(crate) mod coverage;
+
+use crate::desktop::game::display::Matrix;
+use crate::desktop::game::display::sampling::coverage::coverage;
+use num_traits::ToPrimitive;
+use tiny_skia::{BlendMode, FilterQuality, Pixmap, PixmapPaint, PremultipliedColorU8, Transform};
+
+/// The steps of a pixel the browser's filter weighs in.
+const WEIGHT_STEPS: f64 = 16.0;
+
+/// The largest value of a channel.
+const CHANNEL_TOP: f32 = 255.0;
+
+/// Which pixels of the canvas a drawn rectangle covers.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Coverage {
+    /// Whole pixels: `(left, top, right, bottom)` in the canvas's pixels,
+    /// the edges rounded.
+    Snapped((f64, f64, f64, f64)),
+    /// The corners of the rectangle in the canvas's pixels, its edges
+    /// smoothed, and the rectangle `(left, top, right, bottom)` where it
+    /// stays upright.
+    Smoothed([(f64, f64); 4], Option<(f64, f64, f64, f64)>),
+}
+
+/// How the drawn pixels mix with the canvas's.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Mixing {
+    /// `globalAlpha`.
+    pub(crate) opacity: f32,
+    /// `globalCompositeOperation`.
+    pub(crate) blend_mode: BlendMode,
+}
+
+/// The weight of the pixel after a sample `fraction` past a pixel's
+/// center: the fraction in sixteenths, rounded down.
+pub(crate) fn weight(fraction: f64) -> f64 {
+    (fraction * WEIGHT_STEPS).floor() / WEIGHT_STEPS
+}
+
+/// The inverse of `matrix`, `None` where it has none.
+fn inverse(matrix: Matrix) -> Option<Matrix> {
+    let determinant = matrix.scale_x * matrix.scale_y - matrix.skew_y * matrix.skew_x;
+    if determinant == 0.0 || !determinant.is_finite() {
+        return None;
+    }
+    Some(Matrix {
+        scale_x: matrix.scale_y / determinant,
+        skew_y: -matrix.skew_y / determinant,
+        skew_x: -matrix.skew_x / determinant,
+        scale_y: matrix.scale_x / determinant,
+        translate_x: (matrix.skew_x * matrix.translate_y - matrix.scale_y * matrix.translate_x)
+            / determinant,
+        translate_y: (matrix.skew_y * matrix.translate_x - matrix.scale_x * matrix.translate_y)
+            / determinant,
+    })
+}
+
+/// The image's pixel at `(column, row)`, the edges clamped.
+fn texel(image: &Pixmap, column: i64, row: i64) -> Option<PremultipliedColorU8> {
+    let column = column.clamp(0, i64::from(image.width()) - 1);
+    let row = row.clamp(0, i64::from(image.height()) - 1);
+    let index = usize::try_from(row * i64::from(image.width()) + column).ok()?;
+    image.pixels().get(index).copied()
+}
+
+/// The filtered color of `image` at `(horizontal, vertical)` in its pixel
+/// space, its weights in sixteenths where `is_stepped`, times `cover`.
+fn sample(
+    image: &Pixmap,
+    (horizontal, vertical): (f32, f32),
+    is_stepped: bool,
+    cover: f32,
+) -> Option<PremultipliedColorU8> {
+    let (column_place, row_place) = (f64::from(horizontal) - 0.5, f64::from(vertical) - 0.5);
+    let (column, row) = (column_place.floor(), row_place.floor());
+    let (weight_x, weight_y) = if is_stepped {
+        (weight(column_place - column), weight(row_place - row))
+    } else {
+        (column_place - column, row_place - row)
+    };
+    let (weight_x, weight_y) = (weight_x.to_f32()?, weight_y.to_f32()?);
+    let (column, row) = (column.to_i64()?, row.to_i64()?);
+    let corners = [
+        (
+            texel(image, column, row)?,
+            (1.0 - weight_x) * (1.0 - weight_y),
+        ),
+        (texel(image, column + 1, row)?, weight_x * (1.0 - weight_y)),
+        (texel(image, column, row + 1)?, (1.0 - weight_x) * weight_y),
+        (texel(image, column + 1, row + 1)?, weight_x * weight_y),
+    ];
+    let channel = |read: fn(PremultipliedColorU8) -> u8| {
+        let sum: f32 = corners
+            .iter()
+            .map(|(color, share)| f32::from(read(*color)) * share)
+            .sum();
+        (sum * cover).round().clamp(0.0, CHANNEL_TOP).to_u8()
+    };
+    let alpha = channel(PremultipliedColorU8::alpha)?;
+    let clamp = |value: Option<u8>| value.map(|found| found.min(alpha));
+    PremultipliedColorU8::from_rgba(
+        clamp(channel(PremultipliedColorU8::red))?,
+        clamp(channel(PremultipliedColorU8::green))?,
+        clamp(channel(PremultipliedColorU8::blue))?,
+        alpha,
+    )
+}
+
+/// The pixels a smoothed rectangle may touch and their alphas, or a
+/// snapped one's pixels, within a canvas of `size`.
+fn alphas_of(coverage_kind: Coverage, size: (u32, u32)) -> Option<coverage::Alphas> {
+    let clip = (
+        0,
+        0,
+        i32::try_from(size.0).ok()?,
+        i32::try_from(size.1).ok()?,
+    );
+    match coverage_kind {
+        Coverage::Smoothed(corners, rectangle) => {
+            let mut single = [(0.0_f32, 0.0_f32); 4];
+            for (slot, (horizontal, vertical)) in single.iter_mut().zip(corners) {
+                *slot = (horizontal.to_f32()?, vertical.to_f32()?);
+            }
+            let upright = match rectangle {
+                Some((left, top, right, bottom)) => Some((
+                    left.to_f32()?,
+                    top.to_f32()?,
+                    right.to_f32()?,
+                    bottom.to_f32()?,
+                )),
+                None => None,
+            };
+            coverage(single, clip, upright)
+        }
+        Coverage::Snapped((left, top, right, bottom)) => {
+            let edges = (
+                left.max(0.0).to_i32()?,
+                top.max(0.0).to_i32()?,
+                right.min(f64::from(size.0)).to_i32()?,
+                bottom.min(f64::from(size.1)).to_i32()?,
+            );
+            if edges.0 >= edges.2 || edges.1 >= edges.3 {
+                return None;
+            }
+            let count = usize::try_from((edges.2 - edges.0) * (edges.3 - edges.1)).ok()?;
+            Some(coverage::Alphas::full(edges, count))
+        }
+    }
+}
+
+/// Draw `image` onto `canvas` through `device`, the transform from the
+/// image's pixels to the canvas's, filling the pixels `coverage` gives,
+/// mixed by `mixing`. Nothing where the transform has no inverse.
+pub(crate) fn draw_filtered(
+    canvas: &mut Pixmap,
+    image: &Pixmap,
+    (device, coverage_kind): (Matrix, Coverage),
+    mixing: Mixing,
+) -> Option<()> {
+    let back = inverse(device)?;
+    let single = [
+        back.scale_x.to_f32()?,
+        back.skew_y.to_f32()?,
+        back.skew_x.to_f32()?,
+        back.scale_y.to_f32()?,
+        back.translate_x.to_f32()?,
+        back.translate_y.to_f32()?,
+    ];
+    let [scale_x, skew_y, skew_x, scale_y, translate_x, translate_y] = single;
+    let is_stepped = device.skew_x == 0.0 && device.skew_y == 0.0;
+    let alphas = alphas_of(coverage_kind, (canvas.width(), canvas.height()))?;
+    let width = u32::try_from(alphas.width).ok()?;
+    let mut drawn = Pixmap::new(width, u32::try_from(alphas.height).ok()?)?;
+    for (index, pixel) in drawn.pixels_mut().iter_mut().enumerate() {
+        let alpha = alphas.values.get(index).copied().unwrap_or(0);
+        if alpha == 0 {
+            continue;
+        }
+        let offset = i32::try_from(index).ok()?;
+        let column = alphas.left + offset % alphas.width;
+        let row = alphas.top + offset / alphas.width;
+        let center = (column.to_f32()? + 0.5, row.to_f32()? + 0.5);
+        let place = (
+            scale_x * center.0 + skew_x * center.1 + translate_x,
+            skew_y * center.0 + scale_y * center.1 + translate_y,
+        );
+        *pixel = sample(image, place, is_stepped, f32::from(alpha) / CHANNEL_TOP)?;
+    }
+    let paint = PixmapPaint {
+        opacity: mixing.opacity,
+        blend_mode: mixing.blend_mode,
+        quality: FilterQuality::Nearest,
+    };
+    canvas.draw_pixmap(
+        alphas.left,
+        alphas.top,
+        drawn.as_ref(),
+        &paint,
+        Transform::identity(),
+        None,
+    );
+    Some(())
+}
+
+/// `image` drawn with `drawImage(image, 0, 0, width, height)` into a new
+/// canvas of `(width, height)`: the drawables the page makes of its
+/// pictures. `None` where the canvas cannot be made.
+pub(crate) fn drawn_at_size(image: &Pixmap, (width, height): (u32, u32)) -> Option<Pixmap> {
+    let mut canvas = Pixmap::new(width, height)?;
+    let device = Matrix::IDENTITY.scale(
+        f64::from(width) / f64::from(image.width()),
+        f64::from(height) / f64::from(image.height()),
+    );
+    let coverage_kind = Coverage::Snapped((0.0, 0.0, f64::from(width), f64::from(height)));
+    let mixing = Mixing {
+        opacity: 1.0,
+        blend_mode: BlendMode::SourceOver,
+    };
+    draw_filtered(&mut canvas, image, (device, coverage_kind), mixing)?;
+    Some(canvas)
+}
+
+#[cfg(test)]
+mod tests;

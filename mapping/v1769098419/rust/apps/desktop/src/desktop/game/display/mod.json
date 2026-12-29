@@ -101,6 +101,12 @@
           "file": "game/scripts/flash.js",
           "lines": "1325–1372",
           "note": ""
+        },
+        {
+          "description": "the canvas's transform in `renderRecursively`",
+          "file": "game/scripts/flash.js",
+          "lines": "1330–1366",
+          "note": ""
         }
       ],
       "flash": [],
@@ -121,6 +127,21 @@
           "description": "the clip's color transform handed to its graphics",
           "file": "game/scripts/flash.js",
           "lines": "1432–1444",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "render_recording",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`renderRecursively` with its occlusion test",
+          "file": "game/scripts/flash.js",
+          "lines": "1306–1325",
           "note": ""
         }
       ],
@@ -202,6 +223,21 @@
           "description": "`_drawImage` through a color transform",
           "file": "game/scripts/flash.js",
           "lines": "3140–3160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "filtered_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the color transform and matrix filter of Graphics._drawImage",
+          "file": "game/scripts/flash.js",
+          "lines": "3139–3176",
           "note": ""
         }
       ],

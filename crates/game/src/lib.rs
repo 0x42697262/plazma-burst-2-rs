@@ -89,6 +89,9 @@ pub mod custom_song;
 pub mod death;
 
 #[cfg(feature = "physics")]
+pub mod decor_listeners;
+
+#[cfg(feature = "physics")]
 pub mod door_logic;
 
 #[cfg(feature = "physics")]
@@ -317,7 +320,7 @@ pub mod spatial;
 pub mod spawn;
 
 #[cfg(feature = "physics")]
-mod sprite_sheet;
+pub mod sprite_sheet;
 
 #[cfg(feature = "physics")]
 pub mod stability;

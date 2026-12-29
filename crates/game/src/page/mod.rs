@@ -197,6 +197,12 @@ pub trait PageHost {
     fn frame_change_ended(&mut self, events: Events) {
         drop(events);
     }
+    /// The stage's frame listeners the display clips added after the
+    /// game's frame handler (a decoration's animation of its sprites) run
+    /// now, reading the game as the frame handler left it.
+    fn display_frame_listeners(&mut self, game: &Game) {
+        let _ = game;
+    }
 }
 
 /// Where the page stopped running the game.

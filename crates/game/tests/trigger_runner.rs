@@ -223,10 +223,13 @@ fn a_decoration_changes_its_model() {
         game.2.decors.first().map(|decor| decor.label.as_str()),
         Some("stone2")
     );
-    assert!(events.0.contains(&Event::Trigger(TriggerEvent::DecorFrame(
-        0.0,
-        "stone2".to_owned()
-    ))));
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::DecorFrame(index, label, placement))
+            if *index == 0.0
+                && label == "stone2"
+                && placement.rotation == pb2_game::level_variables::VariableValue::Undefined
+    )));
     let mut game = game_with(vec![record(&[
         (34.0, number(0.0), text("c7")),
         (34.0, number(0.0), text("c7")),

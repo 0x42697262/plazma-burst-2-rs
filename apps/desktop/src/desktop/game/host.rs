@@ -4,6 +4,7 @@
 //! and the interpolation samples of the `game` clip, which the frame
 //! handler sends as events.
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+use crate::desktop::game::display::decors::DecorLook;
 use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::draws::Draws;
@@ -75,6 +76,9 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) frame: Option<(Box<Game>, Vec<f64>)>,
     /// The moment the page last asked to draw, until the window draws it.
     pub(crate) drawn_at: Option<f64>,
+    /// `Date.now()` when the page last asked to draw, which the drawing's
+    /// cache of filtered images reads.
+    pub(crate) drawn_clock: f64,
     /// The `game` clip's samples.
     pub(crate) layers: Layers,
     /// The sky clip's color transform and visibility.
@@ -83,6 +87,8 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) backgrounds: BackgroundPlaces,
     /// The light map and `shadowbmp`.
     pub(crate) lights: LightMapLook,
+    /// The decorations' clips and sprites.
+    pub(crate) decors: DecorLook,
     /// Effects the frame handler made.
     pub(crate) effects: usize,
     /// Frame handler runs that finished.
@@ -99,10 +105,12 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             draws,
             frame: None,
             drawn_at: None,
+            drawn_clock: 0.0,
             layers: Layers::default(),
             sky: SkyLook::default(),
             backgrounds: BackgroundPlaces::default(),
             lights: LightMapLook::default(),
+            decors: DecorLook::default(),
             effects: 0,
             frames: 0,
             wants_save: false,
@@ -138,6 +146,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.sky.follow(&events);
         self.backgrounds.follow(&events);
         self.lights.follow(&events);
+        self.decors.follow(&events);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,
@@ -149,6 +158,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn draw(&mut self, _game: &Game, time: f64) {
         self.drawn_at = Some(time);
+        self.drawn_clock = (self.clock)();
     }
 
     fn frame_change_ended(&mut self, events: Events) {
@@ -156,5 +166,10 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.sky.follow(&events);
         self.backgrounds.follow(&events);
         self.lights.follow(&events);
+        self.decors.follow(&events);
+    }
+
+    fn display_frame_listeners(&mut self, game: &Game) {
+        self.decors.animate(game);
     }
 }

@@ -1,4 +1,4 @@
-use crate::desktop::game::display::color::{ColorTransform, channel, svg_number};
+use crate::desktop::game::display::color::{ColorTransform, svg_number};
 use pb2_game::level_variables::VariableValue;
 use tiny_skia::{ColorU8, Pixmap};
 
@@ -51,13 +51,27 @@ const MEASURED: [([f32; 3], [[u8; 8]; 3]); 5] = [
     ),
 ];
 
+/// One opaque gray value through a transform of `multiplier` in every
+/// channel.
+fn channel(value: u8, multiplier: f64) -> u8 {
+    let Some(mut image) = Pixmap::new(1, 1) else {
+        return 0;
+    };
+    image.fill(tiny_skia::Color::from_rgba8(value, value, value, 255));
+    let tinted = ColorTransform::of_numbers([multiplier; 3]).apply(&image);
+    tinted
+        .pixel(0, 0)
+        .map(tiny_skia::PremultipliedColorU8::red)
+        .unwrap_or_default()
+}
+
 /// Each channel agrees with the pinned Chrome's filter, ties rounded to
 /// even (`0.5*1` gives 0, `0.5*5` gives 2) and the results clamped.
 #[test]
 fn channels_agree_with_the_measured_filter() {
     for (multipliers, expected) in MEASURED {
         for (multiplier, wanted) in multipliers.iter().zip(expected) {
-            let produced = VALUES.map(|value| channel(value, *multiplier));
+            let produced = VALUES.map(|value| channel(value, f64::from(*multiplier)));
             assert_eq!(produced, wanted, "multiplier {multiplier}");
         }
     }
@@ -110,7 +124,12 @@ fn unreadable_multipliers_are_the_identity() -> Result<(), String> {
         VariableValue::Number(0.5),
         VariableValue::Text(".5e0".to_owned()),
     ]);
-    assert_eq!(readable, ColorTransform::of_numbers([0.5, 0.5, 0.5]));
+    assert_eq!(
+        readable.apply(&image).pixels(),
+        ColorTransform::of_numbers([0.5, 0.5, 0.5])
+            .apply(&image)
+            .pixels()
+    );
     Ok(())
 }
 
@@ -130,4 +149,91 @@ fn svg_numbers_are_read_by_their_grammar() {
     assert_eq!(svg_number(""), None);
     assert_eq!(svg_number("1."), None);
     assert_eq!(svg_number("1e"), None);
+}
+
+/// The largest difference of a premultiplied channel between the app's
+/// color matrix and the browser's: the browser's pixels are read back
+/// divided by their alpha and multiplied again here.
+const MATRIX_TOLERANCE: u8 = 1;
+
+/// The color matrices of `tools/oracle/color-matrix.ts` give the pinned
+/// browser's pixels (`target/screens/color-matrix.json`), each channel
+/// of every pixel. Ignored: it needs the browser's pixels.
+#[test]
+#[ignore = "needs the browser's pixels under target/"]
+fn the_color_matrices_match_the_browsers() -> Result<(), String> {
+    use crate::desktop::game::display::color::ColorMatrix;
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/screens/color-matrix.json");
+    let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
+    let read: serde_json::Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let bytes = |value: &serde_json::Value| -> Vec<u8> {
+        value
+            .as_array()
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|item| item.as_u64().and_then(|found| u8::try_from(found).ok()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let source = bytes(read.get("source").ok_or("no source")?);
+    let mut image = tiny_skia::Pixmap::new(256, 3).ok_or("no image")?;
+    for (pixel, channels) in image.pixels_mut().iter_mut().zip(source.chunks(4)) {
+        if let [red, green, blue, alpha] = channels {
+            *pixel = tiny_skia::ColorU8::from_rgba(*red, *green, *blue, *alpha).premultiply();
+        }
+    }
+    for drawn in read
+        .get("drawn")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("no drawings")?
+    {
+        let values = drawn
+            .get("values")
+            .and_then(serde_json::Value::as_str)
+            .ok_or("no values")?;
+        let expected = bytes(drawn.get("pixels").ok_or("no pixels")?);
+        let filtered = ColorMatrix::of_values_text(values).apply(&image);
+        let mut largest = [0_u8; 3];
+        let mut differing = [0_usize; 3];
+        for (index, (pixel, channels)) in
+            filtered.pixels().iter().zip(expected.chunks(4)).enumerate()
+        {
+            let row = index / 256;
+            let browser = tiny_skia::ColorU8::from_rgba(
+                channels.first().copied().unwrap_or_default(),
+                channels.get(1).copied().unwrap_or_default(),
+                channels.get(2).copied().unwrap_or_default(),
+                channels.get(3).copied().unwrap_or_default(),
+            )
+            .premultiply();
+            let color = pixel;
+            let browser_channels = [
+                browser.red(),
+                browser.green(),
+                browser.blue(),
+                browser.alpha(),
+            ];
+            for (one, other) in [color.red(), color.green(), color.blue(), color.alpha()]
+                .iter()
+                .zip(browser_channels.iter())
+            {
+                let difference = one.abs_diff(*other);
+                if let (Some(most), Some(count)) = (largest.get_mut(row), differing.get_mut(row)) {
+                    *most = (*most).max(difference);
+                    *count += usize::from(difference > 0);
+                }
+            }
+        }
+        eprintln!(
+            "{values}: largest difference by row {largest:?}, values differing {differing:?}"
+        );
+        assert!(
+            largest.iter().all(|most| *most <= MATRIX_TOLERANCE),
+            "{values}: {largest:?}"
+        );
+    }
+    Ok(())
 }

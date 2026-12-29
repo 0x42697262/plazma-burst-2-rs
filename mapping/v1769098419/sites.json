@@ -10563,6 +10563,42 @@
       "rust": "crates/game/src/trigger/character_hits.rs",
       "description": "In `shake_in_region` (`crates/game/src/trigger/character_hits.rs`): given to `looped`."
     },
+    "ShipExplosions": {
+      "script": "sprite_sheets",
+      "line": 981,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
+    "ShipGuard": {
+      "script": "sprite_sheets",
+      "line": 969,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
+    "ShipGuardEnd": {
+      "script": "sprite_sheets",
+      "line": 992,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
+    "ShipIncoming": {
+      "script": "sprite_sheets",
+      "line": 996,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
+    "ShipSound": {
+      "script": "sprite_sheets",
+      "line": 979,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
+    "ShipTrigger": {
+      "script": "sprite_sheets",
+      "line": 987,
+      "rust": "crates/game/src/decor_listeners.rs",
+      "description": "a throw of frame 15's decoration logic"
+    },
     "ShotKinds1": {
       "script": "triggers",
       "line": 1748,

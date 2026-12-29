@@ -57,8 +57,17 @@ fn run_on_move(game: &mut Game, index: f64, line: Site) -> Result<(), Stop> {
     if record.on_move {
         let frame = frame_of(&record.label);
         move_decor(record, frame);
+        let placement = crate::atom::slot(index)
+            .and_then(|at| game.level.decors.get(at))
+            .map(|moved| {
+                crate::map_load::decor::DecorPlacement::of(
+                    moved,
+                    &game.state.level_variables.arrays,
+                )
+            })
+            .ok_or(Stop::Thrown(line))?;
         game.events
-            .push(Event::Trigger(TriggerEvent::DecorOnMove(index)));
+            .push(Event::Trigger(TriggerEvent::DecorOnMove(index, placement)));
     }
     Ok(())
 }

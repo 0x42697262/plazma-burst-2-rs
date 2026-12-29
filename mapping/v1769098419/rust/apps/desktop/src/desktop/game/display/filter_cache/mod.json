@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/filter_cache/mod.rs",
+  "items": [
+    {
+      "item": "FilterCache::get_or_make",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the cache of filtered images",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "232–271",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

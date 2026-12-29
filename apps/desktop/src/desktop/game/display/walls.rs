@@ -9,16 +9,21 @@
 //! places) and over the boxes, then the box edge sprite, whose bitmap
 //! fills are precached ([`crate::desktop::game::display::precache`]).
 //! `graphics_3d_front` holds `shadowbmp`, the light map
-//! ([`crate::desktop::game::display::lights`]), then the front
-//! backgrounds' sprites in the same order, then the textures around the
-//! map. A `texture_front0` clip draws
+//! ([`crate::desktop::game::display::lights`]), then the far front
+//! backgrounds' sprites, the decorations of depth 2 and the sprites their
+//! frame logic added while the level loaded
+//! ([`crate::desktop::game::display::decors`]), the shared and attached
+//! front backgrounds' sprites, the textures around the map, then the
+//! decorations' sprites added since. The `game` layer between them holds
+//! the decorations of depths 0 and 1. A `texture_front0` clip draws
 //! a black square of 100 units, scaled to its box.
 //!
 //! # Incomplete
 //! The door clips (hidden), the snow sprite and the lamps' decorations of `graphics_3d`,
-//! and the lens flares and front decorations of `graphics_3d_front` are
-//! not drawn.
+//! the lens flares of `graphics_3d_front` and every child of `game` but
+//! the decorations are not drawn.
 use crate::desktop::game::display::backgrounds::LayerBackgrounds;
+use crate::desktop::game::display::decors::DecorClips;
 use crate::desktop::game::display::{Clip, DrawImage, Operation, RectangleFill};
 use pb2_game::map_load::level::TextureClip;
 use pb2_game::page::Game;
@@ -64,17 +69,29 @@ fn background_children(backgrounds: LayerBackgrounds) -> Vec<Clip> {
     children
 }
 
-/// `graphics_3d` and `graphics_3d_front` of `game` with the `game` clip
-/// at `camera`; `edges` is the box edge sprite's precached canvas as the
-/// clip draws it, `None` where it draws nothing; `backgrounds` the
-/// background clips of each; `light_map` is `shadowbmp`, the first child
-/// of `graphics_3d_front`, once it is on screen.
+/// The layers drawn at the `game` clip's place.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Layers {
+    /// `graphics_3d`.
+    pub(crate) back: Clip,
+    /// `game`.
+    pub(crate) game: Clip,
+    /// `graphics_3d_front`.
+    pub(crate) front: Clip,
+}
+
+/// `graphics_3d`, `game` and `graphics_3d_front` of `game` with the
+/// `game` clip at `camera`; `edges` is the box edge sprite's precached
+/// canvas as the clip draws it, `None` where it draws nothing;
+/// `backgrounds` the background clips of each; `light_map` is
+/// `shadowbmp`, the first child of `graphics_3d_front`, once it is on
+/// screen; `decors` the decorations' clips.
 pub(crate) fn layers(
     game: &Game,
     camera: (f64, f64),
-    edges: Option<DrawImage>,
+    (edges, decors): (Option<DrawImage>, DecorClips),
     (backgrounds, light_map): ((LayerBackgrounds, LayerBackgrounds), Option<Clip>),
-) -> (Clip, Clip) {
+) -> Layers {
     let level = &game.level;
     let state = &game.state;
     let (back_backgrounds, front_backgrounds) = backgrounds;
@@ -102,8 +119,12 @@ pub(crate) fn layers(
         graphics: edges.map(|image| vec![Operation::Image(image)]),
         ..Clip::default()
     });
+    let (front_loaded, front_added) = decors.front;
     let mut front: Vec<Clip> = light_map.into_iter().collect();
-    front.extend(background_children(front_backgrounds));
+    front.extend(front_backgrounds.far);
+    front.extend(front_loaded);
+    front.push(front_backgrounds.shared);
+    front.extend(front_backgrounds.attached);
     front.extend(level.front_textures.iter().map(|texture| {
         texture_clip(
             texture,
@@ -111,6 +132,11 @@ pub(crate) fn layers(
             texture.position_vertical,
         )
     }));
+    front.extend(front_added);
     let scale = state.game_scale;
-    (layer(camera, scale, back), layer(camera, scale, front))
+    Layers {
+        back: layer(camera, scale, back),
+        game: layer(camera, scale, decors.game_layer),
+        front: layer(camera, scale, front),
+    }
 }
