@@ -943,10 +943,25 @@ every grant (its page position from `mens`, the game layer and the
 canvas, main.js:1309–1310 inverted), takes its rocket launcher's slot at
 tick 5 and holds the left button for 4 ticks at each shot; `duel.jsonl`
 records what each client holds at its shots. A client with no shot gets
-no input. The events sent to the first page go to `page-inputs.jsonl`,
-each with the page's dispatch count when it was sent
-(`Math.random.dispatches()`); the page handles them before its next
-dispatch, and the replay of the time between its ticks runs them there.
+no input. The first page logs every key, button and pointer event its
+window gets, in the capture phase before the game's handlers (the game
+replaces the global `addEventListener` with the stage's, flash.js:3571, so
+the window's own is called): the key, `pageX` and `pageY` as the page got
+them, the window's inner size, whether the log panel shows and whether
+the stage's mouse down and up listeners hold the game's handlers. After
+each grant the log goes to `page-inputs.jsonl` with the page's dispatch
+count when its events were sent (`Math.random.dispatches()`); the page
+handles them before its next dispatch, and the replay of the time
+between its ticks runs them there. An event the window does not get (a
+pointer move outside it) is not logged. The same log takes the `ended`
+event of every sound the page starts once the log is installed (`type:
+"ended"`): the sound's name in `library_sounds`, the `ended` listeners
+the page's code held on its source (the sound's own, and a channel's
+`SOUND_COMPLETE` listener), whether the page had stopped it, and the
+page's dispatch count at the event, its own `counter`. A sound's end runs
+on the browser's audio clock, not the page's virtual time, so only the
+log tells when it came; the replay runs the beep channel's end
+(`pb2_game::hurt_feedback::end_beep`) there.
 
 ```sh
 PB2_LOBBY_DUEL=b20,b45,b70,b95,b120,b145,b170 PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=entry PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
@@ -962,14 +977,23 @@ removed, the damage reports, Second's changed weapon properties and its
 death. `replay_duel_network` replays its intervals, the first sync (tick
 1) and the death (173) included.
 
-target/mp-duel7 (`PB2_LOBBY_DUEL=a20,b45,a70,b95,a120,b145,a170`, the
+target/mp-duel12 (`PB2_LOBBY_DUEL=a20,b45,a70,b95,a120,b145,a170`, the
 same steps): Observer aims at Second every tick and fires its
-defibrillator at 20, 70, 120 and 170 (it holds no rocket launcher); its
-pointer moves, presses and releases are in `page-inputs.jsonl`.
-`replay_duel_both_network` replays its intervals with them (a pointer
-event outside the 800 by 600 window reaches nothing; the browser keeps an
-event's place as a float); Observer's projectile message of its shots is
-sent through its connection.
+defibrillator at 20, 70, 120 and 170 (it holds no rocket launcher); the
+events its page got are in `page-inputs.jsonl`.
+`replay_duel_both_network` replays its intervals with them; Observer's
+projectile message of its shots is sent through its connection.
+
+target/mp-duel13: the test map `duel` (`PB2_LOBBY_MAPS` with a folder
+holding a link to `maps/test/duel.xml`, `text:duel` in the create steps,
+`PB2_LOBBY_DUEL=a50,b75,a150,b175`): each spawn brings both players a
+rocket launcher; Observer's rocket of tick 51 explodes and Observer
+sends its removal and its damage report; Second's rockets reach it and
+kill it near tick 180, after which its death beep's sound ends (logged
+with the other sounds' ends in `page-inputs.jsonl`).
+`replay_duel_rockets_network` replays its intervals. It replaces
+target/mp-duel11, the same duel captured before the log took the
+sounds' ends.
 
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
@@ -977,7 +1001,8 @@ checkout its code lives in and has no option for it, so lobby.ts runs it
 from `<output>/root`: a link to each entry of the checkout but `data`,
 a new folder that holds only `maps` (links to the given maps; no
 credentials or other local data), with node keeping the links' paths
-(`--preserve-symlinks`). target/mp-maps1 played `maps/test/floor.xml`
+(`--preserve-symlinks`); the root goes once the server ended, since the
+capture's readers walk the output folder. target/mp-maps1 played `maps/test/floor.xml`
 this way (`text:floor` in the create steps); the checkout's own
 `data/maps` is not touched.
 

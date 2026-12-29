@@ -218,17 +218,31 @@ fn send_projectile_remove(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let bullet = projectile_mut(world, index)?;
     if is_synced(state, bullet)? {
         if let ScriptValue::Number(network_id) = bullet.network_id {
             bullet.position_horizontal = tracked(state, js_round(bullet.position_horizontal))?;
             bullet.position_vertical = tracked(state, js_round(bullet.position_vertical))?;
+            let (horizontal, vertical) = (bullet.position_horizontal, bullet.position_vertical);
             events.push(Event::SendProjectileRemove(
-                network_id,
-                bullet.position_horizontal,
-                bullet.position_vertical,
+                network_id, horizontal, vertical,
             ));
+            let mut date_now = || clock();
+            crate::multiplayer::event(
+                state,
+                &[
+                    crate::multiplayer::SendPart::Number(
+                        crate::multiplayer::MessageType::ProjectileRemove.number(),
+                    ),
+                    crate::multiplayer::encoded(network_id),
+                    crate::multiplayer::encoded(horizontal),
+                    crate::multiplayer::encoded(vertical),
+                ],
+                &mut crate::multiplayer::SendClock(&mut date_now),
+            )
+            .ok()?;
         }
     }
     Some(())
@@ -242,9 +256,10 @@ pub fn dispose_projectile(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if projectile(world, index).is_some() {
-        send_projectile_remove(state, world, events, index)?;
+        send_projectile_remove(state, world, events, index, clock)?;
         let attached = projectile(world, index)?.attached;
         if attached != -1.0 {
             dispose_atom(state, world, attached)?;
@@ -259,7 +274,12 @@ pub fn dispose_projectile(
 
 /// Advance `pulscur` to the next empty slot, emptying the first hidden
 /// one on the way; with none, grow the slot count.
-pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+pub fn nextpul(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     state.pulscur += 1.0;
     if state.pulscur > state.pulsmax {
         state.pulscur = 0.0;
@@ -275,7 +295,7 @@ pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Opt
             Some(bullet) => {
                 if !bullet.visible {
                     let index = state.pulscur;
-                    dispose_projectile(state, world, events, index)?;
+                    dispose_projectile(state, world, events, index, clock)?;
                     state.nextpulf = false;
                     break;
                 }
@@ -487,9 +507,10 @@ pub(crate) fn spawn_held_grenade(
     events: &mut Events,
     nadekind: f64,
     holder: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = state.pulscur;
-    dispose_projectile(state, world, events, index)?;
+    dispose_projectile(state, world, events, index, clock)?;
     events.push(Event::AddProjectileClip(
         index,
         ClipLayer::Game,
@@ -601,5 +622,5 @@ pub(crate) fn spawn_held_grenade(
         (0.0, horizontal, vertical),
         (None, true),
     )?;
-    nextpul(state, world, events)
+    nextpul(state, world, events, clock)
 }

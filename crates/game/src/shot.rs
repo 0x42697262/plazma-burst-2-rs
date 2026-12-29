@@ -174,7 +174,7 @@ pub fn shoot_bullet(
     let vertical = js_round(aim.vertical);
     let angle = js_round(aim.angle * 1000.0) / 1000.0;
     let index = state.pulscur;
-    dispose_projectile(state, world, events, index)?;
+    dispose_projectile(state, world, events, index, clock)?;
     let fired = gun(world, weapon)?;
     let is_front = FRONT_CLIP_CLASSES.contains(&fired.stat_class)
         || fired
@@ -285,7 +285,7 @@ pub fn shoot_bullet(
         (angle, horizontal, vertical),
         sending,
     )?;
-    nextpul(state, world, events)
+    nextpul(state, world, events, clock)
 }
 
 /// A start the line to the body does not reach is moved to the first

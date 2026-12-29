@@ -149,7 +149,7 @@ pub(crate) fn projectile_create(
         if (GRENADE_KINDS..0.0).contains(&gun_number) {
             let index = state.pulscur;
             let holder = crate::atom::index_value(sender_index).ok_or(callee)?;
-            crate::projectile::spawn_held_grenade(state, world, events, -gun_number, holder)
+            crate::projectile::spawn_held_grenade(state, world, events, -gun_number, holder, &read)
                 .ok_or(callee)?;
             number_projectile(world, index, number)?;
         } else if let Some(weapon) = gun {
@@ -625,6 +625,144 @@ pub(crate) fn properties_changed(
                 }
             }
         }
+    }
+    Ok(())
+}
+
+/// The divisor of a hit's power and knockback in its message.
+const POWER_SCALE: f64 = 100.0;
+
+/// The divisor of a hit's health change in its message.
+const HEALTH_DELTA_SCALE: f64 = 100.0;
+
+/// The keys the relayed hit adds to the logged message's details.
+const HIT_DETAILS: [&str; 12] = [
+    "target_login",
+    "target_nickname",
+    "limb_type",
+    "projectile_power",
+    "projectile_knockback_multiplier",
+    "projectile_frame",
+    "spx",
+    "spy",
+    "cclass",
+    "thisis",
+    "local_atom_id",
+    "provided_health_delta",
+];
+
+/// `RELIABLE_HIT_PLAYER` on a client: another player's projectile hit
+/// the character of the slot sent (its part, power, knockback, frame,
+/// place, speed, class, source, atom, health change, respawns and whether
+/// it killed). The logged message gets the target's login and name and
+/// the hit's fields. A hit of an earlier life (its respawns differ) or of
+/// negative power does nothing; else the target takes the hit
+/// ([`crate::bullet_logic::limb_damage::apply_limb_damage_to_player`],
+/// its health taken only for the local player), then the sent health
+/// change bounds its health, and a kill of the local player leaves it no
+/// health.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a field read past the end,
+/// a slot with no character) or a callee stops.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn hit_player(
+    state: &mut State,
+    world: &mut World,
+    level: &Level,
+    events: &mut Events,
+    sender: f64,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedHit);
+    let mut reader = Parts { parts, offset: 1 };
+    let target = reader.next_number()?;
+    let limb = reader.next_number()?;
+    let power = reader.next_number()? / POWER_SCALE;
+    let knockback = reader.next_number()? / POWER_SCALE;
+    let frame = reader.next_number()?;
+    let horizontal = reader.next_number()?;
+    let vertical = reader.next_number()?;
+    let speed_horizontal = reader.next_number()? / NETWORK_SPEED_SCALE;
+    let speed_vertical = reader.next_number()? / NETWORK_SPEED_SCALE;
+    let cclass = reader.next_number()?;
+    let source = reader.next_number()?;
+    let local_atom = reader.next_number()?;
+    let health_delta = reader.next_number()? / HEALTH_DELTA_SCALE;
+    let respawns = reader.next_number()?;
+    let Some(killed_text) = parts.get(reader.offset) else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedHit));
+    };
+    let is_kill = !killed_text.is_empty();
+    let Some(index) = slot(target).filter(|found| *found < world.mens.len()) else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedHit));
+    };
+    let record = level.characters.get(index).ok_or(callee)?;
+    let values = [
+        SkinValue::Text(record.login_name.clone()),
+        SkinValue::Text(record.nickname.clone()),
+        SkinValue::Number(limb),
+        SkinValue::Number(power),
+        SkinValue::Number(knockback),
+        SkinValue::Number(frame),
+        SkinValue::Number(speed_horizontal),
+        SkinValue::Number(speed_vertical),
+        SkinValue::Number(cclass),
+        SkinValue::Number(source),
+        SkinValue::Number(local_atom),
+        SkinValue::Number(health_delta),
+    ];
+    for (key, value) in HIT_DETAILS.iter().zip(values) {
+        crate::multiplayer::log_detail(state, key, value);
+    }
+    let player = world.mens.get(index).ok_or(callee)?;
+    if respawns != player.respawns {
+        return Ok(());
+    }
+    if power < 0.0 {
+        return Ok(());
+    }
+    let health_before = player.hea;
+    let was_alive = player.hea > 0.0;
+    let atom = crate::wave_damage::player_local_atom_id_toglobal_atom_id(world, local_atom, index)
+        .ok_or(callee)?;
+    let is_mine = target == state.mp_myid && !state.mp_spectator;
+    let hit = crate::bullet_logic::limb_damage::LimbHit {
+        character: target,
+        part: limb,
+        owner: sender,
+        power,
+        knockback_multiplier: crate::level_variables::VariableValue::Number(knockback),
+        frame,
+        position: (horizontal, vertical),
+        speed: (speed_horizontal, speed_vertical),
+        cclass,
+        thisis: source,
+        is_applied: true,
+        was_alive,
+        is_mine: false,
+        atom: atom.unwrap_or(crate::script_value::UNDEFINED_NUMBER),
+        flag: is_mine,
+        time: -1.0,
+    };
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    crate::bullet_logic::limb_damage::apply_limb_damage_to_player(state, world, events, hit, &read)
+        .ok_or_else(|| thrown_or(state, callee))?;
+    let player = world.mens.get_mut(index).ok_or(callee)?;
+    if !health_delta.is_nan() {
+        if health_delta > 0.0 {
+            player.hea = crate::contact::js_min(player.hea, health_before - health_delta);
+        } else {
+            player.hea = crate::contact::js_min(
+                player.hmax,
+                crate::contact::js_max(player.hea, health_before - health_delta),
+            );
+        }
+    }
+    if is_kill && is_mine && player.hea > 0.0 {
+        player.hea = 0.0;
     }
     Ok(())
 }

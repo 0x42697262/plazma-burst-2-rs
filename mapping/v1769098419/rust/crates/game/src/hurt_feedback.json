@@ -48,6 +48,66 @@
       ]
     },
     {
+      "item": "HpBeep::Ended",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`DisposeFull`",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "266–285",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BeepChannel",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`hpbeepch` declared as `new SoundChannel()`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4094",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BeepChannel::Silent",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`SoundChannel`, whose `stop` does nothing",
+          "file": "game/scripts/flash.js",
+          "lines": "4001–4018",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BeepEnd::HandlesHpBeep",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "the listener added to the low health beep",
+          "file": "game/scripts/frame2.js",
+          "lines": "4937–4938, 15695–15696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "HurtFeedback::psychoblood_mode",
       "kind": "field",
       "original": [],
@@ -108,13 +168,13 @@
       ]
     },
     {
-      "item": "HurtFeedback::has_beep_channel",
+      "item": "HurtFeedback::beep_channel",
       "kind": "field",
       "original": [],
       "flash": [],
       "incomplete": [],
       "notes": [
-        "`hpbeepch!=null`: a `new SoundChannel()` where it is declared\n(4094)."
+        "`hpbeepch`: a `new SoundChannel()` where it is declared (4094)."
       ]
     },
     {
@@ -148,6 +208,42 @@
           "description": "blocks in `$1ОHоОА`",
           "file": "game/scripts/frame2.js",
           "lines": "15664–15668, 15683–15687",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "end_beep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the sound's own `ended` listener `onEnded` in `StartSoundPlaybackByObj`",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "238–254",
+          "note": ""
+        },
+        {
+          "description": "`DisposeFull` of the sound's channel",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "266–285",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "handle_hp_beep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cНOМH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4949",
           "note": ""
         }
       ],

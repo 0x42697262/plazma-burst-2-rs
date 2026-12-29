@@ -143,7 +143,9 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         if pb2_game::hud::update_bars(state, world, &mut locals).is_none() {
             return "update_bars";
         }
-        if pb2_game::held_grenade::update_held_grenade(state, world, &mut events).is_none() {
+        if pb2_game::held_grenade::update_held_grenade(state, world, &mut events, &|| clock_value)
+            .is_none()
+        {
             return "update_held_grenade";
         }
         if pb2_game::frame_end::end_world_step(state, world, clock).is_none() {

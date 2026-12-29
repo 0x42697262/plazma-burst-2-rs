@@ -292,6 +292,7 @@ fn scalar_slots<'game>(
         "head_hit" => vec![Slot::Number(&mut state.head_hit)],
         "mp_kills_in_a_row" => vec![Slot::Number(&mut state.mp_kills_in_a_row)],
         "mp_kills_in_a_row_top" => vec![Slot::Number(&mut state.mp_kills_in_a_row_top)],
+        "@projectile_sync_counter#2" => vec![Slot::Number(&mut state.projectile_sync_counter)],
         "pulscur" => vec![Slot::Number(&mut state.pulscur)],
         "ainwater" => vec![Slot::Flags(&mut world.atoms.ainwater)],
         "ainwater_shape" => vec![Slot::Numbers(&mut world.atoms.ainwater_shape)],

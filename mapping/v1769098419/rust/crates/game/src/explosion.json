@@ -271,6 +271,12 @@
           "file": "game/scripts/frame2.js",
           "lines": "17097–17438",
           "note": ""
+        },
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17150–17156",
+          "note": ""
         }
       ],
       "flash": [
@@ -280,16 +286,101 @@
           "lines": "16501"
         }
       ],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "17150–17156, 17237–17267, 17359–17413"
-        }
-      ],
+      "incomplete": [],
       "notes": [
         "The NaN test reads `isNaN(x)||isNaN(x)` (frame2.js:17103): a NaN\nvertical position passes.",
         "Not translated, so this returns `None` where the original runs them:\nthe hit list of multiplayer with\n`mp_favor_the_shooter` (17150–17156, 17237–17267, 17359–17413)."
       ]
+    },
+    {
+      "item": "HitList",
+      "kind": "type",
+      "original": [
+        {
+          "description": "the local `$MТ1pА` of `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17150–17156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIT_LIST_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIT_LIST_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17365",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIT_LIST_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "netcode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "reads in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "report_hit_list",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17359–17413",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "push_flakes",
@@ -344,6 +435,12 @@
           "description": "block in `$рeOАНс`",
           "file": "game/scripts/frame2.js",
           "lines": "17207–17296",
+          "note": ""
+        },
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17237–17267",
           "note": ""
         }
       ],

@@ -81,6 +81,7 @@ pub fn update_held_grenade(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (idle, throwing) = SCENARIO;
     if state.held_grenade.mini_scenario_cur != idle {
@@ -101,7 +102,7 @@ pub fn update_held_grenade(
             if state.held_grenade.mini_scenario_phase == 0.0 {
                 take_grenade(state, world, events)?;
             }
-            swing(state, world, events)?;
+            swing(state, world, events, clock)?;
             if state.held_grenade.mini_scenario_phase > PHASES.4 {
                 state.held_grenade.mini_scenario_cur = idle;
             }
@@ -201,12 +202,17 @@ fn remove_taken(state: &State, world: &mut World, events: &mut Events, index: f6
 /// Phases 1 and on: the grenade goes in the hand, then the arms swing
 /// while the player lives, and phase 7 lets go of the grenade.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
-fn swing(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+fn swing(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let (spawn_at, raise_until, swing_until, release_at, _) = PHASES;
     let (head_reach, head_lift, body_reach, arm_lift, swung_speed, released_speed) = SWING;
     let phase = state.held_grenade.mini_scenario_phase;
     if phase == spawn_at {
-        spawn_held_grenade(state, world, events, state.i3, state.mp_myid)?;
+        spawn_held_grenade(state, world, events, state.i3, state.mp_myid, clock)?;
     }
     let phase = state.held_grenade.mini_scenario_phase;
     if phase >= spawn_at {

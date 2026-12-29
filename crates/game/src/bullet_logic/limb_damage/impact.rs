@@ -153,18 +153,18 @@ pub(crate) fn bleed_and_push(
     Some(())
 }
 
-/// The loop over every atom (the global `i4`) that moves the atoms of
-/// the character near the one hit, where the move is free, and wakes
-/// them: `bleed_and_push` of [`bleed_and_push`]'s block.
+/// The loop over every atom that moves the atoms of the character near
+/// the one hit, where the move is free, and wakes them: `bleed_and_push`
+/// of [`bleed_and_push`]'s block. Its index is a local of the function
+/// (`var i4` in the loop's head), which leaves the global `i4` as it was.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn push_atoms(state: &mut State, world: &mut World, hit: &LimbHit) -> Option<()> {
     let character = slot(hit.character)?;
     let (speed_horizontal, speed_vertical) = hit.speed;
     let power = hit.power;
     let atom = hit.atom;
-    state.i4 = 0.0;
-    while state.i4 < state.atotal {
-        let other = state.i4;
+    let mut other = 0.0;
+    while other < state.atotal {
         if element(&world.atoms.aof, other) == element(&world.atoms.aof, atom) {
             let awake = read(&world.atoms.aio, other);
             if awake.strictly_equals_boolean(true) || awake.strictly_equals_boolean(false) {
@@ -229,7 +229,7 @@ fn push_atoms(state: &mut State, world: &mut World, hit: &LimbHit) -> Option<()>
                 }
             }
         }
-        state.i4 += 1.0;
+        other += 1.0;
     }
     Some(())
 }

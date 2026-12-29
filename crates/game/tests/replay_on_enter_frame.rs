@@ -116,6 +116,7 @@ fn replay_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcom
     }
     let input = object(field(field(sample, "input")?, "globals")?)?;
     let expected = object(field(field(sample, "output")?, "globals")?)?;
+    set_sample_requests(sample)?;
     let mut game = Game::default();
     whole_frame::load(&mut game, input)?;
     caches.lend(&mut game.state);
@@ -147,6 +148,13 @@ fn replay_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcom
         &mut || clock.read(),
     );
     caches.keep(&game.state);
+    if std::env::var("PB2_EVENTS").is_ok() && finished.is_none() {
+        for event in &events.0 {
+            let text = format!("{event:?}");
+            eprintln!("EVENT {}", text.chars().take(600).collect::<String>());
+        }
+        eprintln!("EXCEPTION {:?}", game.state.exception);
+    }
     if finished.is_none() {
         let mut again = Game::default();
         whole_frame::load(&mut again, input)?;
@@ -1003,13 +1011,17 @@ fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
     Ok(frames)
 }
 
-/// An input event sent to the first page of a match capture
-/// (`page-inputs.jsonl`, tools/oracle/lobby.ts `firstInputs`), with the
-/// page's dispatch count when it was sent.
+/// An input event the first page of a match capture got
+/// (`page-inputs.jsonl`, tools/oracle/lobby.ts `installInputLog`), as the
+/// page received it, with the page's dispatch count when it was sent and
+/// what the page held then; or the end of a sound the page played.
 struct PageInput {
     /// The event's type: `keydown`, `keyup`, `mousedown`, `mouseup` or
-    /// `pointermove`.
+    /// `pointermove`, or `ended` for a sound's end.
     kind: String,
+    /// The end of a sound: its name, the `ended` listeners the page's
+    /// code held on its source, and whether the page had stopped it.
+    sound_end: Option<SoundEnd>,
     /// The dispatches before it.
     counter: u64,
     /// `keyCode`.
@@ -1018,9 +1030,34 @@ struct PageInput {
     key: Option<String>,
     /// `ctrlKey`.
     ctrl: bool,
-    /// The event's place in the window, `x` and `y`.
-    place: (f64, f64),
+    /// `pageX` and `pageY`.
+    page_place: (f64, f64),
+    /// `window.innerWidth` and `window.innerHeight`.
+    window: (f64, f64),
+    /// The log panel's `visible`, `None` while the panel does not exist.
+    log_panel: Option<bool>,
+    /// The stage's mouse down listeners hold the game's handler.
+    mouse_down: bool,
+    /// The stage's mouse up listeners hold the game's handler.
+    mouse_up: bool,
 }
+
+/// The end of a sound the page played (an `ended` entry of
+/// `page-inputs.jsonl`).
+struct SoundEnd {
+    /// The sound's name in the page's sound library, `None` for a sound
+    /// it does not list.
+    sound: Option<String>,
+    /// The `ended` listeners the page's code held on the sound's source:
+    /// the sound's own, and a channel's `SOUND_COMPLETE` listener.
+    listeners: u64,
+    /// The page stopped the source before: its listeners went, and its
+    /// end runs nothing of the page.
+    stopped: bool,
+}
+
+/// The type of a sound's end in `page-inputs.jsonl`.
+const SOUND_ENDED: &str = "ended";
 
 /// The input events of a match capture, none where it logged none.
 fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
@@ -1031,37 +1068,97 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
     let mut inputs = Vec::new();
     for line in std::fs::read_to_string(path)?.lines() {
         let row: Value = serde_json::from_str(line)?;
+        let kind = field(&row, "type")?.as_str().ok_or("type")?;
+        if kind == SOUND_ENDED {
+            inputs.push(sound_end(&row)?);
+            continue;
+        }
         inputs.push(PageInput {
-            kind: field(&row, "type")?.as_str().ok_or("type")?.to_owned(),
+            sound_end: None,
+            kind: kind.to_owned(),
             counter: field(&row, "counter")?.as_u64().ok_or("counter")?,
             key_code: u32::try_from(row.get("keyCode").and_then(Value::as_u64).unwrap_or(0))?,
             key: row.get("key").and_then(Value::as_str).map(str::to_owned),
             ctrl: row.get("ctrlKey").and_then(Value::as_bool).unwrap_or(false),
-            place: (
-                row.get("x").and_then(Value::as_f64).unwrap_or(f64::NAN),
-                row.get("y").and_then(Value::as_f64).unwrap_or(f64::NAN),
+            page_place: (
+                field(&row, "pageX")?.as_f64().ok_or("pageX")?,
+                field(&row, "pageY")?.as_f64().ok_or("pageY")?,
             ),
+            window: (
+                field(&row, "innerWidth")?.as_f64().ok_or("innerWidth")?,
+                field(&row, "innerHeight")?.as_f64().ok_or("innerHeight")?,
+            ),
+            log_panel: field(&row, "logPanel")?.as_bool(),
+            mouse_down: field(&row, "mouseDown")?.as_bool().ok_or("mouseDown")?,
+            mouse_up: field(&row, "mouseUp")?.as_bool().ok_or("mouseUp")?,
         });
     }
     Ok(inputs)
 }
 
-/// The window of the pages of a match capture (tools/oracle/lobby.ts
-/// `viewport`): a pointer event outside it reaches no element.
-const CAPTURE_WINDOW: (f64, f64) = (800.0, 600.0);
+/// A sound's end of `page-inputs.jsonl`, which holds no input fields.
+fn sound_end(row: &Value) -> ReplayResult<PageInput> {
+    Ok(PageInput {
+        kind: SOUND_ENDED.to_owned(),
+        sound_end: Some(SoundEnd {
+            sound: field(row, "sound")?.as_str().map(str::to_owned),
+            listeners: field(row, "listeners")?.as_u64().ok_or("listeners")?,
+            stopped: field(row, "stopped")?.as_bool().ok_or("stopped")?,
+        }),
+        counter: field(row, "counter")?.as_u64().ok_or("counter")?,
+        key_code: 0,
+        key: None,
+        ctrl: false,
+        page_place: (0.0, 0.0),
+        window: (0.0, 0.0),
+        log_panel: None,
+        mouse_down: false,
+        mouse_up: false,
+    })
+}
 
-/// The recorded log panel: the match captures do not record it; the
-/// level's game scene made it hidden (`pb2_game::main_timeline::game_scene`)
-/// and no step of theirs opens it.
-const LOG_PANEL: &str = "@log_panel";
+/// The sounds the beep channel `hpbeepch` plays, and only it: the death
+/// beep and the low health beep.
+const BEEP_SOUNDS: [&str; 2] = ["hp_dead", "hp_warn"];
+
+/// The `ended` listeners of a beep whose channel holds a `SOUND_COMPLETE`
+/// listener: the sound's own and that one.
+const COMPLETING_LISTENERS: u64 = 2;
+
+/// The page task of a sound's end: a beep's (unless the page stopped it)
+/// runs [`pb2_game::hurt_feedback::end_beep`], with what the recorded
+/// listeners say its end does where the channel plays (a sample does not
+/// record it). Another sound's end is not run.
+fn run_sound_end(
+    page: &mut pb2_game::page::Page,
+    events: &mut Events,
+    end: &SoundEnd,
+) -> Option<()> {
+    let is_beep = end
+        .sound
+        .as_deref()
+        .is_some_and(|sound| BEEP_SOUNDS.contains(&sound));
+    if !is_beep || end.stopped {
+        return Some(());
+    }
+    let feedback = &mut page.game.state.hurt_feedback;
+    if let pb2_game::hurt_feedback::BeepChannel::Playing(_) = feedback.beep_channel {
+        let ends = if end.listeners >= COMPLETING_LISTENERS {
+            pb2_game::hurt_feedback::BeepEnd::HandlesHpBeep
+        } else {
+            pb2_game::hurt_feedback::BeepEnd::Disposes
+        };
+        feedback.beep_channel = pb2_game::hurt_feedback::BeepChannel::Playing(ends);
+    }
+    pb2_game::hurt_feedback::end_beep(&mut page.game.state, &page.game.world, events)
+}
 
 /// The page between the network's work and the next dispatch: the input
 /// events sent after the dispatch of the recorded tick `tick` run as the
 /// window's handlers (`pb2_game::page::input`: the game's key handlers,
-/// its mouse handlers while the level listens, as `add_listeners` made it
-/// at the level's start, the log panel hidden where the capture does not
-/// record it ([`LOG_PANEL`]); a pointer move inside the window keeps the
-/// pointer's place). Then the next dispatch starts: the pointer's move is
+/// its mouse handlers while the stage's listeners hold them, with the log
+/// panel and the listeners as the page held them at the event; a pointer
+/// move keeps the place the page got, in the window's layout). Then the next dispatch starts: the pointer's move is
 /// taken (`apply_mouse_move`, from the stage mouse the last tick left),
 /// the cursor follows it, the stage's timer listener runs and the cursor
 /// advances, as the page's `enter_frame` does before the game's frame
@@ -1083,20 +1180,11 @@ fn run_page(
     page.game.state = std::mem::take(&mut game.state);
     page.game.world = std::mem::take(&mut game.world);
     page.game.level = std::mem::take(&mut game.level);
-    let (width, height) = CAPTURE_WINDOW;
-    let settings = page.settings;
-    page.layout.resize(&settings, width, height);
     page.pointer.has_moved = false;
     page.pointer.stage_mouse = (
         left.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
         left.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
     );
-    let listeners = &mut page.game.state.main_timeline.listeners;
-    listeners.mouse_down = true;
-    listeners.mouse_up = true;
-    if !left.contains_key(LOG_PANEL) {
-        page.game.state.main_timeline.mp_logs_shown = Some(false);
-    }
     let ran = run_inputs(&mut page, events, inputs, counter, clock);
     let finished = ran.and_then(|()| {
         pb2_game::page::pointer::apply_mouse_move(
@@ -1104,7 +1192,7 @@ fn run_page(
             &page.layout,
             &mut page.game.state,
         );
-        pb2_game::page::cursor::follow_pointer(&mut page);
+        pb2_game::page::cursor::follow_pointer(&mut page, events);
         let state = &mut page.game.state;
         pb2_game::timeouts::run_timeouts(
             state,
@@ -1114,7 +1202,7 @@ fn run_page(
             &mut || clock,
         )
         .ok_or("the timer listener stopped")?;
-        pb2_game::page::cursor::advance_cursor(&mut page);
+        pb2_game::page::cursor::advance_cursor(&mut page, events);
         Ok(())
     });
     game.state = std::mem::take(&mut page.game.state);
@@ -1124,23 +1212,40 @@ fn run_page(
     Ok(page.pointer.stage_mouse)
 }
 
-/// The bits of a double below those a float keeps.
-const FLOAT_DROPPED_BITS: u32 = 29;
+/// The place and scale a projectile's glow `rot_glow` copies from its
+/// clip in its own `ENTER_FRAME` listener (the clip library's
+/// `AssembleProjectileMovieClip`), which the stage's dispatch runs before
+/// the game's frame handler: display the crate does not hold.
+const GLOW_FOLLOWS: [&str; 4] = [
+    "position_horizontal",
+    "position_vertical",
+    "scale_x",
+    "scale_y",
+];
 
-/// `value` rounded to the nearest float (ties to even), as the browser
-/// keeps an input event's place: a normal number of a float's range.
-fn float32(value: f64) -> f64 {
-    let bits = value.to_bits();
-    let dropped = bits & ((1_u64 << FLOAT_DROPPED_BITS) - 1);
-    let kept = bits >> FLOAT_DROPPED_BITS;
-    let half = 1_u64 << (FLOAT_DROPPED_BITS - 1);
-    let rounds_up = dropped > half || (dropped == half && kept & 1 == 1);
-    let rounded = if rounds_up {
-        kept + 1
-    } else {
-        kept
+/// Each projectile clip's glow takes its clip's place and scale
+/// ([`GLOW_FOLLOWS`]), where both are recorded.
+fn follow_glows(actual: &mut Value) {
+    let Some(projectiles) = actual.get_mut("puls").and_then(Value::as_array_mut) else {
+        return;
     };
-    f64::from_bits(rounded << FLOAT_DROPPED_BITS)
+    for projectile in projectiles.iter_mut().filter_map(Value::as_object_mut) {
+        let copied: Vec<(&str, Value)> = GLOW_FOLLOWS
+            .iter()
+            .filter_map(|key| projectile.get(*key).map(|value| (*key, value.clone())))
+            .collect();
+        let Some(glow) = projectile
+            .get_mut("rot_glow")
+            .and_then(Value::as_object_mut)
+        else {
+            continue;
+        };
+        for (key, value) in copied {
+            if glow.contains_key(key) {
+                glow.insert(key.to_owned(), value);
+            }
+        }
+    }
 }
 
 /// The input events of dispatch count `counter`, in order.
@@ -1151,8 +1256,15 @@ fn run_inputs(
     counter: u64,
     clock: f64,
 ) -> ReplayResult<()> {
-    let (width, height) = CAPTURE_WINDOW;
     for input in inputs.iter().filter(|input| input.counter == counter) {
+        if let Some(end) = &input.sound_end {
+            run_sound_end(page, events, end).ok_or("the end of a sound stopped")?;
+            continue;
+        }
+        let timeline = &mut page.game.state.main_timeline;
+        timeline.listeners.mouse_down = input.mouse_down;
+        timeline.listeners.mouse_up = input.mouse_up;
+        timeline.mp_logs_shown = input.log_panel;
         let game = &mut page.game;
         let ran = match input.kind.as_str() {
             "keydown" => {
@@ -1192,12 +1304,10 @@ fn run_inputs(
                 Some(())
             }
             "pointermove" => {
-                let (horizontal, vertical) = (float32(input.place.0), float32(input.place.1));
-                let is_inside =
-                    (0.0..width).contains(&horizontal) && (0.0..height).contains(&vertical);
-                if is_inside {
-                    pb2_game::page::input::pointer_move(page, horizontal, vertical);
-                }
+                let (width, height) = input.window;
+                pb2_game::page::input::resize(page, width, height);
+                let (horizontal, vertical) = input.page_place;
+                pb2_game::page::input::pointer_move(page, horizontal, vertical);
                 Some(())
             }
             _ => Some(()),
@@ -1292,6 +1402,54 @@ struct Between {
     draws: (usize, usize),
 }
 
+/// The data of the reliable messages the page sent before tick `tick`
+/// (the capture's frames), which loading a sample of that tick reads
+/// ([`whole_frame::network::SENT_REQUESTS`]).
+fn set_sent_requests(frames: &[SocketFrame], tick: u64) {
+    let sent_requests: Vec<String> = frames
+        .iter()
+        .filter(|frame| !frame.received && frame.ticks < tick)
+        .filter_map(|frame| frame.packet.as_deref())
+        .flat_map(|packet| {
+            packet
+                .split('\u{1}')
+                .skip(3)
+                .step_by(2)
+                .map(|data| {
+                    pb2_game::multiplayer::codec::unescape(
+                        data,
+                        pb2_game::multiplayer::codec::Escapes::Messages,
+                    )
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    whole_frame::network::SENT_REQUESTS.with(|requests| *requests.borrow_mut() = sent_requests);
+}
+
+/// For a sample of a match capture (its label `<root>#<index>`, whose
+/// root holds `frames.jsonl`), the requests the page sent before its
+/// tick ([`set_sent_requests`]); none for another sample.
+fn set_sample_requests(sample: &Value) -> ReplayResult<()> {
+    let (Some(label), Some(tick)) = (
+        sample.get("label").and_then(Value::as_str),
+        sample.get("tick").and_then(Value::as_u64),
+    ) else {
+        set_sent_requests(&[], 0);
+        return Ok(());
+    };
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(label.split('#').next().unwrap_or_default());
+    let frames = if root.join("frames.jsonl").exists() {
+        socket_frames(&root)?
+    } else {
+        Vec::new()
+    };
+    set_sent_requests(&frames, tick);
+    Ok(())
+}
+
 /// The page between tick `before` and the next tick `after` of a match:
 /// from the globals tick `before` left, the connections run after the
 /// frame at its clock (the page loop's last call), the packets the
@@ -1317,25 +1475,7 @@ fn replay_between(
     if has_due_game_timer(left, clock)? {
         return Ok(None);
     }
-    let sent_requests: Vec<String> = frames
-        .iter()
-        .filter(|frame| !frame.received && frame.ticks < tick)
-        .filter_map(|frame| frame.packet.as_deref())
-        .flat_map(|packet| {
-            packet
-                .split('\u{1}')
-                .skip(3)
-                .step_by(2)
-                .map(|data| {
-                    pb2_game::multiplayer::codec::unescape(
-                        data,
-                        pb2_game::multiplayer::codec::Escapes::Messages,
-                    )
-                })
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    whole_frame::network::SENT_REQUESTS.with(|requests| *requests.borrow_mut() = sent_requests);
+    set_sent_requests(frames, tick);
     let mut game = Game::default();
     whole_frame::load(&mut game, left)?;
     let tick_index = usize::try_from(tick)?;
@@ -1468,6 +1608,7 @@ fn replay_between(
         }
     }
     let mut actual = Value::Object(actual_globals);
+    follow_glows(&mut actual);
     whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::hud::apply_trail(&game.state, &mut actual);
@@ -1538,10 +1679,17 @@ type MatchCapture = (Samples, Value, Vec<SocketFrame>, Vec<PageInput>);
 const MATCH_TRACE: &str = "entry.pb2trace";
 
 /// The samples of the match capture with the network, its trace and its
-/// frames, from the capture folder `capture`; `None` without it, when the
-/// reader found no evidence.
+/// frames, from the capture folder `capture`; `None` when the reader found
+/// no evidence in it.
+///
+/// The replays of a match capture are ignored tests that name their
+/// capture, run on demand where it exists: a missing folder (a capture
+/// renamed or deleted under the test) fails instead of passing as skipped.
 fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !root.join(capture).is_dir() {
+        return Err(format!("the match capture {capture} is missing").into());
+    }
     let mut command = sample_reader::command(&["on_enter_frame", "whole"]);
     command.env("PB2_WHOLE_ROOTS", capture);
     let samples = Samples::spawn(command, names::readable)?;
@@ -1618,18 +1766,39 @@ fn replay_duel_network() -> ReplayResult<()> {
 /// The capture of a duel where both clients fire, the first sampled: the
 /// first page's key and mouse events between its ticks
 /// (`page-inputs.jsonl`) run before its next dispatch.
-const DUEL_BOTH_ROOT: &str = "target/mp-duel7";
+const DUEL_BOTH_ROOT: &str = "target/mp-duel12";
 
-/// [`replay_match_network`] on `target/mp-duel7`, with the first page's
+/// [`replay_match_network`] on `target/mp-duel12`, with the first page's
 /// input events ([`run_inputs`]). The messages whose handlers are not
 /// translated yet stop their interval, which is reported; every other
 /// interval must match.
 ///
 /// Ignored by default: it reads the local capture. Run with `--ignored`.
 #[test]
-#[ignore = "reads the local match capture target/mp-duel7; run with --ignored"]
+#[ignore = "reads the local match capture target/mp-duel12; run with --ignored"]
 fn replay_duel_both_network() -> ReplayResult<()> {
     replay_network(DUEL_BOTH_ROOT, "replay_duel_both_network", Stops::Reported)
+}
+
+/// The capture of a duel with rocket launchers on the test map `duel`
+/// (served by `PB2_LOBBY_MAPS`), the first sampled: both clients fire
+/// rockets; the first's rocket explodes and it reports the damage.
+const DUEL_ROCKETS_ROOT: &str = "target/mp-duel13";
+
+/// [`replay_match_network`] on `target/mp-duel13`, with the first page's
+/// input events ([`run_inputs`]). The messages whose handlers are not
+/// translated yet stop their interval, which is reported; every other
+/// interval must match.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-duel13; run with --ignored"]
+fn replay_duel_rockets_network() -> ReplayResult<()> {
+    replay_network(
+        DUEL_ROCKETS_ROOT,
+        "replay_duel_rockets_network",
+        Stops::Reported,
+    )
 }
 
 /// The time between every two recorded ticks of the match capture

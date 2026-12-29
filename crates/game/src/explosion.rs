@@ -11,9 +11,12 @@ use crate::last_shot_by_gun::LastShotByGun;
 use crate::line_trace::trace_line;
 use crate::physics::dist2_d;
 use crate::script_value::read;
+use crate::site::Site;
 use crate::wave_damage::{
     ExplosionHit, apply_wave_damage_to_player_atom, global_atom_id_toplayer_local_atom_id,
 };
+use alloc::string::String;
+use alloc::vec::Vec;
 use pb2_js_number::js_sqrt;
 
 /// Screen center the shake measures from, horizontal and vertical.
@@ -89,9 +92,9 @@ pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
 /// The NaN test reads `isNaN(x)||isNaN(x)`: a NaN vertical position
 /// passes.
 ///
-/// # Incomplete
-/// Not translated, so this returns `None` where the original runs them:
-/// the hit list of multiplayer with `mp_favor_the_shooter`.
+/// In multiplayer with `mp_favor_the_shooter` before netcode 3 the local
+/// player's explosion keeps a hit list ([`HitList`]), reported after the
+/// atoms ([`report_hit_list`]).
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -130,8 +133,11 @@ pub fn physics_explosion_no_sprite(
         }
     }
     push_flakes(state, (horizontal, vertical, size, power))?;
+    let mut hit_list: Option<HitList> = None;
     if state.mp_mode && state.mp_favor_the_shooter {
-        return None;
+        if netcode(state)? < HIT_LIST_NETCODE {
+            hit_list = Some(Vec::new());
+        }
     }
     let mut atom = 0.0;
     while atom < state.atotal {
@@ -139,12 +145,21 @@ pub fn physics_explosion_no_sprite(
             state,
             world,
             events,
-            atom,
+            (atom, &mut hit_list),
             (horizontal, vertical, size, power, damage, by),
             source,
             clock,
         )?;
         atom += 1.0;
+    }
+    if let Some(list) = hit_list {
+        report_hit_list(
+            state,
+            events,
+            &list,
+            (horizontal, vertical, size, power, damage, by),
+            source,
+        )?;
     }
     if by != -1.0 {
         wake_bots(
@@ -173,6 +188,82 @@ pub fn physics_explosion_no_sprite(
             }
         }
         state.i6 += 1.0;
+    }
+    Some(())
+}
+
+/// The hit list of an explosion of the local player in multiplayer with
+/// `mp_favor_the_shooter` before netcode 3: per character, as a property
+/// key, the atom number, offset and strength of each atom it hit.
+type HitList = Vec<(String, Vec<f64>)>;
+
+/// The netcode from which explosions keep no hit list.
+const HIT_LIST_NETCODE: f64 = 3.0;
+
+/// The start of an entry of the hit list in `MP_custom_events`.
+const HIT_LIST_PREFIX: &str = ";w|";
+
+/// The separator of the hit list's fields.
+const HIT_LIST_SEPARATOR: &str = "#";
+
+/// `multiplayer.match_details.netcode`; the original throws without
+/// details.
+fn netcode(state: &mut State) -> Option<f64> {
+    match state.multiplayer.netcode() {
+        Some(found) => Some(found),
+        None => crate::thrown::throw(state, Site::ExplosionMatchDetails),
+    }
+}
+
+/// `r2(value)`, the text of the value rounded to hundredths.
+fn r2(value: f64) -> f64 {
+    crate::bullet_logic::characters::sync::r2(value)
+}
+
+/// The hit list's entries, per character in the order `for in` gives
+/// them: `MP_custom_events+=";w|"+[by, r2(damage), hurt_full, r2(size),
+/// r2(power), character, r2(x), r2(y), source].join("#")+"#"+hits`; the
+/// global's setter only warns and keeps its value ([`Event::ExplosionHitList`]).
+fn report_hit_list(
+    state: &mut State,
+    events: &mut Events,
+    list: &HitList,
+    explosion: (f64, f64, f64, f64, f64, f64),
+    source: LastShotByGun,
+) -> Option<()> {
+    if netcode(state)? < HIT_LIST_NETCODE {
+        let (horizontal, vertical, size, power, damage, by) = explosion;
+        let text = crate::number_text::number_to_string;
+        let order = crate::multiplayer::report::key_order(list.iter().map(|(key, _)| key.as_str()));
+        for position in order {
+            let (key, values) = list.get(position)?;
+            let hurt_full = if state.expl_hurt_full {
+                1.0
+            } else {
+                0.0
+            };
+            let source_text = match source {
+                LastShotByGun::Number(found) => text(found),
+                LastShotByGun::Text(found) => String::from(found),
+            };
+            let fields = [
+                text(by),
+                text(r2(damage)),
+                text(hurt_full),
+                text(r2(size)),
+                text(r2(power)),
+                key.clone(),
+                text(r2(horizontal)),
+                text(r2(vertical)),
+                source_text,
+            ];
+            let hits: Vec<String> = values.iter().map(|value| text(*value)).collect();
+            let mut entry = String::from(HIT_LIST_PREFIX);
+            entry.push_str(&fields.join(HIT_LIST_SEPARATOR));
+            entry.push_str(HIT_LIST_SEPARATOR);
+            entry.push_str(&hits.join(HIT_LIST_SEPARATOR));
+            events.push(Event::ExplosionHitList(entry));
+        }
     }
     Some(())
 }
@@ -217,7 +308,7 @@ fn push_atom(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    atom: f64,
+    (atom, hit_list): (f64, &mut Option<HitList>),
     explosion: (f64, f64, f64, f64, f64, f64),
     source: LastShotByGun,
     clock: &dyn Fn() -> f64,
@@ -259,7 +350,15 @@ fn push_atom(
             if state.allow {
                 let material = number_at(&world.atoms.amat, atom);
                 if CHARACTER_MATERIALS.contains(&material) {
-                    push_character_atom(state, world, events, atom, explosion, source, clock)?;
+                    push_character_atom(
+                        state,
+                        world,
+                        events,
+                        (atom, hit_list),
+                        explosion,
+                        source,
+                        clock,
+                    )?;
                 } else {
                     push_other_atom(state, world, events, atom, explosion, clock)?;
                 }
@@ -314,13 +413,19 @@ fn check_shields(
     Some(())
 }
 
-/// A character's atom: its character takes the wave when it can be hit;
-/// an atom without a character is reported once and skipped.
+/// A character's atom: its character takes the wave when it can be hit
+/// (the local player's explosion before netcode 3 noting the hit in the
+/// hit list); an atom without a character is reported once and skipped.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "The original compares strictly and nests its tests"
+)]
 fn push_character_atom(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    atom: f64,
+    (atom, hit_list): (f64, &mut Option<HitList>),
     explosion: (f64, f64, f64, f64, f64, f64),
     source: LastShotByGun,
     clock: &dyn Fn() -> f64,
@@ -333,12 +438,32 @@ fn push_character_atom(
     };
     if world.mens.get(character)?.can_be_hit {
         let hits = may_hurt(state, world, owner, by)?;
+        let is_shooter = by == state.mp_myid && !state.mp_spectator;
+        if state.mp_mode && state.mp_favor_the_shooter && is_shooter {
+            if netcode(state)? < HIT_LIST_NETCODE {
+                let Some(list) = hit_list.as_mut() else {
+                    return crate::thrown::throw(state, Site::ExplosionHitList);
+                };
+                let key = crate::number_text::number_to_string(owner);
+                if !list.iter().any(|(found, _)| *found == key) {
+                    list.push((key.clone(), Vec::new()));
+                }
+                let local = global_atom_id_toplayer_local_atom_id(world, atom, character)?;
+                let place = (
+                    number_at(&world.atoms.ax, atom) - horizontal,
+                    number_at(&world.atoms.ay, atom) - vertical,
+                );
+                let values = list.iter_mut().find(|(found, _)| *found == key)?;
+                values
+                    .1
+                    .extend([local, r2(place.0), r2(place.1), r2(state.xx)]);
+            }
+        }
         if hits {
             let local = global_atom_id_toplayer_local_atom_id(world, atom, character)?;
             let atom_horizontal = number_at(&world.atoms.ax, atom);
             let atom_vertical = number_at(&world.atoms.ay, atom);
             let strength = state.xx;
-            #[expect(clippy::float_cmp, reason = "The original compares exactly")]
             let is_reported = state.mp_mode && by == state.mp_myid && !state.mp_spectator;
             apply_wave_damage_to_player_atom(
                 state,

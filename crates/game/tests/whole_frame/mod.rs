@@ -33,8 +33,10 @@ pub(crate) mod mix;
 mod multiplayer;
 pub(crate) mod network;
 mod objects;
+mod report;
 pub(crate) mod riders;
 pub(crate) mod screens;
+mod server_positions;
 mod songs;
 pub(crate) mod sound;
 pub(crate) mod subjects;
@@ -156,6 +158,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
     game.state.sound_mix.stranded_callback =
         crate::whole_frame::sound::is_stranded(input).unwrap_or(false);
+    crate::whole_frame::sound::load_beep_channel(&mut game.state, input)?;
     game.world.atom_hash.keys_hold_doubles = holds_doubles(input.get("atom_hash_keys"));
     Ok(kept)
 }

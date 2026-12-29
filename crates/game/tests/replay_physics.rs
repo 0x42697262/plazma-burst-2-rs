@@ -13,7 +13,7 @@ use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Event, Events, Hit, Player, State};
 use pb2_game::effect::{EffectClass, EffectClip};
-use pb2_game::hurt_feedback::HurtFeedback;
+use pb2_game::hurt_feedback::{BeepChannel, BeepEnd, HurtFeedback};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
     InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
@@ -1546,7 +1546,7 @@ fn replay_create_point() -> ReplayResult<()> {
 fn replay_nextpul() -> ReplayResult<()> {
     let count = replay("nextpul", |_, label, state, world| {
         let mut events = Events::default();
-        pb2_game::projectile::nextpul(state, world, &mut events)
+        pb2_game::projectile::nextpul(state, world, &mut events, &|| SEND_CLOCK)
             .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())
     })?;
@@ -1554,6 +1554,10 @@ fn replay_nextpul() -> ReplayResult<()> {
     eprintln!("replay_nextpul: {count} samples");
     Ok(())
 }
+
+/// The clock a projectile's disposal reads only to send a multiplayer
+/// removal, which no single-player sample does.
+const SEND_CLOCK: f64 = f64::NAN;
 
 /// `dispose_projectile` of the slot a firing gun takes over.
 #[test]
@@ -1565,6 +1569,7 @@ fn replay_dispose_projectile() -> ReplayResult<()> {
             world,
             &mut events,
             argument(sample, "input", 0)?,
+            &|| SEND_CLOCK,
         )
         .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())
@@ -2482,7 +2487,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         let mut world = World::default();
         load(input, &mut state, &mut world)?;
         load_view(input, &mut state)?;
-        state.hurt_feedback = hurt_feedback(input)?;
+        state.hurt_feedback = hurt_feedback(input, BeepEnd::Disposes)?;
         state.global_regen_speed = number(field(input, "global_regen_speed")?)?;
         state.global_regen_delay = number(field(input, "global_regen_delay")?)?;
         world.barrels = list(field(input, "barrels")?, full_barrel)?;
@@ -2539,7 +2544,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         let output = globals(&sample, "output")?;
         assert_eq!(
             state.hurt_feedback,
-            hurt_feedback(output)?,
+            hurt_feedback(output, playing_end(&state.hurt_feedback))?,
             "{label} hurt_my_player's globals"
         );
         let mut produced = produce(&mut state, &mut world)?;
@@ -2618,9 +2623,44 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
     Ok(())
 }
 
+/// The channel `hpbeepch` a sample records: `null`, the `new
+/// SoundChannel()` it is declared with (not playing, no sound transform),
+/// a playing beep, whose end the sample does not tell (`end`), or a beep
+/// whose sound ended (not playing, with its sound transform). A capture
+/// that records neither `isPlaying` nor the transform shows a played
+/// channel by its own `stop` (the class's is not read), and reads it as
+/// playing.
+fn beep_channel(value: &Value, end: BeepEnd) -> ReplayResult<BeepChannel> {
+    if value.is_null() {
+        return Ok(BeepChannel::Null);
+    }
+    let Some(playing) = value.get("isPlaying") else {
+        if value.get("stop").is_some() {
+            return Ok(BeepChannel::Playing(end));
+        }
+        return Ok(BeepChannel::Silent);
+    };
+    if flag(playing)? {
+        return Ok(BeepChannel::Playing(end));
+    }
+    if value.get("sound_transform").is_none() {
+        return Ok(BeepChannel::Silent);
+    }
+    Ok(BeepChannel::Ended)
+}
+
+/// What the end of the beep `feedback` plays does, which a sample does
+/// not record: the translation's own where it plays one.
+fn playing_end(feedback: &HurtFeedback) -> BeepEnd {
+    match feedback.beep_channel {
+        BeepChannel::Playing(end) => end,
+        BeepChannel::Null | BeepChannel::Silent | BeepChannel::Ended => BeepEnd::Disposes,
+    }
+}
+
 /// The globals of `hurt_my_player` a sample records; `hpbeepch` is an
-/// object or `null`.
-fn hurt_feedback(globals: &Value) -> ReplayResult<HurtFeedback> {
+/// object or `null`, a playing one taken to end as `end` does.
+fn hurt_feedback(globals: &Value, end: BeepEnd) -> ReplayResult<HurtFeedback> {
     Ok(HurtFeedback {
         psychoblood_mode: number(field(globals, "psychoblood_mode")?)?,
         beep_on_death: flag(field(globals, "BEEP_ON_DEATH")?)?,
@@ -2628,7 +2668,7 @@ fn hurt_feedback(globals: &Value) -> ReplayResult<HurtFeedback> {
         hp_warn_max: number(field(globals, "hp_warn_max")?)?,
         hurt_i4: script_value(field(globals, "hurt_i4")?)?,
         hpwarning: flag(field(globals, "hpwarning")?)?,
-        has_beep_channel: !field(globals, "hpbeepch")?.is_null(),
+        beep_channel: beep_channel(field(globals, "hpbeepch")?, end)?,
     })
 }
 
@@ -2651,7 +2691,7 @@ fn replay_hurt_my_player() -> ReplayResult<()> {
             screen_effects: flag(field(input, "screen_effects")?)?,
             global_regen_speed: number(field(input, "global_regen_speed")?)?,
             global_regen_delay: number(field(input, "global_regen_delay")?)?,
-            hurt_feedback: hurt_feedback(input)?,
+            hurt_feedback: hurt_feedback(input, BeepEnd::Disposes)?,
             ..State::default()
         };
         let world = World {
@@ -2673,7 +2713,10 @@ fn replay_hurt_my_player() -> ReplayResult<()> {
         .ok_or_else(|| format!("{label}: the original would throw"))?;
         assert_eq!(
             state.hurt_feedback,
-            hurt_feedback(globals(&sample, "output")?)?,
+            hurt_feedback(
+                globals(&sample, "output")?,
+                playing_end(&state.hurt_feedback)
+            )?,
             "{label}"
         );
         for event in &events.0 {

@@ -17,6 +17,10 @@ use pb2_game::integration::{Gun, GunClip, PlainObject};
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 
+/// The clock, which a single-player grenade swing never reads (it reads
+/// it only to send a multiplayer projectile's removal).
+const NO_TIME: f64 = f64::NAN;
+
 fn throwing(phase: f64) -> State {
     State {
         gunstotal: 2.0,
@@ -55,7 +59,7 @@ fn phase_zero_takes_a_grenade_gun() {
     };
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     assert_eq!(state.i3, 1.0);
@@ -84,7 +88,7 @@ fn phase_zero_without_a_grenade_ends() {
     };
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     assert!(state.ok);
@@ -120,7 +124,7 @@ fn multiplayer_takes_the_special_kind() {
     };
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     assert_eq!(state.i3, 1.0);
@@ -155,7 +159,7 @@ fn netcode_three_takes_the_pressed_kind() {
     state.gunstotal = 0.0;
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     assert_eq!(state.i3, 2.0);
@@ -195,7 +199,7 @@ fn phase_seven_releases_the_grenade() {
     };
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     let sine = pb2_js_number::js_sin(PI);
@@ -241,7 +245,7 @@ fn phase_sixteen_ends_the_throw() {
     };
     let mut events = Events::default();
     assert_eq!(
-        update_held_grenade(&mut state, &mut world, &mut events),
+        update_held_grenade(&mut state, &mut world, &mut events, &|| NO_TIME),
         Some(())
     );
     assert_eq!(state.held_grenade.mini_scenario_cur, -1.0);

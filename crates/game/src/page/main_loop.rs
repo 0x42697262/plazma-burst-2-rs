@@ -234,8 +234,8 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
 /// [`PageStop::TimerLists`] or [`PageStop::Frame`] where they return
 /// `None`, [`PageStop::Draws`] where the draws ran out in the frame.
 fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop> {
-    crate::page::cursor::follow_pointer(page);
     let mut events = Events::default();
+    crate::page::cursor::follow_pointer(page, &mut events);
     host.supply(&mut page.game.state);
     let game = &mut page.game;
     crate::timeouts::run_timeouts(
@@ -247,7 +247,7 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
     )
     .ok_or(PageStop::TimerLists)?;
     page.game.take_timeouts(host);
-    crate::page::cursor::advance_cursor(page);
+    crate::page::cursor::advance_cursor(page, &mut events);
     if !page.game.state.main_timeline.listeners.enter_frame {
         let mut events = Events::default();
         if run_decor_listeners(page, host, &mut events).is_err() {

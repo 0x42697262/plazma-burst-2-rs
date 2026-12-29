@@ -26,7 +26,7 @@ use crate::whole_frame::globals::{GRAVITATOR_DECORS, gravitator_decors};
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
 use pb2_game::contact::{Event, Events};
 use pb2_game::gravitator_sound::{LoopSound, LoopSoundAction};
-use pb2_game::hurt_feedback::HpBeep;
+use pb2_game::hurt_feedback::{BeepChannel, BeepEnd, HpBeep};
 use pb2_game::trigger::events::TriggerEvent;
 use serde_json::{Map, Value};
 
@@ -65,11 +65,18 @@ pub(crate) fn apply_sounds(
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
                 | Event::SayAlways(..)
-                | Event::HpBeep(_)
+                | Event::HpBeep(HpBeep::Stop | HpBeep::Death | HpBeep::LowHealth)
         )
     });
     if let Some(fields) = actual.as_object_mut() {
         take_master_callbacks(fields, expected);
+        let is_beep_ended = events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::HpBeep(HpBeep::Ended)));
+        if is_beep_ended {
+            end_beep_channel(fields);
+        }
     }
     if !is_played {
         return Ok(());
@@ -415,6 +422,64 @@ fn take_master_callbacks(fields: &mut Map<String, Value>, expected: &Value) {
     if let (Some(wanted), Some(target)) = (wanted, target) {
         target.insert(CALLBACKS.to_owned(), wanted);
     }
+}
+
+/// The beep channel `hpbeepch` disposed of as its sound ends
+/// ([`HpBeep::Ended`]): `isPlaying` false, and its update callback leaves
+/// its sound transform's set (the set's values recorded in order, the
+/// channel's the last added).
+fn end_beep_channel(fields: &mut Map<String, Value>) {
+    let Some(channel) = fields.get_mut("hpbeepch").and_then(Value::as_object_mut) else {
+        return;
+    };
+    if channel.contains_key("isPlaying") {
+        channel.insert("isPlaying".to_owned(), Value::Bool(false));
+    }
+    let callbacks = channel
+        .get_mut("sound_transform")
+        .and_then(|transform| transform.get_mut(CALLBACKS))
+        .and_then(|set| set.get_mut("values"))
+        .and_then(Value::as_array_mut);
+    if let Some(values) = callbacks {
+        values.pop();
+    }
+}
+
+/// The beep channel `hpbeepch` a sample records, where it records it:
+/// `null`, the `new SoundChannel()` it is declared with (not playing, no
+/// sound transform), a playing beep, or a beep whose sound ended (not
+/// playing, with its sound transform); a capture that records no
+/// `isPlaying` shows a played channel by its own `stop`. What the end
+/// of a playing beep does the sample does not tell: the death beep's
+/// ([`BeepEnd::Disposes`]) until a recorded end says otherwise.
+pub(crate) fn load_beep_channel(
+    state: &mut pb2_game::contact::State,
+    input: &Map<String, Value>,
+) -> ReplayResult<()> {
+    if let Some(value) = input.get("hpbeepch") {
+        state.hurt_feedback.beep_channel = beep_channel(value)?;
+    }
+    Ok(())
+}
+
+/// [`load_beep_channel`] of one recorded channel.
+fn beep_channel(value: &Value) -> ReplayResult<BeepChannel> {
+    if value.is_null() {
+        return Ok(BeepChannel::Null);
+    }
+    let Some(playing) = value.get("isPlaying") else {
+        if value.get("stop").is_some() {
+            return Ok(BeepChannel::Playing(BeepEnd::Disposes));
+        }
+        return Ok(BeepChannel::Silent);
+    };
+    if crate::whole_frame::values::flag(playing)? {
+        return Ok(BeepChannel::Playing(BeepEnd::Disposes));
+    }
+    if value.get("sound_transform").is_none() {
+        return Ok(BeepChannel::Silent);
+    }
+    Ok(BeepChannel::Ended)
 }
 
 /// The field of a `SoundTransform` that holds its update callbacks.

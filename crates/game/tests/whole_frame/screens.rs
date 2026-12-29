@@ -146,8 +146,10 @@ const GLOBAL_HOLDERS: [&str; 2] = ["globalThis", "root"];
 /// [`ScreenEvent::LayersVisible`] shows or hides `graphics_3d` and
 /// `graphics_3d_front` (and `game`, whose flag is state),
 /// [`ScreenEvent::RemoveGameHud`] removes the HUD's clips from the stage,
-/// and [`ScreenEvent::ShowLevelTitle`] and [`ScreenEvent::HideLevelTitle`]
-/// show and hide the level title banner.
+/// [`ScreenEvent::ShowLevelTitle`] and [`ScreenEvent::HideLevelTitle`]
+/// show and hide the level title banner, and
+/// [`ScreenEvent::CursorTextVisible`] shows or hides the cursor's text
+/// field `myCursor.txt` as the cursor's frame changes.
 pub(crate) fn apply_screens(events: &Events, state: &State, actual: &mut Value, expected: &Value) {
     for event in &events.0 {
         match event {
@@ -163,10 +165,32 @@ pub(crate) fn apply_screens(events: &Events, state: &State, actual: &mut Value, 
             Event::Screen(ScreenEvent::HideLevelTitle) => {
                 set_visible(actual.get_mut(LEVEL_TITLE), false);
             }
+            Event::Screen(ScreenEvent::CursorTextVisible(shown)) => {
+                show_cursor_text(actual, *shown);
+            }
             _ => {}
         }
     }
     set_visible(actual.get_mut("game"), state.main_timeline.game_visible);
+}
+
+/// The recorded name of the cursor clip.
+const CURSOR: &str = "myCursor";
+
+/// `myCursor.txt.visible=shown`, under the cursor wherever the sample
+/// records it.
+fn show_cursor_text(actual: &mut Value, shown: bool) {
+    let paths = [
+        vec![CURSOR],
+        vec![GLOBAL_HOLDERS[0], CURSOR],
+        vec![GLOBAL_HOLDERS[1], CURSOR],
+    ];
+    for path in paths {
+        let cursor = path
+            .iter()
+            .try_fold(&mut *actual, |found, key| found.get_mut(*key));
+        set_visible(cursor.and_then(|found| found.get_mut("txt")), shown);
+    }
 }
 
 /// The recorded name of the level title banner `mission_failed_clip`.

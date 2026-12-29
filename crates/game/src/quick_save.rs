@@ -429,7 +429,7 @@ fn keep_channels(state: &mut State, level: &mut Level, kept: &Kept) {
     mix.am_base_transform = before.sound_mix.am_base_transform;
     mix.am_wind_transform = before.sound_mix.am_wind_transform;
     mix.main_song_transform = before.sound_mix.main_song_transform;
-    state.hurt_feedback.has_beep_channel = before.hurt_feedback.has_beep_channel;
+    state.hurt_feedback.beep_channel = before.hurt_feedback.beep_channel;
     state.respawn.has_talkerch = before.respawn.has_talkerch;
     for (index, vehicle) in level.vehicles.iter_mut().enumerate() {
         if let Some(earlier) = kept.level.vehicles.get(index) {

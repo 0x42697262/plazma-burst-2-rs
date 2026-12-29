@@ -86,7 +86,7 @@ pub fn update_fire(
         let mover = character(state, world)?;
         if is_unarmed && mover.incar == -1.0 {
             if mover.arm1_psi_visible {
-                swing_psi_blade(state, world, events, player_index)?;
+                swing_psi_blade(state, world, events, player_index, clock)?;
             }
         }
     } else {
@@ -546,6 +546,7 @@ fn swing_psi_blade(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     state.xx = character(state, world)?.ang + PI;
     state.yy = js_cos(state.xx);
@@ -568,7 +569,7 @@ fn swing_psi_blade(
     if mover.melee_tim > PI {
         if mover.sword_spam_strength >= 1.0 {
             mover.melee_tim = 0.0;
-            swing(state, world, events, player_index)?;
+            swing(state, world, events, player_index, clock)?;
         }
     }
     Some(())
@@ -669,12 +670,13 @@ fn swing(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     let position = (mover.position_horizontal, mover.position_vertical);
     swing_sound(state, events, position)?;
     let index = state.pulscur;
-    dispose_projectile(state, world, events, index)?;
+    dispose_projectile(state, world, events, index, clock)?;
     events.push(Event::AddProjectileClip(
         index,
         ClipLayer::Game,
@@ -721,7 +723,7 @@ fn swing(
     bullet.lastinbox = boxes;
     bullet.spx = -state.xx * 10.0 * mover.scale_number(&state.level_variables.arrays);
     bullet.spy = -state.yy * 10.0 * mover.scale_number(&state.level_variables.arrays);
-    nextpul(state, world, events)?;
+    nextpul(state, world, events, clock)?;
     character_mut(state, world)?.sword_spam_strength = 0.0;
     Some(())
 }
