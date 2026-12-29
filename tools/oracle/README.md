@@ -1040,7 +1040,11 @@ tests) the way the page shows its canvas and writes Chrome's window of it
 to 1 (`the_sheet_drawables_match_the_browsers`,
 `the_fractional_draws_match_the_browsers`, which found that Chrome's bilinear
 filter weighs a fraction in sixteenths, rounded down), and the app's window
-of its canvas matches Chrome's to 1. `node tools/oracle/color-matrix.ts
+of its canvas matches Chrome's to 1. `node tools/oracle/path-draw.ts
+target/screens/paths` draws a character's health bar as the page does (the
+frame's precached canvas, the clipped gradient fill under five transforms at
+three shares); the app's path drawing matches it to 1
+(`the_health_bars_match_the_browsers`). `node tools/oracle/color-matrix.ts
 target/screens/color-matrix.json` writes what the page's SVG color matrix
 filter makes of opaque and translucent pixels under seven matrices
 (`the_color_matrices_match_the_browsers`). The capture also writes

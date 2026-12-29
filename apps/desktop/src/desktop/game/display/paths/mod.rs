@@ -1,0 +1,626 @@
+//! Paths as the pinned browser's canvas (Skia's raster backend) fills,
+//! strokes and clips them, for the page's `Graphics` that draw shapes:
+//!
+//! - the points of a path are kept in single precision and mapped by the
+//!   transform in single precision, by the transform's kind
+//!   (`SkMatrix::mapPoints`: a move, a scale and move, or a full affine
+//!   map);
+//! - a convex polygon is filled through the analytic antialiasing of
+//!   [`crate::desktop::game::display::sampling::coverage`];
+//! - a clip (`clip()` after a polygon) is an antialiased mask of its own
+//!   (`SkAAClip`), the polygon's coverage over its bounds; what is drawn
+//!   under it takes the run blitter (`forceRLE`), and each pixel's
+//!   coverage is multiplied by the mask's (`SkMulDiv255Round`);
+//! - a stroke one pixel wide under a transform that does not widen it is
+//!   a hairline ([`hairline`]), drawn a segment at a time;
+//! - black is blended by the legacy black blitter (each channel times
+//!   `256 - coverage`, shifted down 8 bits, the coverage added to the
+//!   alpha); a linear gradient by the raster pipeline in 16-bit lanes
+//!   (`lowp`): each pixel's center mapped back through the gradient's
+//!   total matrix, the position clamped, the color `bias + t * factor`
+//!   rounded to 8 bits, scaled by the opacity and the coverage
+//!   (`(v + 255) / 256`) and laid over the canvas (`srcover` with the
+//!   accurate division by 255).
+//!
+//! Measured with `tools/oracle/path-draw.ts` (a character's health bar):
+//! `the_health_bars_match_the_browsers`.
+pub(crate) mod gui;
+pub(crate) mod hairline;
+
+use crate::desktop::game::display::Matrix;
+use crate::desktop::game::display::sampling::coverage::{Alphas, Blitting, polygon_coverage};
+use num_traits::ToPrimitive;
+use tiny_skia::{Pixmap, PremultipliedColorU8};
+
+/// A full alpha.
+const FULL: u8 = 255;
+
+/// The largest value of a channel as a float.
+const CHANNEL_TOP: f32 = 255.0;
+
+/// A transform in single precision as Skia keeps it, `get9`'s first six:
+/// `[scaleX, skewX, transX, skewY, scaleY, transY]`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Affine {
+    /// `fMat[kMScaleX]`.
+    scale_x: f32,
+    /// `fMat[kMSkewX]`.
+    skew_x: f32,
+    /// `fMat[kMTransX]`.
+    translate_x: f32,
+    /// `fMat[kMSkewY]`.
+    skew_y: f32,
+    /// `fMat[kMScaleY]`.
+    scale_y: f32,
+    /// `fMat[kMTransY]`.
+    translate_y: f32,
+}
+
+/// What a transform does, as its type mask says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    /// Nothing.
+    Identity,
+    /// Moves only.
+    Translate,
+    /// Scales and moves.
+    ScaleTranslate,
+    /// Turns or skews.
+    Affine,
+}
+
+impl Affine {
+    /// `matrix` in single precision.
+    pub(crate) fn of(matrix: Matrix) -> Option<Self> {
+        Some(Self {
+            scale_x: matrix.scale_x.to_f32()?,
+            skew_x: matrix.skew_x.to_f32()?,
+            translate_x: matrix.translate_x.to_f32()?,
+            skew_y: matrix.skew_y.to_f32()?,
+            scale_y: matrix.scale_y.to_f32()?,
+            translate_y: matrix.translate_y.to_f32()?,
+        })
+    }
+
+    /// The type mask's kind.
+    #[expect(clippy::float_cmp, reason = "The type mask compares exactly")]
+    fn kind(&self) -> Kind {
+        if self.skew_x != 0.0 || self.skew_y != 0.0 {
+            return Kind::Affine;
+        }
+        if self.scale_x != 1.0 || self.scale_y != 1.0 {
+            return Kind::ScaleTranslate;
+        }
+        if self.translate_x != 0.0 || self.translate_y != 0.0 {
+            return Kind::Translate;
+        }
+        Kind::Identity
+    }
+
+    /// `mapPoints` of one point.
+    pub(crate) fn map(&self, (horizontal, vertical): (f32, f32)) -> (f32, f32) {
+        match self.kind() {
+            Kind::Identity => (horizontal, vertical),
+            Kind::Translate => (horizontal + self.translate_x, vertical + self.translate_y),
+            Kind::ScaleTranslate => (
+                horizontal * self.scale_x + self.translate_x,
+                vertical * self.scale_y + self.translate_y,
+            ),
+            Kind::Affine => (
+                horizontal * self.scale_x + vertical * self.skew_x + self.translate_x,
+                vertical * self.scale_y + horizontal * self.skew_y + self.translate_y,
+            ),
+        }
+    }
+
+    /// `invert`, `None` where the transform has no finite inverse.
+    fn invert(&self) -> Option<Self> {
+        match self.kind() {
+            Kind::Identity => Some(*self),
+            Kind::Translate => Some(Self {
+                translate_x: -self.translate_x,
+                translate_y: -self.translate_y,
+                ..*self
+            }),
+            Kind::ScaleTranslate => {
+                let (inverse_x, inverse_y) = (1.0 / self.scale_x, 1.0 / self.scale_y);
+                let inverted = Self {
+                    scale_x: inverse_x,
+                    scale_y: inverse_y,
+                    translate_x: -self.translate_x * inverse_x,
+                    translate_y: -self.translate_y * inverse_y,
+                    ..*self
+                };
+                let is_finite = [
+                    inverse_x,
+                    inverse_y,
+                    inverted.translate_x,
+                    inverted.translate_y,
+                ]
+                .iter()
+                .all(|value| value.is_finite());
+                is_finite.then_some(inverted)
+            }
+            Kind::Affine => self.invert_affine(),
+        }
+    }
+
+    /// `sk_inv_determinant` and `ComputeInv` of an affine transform.
+    fn invert_affine(&self) -> Option<Self> {
+        let wide = |value: f32| f64::from(value);
+        let determinant =
+            wide(self.scale_x) * wide(self.scale_y) - wide(self.skew_x) * wide(self.skew_y);
+        let nearly_zero = NEARLY_ZERO * NEARLY_ZERO * NEARLY_ZERO;
+        if determinant.to_f32()?.abs() <= nearly_zero {
+            return None;
+        }
+        let inverse = 1.0 / determinant;
+        let cross = |first: f32, second: f32, third: f32, fourth: f32| {
+            (wide(first) * wide(second) - wide(third) * wide(fourth)) * inverse
+        };
+        let inverted = Self {
+            scale_x: (wide(self.scale_y) * inverse).to_f32()?,
+            skew_x: (-wide(self.skew_x) * inverse).to_f32()?,
+            translate_x: cross(
+                self.skew_x,
+                self.translate_y,
+                self.scale_y,
+                self.translate_x,
+            )
+            .to_f32()?,
+            skew_y: (-wide(self.skew_y) * inverse).to_f32()?,
+            scale_y: (wide(self.scale_x) * inverse).to_f32()?,
+            translate_y: cross(
+                self.skew_y,
+                self.translate_x,
+                self.scale_x,
+                self.translate_y,
+            )
+            .to_f32()?,
+        };
+        let is_finite = [
+            inverted.scale_x,
+            inverted.skew_x,
+            inverted.translate_x,
+            inverted.skew_y,
+            inverted.scale_y,
+            inverted.translate_y,
+        ]
+        .iter()
+        .all(|value| value.is_finite());
+        is_finite.then_some(inverted)
+    }
+
+    /// `setConcat(first, second)`: `second` applied first.
+    fn concat(first: Self, second: Self) -> Self {
+        let (first_kind, second_kind) = (first.kind(), second.kind());
+        if first_kind == Kind::Identity {
+            return second;
+        }
+        if second_kind == Kind::Identity {
+            return first;
+        }
+        if first_kind != Kind::Affine && second_kind != Kind::Affine {
+            return Self {
+                scale_x: first.scale_x * second.scale_x,
+                skew_x: 0.0,
+                translate_x: first.scale_x * second.translate_x + first.translate_x,
+                skew_y: 0.0,
+                scale_y: first.scale_y * second.scale_y,
+                translate_y: first.scale_y * second.translate_y + first.translate_y,
+            };
+        }
+        let product = |first_factor: f32, second_factor: f32, third: f32, fourth: f32| {
+            (f64::from(first_factor) * f64::from(second_factor)
+                + f64::from(third) * f64::from(fourth))
+            .to_f32()
+            .unwrap_or(f32::NAN)
+        };
+        Self {
+            scale_x: product(first.scale_x, second.scale_x, first.skew_x, second.skew_y),
+            skew_x: product(first.scale_x, second.skew_x, first.skew_x, second.scale_y),
+            translate_x: product(
+                first.scale_x,
+                second.translate_x,
+                first.skew_x,
+                second.translate_y,
+            ) + first.translate_x,
+            skew_y: product(first.skew_y, second.scale_x, first.scale_y, second.skew_y),
+            scale_y: product(first.skew_y, second.skew_x, first.scale_y, second.scale_y),
+            translate_y: product(
+                first.skew_y,
+                second.translate_x,
+                first.scale_y,
+                second.translate_y,
+            ) + first.translate_y,
+        }
+    }
+
+    /// The pipeline's matrix stage on a pixel center: `matrix_translate`,
+    /// `matrix_scale_translate` or `matrix_2x3`.
+    fn stage(&self, (horizontal, vertical): (f32, f32)) -> (f32, f32) {
+        match self.kind() {
+            Kind::Identity => (horizontal, vertical),
+            Kind::Translate => (horizontal + self.translate_x, vertical + self.translate_y),
+            Kind::ScaleTranslate => (
+                self.translate_x + horizontal * self.scale_x,
+                self.translate_y + vertical * self.scale_y,
+            ),
+            Kind::Affine => (
+                (self.translate_x + vertical * self.skew_x) + horizontal * self.scale_x,
+                (self.translate_y + vertical * self.scale_y) + horizontal * self.skew_y,
+            ),
+        }
+    }
+}
+
+/// `SK_ScalarNearlyZero`.
+const NEARLY_ZERO: f32 = 1.0 / 4096.0;
+
+/// `createLinearGradient(x0, y0, x1, y1)` with two opaque stops at 0 and
+/// 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct LinearGradient {
+    /// `(x0, y0)`.
+    pub(crate) start: (f32, f32),
+    /// `(x1, y1)`.
+    pub(crate) end: (f32, f32),
+    /// The colors at 0 and 1, red, green and blue.
+    pub(crate) colors: [[u8; 3]; 2],
+}
+
+/// What fills or strokes a path.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Paint {
+    /// Opaque black (`#000000`).
+    Black,
+    /// A linear gradient.
+    Linear(LinearGradient),
+}
+
+/// `pts_to_unit_matrix`: the gradient's line to the unit line on x.
+fn points_to_unit((start, end): ((f32, f32), (f32, f32))) -> Affine {
+    let vector = (end.0 - start.0, end.1 - start.1);
+    let magnitude = (vector.0 * vector.0 + vector.1 * vector.1).sqrt();
+    let inverse = if magnitude == 0.0 {
+        0.0
+    } else {
+        1.0 / magnitude
+    };
+    let unit = (vector.0 * inverse, vector.1 * inverse);
+    let (sine, cosine) = (-unit.1, unit.0);
+    let one_minus_cosine = 1.0 - cosine;
+    let turned = Affine {
+        scale_x: cosine,
+        skew_x: -sine,
+        translate_x: sine * start.1 + one_minus_cosine * start.0,
+        skew_y: sine,
+        scale_y: cosine,
+        translate_y: -sine * start.0 + one_minus_cosine * start.1,
+    };
+    let moved = Affine {
+        translate_x: turned.translate_x + -start.0,
+        translate_y: turned.translate_y + -start.1,
+        ..turned
+    };
+    let scale = Affine {
+        scale_x: inverse,
+        skew_x: 0.0,
+        translate_x: 0.0,
+        skew_y: 0.0,
+        scale_y: inverse,
+        translate_y: 0.0,
+    };
+    Affine::concat(scale, moved)
+}
+
+/// A gradient ready to shade pixels: its total matrix from the canvas's
+/// pixels to the unit line, and each channel's factor and bias.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Shader {
+    /// The device's pixels to the gradient's unit line.
+    total: Affine,
+    /// `factor` of `EvenlySpaced2StopGradientCtx`.
+    factor: [f32; 4],
+    /// `bias` of `EvenlySpaced2StopGradientCtx`.
+    bias: [f32; 4],
+}
+
+impl Shader {
+    /// The shader of `gradient` under `device`, `None` where the
+    /// transform has no inverse.
+    fn new(gradient: &LinearGradient, device: Affine) -> Option<Self> {
+        let inverse = device.invert()?;
+        let total = Affine::concat(points_to_unit((gradient.start, gradient.end)), inverse);
+        let unit = |value: u8| f32::from(value) / CHANNEL_TOP;
+        let [left, right] = gradient.colors;
+        let mut factor = [0.0; 4];
+        let mut bias = [1.0; 4];
+        for channel in 0..3 {
+            let (Some(first), Some(second)) = (left.get(channel), right.get(channel)) else {
+                continue;
+            };
+            if let (Some(slot), Some(base)) = (factor.get_mut(channel), bias.get_mut(channel)) {
+                *slot = unit(*second) - unit(*first);
+                *base = unit(*first);
+            }
+        }
+        Some(Self {
+            total,
+            factor,
+            bias,
+        })
+    }
+
+    /// The color of pixel `(column, row)` in 16-bit lanes:
+    /// `seed_shader`, the matrix, `clamp_x_1` and
+    /// `evenly_spaced_2_stop_gradient`.
+    fn color(&self, column: i32, row: i32) -> Option<[u16; 4]> {
+        let center = (column.to_f32()? + 0.5, row.to_f32()? + 0.5);
+        let (place, _) = self.total.stage(center);
+        let position = place.clamp(0.0, 1.0);
+        let mut color = [0_u16; 4];
+        for (channel, slot) in color.iter_mut().enumerate() {
+            let value = self.bias.get(channel)? + position * self.factor.get(channel)?;
+            let kept = if channel == 3 {
+                value
+            } else {
+                value.clamp(0.0, 1.0)
+            };
+            *slot = (kept * CHANNEL_TOP + 0.5).trunc().to_u16()?;
+        }
+        Some(color)
+    }
+}
+
+/// `div255` of the 16-bit pipeline: `(v + 255) / 256`.
+const fn divide_quickly(value: u16) -> u16 {
+    value.wrapping_add(255) >> 8
+}
+
+/// `div255_accurate`.
+const fn divide_accurately(value: u16) -> u16 {
+    let rounded = value.wrapping_add(128);
+    (rounded + (rounded >> 8)) >> 8
+}
+
+/// `from_float`: a share as a 16-bit lane.
+fn lane_of(share: f32) -> Option<u16> {
+    (share * CHANNEL_TOP + 0.5).trunc().to_u16()
+}
+
+/// `SkMulDiv255Round`.
+fn multiply_rounded(first: u8, second: u8) -> u8 {
+    let product = u16::from(first) * u16::from(second) + 128;
+    u8::try_from((product + (product >> 8)) >> 8).unwrap_or(FULL)
+}
+
+/// The legacy black blitter's blend of `coverage` onto `pixel`.
+fn blend_black(pixel: PremultipliedColorU8, coverage: u8) -> Option<PremultipliedColorU8> {
+    let keep = 256 - u16::from(coverage);
+    let channel = |value: u8| u8::try_from((u16::from(value) * keep) >> 8).ok();
+    PremultipliedColorU8::from_rgba(
+        channel(pixel.red())?,
+        channel(pixel.green())?,
+        channel(pixel.blue())?,
+        coverage.checked_add(channel(pixel.alpha())?)?,
+    )
+}
+
+/// The pipeline's `scale_1_float` of `color` by a lane.
+fn scale_lanes(color: [u16; 4], lane: u16) -> [u16; 4] {
+    color.map(|value| divide_quickly(value * lane))
+}
+
+/// The pipeline's `srcover` of `source` onto `pixel`, stored.
+fn source_over(source: [u16; 4], pixel: PremultipliedColorU8) -> Option<PremultipliedColorU8> {
+    let [red, green, blue, alpha] = source;
+    let keep = 255 - alpha;
+    let channel = |value: u16, under: u8| {
+        u8::try_from(value + divide_accurately(u16::from(under) * keep)).ok()
+    };
+    PremultipliedColorU8::from_rgba(
+        channel(red, pixel.red())?,
+        channel(green, pixel.green())?,
+        channel(blue, pixel.blue())?,
+        channel(alpha, pixel.alpha())?,
+    )
+}
+
+/// Where a shape is drawn: the canvas, the transform and the opacity.
+#[derive(Debug)]
+pub(crate) struct Target<'canvas> {
+    /// The canvas.
+    pub(crate) canvas: &'canvas mut Pixmap,
+    /// The current transform.
+    pub(crate) matrix: Matrix,
+    /// `globalAlpha`.
+    pub(crate) alpha: f64,
+}
+
+/// The pixel at `(column, row)` of `canvas`, `None` outside.
+fn pixel_index(canvas: &Pixmap, column: i32, row: i32) -> Option<usize> {
+    let (width, height) = (
+        i32::try_from(canvas.width()).ok()?,
+        i32::try_from(canvas.height()).ok()?,
+    );
+    if column < 0 || row < 0 || column >= width || row >= height {
+        return None;
+    }
+    usize::try_from(row * width + column).ok()
+}
+
+/// The canvas's bounds as a clip.
+fn canvas_bounds(canvas: &Pixmap) -> Option<(i32, i32, i32, i32)> {
+    Some((
+        0,
+        0,
+        i32::try_from(canvas.width()).ok()?,
+        i32::try_from(canvas.height()).ok()?,
+    ))
+}
+
+/// `(left, top, right, bottom)` where `corners`, closed, are an upright
+/// rectangle (`isRect`).
+#[expect(clippy::float_cmp, reason = "Skia compares exactly")]
+fn upright(corners: &[(f32, f32)]) -> Option<(f32, f32, f32, f32)> {
+    let [first, second, third, fourth] = corners else {
+        return None;
+    };
+    let along_x =
+        first.1 == second.1 && second.0 == third.0 && third.1 == fourth.1 && fourth.0 == first.0;
+    let along_y =
+        first.0 == second.0 && second.1 == third.1 && third.0 == fourth.0 && fourth.1 == first.1;
+    if !along_x && !along_y {
+        return None;
+    }
+    Some((
+        first.0.min(third.0),
+        first.1.min(third.1),
+        first.0.max(third.0),
+        first.1.max(third.1),
+    ))
+}
+
+/// The points `points` of user space in the canvas's pixels.
+fn device_points(matrix: Matrix, points: &[(f32, f32)]) -> Option<Vec<(f32, f32)>> {
+    let affine = Affine::of(matrix)?;
+    Some(points.iter().map(|point| affine.map(*point)).collect())
+}
+
+/// An antialiased clip (`SkAAClip`): the coverage of a polygon over its
+/// bounds in the canvas.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ClipMask {
+    /// The coverage.
+    alphas: Alphas,
+    /// Its bounds, `(left, top, right, bottom)`.
+    bounds: (i32, i32, i32, i32),
+}
+
+/// `clip()` of the closed convex polygon `points` under `matrix` on
+/// `canvas`: the mask `SkAAClip::setPath` builds, `None` where it is
+/// empty.
+pub(crate) fn clip_polygon(
+    canvas: &Pixmap,
+    matrix: Matrix,
+    points: &[(f32, f32)],
+) -> Option<ClipMask> {
+    let corners = device_points(matrix, points)?;
+    let (left, top, right, bottom) = corners.iter().fold(
+        (
+            f32::INFINITY,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            f32::NEG_INFINITY,
+        ),
+        |(left, top, right, bottom), (horizontal, vertical)| {
+            (
+                left.min(*horizontal),
+                top.min(*vertical),
+                right.max(*horizontal),
+                bottom.max(*vertical),
+            )
+        },
+    );
+    let whole = canvas_bounds(canvas)?;
+    let bounds = (
+        left.floor().to_i32()?.max(whole.0),
+        top.floor().to_i32()?.max(whole.1),
+        right.ceil().to_i32()?.min(whole.2),
+        bottom.ceil().to_i32()?.min(whole.3),
+    );
+    if bounds.0 >= bounds.2 || bounds.1 >= bounds.3 {
+        return None;
+    }
+    let alphas = polygon_coverage(&corners, bounds, upright(&corners), Blitting::Chosen)?;
+    Some(ClipMask { alphas, bounds })
+}
+
+/// `fill()` of the closed convex polygon `points` with `paint` on
+/// `target`, under `clip` where one is set.
+pub(crate) fn fill_polygon(
+    target: &mut Target<'_>,
+    points: &[(f32, f32)],
+    clip: Option<&ClipMask>,
+    paint: &Paint,
+) -> Option<()> {
+    let corners = device_points(target.matrix, points)?;
+    let (bounds, blitting) = match clip {
+        Some(mask) => (mask.bounds, Blitting::Runs),
+        None => (canvas_bounds(target.canvas)?, Blitting::Chosen),
+    };
+    let alphas = polygon_coverage(&corners, bounds, upright(&corners), blitting)?;
+    let shader = match paint {
+        Paint::Black => None,
+        Paint::Linear(gradient) => Some(Shader::new(gradient, Affine::of(target.matrix)?)?),
+    };
+    let opacity = target.alpha.to_f32()?;
+    for row in alphas.top..alphas.top + alphas.height {
+        for column in alphas.left..alphas.left + alphas.width {
+            let mut coverage = alphas.at(column, row);
+            if let Some(mask) = clip {
+                coverage = multiply_rounded(coverage, mask.alphas.at(column, row));
+            }
+            if coverage == 0 {
+                continue;
+            }
+            blend(target, (column, row), coverage, (shader.as_ref(), opacity))?;
+        }
+    }
+    Some(())
+}
+
+/// One pixel of `coverage` blended onto the target by the black blitter,
+/// or the gradient's pipeline at `opacity`.
+fn blend(
+    target: &mut Target<'_>,
+    (column, row): (i32, i32),
+    coverage: u8,
+    (shader, opacity): (Option<&Shader>, f32),
+) -> Option<()> {
+    let Some(index) = pixel_index(target.canvas, column, row) else {
+        return Some(());
+    };
+    let pixel = *target.canvas.pixels().get(index)?;
+    let blended = match shader {
+        None => blend_black(pixel, coverage)?,
+        Some(gradient) => {
+            let mut color = gradient.color(column, row)?;
+            if opacity < 1.0 {
+                color = scale_lanes(color, lane_of(opacity)?);
+            }
+            if coverage != FULL {
+                color = scale_lanes(color, lane_of(f32::from(coverage) / CHANNEL_TOP)?);
+            }
+            source_over(color, pixel)?
+        }
+    };
+    *target.canvas.pixels_mut().get_mut(index)? = blended;
+    Some(())
+}
+
+/// `stroke()` of the closed polygon `points` in black as a hairline (a
+/// line one pixel wide that the transform does not widen): each segment,
+/// the closing one last.
+pub(crate) fn stroke_hairline(target: &mut Target<'_>, points: &[(f32, f32)]) -> Option<()> {
+    let corners = device_points(target.matrix, points)?;
+    let count = corners.len();
+    for index in 0..count {
+        let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % count))
+        else {
+            continue;
+        };
+        for (column, row, alpha) in hairline::hairline(*start, *end)? {
+            let Some(at) = pixel_index(target.canvas, column, row) else {
+                continue;
+            };
+            let pixel = *target.canvas.pixels().get(at)?;
+            *target.canvas.pixels_mut().get_mut(at)? = blend_black(pixel, alpha)?;
+        }
+    }
+    Some(())
+}
+
+#[cfg(test)]
+mod tests;

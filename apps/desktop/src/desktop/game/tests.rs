@@ -544,11 +544,11 @@ type Area = (u32, u32, u32, u32);
 
 /// What the screenshot shows above the stage and the walls that the
 /// stage does not draw yet: the HUD's bar and tab, the counters, the
-/// player's label and health bar (`gui`), the cursor, and the
-/// achievement's line. The player's body is drawn.
+/// player's label (`gui.txt1`), the cursor, and the achievement's line.
+/// The player's body and health bar are drawn.
 const NOT_DRAWN: [Area; 5] = [
     (0, 0, 800, 160),
-    (365, 185, 440, 215),
+    (365, 185, 440, 204),
     (385, 305, 425, 335),
     (0, 415, 300, 440),
     (0, 140, 60, 160),
@@ -948,9 +948,9 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
     Ok(())
 }
 
-/// The health bars and labels of the characters map's two teammates in
-/// view, which the stage does not draw yet.
-const CHARACTERS_GUI: [Area; 2] = [(535, 185, 610, 215), (665, 185, 740, 215)];
+/// The labels of the characters map's two teammates in view, which the
+/// stage does not draw yet; their health bars are drawn.
+const CHARACTERS_GUI: [Area; 2] = [(535, 185, 610, 205), (665, 185, 740, 205)];
 
 /// The characters map: the player and two teammates of characters 0 and
 /// 3 facing left, one of them in a pusher of no stability, match the
@@ -979,10 +979,11 @@ fn the_characters_match_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The health bars and labels of the character states map's teammates in
-/// view: the escort's beside the player's, and the one standing on the
-/// small box.
-const STATES_GUI: [Area; 2] = [(330, 185, 440, 215), (645, 185, 715, 215)];
+/// The labels of the character states map's teammates in view: the
+/// escort's beside the player's, and the one walking; the one standing on
+/// the small box has its label under the HUD's rows. Their health bars
+/// are drawn.
+const STATES_GUI: [Area; 2] = [(330, 185, 440, 204), (645, 185, 715, 204)];
 
 /// The character states map, played on the oracle's random values
 /// (`draws.json`): a teammate killed at once by a pusher of 500 damage
@@ -1013,11 +1014,11 @@ fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The health bars and labels of the crouching map's characters in
-/// view, and the light markers at the lower corners of its two low boxes,
-/// which the stage does not draw yet.
+/// The labels of the crouching map's characters in view, and the light
+/// markers at the lower corners of its two low boxes, which the stage
+/// does not draw yet; the health bars are drawn.
 const CROUCH_NOT_DRAWN: [Area; 4] = [
-    (260, 175, 470, 220),
+    (260, 175, 470, 207),
     (142, 198, 178, 228),
     (188, 198, 228, 228),
     (268, 198, 304, 228),

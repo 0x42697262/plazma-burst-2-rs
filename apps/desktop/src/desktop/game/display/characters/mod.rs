@@ -22,16 +22,23 @@
 //! takes the character's place, visibility and opacity, and the glows
 //! their visibility, from the game when it is drawn.
 //!
+//! The health bar `gui` ([`crate::desktop::game::display::paths::gui`])
+//! follows the events that show, hide, fill and fade it
+//! ([`Event::GuiVisible`], [`Event::ShowGui`], [`Event::GuiFrame`],
+//! [`Event::UpdateHealthBar`]).
+//!
 //! # Incomplete
-//! The health bar and the label (`gui`), the toe's blood clip, the
+//! The labels of `gui`, the toe's blood clip, the
 //! broken limbs' frames, colors and hidden parts
 //! ([`Event::LimbDisplay`]), custom skins and the skin animation are not
 //! drawn. The skin's palette index and the scales `redraw_psi` sets are
 //! read from the game when the clip is drawn, not when the page set them;
 //! a palette index outside `clrs` (the filters `[undefined]`) is drawn
 //! unfiltered.
+use crate::desktop::game::display::paths::gui::GuiState;
 use crate::desktop::game::display::sheet::Part;
-use crate::desktop::game::display::{Blending, Clip};
+use crate::desktop::game::display::stage::RENDER_RESOLUTION;
+use crate::desktop::game::display::{BarFill, Blending, Clip, DrawImage, Operation};
 use pb2_game::character_redraw::{PartPlace, RedrawnParts};
 use pb2_game::contact::{Event, Events, SpawnStep};
 use pb2_game::limb_bone::{LimbBones, Placement};
@@ -57,11 +64,14 @@ pub(crate) const CHARACTER_PARTS: [&str; 9] = [
 ];
 
 /// The loaded sprite sheet parts of [`CHARACTER_PARTS`], `None` for one
-/// not loaded yet.
+/// not loaded yet, and the health bar's frame.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CharacterParts<'parts> {
     /// Each part, in the order of [`CHARACTER_PARTS`].
     pub(crate) parts: [Option<&'parts Part>; 9],
+    /// The health bar's precached frame as the `gui` clip draws it,
+    /// `None` where it could not be made.
+    pub(crate) gui_outline: Option<DrawImage>,
 }
 
 /// The part clips whose frames a character's clip keeps: the thirteen
@@ -180,6 +190,8 @@ struct CharacterClip {
     scaled: bool,
     /// `redraw_psi` set the parts' `scaleX` after the last redraw.
     scaled_after_redraw: bool,
+    /// The health bar clip `gui`.
+    gui: GuiState,
 }
 
 /// The characters' clips, as the page's events make them.
@@ -238,6 +250,28 @@ impl CharacterLook {
             Event::ShiftCharacterClips(index, horizontal, vertical) => {
                 if let Some(clip) = self.clip_mut(*index) {
                     shift(&mut clip.redrawn, (*horizontal, *vertical));
+                }
+            }
+            Event::GuiVisible(index, visible) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.gui.visible = *visible;
+                }
+            }
+            Event::ShowGui(index) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.gui.alpha = 1.0;
+                    clip.gui.visible = true;
+                }
+            }
+            Event::GuiFrame(index, frame) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.gui.frame = *frame;
+                }
+            }
+            Event::UpdateHealthBar(index, real_hea, hea, hmax, gspeed) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.gui
+                        .update((*real_hea, *hea, *hmax), *gspeed, RENDER_RESOLUTION);
                 }
             }
             Event::RemoveCharacterClip(index) => {
@@ -347,7 +381,26 @@ impl CharacterLook {
             }
         };
         let (first_glow, second_glow) = GLOWS;
+        let gui = Clip {
+            horizontal: kept.redrawn.gui.0,
+            vertical: kept.redrawn.gui.1,
+            visible: kept.gui.visible,
+            alpha: kept.gui.alpha,
+            graphics: parts
+                .gui_outline
+                .map(|outline| vec![Operation::Image(outline)]),
+            children: vec![Clip {
+                graphics: Some(vec![Operation::Bar(BarFill {
+                    share: kept.gui.share,
+                    frame: kept.gui.frame,
+                    fps_now: game.state.fps_now,
+                })]),
+                ..Clip::default()
+            }],
+            ..Clip::default()
+        };
         let children = vec![
+            gui,
             arm(
                 body_parts.arm2,
                 1,

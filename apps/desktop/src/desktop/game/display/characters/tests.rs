@@ -28,8 +28,8 @@ fn game() -> Game {
     game
 }
 
-/// The clip's children are, bottom first, `arm2`, `leg2`, `toe`, `body`,
-/// `head`, `leg1` and `arm1`, at the places of the last redraw; a lower
+/// The clip's children are, bottom first, the health bar `gui`, `arm2`,
+/// `leg2`, `toe`, `body`, `head`, `leg1` and `arm1`, at the places of the last redraw; a lower
 /// arm's whole frame is its glow's too, a part frame that is not whole
 /// draws nothing.
 #[test]
@@ -64,10 +64,53 @@ fn a_character_clip_takes_its_redraw_and_frames() {
         .unwrap_or_default();
     assert_eq!((clip.horizontal, clip.vertical), (10.0, 20.0));
     let places: Vec<f64> = clip.children.iter().map(|child| child.horizontal).collect();
-    assert_eq!(places, vec![6.0, 2.0, 3.0, 4.0, 7.0, 1.0, 5.0]);
-    assert!(clip.children.iter().all(|child| child.scale_x == -1.0));
+    assert_eq!(places, vec![0.0, 6.0, 2.0, 3.0, 4.0, 7.0, 1.0, 5.0]);
+    let gui = clip
+        .children
+        .first()
+        .map(|child| (child.vertical, child.scale_x));
+    assert_eq!(gui, Some((-50.0, 1.0)));
+    assert!(
+        clip.children
+            .iter()
+            .skip(1)
+            .all(|child| child.scale_x == -1.0)
+    );
     let kept = look.characters.get(&0).map(|kept| kept.frames);
     assert_eq!(kept.and_then(|frames| frames[7]), Some(3.0));
     assert_eq!(kept.and_then(|frames| frames[13]), Some(3.0));
     assert_eq!(kept.and_then(|frames| frames[12]), Some(1.5));
+}
+
+/// The bar keeps a share only when it changes the bar's width in whole
+/// pixels; a dead character's bar empties, fades by a tenth of `gspeed`
+/// a tick, then hides; a hidden bar keeps its share.
+#[test]
+fn a_health_bar_keeps_whole_pixel_changes_and_fades() {
+    let mut look = made();
+    let gui = |look: &CharacterLook| look.characters.get(&0).map(|kept| kept.gui);
+    look.follow(&Events(vec![Event::UpdateHealthBar(
+        0.0, 99.9, 99.9, 100.0, 1.0,
+    )]));
+    assert_eq!(gui(&look).map(|found| found.share), Some(1.0));
+    look.follow(&Events(vec![Event::UpdateHealthBar(
+        0.0, 50.0, 50.0, 100.0, 1.0,
+    )]));
+    assert_eq!(gui(&look).map(|found| found.share), Some(0.5));
+    look.follow(&Events(vec![
+        Event::UpdateHealthBar(0.0, 0.0, 0.0, 100.0, 1.0),
+        Event::UpdateHealthBar(0.0, 0.0, 0.0, 100.0, 5.0),
+    ]));
+    let faded = gui(&look).unwrap_or_default();
+    assert_eq!((faded.share, faded.visible), (0.0, true));
+    assert!((faded.alpha - 0.4).abs() < 1e-9);
+    look.follow(&Events(vec![
+        Event::UpdateHealthBar(0.0, 0.0, 0.0, 100.0, 5.0),
+        Event::UpdateHealthBar(0.0, 0.0, 0.0, 100.0, 5.0),
+    ]));
+    assert_eq!(gui(&look).map(|found| found.visible), Some(false));
+    look.follow(&Events(vec![Event::UpdateHealthBar(
+        0.0, 80.0, 80.0, 100.0, 1.0,
+    )]));
+    assert_eq!(gui(&look).map(|found| found.share), Some(0.0));
 }

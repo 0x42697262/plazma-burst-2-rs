@@ -427,6 +427,13 @@ impl Alphas {
         usize::try_from(row * self.width + column).ok()
     }
 
+    /// The alpha at `(column, row)`, 0 outside.
+    pub(crate) fn at(&self, column: i32, row: i32) -> u8 {
+        self.index(column, row)
+            .and_then(|index| self.values.get(index).copied())
+            .unwrap_or(0)
+    }
+
     /// The alpha at `(column, row)`, `None` outside.
     fn slot(&mut self, column: i32, row: i32) -> Option<&mut u8> {
         let index = self.index(column, row)?;
@@ -1247,6 +1254,29 @@ pub(crate) fn coverage(
     clip: (i32, i32, i32, i32),
     rectangle: Option<(f32, f32, f32, f32)>,
 ) -> Option<Alphas> {
+    polygon_coverage(&corners, clip, rectangle, Blitting::Chosen)
+}
+
+/// Which additive blitter `AAAFillPath` takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Blitting {
+    /// The mask for a small outline (or the fat rectangle where it is an
+    /// upright rectangle), the run blitter otherwise.
+    Chosen,
+    /// `forceRLE`: the run blitter, as under an antialiased clip.
+    Runs,
+}
+
+/// The alphas the canvas gives the convex polygon `corners` (closed, in
+/// drawing order), in the canvas's pixels, within the clip `(left, top,
+/// right, bottom)`; `rectangle` where the polygon is an upright
+/// rectangle (`isRect`).
+pub(crate) fn polygon_coverage(
+    corners: &[(f32, f32)],
+    clip: (i32, i32, i32, i32),
+    rectangle: Option<(f32, f32, f32, f32)>,
+    blitting: Blitting,
+) -> Option<Alphas> {
     let bounds = corners.iter().fold(
         (
             f32::INFINITY,
@@ -1283,7 +1313,7 @@ pub(crate) fn coverage(
     }
     let width = outline.2 - outline.0;
     let storage = i64::from((width + 3) & !3) * i64::from(outline.3 - outline.1);
-    let is_small = width <= MASK_WIDTH && storage <= MASK_STORAGE;
+    let is_small = width <= MASK_WIDTH && storage <= MASK_STORAGE && blitting == Blitting::Chosen;
     let target = if is_small {
         Target::Mask
     } else {
@@ -1320,8 +1350,10 @@ pub(crate) fn coverage(
     let is_contained =
         outline.0 >= clip.0 && outline.1 >= clip.1 && outline.2 <= clip.2 && outline.3 <= clip.3;
     let mut edges = Vec::new();
-    for index in 0..4 {
-        let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % 4)) else {
+    let count = corners.len();
+    for index in 0..count {
+        let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % count))
+        else {
             continue;
         };
         if is_contained {
