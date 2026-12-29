@@ -1932,6 +1932,10 @@ fn replay_barrels() -> ReplayResult<()> {
     Ok(())
 }
 
+/// The clock `update_held_grenade` reads only to send a multiplayer
+/// projectile's removal, which no single-player sample does.
+const HELD_GRENADE_CLOCK: f64 = f64::NAN;
+
 /// Globals of the thrown grenade block kept as recorded: the throw's
 /// sound `nade_throw`.
 const HELD_GRENADE_KEPT: [&str; 28] = [
@@ -1977,6 +1981,7 @@ fn replay_held_grenade() -> ReplayResult<()> {
                 &mut replayed.state,
                 &mut replayed.world,
                 &mut replayed.events,
+                &|| HELD_GRENADE_CLOCK,
             )
         },
     )?;

@@ -86,7 +86,7 @@ pub fn bullet_logic(
                 run_pass(state, world, level, events, index, &mut i2, clock)?;
                 state.i7 += 1.0;
             }
-            finish::end_projectile(state, world, events, index, time)?;
+            finish::end_projectile(state, world, events, (index, time), clock)?;
         }
         index += 1.0;
     }

@@ -1303,6 +1303,21 @@
       ]
     },
     {
+      "item": "Event::ExplosionHitList",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17365–17377",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::UpdatePlayerColorMp",
       "kind": "variant",
       "original": [

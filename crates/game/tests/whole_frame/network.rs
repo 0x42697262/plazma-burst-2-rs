@@ -18,6 +18,10 @@ use std::fmt::Write as _;
 /// The recorded key.
 pub(crate) const NETWORK: &str = "multiplayer.network";
 
+/// The recorded `network_report_allowed`, which the sent state reads
+/// (since target/mp-duel11; older captures do not record it).
+const REPORT_ALLOWED: &str = "network_report_allowed";
+
 /// A recorded number.
 fn number(value: &Value) -> ReplayResult<f64> {
     let bits = value
@@ -114,7 +118,9 @@ std::thread_local! {
 /// carries the number, found among the messages not yet acknowledged,
 /// else among those sent before ([`SENT_REQUESTS`]). A request to the
 /// respawn queue keeps the count of maps loaded when it was made, the
-/// count at the load (a capture plays one level).
+/// count at the load (a capture plays one level); the state's report of
+/// the local player's damage (`RELIABLE_DAMAGE_PLAYERS_VIA_EXPLOSION`
+/// with the number right after its type) lets the next report go.
 fn callback_of(number: f64, outgoing: &[Message], load_count: f64) -> ReplayResult<ReplyCallback> {
     let wanted = pb2_game::multiplayer::codec::encode_number(number, false);
     let sent: Vec<String> = SENT_REQUESTS.with(|requests| requests.borrow().clone());
@@ -130,6 +136,11 @@ fn callback_of(number: f64, outgoing: &[Message], load_count: f64) -> ReplayResu
         let carries = fields.iter().skip(1).any(|field| *field == wanted);
         if carries && kind.to_bits() == MessageType::EnterRespawnQueue.number().to_bits() {
             return Ok(ReplyCallback::RespawnQueue { load_count });
+        }
+        let is_report = fields.get(1).is_some_and(|field| *field == wanted)
+            && kind.to_bits() == MessageType::DamagePlayersViaExplosion.number().to_bits();
+        if is_report {
+            return Ok(ReplyCallback::NetworkReport);
         }
     }
     Err(format!("network: no request waits for the reply {number}").into())
@@ -249,6 +260,9 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
         .collect();
     state.hud_layer_chat_shown = get(&value, "hud_layer_chat")?.as_bool();
     state.hud_layer_bars_shown = get(&value, "hud_layer_bars")?.as_bool();
+    if let Some(found) = value.get(REPORT_ALLOWED) {
+        state.main_timeline.level_start.network_report_allowed = boolean(found)?;
+    }
     if !array(get(&value, "queued_messages")?)?.is_empty() {
         return Err("network: queued messages at the load".into());
     }
@@ -412,7 +426,7 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
     }
     let keep = |key: &str| recorded.get(key).cloned().unwrap_or(Value::Null);
     let connections_text = format!("[{}]", connections.join(","));
-    let top = [
+    let mut top = vec![
         (
             "lobby",
             index_json(multiplayer.lobby_connection, &keep("lobby")),
@@ -455,6 +469,12 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
         ("hud_layer_chat", json!(state.hud_layer_chat_shown)),
         ("hud_layer_bars", json!(state.hud_layer_bars_shown)),
     ];
+    if recorded.get(REPORT_ALLOWED).is_some() {
+        top.push((
+            REPORT_ALLOWED,
+            json!(state.main_timeline.level_start.network_report_allowed),
+        ));
+    }
     let rest = ordered(&top);
     let written = format!(
         "{{\"connections\":{connections_text},{}",

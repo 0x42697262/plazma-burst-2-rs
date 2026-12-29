@@ -119,6 +119,66 @@
       "notes": []
     },
     {
+      "item": "POWER_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4318",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_DELTA_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4328",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIT_DETAILS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4335–4346",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4314–4384",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "type_change",
       "kind": "fn",
       "original": [

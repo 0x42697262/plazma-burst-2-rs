@@ -44,11 +44,11 @@ pub(crate) fn end_projectile(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    index: f64,
-    time: f64,
+    (index, time): (f64, f64),
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if !projectile(world, index)?.visible {
-        dispose_projectile(state, world, events, index)?;
+        dispose_projectile(state, world, events, index, clock)?;
         return Some(());
     }
     events.push(Event::Bullet(BulletEvent::SampleClip(index, time)));

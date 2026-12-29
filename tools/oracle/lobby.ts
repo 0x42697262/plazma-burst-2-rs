@@ -46,7 +46,7 @@
  * the wall clock, as target/mp-whole3 ran.
  */
 import { spawn } from "node:child_process";
-import { mkdir, writeFile, appendFile, readdir, symlink } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, readdir, rm, symlink } from "node:fs/promises";
 import { once } from "node:events";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,12 +82,52 @@ const released = new Set<string>();
 const duelSwitch = 5;
 
 /**
- * The input events sent to the first page of a duel, for
- * `page-inputs.jsonl`: each with the page's dispatch count when it was
- * sent (`Math.random.dispatches()`); the page handles it before its next
+ * The input events the first page of a duel got, for `page-inputs.jsonl`:
+ * each as the page's own log took it ([`installInputLog`]), with the
+ * page's dispatch count when the events were sent
+ * (`Math.random.dispatches()`); the page handles them before its next
  * dispatch.
  */
 const firstInputs: Record<string, unknown>[] = [];
+/** The first page's dispatch count when its pending events were sent, `null` with none pending. */
+let firstCounter: number | null = null;
+/** The key of the first page's input log on its window: a symbol, which no game code enumerates. */
+const INPUT_LOG = "pb2.oracle.inputs";
+
+/**
+ * Logs every key, button and pointer event the window gets, in the
+ * capture phase before the game's own handlers (the page's `onkeydown`,
+ * `onmousedown`, the body's `pointermove`), as the page receives it: the
+ * key, `pageX` and `pageY`, the window's inner size, whether the log
+ * panel (`log_panel`, `$сcТAс`) shows, and whether the stage's mouse down
+ * and up listeners hold the game's handlers (`mouse_down` `$1ТoОH`,
+ * `m_release` `$МAсAT`). The game replaces the global `addEventListener`
+ * with the stage's (flash.js:3571), so the window's own is called.
+ * The listener only reads.
+ */
+const installInputLog = (key: string) => {
+  const log: Record<string, unknown>[] = [];
+  Object.defineProperty(window, Symbol.for(key), { value: log });
+  const listened = (type: string, handler: string) => {
+    const listeners = stage.listeners?.[MouseEvent[type]];
+    return Array.isArray(listeners) && listeners.includes(globalThis[handler]);
+  };
+  for (const type of ["keydown", "keyup", "mousedown", "mouseup", "pointermove"])
+    EventTarget.prototype.addEventListener.call(window, type, (event: KeyboardEvent & PointerEvent) => {
+      const panel = globalThis.$сcТAс;
+      log.push({
+        type, keyCode: event.keyCode ?? null, key: event.key ?? null, ctrlKey: event.ctrlKey ?? null,
+        pageX: event.pageX ?? null, pageY: event.pageY ?? null,
+        innerWidth: window.innerWidth, innerHeight: window.innerHeight,
+        logPanel: panel ? Boolean(panel.visible) : null,
+        mouseDown: listened("MOUSE_DOWN", "$1ТoОH"), mouseUp: listened("MOUSE_UP", "$МAсAT"),
+      });
+    }, true);
+};
+
+/** The entries the first page's input log took since the last read. */
+const drainInputLog = (key: string) =>
+  (window as unknown as Record<symbol, Record<string, unknown>[]>)[Symbol.for(key)].splice(0);
 
 /** The weapon slot that holds a client's rocket launcher, or `null`. */
 const rocketSlot = () => {
@@ -330,6 +370,11 @@ try {
       try {
         await Promise.all(firstPending);
         firstPending = [];
+        if (firstCounter !== null) {
+          const taken = await page.evaluate(drainInputLog, INPUT_LOG);
+          for (const input of taken) firstInputs.push({ ...input, counter: firstCounter });
+          firstCounter = null;
+        }
         const secondEvents = duel ? await duelEvents(page, secondPage, firstPending) : [];
         await advance(secondSession, budget, policy, controlFrames);
         await Promise.all(secondEvents);
@@ -357,31 +402,23 @@ try {
             seen: await client.evaluate(duelView) }) + "\n");
         if (!target) continue;
         const events: Promise<unknown>[] = [];
-        const counter = mark === "a" ? await client.evaluate(() => Math.random.dispatches()) : null;
-        /** Notes an event sent to the first page. */
-        const logged = (type: string, keyCode: number | null, key: string | null) => {
-          if (mark === "a") firstInputs.push({ type, counter, tick: ticksRecorded, keyCode, key, ...target });
-        };
+        if (mark === "a") firstCounter = await client.evaluate(() => Math.random.dispatches());
         if (ticksRecorded === duelSwitch || ticksRecorded === duelSwitch + 1) {
           const slot = await client.evaluate(rocketSlot);
           if (slot !== null) {
             const key = { windowsVirtualKeyCode: 48 + slot, code: "Digit" + slot, key: String(slot) };
             const type = ticksRecorded === duelSwitch ? "keyDown" : "keyUp";
             events.push(clientSession.send("Input.dispatchKeyEvent", { type, ...key }));
-            logged(type === "keyDown" ? "keydown" : "keyup", key.windowsVirtualKeyCode, key.key);
           }
         }
         events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...target }));
-        logged("pointermove", null, null);
         for (const shot of duel) {
           if (shot.client !== mark) continue;
           if (ticksRecorded === shot.tick && !pressed.has(mark + shot.tick))
             events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...target }));
-          if (ticksRecorded === shot.tick && !pressed.has(mark + shot.tick)) logged("mousedown", null, null);
           if (ticksRecorded === shot.tick) pressed.add(mark + shot.tick);
           if (ticksRecorded === shot.tick + duelPress && !released.has(mark + shot.tick))
             events.push(clientSession.send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...target }));
-          if (ticksRecorded === shot.tick + duelPress && !released.has(mark + shot.tick)) logged("mouseup", null, null);
           if (ticksRecorded === shot.tick + duelPress) released.add(mark + shot.tick);
         }
         if (mark === "a") pending.push(...events);
@@ -403,6 +440,7 @@ try {
     const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
     for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);
     if (!(await page.evaluate(ready))) throw Error("The match did not start");
+    if (duel.some((shot) => shot.client === "a")) await page.evaluate(installInputLog, INPUT_LOG);
     const first = await readState(page);
     const snapshots = await captureWindows(session, output);
     const counted = {
@@ -414,6 +452,10 @@ try {
     const trace = await record(page, session, tickCount, first.rate, first.lite, process.env.PB2_LOBBY_SCENE ?? "entry",
       { name: "lobby", hash: "", campaign: true }, undefined, counted);
     await snapshots.finish();
+    if (firstCounter !== null) {
+      const taken = await page.evaluate(drainInputLog, INPUT_LOG);
+      for (const input of taken) firstInputs.push({ ...input, counter: firstCounter });
+    }
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
     if (duel.some((shot) => shot.client === "a"))
       await writeFile(output + "/page-inputs.jsonl", firstInputs.map((input) => JSON.stringify(input) + "\n").join(""), { flag: "wx" });
@@ -432,6 +474,9 @@ try {
     lobby.kill("SIGINT");
     await ended;
   }
+  // The server's root of links goes once it ended: the capture's readers
+  // walk the output folder. `rm` removes the links, not what they name.
+  if (mapsFolder) await rm(resolve(output, "root"), { recursive: true, force: true });
   await writeFile(output + "/server.log", serverLog.join(""));
   await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete, clock: onPageClock ? "page" : "wall" }, null, 2));
 }

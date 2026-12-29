@@ -1546,7 +1546,7 @@ fn replay_create_point() -> ReplayResult<()> {
 fn replay_nextpul() -> ReplayResult<()> {
     let count = replay("nextpul", |_, label, state, world| {
         let mut events = Events::default();
-        pb2_game::projectile::nextpul(state, world, &mut events)
+        pb2_game::projectile::nextpul(state, world, &mut events, &|| SEND_CLOCK)
             .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())
     })?;
@@ -1554,6 +1554,10 @@ fn replay_nextpul() -> ReplayResult<()> {
     eprintln!("replay_nextpul: {count} samples");
     Ok(())
 }
+
+/// The clock a projectile's disposal reads only to send a multiplayer
+/// removal, which no single-player sample does.
+const SEND_CLOCK: f64 = f64::NAN;
 
 /// `dispose_projectile` of the slot a firing gun takes over.
 #[test]
@@ -1565,6 +1569,7 @@ fn replay_dispose_projectile() -> ReplayResult<()> {
             world,
             &mut events,
             argument(sample, "input", 0)?,
+            &|| SEND_CLOCK,
         )
         .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())

@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "log_detail",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1942",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MessageType",
       "kind": "enum",
       "original": [

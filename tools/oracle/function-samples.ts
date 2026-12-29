@@ -85,7 +85,10 @@ const frameLabel = `(() => {
  * virtual time holds still through a task as it holds `Date.now()`, so the
  * sent state's clock (libs/flash.js:593) reads it; and whether the two HUD
  * layers the handler of the received state shows (libs/flash.js:1213–1257)
- * exist and are shown (sampling the clips whole closed Chrome).
+ * exist and are shown (sampling the clips whole closed Chrome); and
+ * `network_report_allowed` (`$АlАTl`, frame2.js:17057), which lets the sent
+ * state carry the damage report (libs/flash.js) and the report's answer
+ * sets again.
  */
 const networkSnapshot = `(() => {
     if (typeof $ММ === "undefined") return null;
@@ -129,6 +132,7 @@ const networkSnapshot = `(() => {
       performance_now: value(performance.now()),
       hud_layer_chat: globalThis.$cIlMM0 ? globalThis.$cIlMM0.visible : null,
       hud_layer_bars: globalThis.$МН0Hp0 ? globalThis.$МН0Hp0.visible : null,
+      network_report_allowed: typeof $АlАTl === "undefined" ? ["undefined"] : $АlАTl,
     });
   })()`;
 /**

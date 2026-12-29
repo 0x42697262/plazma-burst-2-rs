@@ -387,6 +387,10 @@ pub enum Event {
     /// `damage_report`: damage for the hit sound's accumulator, which only
     /// the sound reads.
     DamageReport(f64),
+    /// `MP_custom_events+=` the hit list of an explosion of the local
+    /// player before netcode 3: the global's setter warns and keeps its
+    /// value (debug output only).
+    ExplosionHitList(alloc::string::String),
     /// `update_player_color_mp` of this character: its part clips take
     /// the filters of its palette's colors; display only.
     UpdatePlayerColorMp(f64),

@@ -154,7 +154,7 @@ fn say_death_line(
             )?;
             if state.april_2025 {
                 if index == state.mp_myid {
-                    throw_april_grenades(state, world, events)?;
+                    throw_april_grenades(state, world, events, clock)?;
                 }
             }
         }
@@ -164,12 +164,17 @@ fn say_death_line(
 
 /// Three grenades in the local player's hand, each with a later fuse and
 /// thrown in a random direction from the body.
-fn throw_april_grenades(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+fn throw_april_grenades(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let mut grenade = 0.0;
     while grenade < APRIL_GRENADES {
         let slot_before = state.pulscur;
         let holder = state.mp_myid;
-        spawn_held_grenade(state, world, events, 1.0, holder)?;
+        spawn_held_grenade(state, world, events, 1.0, holder, clock)?;
         projectile_mut(world, slot_before)?.life += grenade * 3.0;
         let angle = state.random()? * PI * 2.0;
         let push_horizontal = js_sin(angle) * 15.0;

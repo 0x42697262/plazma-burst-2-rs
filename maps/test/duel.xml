@@ -1,0 +1,21 @@
+<box x="-600" y="0" w="1200" h="160" m="1" />
+<box x="-600" y="-800" w="40" h="800" m="1" />
+<box x="560" y="-800" w="40" h="800" m="1" />
+<player x="-300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="0" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="1" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="-450" y="-80" tox="0" toy="0" hea="140" hmax="140" team="2" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="450" y="-80" tox="0" toy="0" hea="140" hmax="140" team="3" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="-150" y="-80" tox="0" toy="0" hea="140" hmax="140" team="4" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="150" y="-80" tox="0" toy="0" hea="140" hmax="140" team="5" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="-50" y="-80" tox="0" toy="0" hea="140" hmax="140" team="6" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="50" y="-80" tox="0" toy="0" hea="140" hmax="140" team="7" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<gun x="-300" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="300" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="-450" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="450" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="-150" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="150" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="-50" y="-10" model="gun_rl" command="-1" upg="0" />
+<gun x="50" y="-10" model="gun_rl" command="-1" upg="0" />
+<inf x="0" y="0" mark="dm_slots_on_spawn" forteam="5" />
+<inf x="0" y="0" mark="dm_max_guns_on_spawn" forteam="1" />

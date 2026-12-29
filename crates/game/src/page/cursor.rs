@@ -57,9 +57,12 @@ fn place(page: &mut Page) {
 /// second panel or the sticker panel shows) or stops at its aiming frame,
 /// and moves to the mouse.
 ///
+/// The cursor's frame changes go to `events` (its text's visibility is
+/// display).
+///
 /// # Incomplete
 /// Showing and hiding the system pointer and the clip is the host's.
-pub fn follow_pointer(page: &mut Page) {
+pub fn follow_pointer(page: &mut Page, events: &mut Events) {
     if !page.game.state.main_timeline.momove {
         return;
     }
@@ -74,12 +77,11 @@ pub fn follow_pointer(page: &mut Page) {
         !is_gaming || is_panel_shown(state) || !state.system_non_stop || is_local_player_gone(page)
     };
     let state: &mut State = &mut page.game.state;
-    let mut events = Events::default();
     if is_menu {
-        cursor_go_to_and_stop(state, &mut events, CursorFrame::Number(MENU_FRAME));
+        cursor_go_to_and_stop(state, events, CursorFrame::Number(MENU_FRAME));
         state.crosshair.is_playing = true;
     } else if state.crosshair.current_frame != AIMING_FRAME {
-        cursor_go_to_and_stop(state, &mut events, CursorFrame::Number(AIMING_FRAME));
+        cursor_go_to_and_stop(state, events, CursorFrame::Number(AIMING_FRAME));
     }
     place(page);
 }
@@ -98,12 +100,11 @@ fn is_panel_shown(state: &State) -> bool {
 /// `myCursor.cursor_tick`, the stage's frame listener the cursor adds at
 /// the page's start: a playing cursor below its fifth frame goes on to
 /// the next (`gotoAndPlay`).
-pub fn advance_cursor(page: &mut Page) {
+pub fn advance_cursor(page: &mut Page, events: &mut Events) {
     let state = &mut page.game.state;
     if state.crosshair.is_playing && state.crosshair.current_frame < LAST_MENU_FRAME {
         let next = state.crosshair.current_frame + 1.0;
-        let mut events = Events::default();
-        cursor_go_to_and_stop(state, &mut events, CursorFrame::Number(next));
+        cursor_go_to_and_stop(state, events, CursorFrame::Number(next));
         state.crosshair.is_playing = true;
     }
 }

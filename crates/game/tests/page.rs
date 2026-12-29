@@ -412,7 +412,7 @@ fn the_cursor_follows_the_mouse_at_a_tick() {
     let mut page = running_page();
     page.pointer.stage_mouse = (120.0, 80.0);
     page.game.state.main_timeline.momove = true;
-    pb2_game::page::cursor::follow_pointer(&mut page);
+    pb2_game::page::cursor::follow_pointer(&mut page, &mut pb2_game::contact::Events::default());
     assert_eq!(page.game.state.cursor_position, (120.0, 80.0));
     assert_eq!(page.game.state.crosshair.current_frame, 7.0);
     assert!(!page.game.state.main_timeline.momove);
@@ -424,7 +424,7 @@ fn the_cursor_follows_the_mouse_at_a_tick() {
 fn the_drawing_moves_the_cursor() {
     let mut page = running_page();
     page.pointer.stage_mouse = (120.0, 80.0);
-    pb2_game::page::cursor::follow_pointer(&mut page);
+    pb2_game::page::cursor::follow_pointer(&mut page, &mut pb2_game::contact::Events::default());
     assert_eq!(page.game.state.cursor_position, (0.0, 0.0));
     pb2_game::page::cursor::place_for_drawing(&mut page);
     assert_eq!(page.game.state.cursor_position, (120.0, 80.0));

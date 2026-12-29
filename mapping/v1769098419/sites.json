@@ -2253,6 +2253,18 @@
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `explode_in_region` (`crates/game/src/trigger/var_sync.rs`): given to `region_middle`."
     },
+    "ExplosionHitList": {
+      "script": "game",
+      "line": 17249,
+      "rust": "crates/game/src/explosion.rs",
+      "description": "In `physics_explosion_no_sprite`: the hit list is `null` where the netcode was 3 or more when the explosion started"
+    },
+    "ExplosionMatchDetails": {
+      "script": "game",
+      "line": 17154,
+      "rust": "crates/game/src/explosion.rs",
+      "description": "In `physics_explosion_no_sprite`: an explosion in multiplayer with `mp_favor_the_shooter` and no match details throws"
+    },
     "FadeEdges": {
       "script": "game",
       "line": 10665,
@@ -6422,6 +6434,12 @@
       "line": 4475,
       "rust": "crates/game/src/multiplayer/relayed.rs",
       "description": "In `handle_message`: a damage report's atom of -1 or undefined, whose arrays' properties of that name the original writes"
+    },
+    "RelayedHit": {
+      "script": "multiplayer",
+      "line": 4314,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `handle_message`: a relayed hit, where the original throws (a field read past the end, a slot with no character) or a translated callee stops"
     },
     "RelayedMatchDetails": {
       "script": "multiplayer",

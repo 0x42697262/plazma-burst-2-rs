@@ -225,6 +225,15 @@ pub fn decode_field(part: Option<&str>) -> Result<f64, NetworkStop> {
     Ok(codec::decode_number(text))
 }
 
+/// `details[key]=value` of the received message being handled, which
+/// the log holds (its last entry) while the game tracks it.
+pub(crate) fn log_detail(state: &mut State, key: &str, value: SkinValue) {
+    let is_tracked = state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan();
+    if is_tracked && let Some(entry) = state.multiplayer.message_log.last_mut() {
+        entry.set_detail(key, value);
+    }
+}
+
 /// Record an error a handler threw.
 pub(crate) fn caught_error(state: &mut State, kind: CaughtKind, stop: NetworkStop) {
     state.multiplayer.caught_errors.push(CaughtError {

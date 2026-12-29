@@ -1754,6 +1754,7 @@ pub(crate) fn load_object_global(
             })?;
         }
         "ef" => game.state.ef = list(value, crate::whole_frame::effects::load_clip)?,
+        "@network_report" => game.state.network_report = crate::whole_frame::report::load(value)?,
         "mc" => {
             return Ok(crate::whole_frame::subjects::load_mc(
                 &mut game.state,
@@ -2085,6 +2086,7 @@ pub(crate) fn dump_object_global(
             }
             Value::Object(fields)
         }
+        "@network_report" => crate::whole_frame::report::json(&game.state.network_report),
         "level_end_force" => json!(match game.state.level_end_force {
             LevelEnd::Continue => "",
             LevelEnd::Exit => "exit",

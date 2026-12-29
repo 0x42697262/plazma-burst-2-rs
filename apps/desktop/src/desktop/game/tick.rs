@@ -222,7 +222,13 @@ fn locate_systems(
     if pb2_game::hud::update_bars(state, world, locals).is_none() {
         return Some(("update_bars", Site::UpdateBarsStart));
     }
-    if pb2_game::held_grenade::update_held_grenade(state, world, &mut events).is_none() {
+    let held = {
+        let shared_clock = RefCell::new(&mut *clock);
+        pb2_game::held_grenade::update_held_grenade(state, world, &mut events, &|| {
+            (shared_clock.borrow_mut())()
+        })
+    };
+    if held.is_none() {
         return Some(("update_held_grenade", Site::UpdateHeldGrenadeStart));
     }
     if pb2_game::frame_end::end_world_step(state, world, clock).is_none() {

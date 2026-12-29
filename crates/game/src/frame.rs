@@ -275,7 +275,9 @@ fn run_frame(
         crate::flare::update_flares(state, world, events, locals, frame_time)?;
         crate::flare::record_interpolation(state, world, events, frame_time)?;
         crate::hud::update_bars(state, world, locals)?;
-        crate::held_grenade::update_held_grenade(state, world, events)?;
+        crate::trigger::shared_clock(clock, |now| {
+            crate::held_grenade::update_held_grenade(state, world, events, now)
+        })?;
         crate::frame_end::end_world_step(state, world, clock)?;
     }
     crate::frame_tail::show_my_player(state, world)?;

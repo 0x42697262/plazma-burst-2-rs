@@ -378,3 +378,12 @@ after 61 dispatches of the game loop) by the ignored tests of
 | floor | the floor map above | `target/c4later/floor` | The sky at the level's frame, untinted |
 | sky_tint | Floor, the player and a timer calling trigger 1 at the start | `target/screens/sky_tint` | Case 193 tints the sky `#4080c0` (multipliers 0.502, 1.004 and 1.506) |
 | sky_tint_text | As sky_tint | `target/screens/sky_tint_text` | Case 196 tints the sky's green by a level variable holding the text `0.25` |
+
+## Multiplayer maps
+
+The local private lobby server plays these through `PB2_LOBBY_MAPS`
+([tools/oracle/README.md](../../tools/oracle/README.md)).
+
+| Map | Players | Boxes in file order | Intended tests |
+|---|---|---|---|
+| duel | eight spawns at y -80, teams 0 to 7: (-300), (300), (-450), (450), (-150), (150), (-50), (50), each with `gun_rl` at its feet (y -10); `dm_slots_on_spawn` 5 (the rocket launcher's slot) and `dm_max_guns_on_spawn` 1, so each spawn brings a rocket launcher to the player | (-600,0,1200,160), (-600,-800,40,800), (560,-800,40,800) | A duel of two clients with rocket launchers on a flat floor: each client's own projectiles, explosions and damage reports |

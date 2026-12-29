@@ -339,6 +339,9 @@ fn relayed(
                 parts,
                 clock,
             ),
+            Some(MessageType::HitPlayer) => crate::multiplayer::relayed::hit_player(
+                state, world, level, events, sender, parts, clock,
+            ),
             Some(MessageType::ProjectileRemove) => {
                 crate::multiplayer::relayed::projectile_remove(state, world, sender_idd, parts)
             }

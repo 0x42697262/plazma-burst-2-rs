@@ -33,6 +33,7 @@ pub(crate) mod mix;
 mod multiplayer;
 pub(crate) mod network;
 mod objects;
+mod report;
 pub(crate) mod riders;
 pub(crate) mod screens;
 mod songs;
