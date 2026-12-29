@@ -176,7 +176,7 @@
       "flash": [],
       "incomplete": [],
       "notes": [
-        "The loop over every atom (the global `i4`) that moves the atoms of\nthe character near the one hit, where the move is free, and wakes\nthem: frame2.js:32723–32744 of [`bleed_and_push`]'s block."
+        "The loop over every atom that moves the atoms of the character near\nthe one hit, where the move is free, and wakes them: frame2.js:32723–32744\nof [`bleed_and_push`]'s block. Its index is the function's local (`for(var i4=0;…)`\nat frame2.js:32723), not the global `i4`."
       ]
     },
     {

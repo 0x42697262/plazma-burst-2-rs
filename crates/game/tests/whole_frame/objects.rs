@@ -1584,6 +1584,7 @@ pub(crate) fn load_object_global(
         "puls" => {
             world.puls = load_optional_elements(value, projectile_slot)?;
             crate::whole_frame::ignored::load_ignored(&mut world.puls, value)?;
+            crate::whole_frame::server_positions::load_server_positions(&mut world.puls, value)?;
         }
         "barrels" => crate::whole_frame::barrels::load_barrels(world, value)?,
         "doors" => crate::whole_frame::doors::load_doors(game, value)?,
@@ -1883,6 +1884,7 @@ pub(crate) fn dump_object_global(
             let mut dumped =
                 dump_optional_elements(&mut world.puls, before, after, projectile_slot)?;
             crate::whole_frame::ignored::dump_ignored(&world.puls, &mut dumped, after);
+            crate::whole_frame::server_positions::dump_server_positions(&world.puls, &mut dumped);
             dumped
         }
         "barrels" => crate::whole_frame::barrels::dump_barrels(world, before, after)?,

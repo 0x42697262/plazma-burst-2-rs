@@ -36,6 +36,7 @@ mod objects;
 mod report;
 pub(crate) mod riders;
 pub(crate) mod screens;
+mod server_positions;
 mod songs;
 pub(crate) mod sound;
 pub(crate) mod subjects;

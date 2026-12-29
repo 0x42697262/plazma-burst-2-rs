@@ -1592,10 +1592,17 @@ type MatchCapture = (Samples, Value, Vec<SocketFrame>, Vec<PageInput>);
 const MATCH_TRACE: &str = "entry.pb2trace";
 
 /// The samples of the match capture with the network, its trace and its
-/// frames, from the capture folder `capture`; `None` without it, when the
-/// reader found no evidence.
+/// frames, from the capture folder `capture`; `None` when the reader found
+/// no evidence in it.
+///
+/// The replays of a match capture are ignored tests that name their
+/// capture, run on demand where it exists: a missing folder (a capture
+/// renamed or deleted under the test) fails instead of passing as skipped.
 fn match_network(capture: &str) -> ReplayResult<Option<MatchCapture>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !root.join(capture).is_dir() {
+        return Err(format!("the match capture {capture} is missing").into());
+    }
     let mut command = sample_reader::command(&["on_enter_frame", "whole"]);
     command.env("PB2_WHOLE_ROOTS", capture);
     let samples = Samples::spawn(command, names::readable)?;
