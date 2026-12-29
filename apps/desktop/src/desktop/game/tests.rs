@@ -841,7 +841,7 @@ fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
 /// The largest difference of a channel between the app's decorations and
 /// the oracle's: the sheet drawables agree to 1
 /// (`the_sheet_drawables_match_the_browsers`), the frames drawn off the
-/// pixel grid, scaled, mirrored and turned to 1, 3 on a turned edge
+/// pixel grid, scaled, mirrored and turned to 1
 /// (`the_fractional_draws_match_the_browsers`,
 /// `the_transformed_draws_match_the_browsers`), the shrinking of the
 /// canvas to the window to 1 (`tools/oracle/canvas-scale.ts`); the sky's

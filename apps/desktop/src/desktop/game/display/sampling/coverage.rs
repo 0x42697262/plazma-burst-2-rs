@@ -8,10 +8,11 @@
 //! alphas of 8 bits. A small outline (32 pixels wide at most, 1024
 //! alphas) accumulates in a mask, where a single pixel of a whole row is
 //! written rather than added; a larger one goes to the canvas row by row,
-//! the partial rows added, the whole rows written.
+//! the partial rows added in a buffer whose flush snaps them (below 8 to
+//! none, above 247 to full), the whole rows written.
 //!
-//! Measured with `tools/oracle/fraction-draw.ts` (a square turned by 30
-//! degrees): `the_transformed_draws_match_the_browsers`.
+//! Measured with `tools/oracle/fraction-draw.ts` (squares turned by 30
+//! and by 3.6 degrees, one mirrored): `the_transformed_draws_match_the_browsers`.
 use num_traits::ToPrimitive;
 
 /// `SK_Fixed1`, one in 16.16 fixed point.
@@ -52,6 +53,10 @@ const SNAP_DIGIT: i32 = FIXED_ONE >> 4;
 
 /// The fat rectangle's alphas: below 8 is none, above 247 full.
 const FAT_ALPHA_LIMITS: (u8, u8) = (8, 247);
+
+/// `snapAlpha` of the run blitter's flush: an added alpha below 8 is
+/// none, above 247 full.
+const RUN_ALPHA_LIMITS: (u8, u8) = (8, 247);
 
 /// One edge of the outline in 16.16 fixed point (`SkAnalyticEdge`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -395,6 +400,8 @@ pub(crate) struct Alphas {
     pub(crate) values: Vec<u8>,
     /// Where the alphas go.
     target: Target,
+    /// Each pixel the run blitter's buffer added an alpha to, row by row.
+    in_runs: Vec<bool>,
 }
 
 impl Alphas {
@@ -407,24 +414,59 @@ impl Alphas {
             height: bottom - top,
             values: vec![FULL_ALPHA; count],
             target: Target::Runs,
+            in_runs: Vec::new(),
         }
     }
 
-    /// The alpha at `(column, row)`, `None` outside.
-    fn slot(&mut self, column: i32, row: i32) -> Option<&mut u8> {
+    /// The index of `(column, row)` in the alphas, `None` outside.
+    fn index(&self, column: i32, row: i32) -> Option<usize> {
         let (column, row) = (column - self.left, row - self.top);
         if column < 0 || row < 0 || column >= self.width || row >= self.height {
             return None;
         }
-        let index = usize::try_from(row * self.width + column).ok()?;
+        usize::try_from(row * self.width + column).ok()
+    }
+
+    /// The alpha at `(column, row)`, `None` outside.
+    fn slot(&mut self, column: i32, row: i32) -> Option<&mut u8> {
+        let index = self.index(column, row)?;
         self.values.get_mut(index)
     }
 
-    /// `add_alpha`: an addition that turns 256 into 255.
+    /// `add_alpha`: an addition that turns 256 into 255; for the run
+    /// blitter, into its buffer of the row, which its flush snaps.
     fn add(&mut self, column: i32, row: i32, alpha: u8) {
+        if self.target == Target::Runs
+            && let Some(index) = self.index(column, row)
+        {
+            if self.in_runs.is_empty() {
+                self.in_runs = vec![false; self.values.len()];
+            }
+            if let Some(flag) = self.in_runs.get_mut(index) {
+                *flag = true;
+            }
+        }
         if let Some(slot) = self.slot(column, row) {
             let sum = u16::from(*slot) + u16::from(alpha);
             *slot = u8::try_from(sum - (sum >> 8)).unwrap_or(FULL_ALPHA);
+        }
+    }
+
+    /// `RunBasedAdditiveBlitter::flush` of each row: the alphas its buffer
+    /// added are snapped, below 8 to none and above 247 to full, before
+    /// the real blitter draws them. Each row's buffer holds only that
+    /// row's partial alphas, and no whole-row write reaches a pixel of it,
+    /// so snapping every buffered pixel at the end is the same.
+    fn flush_runs(&mut self) {
+        for (value, buffered) in self.values.iter_mut().zip(&self.in_runs) {
+            if !*buffered {
+                continue;
+            }
+            if *value > RUN_ALPHA_LIMITS.1 {
+                *value = FULL_ALPHA;
+            } else if *value < RUN_ALPHA_LIMITS.0 {
+                *value = 0;
+            }
         }
     }
 
@@ -1254,6 +1296,7 @@ pub(crate) fn coverage(
         height: clipped.3 - clipped.1,
         values: vec![0; usize::try_from((clipped.2 - clipped.0) * (clipped.3 - clipped.1)).ok()?],
         target,
+        in_runs: Vec::new(),
     };
     if let (true, Some(upright)) = (is_small, rectangle) {
         {
@@ -1327,5 +1370,6 @@ pub(crate) fn coverage(
         (start_y, stop_y),
         (left_bound, right_bound),
     );
+    alphas.flush_runs();
     Some(alphas)
 }
