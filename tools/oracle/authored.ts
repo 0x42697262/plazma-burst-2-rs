@@ -162,6 +162,7 @@ export const maps = [
   "background_far",
   "lights",
   "decorations",
+  "decor_motion",
   "prototype_values",
 ];
 

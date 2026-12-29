@@ -51,6 +51,7 @@ pub(crate) fn reset_switches(state: &mut State, level: &mut Level) {
     start.trigger_to_key_binds_down.clear();
     start.trigger_to_key_binds_up.clear();
     level.gravitator_decors.clear();
+    level.decor_listener_order.clear();
     state.anonymous_mode = false;
     level.allow_var_sync = false;
     state.allow_light_break = true;

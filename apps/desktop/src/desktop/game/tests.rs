@@ -804,3 +804,25 @@ fn the_decorations_match_the_oracle_screenshot() -> Result<(), String> {
     );
     Ok(())
 }
+
+/// The moving decorations: two `hakase` turning over and rising as the
+/// game's listener moves them, and `ship_noir`, whose falkok ship flies
+/// in and whose explosion sprite shows once the game exploded it, match
+/// the oracle's screenshot (`target/screens/decor_motion`) outside what
+/// the stage does not draw yet, within [`DECORATIONS_TOLERANCE`].
+/// Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_moving_decorations_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("decor_motion", "screens/decor_motion", SCREENSHOT_FRAMES)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "decor_motion: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}

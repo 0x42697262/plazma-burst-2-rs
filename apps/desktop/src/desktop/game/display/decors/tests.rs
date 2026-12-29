@@ -194,3 +194,54 @@ fn the_occlusion_test_widens_the_screen() {
         vec![Some((0, true)), Some((1, false)), Some((2, true))]
     );
 }
+
+/// `ship_noir` adds a falkok ship at the top of `game` with its three
+/// rays; the ship flies with its counter, and once the game exploded it
+/// the explosion shows, the ship hides and its rays go.
+#[test]
+fn the_ship_flies_and_explodes() {
+    let still = placement(100.0, 50.0, VariableValue::Number(0.0));
+    let mut look = DecorLook::default();
+    look.follow(&level(made(0.0, 1.0, "ship_noir", &still)));
+    let ship_key = usize::MAX / 2;
+    assert_eq!(look.game_layer, vec![0, ship_key]);
+    let rays = look.sprites.iter().flatten().count();
+    assert_eq!(rays, 3);
+    let mut game = Game::default();
+    game.level.decors = vec![DecorRecord {
+        label: "ship_noir".to_owned(),
+        position_horizontal: 100.0,
+        position_vertical: 50.0,
+        scale_x: VariableValue::Number(1.0),
+        scale_y: VariableValue::Number(1.0),
+        visible: true,
+        listening: true,
+        ship_sprites: Some([Some(47.0), Some(47.0)]),
+        ship_exploded: Some(false),
+        ..DecorRecord::default()
+    }];
+    game.state.system_non_stop = true;
+    look.animate(&game);
+    let flown = look
+        .ships
+        .get(&0)
+        .map(|ship| ship.placement.position_horizontal);
+    let morph = (47.0 - 1.5 - 35.0) / (59.0 - 35.0);
+    let expected = 100.0 + -5.95 * morph + -145.85 * (1.0 - morph);
+    assert!(
+        flown.is_some_and(|place| (place - expected).abs() < 1e-9),
+        "{flown:?}"
+    );
+    if let Some(record) = game.level.decors.first_mut() {
+        record.ship_exploded = Some(true);
+        record.ship_sprites = Some([Some(60.0), Some(60.0)]);
+    }
+    look.animate(&game);
+    let ship = look.ships.get(&0).cloned();
+    assert!(
+        ship.as_ref()
+            .is_some_and(|found| !found.visible && found.explosion_visible)
+    );
+    assert_eq!(ship.map(|found| found.explosion_frame), Some(60.0));
+    assert_eq!(look.sprites.iter().flatten().count(), 0);
+}

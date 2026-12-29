@@ -727,6 +727,10 @@ pub struct Level {
     /// a level start, whose places
     /// [`crate::gravitator_sound::update_gravitator_vol`] reads each tick.
     pub gravitator_decors: Vec<usize>,
+    /// The decorations whose frame listener the stage holds, in the order
+    /// it first got each ([`crate::decor_listeners`]), cleared at a level
+    /// start.
+    pub decor_listener_order: Vec<usize>,
     /// `decorstotal`.
     pub decorstotal: f64,
     /// `custom_songs`, whose length the music mix reads.

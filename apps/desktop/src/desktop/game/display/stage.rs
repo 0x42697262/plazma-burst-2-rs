@@ -19,7 +19,7 @@
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::decors::{
-    DECOR_PART, DecorLook, DecorParts, GLOW_PART, RAYS_PART, RAYS2_PART,
+    DECOR_PART, DecorLook, DecorParts, EXPLOSION_PART, GLOW_PART, RAYS_PART, RAYS2_PART,
 };
 use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::precache::{Fill, Precached, precache, precache_fills};
@@ -380,6 +380,7 @@ impl Stage {
             rays: self.sheets.loaded(RAYS_PART),
             rays2: self.sheets.loaded(RAYS2_PART),
             glow: self.sheets.loaded(GLOW_PART),
+            explosion: self.sheets.loaded(EXPLOSION_PART),
         };
         let decors = view.decors.clips(view.game, &parts);
         let layers = crate::desktop::game::display::walls::layers(

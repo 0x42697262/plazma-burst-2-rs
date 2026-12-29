@@ -82,6 +82,8 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
             move_decor(record, frame);
         }
         crate::gravitator_sound::follow_gravitator_frame(game.level, at);
+        crate::decor_listeners::change_frame(game.state, game.level, game.events, (at, frame))
+            .map_err(Stop::Thrown)?;
         let record = game
             .level
             .decors

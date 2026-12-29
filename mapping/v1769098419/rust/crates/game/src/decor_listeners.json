@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/decor_listeners.rs",
+  "items": [
+    {
+      "item": "change_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the listener's part of the decoration's frame logic",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "797–806",
+          "note": ""
+        },
+        {
+          "description": "beforeFrameChange of the decoration's frame logic",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "837–857",
+          "note": ""
+        },
+        {
+          "description": "the listener and sound of frame 15's logic",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "996–998",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_on_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "is_on_screen",
+          "file": "game/scripts/frame2.js",
+          "lines": "4900–4906",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_hakase",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 76's part of the decoration's listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "700–719",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode_ship",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15's callback",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "964–993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the decoration's frame listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "683–699",
+          "note": ""
+        },
+        {
+          "description": "the sprite counters of the decoration's listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "721–726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

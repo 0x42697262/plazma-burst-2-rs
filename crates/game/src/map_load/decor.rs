@@ -94,6 +94,23 @@ pub struct DecorRecord {
     /// `blendMode`, which case 478 sets; `None` while the clip does not
     /// have it.
     pub blend_mode: Option<String>,
+    /// The frame logic's frame listener listens (`props.listening`): the
+    /// frames of [`crate::decor_listeners::LISTENING_FRAMES`] add it, a
+    /// frame change removes it.
+    pub listening: bool,
+    /// `mc.spin`, the turn counter of frame 76's animation; `None`
+    /// while `undefined`.
+    pub spin: Option<f64>,
+    /// The animation's count of turns seen on the screen, a variable of
+    /// the clip's frame logic.
+    pub flips_on_screen: f64,
+    /// `props.ship_exploded` of frame 15, `None` until that frame first
+    /// shows.
+    pub ship_exploded: Option<bool>,
+    /// The frame counters of frame 15's two sprites (the falkok ship and
+    /// the explosion), each `None` while `undefined`; `None` while the
+    /// clip has no such sprites.
+    pub ship_sprites: Option<[Option<f64>; 2]>,
 }
 
 /// What a decoration's `on_move` reads of its clip when it runs: the
@@ -314,6 +331,7 @@ const TEXT_ENTITIES: [(&str, &str); 3] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;
 /// [`LoadError::Unrepresentable`] for a method where the original reads
 /// its source text; as `push_synonym`.
 pub(crate) fn add_decor(
+    state: &mut crate::contact::State,
     level: &mut Level,
     attributes: &Attributes,
     events: &mut Vec<MapEvent>,
@@ -373,6 +391,10 @@ pub(crate) fn add_decor(
     )
     .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
     crate::gravitator_sound::follow_gravitator_frame(level, at);
+    let mut called = crate::contact::Events::default();
+    crate::decor_listeners::change_frame(state, level, &mut called, (at, frame))
+        .map_err(LoadError::Thrown)?;
+    events.extend(called.0.into_iter().map(MapEvent::Simulation));
     if record.on_move {
         if let Some(stored) = level.decors.get_mut(at) {
             move_decor(stored, frame);

@@ -27,13 +27,17 @@
 //! the clip's frame changes; it is computed again at each drawing here,
 //! from the same graphics.
 //!
+//! Frame 15 (`ship_noir`) adds a falkok ship decoration at the top of
+//! `game` (frame 71, its rays in `graphics_3d_front`) that flies in along
+//! its path while its counter is below 60, and an explosion sprite as a
+//! child, shown once the game explodes the ship
+//! ([`pb2_game::decor_listeners`]), when the ship goes to `null` and
+//! hides.
+//!
 //! # Incomplete
-//! The text fields of the text frames, a custom image's bitmap, the frame
-//! logic of frame 15 (`ship_noir`: a falkok ship decoration, its
-//! explosion sprite, sounds and triggers) and the animation of frame 76
-//! (`hakase` turning and hiding), which change the game, the color matrix
-//! filter case 408 gives, and the interpolated place of a decoration case
-//! 300 puts on a gun are not drawn.
+//! The text fields of the text frames, a custom image's bitmap, the color
+//! matrix filter case 408 gives, and the interpolated place of a
+//! decoration case 300 puts on a gun are not drawn.
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, Operation, bounds};
@@ -58,6 +62,59 @@ pub(crate) const RAYS2_PART: &str = "rays2";
 
 /// The part of the glow of the `ray_` frames.
 pub(crate) const GLOW_PART: &str = "Symbol 67";
+
+/// The part of `ship_noir`'s explosion.
+pub(crate) const EXPLOSION_PART: &str = "Symbol 72";
+
+/// The clip keys of the falkok ships frame 15 adds start here: the ship
+/// of decoration `at` is `SHIP_KEY_OFFSET + at`.
+const SHIP_KEY_OFFSET: usize = usize::MAX / 2;
+
+/// The frame of `ship_noir`.
+const SHIP_NOIR_FRAME: usize = 15;
+
+/// The frame the falkok ship shows, `falkok_ship3`.
+const SHIP_FRAME: usize = 71;
+
+/// The frame `null` the ship goes to as it explodes.
+const NULL_FRAME: usize = 12;
+
+/// The ship's turn when it is made.
+const SHIP_ROTATION: f64 = 75.0;
+
+/// The ship's place relative to the decoration at the start and the end
+/// of its flight, `(-145.85, -774.8)` and `(-5.95, -117.95)`.
+const SHIP_FLIGHT: ((f64, f64), (f64, f64)) = ((-145.85, -774.8), (-5.95, -117.95));
+
+/// The counter values the flight starts and ends at, 35 and 59.
+const SHIP_TIMES: (f64, f64) = (35.0, 59.0);
+
+/// What the flight takes off the ship's counter, 1.5.
+const SHIP_DELAY: f64 = 1.5;
+
+/// The counter below which the ship flies.
+const SHIP_FLIES_BELOW: f64 = 60.0;
+
+/// A falkok ship `ship_noir` adds to `game`, and its explosion, a child
+/// of the decoration.
+#[derive(Debug, Clone, PartialEq)]
+struct Ship {
+    /// The ship's place, turn and scale.
+    placement: DecorPlacement,
+    /// The ship's frame label.
+    label: &'static str,
+    /// The ship's `visible`.
+    visible: bool,
+    /// The explosion's `currentFrame`.
+    explosion_frame: f64,
+    /// The explosion's `visible`.
+    explosion_visible: bool,
+    /// The explosion's tint, which case 232 gives the decoration's
+    /// children.
+    explosion_tint: Option<ColorTransform>,
+    /// The ship exploded on the screen.
+    exploded: bool,
+}
 
 /// The multipliers of the glow's color transform.
 const GLOW_TINT: [f64; 3] = [200.0 / 255.0, 100.0 / 255.0, 100.0 / 255.0];
@@ -234,6 +291,8 @@ pub(crate) struct DecorLook {
     /// `last_occlusion_result` of each decoration, true until a drawing
     /// tests it.
     occlusion: RefCell<BTreeMap<usize, bool>>,
+    /// The falkok ship of each decoration at `ship_noir`.
+    ships: BTreeMap<usize, Ship>,
 }
 
 impl DecorLook {
@@ -268,8 +327,11 @@ impl DecorLook {
                 }
                 Event::Trigger(TriggerEvent::DecorTint(index, red, green, blue)) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.tints
-                            .insert(at, ColorTransform::of_numbers([*red, *green, *blue]));
+                        let tint = ColorTransform::of_numbers([*red, *green, *blue]);
+                        self.tints.insert(at, tint);
+                        if let Some(ship) = self.ships.get_mut(&at) {
+                            ship.explosion_tint = Some(tint);
+                        }
                     }
                 }
                 _ => {}
@@ -318,17 +380,12 @@ impl DecorLook {
     /// frame's logic adds its own, and `afterFrameChange` runs the new
     /// `on_move`.
     fn change_frame(&mut self, at: usize, frame: Option<usize>, placement: &DecorPlacement) {
-        let logic = self.logic.entry(at).or_default();
-        let removed = std::mem::take(&mut logic.sprites);
-        logic.on_move = None;
-        logic.animated = false;
-        for sprite in removed {
-            if let Some(slot) = self.sprites.get_mut(sprite) {
-                *slot = None;
-            }
-            self.front_layer
-                .retain(|child| *child != FrontChild::Sprite(sprite));
+        if at < SHIP_KEY_OFFSET && self.ships.remove(&at).is_some() {
+            let key = SHIP_KEY_OFFSET + at;
+            self.game_layer.retain(|child| *child != key);
+            self.remove_sprites(key);
         }
+        self.remove_sprites(at);
         let mut steps = Vec::new();
         for (kind, offset, turned, glow_rotation) in frame_sprites(frame) {
             let sprite = self.sprites.len();
@@ -353,7 +410,64 @@ impl DecorLook {
             logic.on_move = Some(steps);
             logic.animated = true;
         }
+        if at < SHIP_KEY_OFFSET && frame == Some(SHIP_NOIR_FRAME) {
+            self.make_ship(at);
+        }
         self.run_on_move(at, placement);
+    }
+
+    /// Frame 15's ship: a new decoration clip at the top of `game` at
+    /// frame 71, its rays placed as it is made, then scaled to nothing,
+    /// turned by 75 degrees and placed again; and the explosion, hidden.
+    fn make_ship(&mut self, at: usize) {
+        let key = SHIP_KEY_OFFSET + at;
+        self.game_layer.push(key);
+        let made = DecorPlacement {
+            position_horizontal: 0.0,
+            position_vertical: 0.0,
+            rotation: VariableValue::Number(0.0),
+            scale_x: 1.0,
+            scale_y: 1.0,
+        };
+        self.ships.insert(
+            at,
+            Ship {
+                placement: made.clone(),
+                label: SHIP_LABEL,
+                visible: true,
+                explosion_frame: 1.0,
+                explosion_visible: false,
+                explosion_tint: None,
+                exploded: false,
+            },
+        );
+        self.change_frame(key, Some(SHIP_FRAME), &made);
+        let turned = DecorPlacement {
+            rotation: VariableValue::Number(SHIP_ROTATION),
+            scale_x: 0.0,
+            scale_y: 0.0,
+            ..made
+        };
+        if let Some(ship) = self.ships.get_mut(&at) {
+            ship.placement = turned.clone();
+        }
+        self.run_on_move(key, &turned);
+    }
+
+    /// `beforeFrameChange` of clip `key`: its sprites removed, its
+    /// `on_move` and animation gone.
+    fn remove_sprites(&mut self, key: usize) {
+        let logic = self.logic.entry(key).or_default();
+        let removed = std::mem::take(&mut logic.sprites);
+        logic.on_move = None;
+        logic.animated = false;
+        for sprite in removed {
+            if let Some(slot) = self.sprites.get_mut(sprite) {
+                *slot = None;
+            }
+            self.front_layer
+                .retain(|child| *child != FrontChild::Sprite(sprite));
+        }
     }
 
     /// `if(mc.on_move) mc.on_move()` of decoration `at`, reading
@@ -378,14 +492,22 @@ impl DecorLook {
     /// occlusion test passed.
     pub(crate) fn animate(&mut self, game: &Game) {
         let state = &game.state;
+        self.fly_ships(game);
         for (at, logic) in &self.logic {
             if !logic.animated {
                 continue;
             }
-            let Some(record) = game.level.decors.get(*at) else {
-                continue;
+            let is_visible = if *at >= SHIP_KEY_OFFSET {
+                self.ships
+                    .get(&(*at - SHIP_KEY_OFFSET))
+                    .is_some_and(|ship| ship.visible)
+            } else {
+                game.level
+                    .decors
+                    .get(*at)
+                    .is_some_and(|record| record.visible)
             };
-            if !record.visible {
+            if !is_visible {
                 continue;
             }
             if !state.system_non_stop {
@@ -402,11 +524,82 @@ impl DecorLook {
         }
     }
 
+    /// Frame 15's part of the decorations' listener after the game's: the
+    /// ship flies along its path while its counter is below 60, scaled as
+    /// the decoration, its rays following; the explosion shows the frame of
+    /// its counter where the decoration's last occlusion test passed; once
+    /// the game exploded the ship, the explosion shows and the ship goes to
+    /// `null`, losing its rays, and hides.
+    fn fly_ships(&mut self, game: &Game) {
+        let state = &game.state;
+        let total =
+            pb2_game::sprite_sheet::part_frames(EXPLOSION_PART).unwrap_or(DEFAULT_TOTAL_FRAMES);
+        let decorations: Vec<usize> = self.ships.keys().copied().collect();
+        for at in decorations {
+            let Some(record) = game.level.decors.get(at) else {
+                continue;
+            };
+            if !record.listening || !record.visible || !state.system_non_stop {
+                continue;
+            }
+            let arrays = &state.level_variables.arrays;
+            let [ship_counter, explosion_counter] = record.ship_sprites.unwrap_or([None, None]);
+            let is_on_screen = self.last_occlusion_result(at);
+            let key = SHIP_KEY_OFFSET + at;
+            let mut flown = None;
+            let flying = ship_counter.filter(|counter| *counter < SHIP_FLIES_BELOW);
+            if let (Some(counter), Some(ship)) = (flying, self.ships.get_mut(&at)) {
+                {
+                    let time = counter - SHIP_DELAY;
+                    let morph = (time - SHIP_TIMES.0) / (SHIP_TIMES.1 - SHIP_TIMES.0);
+                    let ((start_x, start_y), (end_x, end_y)) = SHIP_FLIGHT;
+                    ship.placement.position_horizontal =
+                        record.position_horizontal + end_x * morph + start_x * (1.0 - morph);
+                    ship.placement.position_vertical =
+                        record.position_vertical + end_y * morph + start_y * (1.0 - morph);
+                    ship.placement.scale_x = record.scale_x.to_number(arrays);
+                    ship.placement.scale_y = record.scale_y.to_number(arrays);
+                    flown = Some(ship.placement.clone());
+                }
+            }
+            if let Some(placement) = flown {
+                self.run_on_move(key, &placement);
+            }
+            if let (Some(counter), Some(ship)) = (explosion_counter, self.ships.get_mut(&at)) {
+                let frame = to_int32(counter).min(total);
+                #[expect(clippy::float_cmp, reason = "The page compares exactly")]
+                let is_changed = ship.explosion_frame != frame;
+                if is_on_screen && is_changed {
+                    ship.explosion_frame = frame.min(total).max(1.0);
+                }
+            }
+            let is_exploding = record.ship_exploded == Some(true)
+                && self.ships.get(&at).is_some_and(|ship| !ship.exploded);
+            if is_exploding {
+                let Some(placement) = self.ships.get(&at).map(|ship| ship.placement.clone()) else {
+                    continue;
+                };
+                if let Some(ship) = self.ships.get_mut(&at) {
+                    ship.exploded = true;
+                    ship.explosion_visible = true;
+                    ship.label = NULL_LABEL;
+                }
+                self.change_frame(key, Some(NULL_FRAME), &placement);
+                if let Some(ship) = self.ships.get_mut(&at) {
+                    ship.visible = false;
+                }
+            }
+        }
+    }
+
     /// The parts the decorations and their sprites draw.
     pub(crate) fn parts(&self) -> Vec<&'static str> {
         let mut parts = Vec::new();
         if !self.logic.is_empty() {
             parts.push(DECOR_PART);
+        }
+        if !self.ships.is_empty() {
+            parts.push(EXPLOSION_PART);
         }
         for sprite in self.sprites.iter().flatten() {
             let part = sprite.kind.part();
@@ -435,16 +628,45 @@ impl DecorLook {
     /// later children go: those before it and those after.
     pub(crate) fn clips(&self, game: &Game, parts: &DecorParts<'_>) -> DecorClips {
         let state = &game.state;
-        let decor_clip = |at: usize| {
-            game.level
-                .decors
-                .get(at)
-                .map(|record| decor_clip(at, record, (state, parts.decor), self.tints.get(&at)))
+        let decor_child = |at: usize| {
+            let record = game.level.decors.get(at)?;
+            let explosion = self.ships.get(&at).map(|ship| Clip {
+                visible: ship.explosion_visible,
+                color_transform: ship.explosion_tint,
+                graphics: parts
+                    .explosion
+                    .and_then(|part| part.frame_graphics(ship.explosion_frame, 1.0)),
+                ..Clip::default()
+            });
+            Some(decor_clip(
+                at,
+                (record, explosion),
+                (state, parts.decor),
+                self.tints.get(&at),
+            ))
+        };
+        let ship_clip = |key: usize| {
+            let ship = self.ships.get(&(key - SHIP_KEY_OFFSET))?;
+            let record = DecorRecord {
+                position_horizontal: ship.placement.position_horizontal,
+                position_vertical: ship.placement.position_vertical,
+                rotation: ship.placement.rotation.clone(),
+                scale_x: VariableValue::Number(ship.placement.scale_x),
+                scale_y: VariableValue::Number(ship.placement.scale_y),
+                label: String::from(ship.label),
+                alpha: 1.0,
+                visible: ship.visible,
+                ..DecorRecord::default()
+            };
+            Some(decor_clip(key, (&record, None), (state, parts.decor), None))
         };
         let game_layer = self
             .game_layer
             .iter()
-            .filter_map(|at| decor_clip(*at))
+            .filter_map(|key| match key.checked_sub(SHIP_KEY_OFFSET) {
+                Some(_) => ship_clip(*key),
+                None => decor_child(*key),
+            })
             .collect();
         let mut front = (Vec::new(), Vec::new());
         let mut is_after_load = false;
@@ -454,7 +676,7 @@ impl DecorLook {
                     is_after_load = true;
                     continue;
                 }
-                FrontChild::Decor(at) => decor_clip(*at),
+                FrontChild::Decor(at) => decor_child(*at),
                 FrontChild::Sprite(id) => self
                     .sprites
                     .get(*id)
@@ -495,6 +717,8 @@ pub(crate) struct DecorParts<'parts> {
     pub(crate) rays2: Option<&'parts Part>,
     /// `Symbol 67`.
     pub(crate) glow: Option<&'parts Part>,
+    /// `Symbol 72`.
+    pub(crate) explosion: Option<&'parts Part>,
 }
 
 /// The sprite a step places.
@@ -615,6 +839,12 @@ fn place(sprite: &mut Sprite, step: &Step, placement: &DecorPlacement) {
     }
 }
 
+/// The label of the falkok ship's frame.
+const SHIP_LABEL: &str = "falkok_ship3";
+
+/// The label `null`.
+const NULL_LABEL: &str = "null";
+
 /// The frame count of a sprite's part, 30 where the part has none.
 fn total_frames(kind: SpriteKind) -> f64 {
     pb2_game::sprite_sheet::part_frames(kind.part()).unwrap_or(DEFAULT_TOTAL_FRAMES)
@@ -697,14 +927,23 @@ fn sprite_clip(sprite: &Sprite, parts: &DecorParts<'_>) -> Clip {
 /// its tint, its occlusion test.
 fn decor_clip(
     at: usize,
-    record: &DecorRecord,
+    (record, explosion): (&DecorRecord, Option<Clip>),
     (state, part): (&State, Option<&Part>),
     tint: Option<&ColorTransform>,
 ) -> Clip {
     let arrays = &state.level_variables.arrays;
     let frame = frame_of(&record.label).and_then(|frame| u32::try_from(frame).ok());
     let graphics = frame.and_then(|frame| part?.frame_graphics(f64::from(frame), 1.0));
-    let is_on_screen = occlusion_test(record, graphics.as_deref().unwrap_or_default(), state);
+    let children: Vec<Clip> = explosion.into_iter().collect();
+    let child_operations: Vec<&[Operation]> = children
+        .iter()
+        .map(|child| child.graphics.as_deref().unwrap_or_default())
+        .collect();
+    let is_on_screen = occlusion_test(
+        record,
+        (graphics.as_deref().unwrap_or_default(), &child_operations),
+        state,
+    );
     Clip {
         horizontal: record.position_horizontal,
         vertical: record.position_vertical,
@@ -716,6 +955,7 @@ fn decor_clip(
         graphics,
         color_transform: tint.copied(),
         occlusion: Some((at, is_on_screen)),
+        children,
         ..Clip::default()
     }
 }
@@ -754,13 +994,20 @@ fn js_max(first: f64, second: f64) -> f64 {
 /// image is set) and its graphics give the radius, times its larger
 /// scale, doubled where it is turned; the clip's place within the screen
 /// widened by it.
-fn occlusion_test(record: &DecorRecord, operations: &[Operation], state: &State) -> bool {
+fn occlusion_test(
+    record: &DecorRecord,
+    (operations, children): (&[Operation], &[&[Operation]]),
+    state: &State,
+) -> bool {
     let arrays = &state.level_variables.arrays;
     let bitmap = (0.0, 0.0, DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE);
     let mut radius = js_max(
         0.0,
         corner_radius(bitmap, (record.bitmap_horizontal, record.bitmap_vertical)),
     );
+    for child in children {
+        radius = js_max(radius, corner_radius(bounds(child), (0.0, 0.0)));
+    }
     radius = js_max(radius, corner_radius(bounds(operations), (0.0, 0.0)));
     radius *= js_max(
         record.scale_x.to_number(arrays),

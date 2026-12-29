@@ -121,6 +121,10 @@ pub enum Sound {
     BadgeEarned,
     /// Sound class `mission_done`.
     MissionDone,
+    /// Sound class `ship_incoming`.
+    ShipIncoming,
+    /// Sound class `ship_explosion`.
+    ShipExplosion,
     /// Sound class `hint_appear`.
     HintAppear,
     /// Sound class `hint_disappear`.

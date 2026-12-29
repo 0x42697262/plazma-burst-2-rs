@@ -249,6 +249,11 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
     page.game.take_timeouts(host);
     crate::page::cursor::advance_cursor(page);
     if !page.game.state.main_timeline.listeners.enter_frame {
+        let mut events = Events::default();
+        if run_decor_listeners(page, host, &mut events).is_err() {
+            return Err(PageStop::Frame(events));
+        }
+        host.frame_change_ended(events);
         host.display_frame_listeners(&page.game);
         return Ok(());
     }
@@ -273,10 +278,35 @@ fn enter_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop
         }
         return Err(PageStop::Frame(events));
     }
+    if run_decor_listeners(page, host, &mut events).is_err() {
+        return Err(PageStop::Frame(events));
+    }
     host.frame_handler_ended(events);
     page.game.take_timeouts(host);
     host.display_frame_listeners(&page.game);
     Ok(())
+}
+
+/// The decorations' frame listeners after the game's frame handler
+/// ([`crate::decor_listeners::run`]), their events added to `events`.
+///
+/// # Errors
+/// The place where a listener throws or stops.
+fn run_decor_listeners(
+    page: &mut Page,
+    host: &mut impl PageHost,
+    events: &mut Events,
+) -> Result<(), crate::site::Site> {
+    let shared = core::cell::RefCell::new(host);
+    let clock = || shared.borrow_mut().date_now();
+    let game = &mut page.game;
+    crate::decor_listeners::run(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        events,
+        &clock,
+    )
 }
 
 /// The page's drawing of the stage. The game first takes the pointer's
