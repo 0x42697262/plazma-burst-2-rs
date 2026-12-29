@@ -979,7 +979,11 @@ plays a test map (or a campaign level, `c24a`) for 61 dispatches and writes
 after the frame with its two interpolation samples, read without running
 game code, and `lightmap.png`, the light map `shadowbmp` shows, where the
 map made one. The desktop app's screenshot tests draw the stage at that place
-(`apps/desktop/src/desktop/game/tests.rs`). `node tools/oracle/image-decode.ts
+(`apps/desktop/src/desktop/game/tests.rs`). They run one animation frame per
+dispatch, each after the time `elapsed.txt` gives (the game's `fps_delta`
+at it): the first dispatch comes 10 ms after the level start in these
+captures, and the game's speeds average that time over the next ticks, so
+a falling gun lands elsewhere with another first step. `node tools/oracle/image-decode.ts
 <image> …` prints how far the pinned Chrome's decoding of an image is from
 `ffmpeg`'s, the app's decoder: the tolerance of a comparison comes from it.
 The capture also writes the game canvas itself (`canvas.png`, 1600 by 800).
