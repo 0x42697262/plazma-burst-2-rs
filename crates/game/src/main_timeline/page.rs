@@ -232,6 +232,7 @@ fn declare_world(
     state.tooltip.lastcury = 0.0;
     state.tooltip.rest_time = 0.0;
     state.last_psi = 1.0;
+    state.dying_after = 30.0;
     state.hunt_lost = 220.0;
     state.tooltip.tooltip_updated = false;
     state.hints = true;
@@ -306,6 +307,11 @@ fn declare_world(
     state.energy_max = 100.0;
     state.energy = 100.0;
     state.allow_timeshift = true;
+    state.wall_hit = -15.0;
+    state.head_hit = 0.0;
+    state.arms_hit = 1.0;
+    state.legs_hit = 2.0;
+    state.body_hit = 3.0;
     state.pulscur = 0.0;
     state.pulsmax = 64.0;
     state.nextef = 0.0;

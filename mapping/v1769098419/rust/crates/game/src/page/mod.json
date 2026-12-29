@@ -39,6 +39,36 @@
       "notes": []
     },
     {
+      "item": "Page::start_custom_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the custom map screen's frame script",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "91–102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MapChoice",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the custom map screen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "91–102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Game::answer_respawn_queue",
       "kind": "fn",
       "original": [

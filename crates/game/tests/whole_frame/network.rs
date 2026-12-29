@@ -236,6 +236,7 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
             .iter()
             .map(network_value)
             .collect::<ReplayResult<_>>()?,
+        None if properties.is_null() => Vec::new(),
         None => return Err("network: sent properties are not a list".into()),
     };
     let queued = get(get(&value, "queued_events")?, "array")?;
@@ -439,7 +440,7 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
         ("server", json!(multiplayer.is_server)),
         (
             "sent_properties",
-            json!({"array": multiplayer.sent_properties.iter().map(network_json).collect::<Vec<_>>()}),
+            sent_properties_json(&multiplayer.sent_properties, &keep("sent_properties")),
         ),
         ("queued_events", json!({"array": []})),
         (
@@ -487,4 +488,14 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
 pub(crate) fn parsed(recorded: &Value) -> ReplayResult<Value> {
     let text = recorded.as_str().ok_or("network: not a text")?;
     Ok(serde_json::from_str(text)?)
+}
+
+/// `sent_properties_list`: `null` where it was declared `null` (a single
+/// player page, which never sends) and the game listed nothing, else its
+/// values.
+fn sent_properties_json(properties: &[NetworkValue], recorded: &Value) -> Value {
+    if recorded.is_null() && properties.is_empty() {
+        return Value::Null;
+    }
+    json!({"array": properties.iter().map(network_json).collect::<Vec<_>>()})
 }

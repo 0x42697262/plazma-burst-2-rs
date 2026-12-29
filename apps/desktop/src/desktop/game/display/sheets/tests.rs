@@ -88,8 +88,8 @@ fn the_decorations_parts_load() {
 /// read back here (multiplied again), each rounding once.
 const DRAWABLE_TOLERANCE: u8 = 1;
 
-/// The drawables the app makes of the decorations' sheets equal the
-/// pinned browser's (`target/screens/sheets`, written by
+/// The drawables the app makes of the decorations' sheets and the
+/// characters' `skins` sheet equal the pinned browser's (`target/screens/sheets`, written by
 /// `tools/oracle/sheet-drawable.ts`) within [`DRAWABLE_TOLERANCE`].
 /// Ignored: it needs the local drawables.
 #[test]
@@ -97,7 +97,7 @@ const DRAWABLE_TOLERANCE: u8 = 1;
 fn the_sheet_drawables_match_the_browsers() -> Result<(), String> {
     let root = crate::desktop::settings::default_assets();
     let written = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/screens/sheets");
-    for name in ["decorations.png", "decorations_animations.png"] {
+    for name in ["decorations.png", "decorations_animations.png", "skins.png"] {
         let picture = crate::desktop::media::decode_image(&root.join(name))?;
         let app = sheet_drawable(&picture).ok_or("no drawable")?;
         let browser =

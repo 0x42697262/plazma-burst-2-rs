@@ -1,0 +1,12 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<box x="290" y="-62" w="70" h="12" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*2" x="-330" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*3" x="-200" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*4" x="200" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="3" side="-1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*5" x="-90" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="1" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*6" x="325" y="-40" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="-1" incar="-1" char="0" ondeath="-1" />
+<pushf x="-380" y="-200" w="100" h="200" tox="0" toy="0" stab="100" damage="500" />
+<pushf x="-250" y="-200" w="100" h="200" tox="0" toy="0" stab="100" damage="0" />

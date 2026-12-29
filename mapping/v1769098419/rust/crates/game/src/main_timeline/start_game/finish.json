@@ -131,9 +131,52 @@
       ],
       "flash": [],
       "incomplete": [],
-      "notes": [
-        "[`StartError::Untranslated`] where a forced custom map in single\nplayer is played, which reads the map's id `$рTТА` and calls the\nexperience task `exp_task` (frame2.js), not translated."
-      ]
+      "notes": []
+    },
+    {
+      "item": "UNDEFINED_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the key of `undefined`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1732",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALWAYS_RATED_MAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`'dm0'` in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1732",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_MAP_TASK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the task `21` (frame2.js:43808)",
+          "file": "game/scripts/frame18.js",
+          "lines": "1735",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "add_listeners",

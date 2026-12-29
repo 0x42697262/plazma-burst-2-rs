@@ -638,7 +638,7 @@ fn an_unsmoothed_image_rounds_its_edges() {
 }
 
 /// The transforms of `tools/oracle/fraction-draw.ts`: `a` to `f` of each.
-const TRANSFORMS: [[f64; 6]; 7] = [
+const TRANSFORMS: [[f64; 6]; 9] = [
     [1.5, 0.0, 0.0, 1.5, 100.3, 50.6],
     [-1.5, 0.0, 0.0, 1.5, 700.3, 50.6],
     [0.8, 0.0, 0.0, 0.8, 100.7, 50.2],
@@ -646,6 +646,8 @@ const TRANSFORMS: [[f64; 6]; 7] = [
     [0.5, 0.0, 0.0, 0.5, 30.4, 60.9],
     [0.866, 0.5, -0.5, 0.866, 400.2, 40.7],
     [1.0, 0.0, 0.0, 1.25, 50.5, 70.25],
+    [1.996_074, -0.125_254, 0.125_254, 1.996_074, 100.3, 60.7],
+    [-1.996_074, 0.125_254, 0.125_254, 1.996_074, 900.3, 60.7],
 ];
 
 /// `(x, y, width, height)`.
@@ -658,9 +660,11 @@ const TRANSFORM_SQUARE: (Rectangle, Rectangle) =
 
 /// The largest difference of a premultiplied channel between the app's
 /// and the browser's drawing of an image under a transform: the PNG
-/// round trip's 1, and on two pixels of the turned square's edge an
-/// alpha of 252 or 253 where the browser's is 255, 3 apart.
-const TRANSFORM_TOLERANCE: u8 = 3;
+/// round trip's 1. Before the run blitter's flush snapped its alphas,
+/// the square turned by 30 degrees was 3 apart on an edge pixel (252
+/// where the browser has 255) and the one turned by 3.6 degrees 6 apart
+/// on two corner pixels (5 and 6 where the browser has 0).
+const TRANSFORM_TOLERANCE: u8 = 1;
 
 /// A sheet drawable drawn scaled, mirrored, shrunk, enlarged and turned
 /// equals the pinned browser's drawing (`target/screens/fraction`,
@@ -673,6 +677,7 @@ fn the_transformed_draws_match_the_browsers() -> Result<(), String> {
     let drawable = Pixmap::load_png(folder.join("sheets/decorations.png"))
         .map_err(|error| error.to_string())?;
     let textures = [Some(drawable)];
+    let mut failures = Vec::new();
     for (index, [scale_x, skew_y, skew_x, scale_y, translate_x, translate_y]) in
         TRANSFORMS.iter().enumerate()
     {
@@ -702,13 +707,20 @@ fn the_transformed_draws_match_the_browsers() -> Result<(), String> {
         let _ = canvas.save_png(folder.join(format!("fraction/app-transform-{index}.png")));
         let mut largest = 0_u8;
         let mut above = [0_u64; 4];
-        for (one, other) in canvas.pixels().iter().zip(browser.pixels()) {
+        for (place, (one, other)) in canvas.pixels().iter().zip(browser.pixels()).enumerate() {
             for difference in [
                 one.red().abs_diff(other.red()),
                 one.green().abs_diff(other.green()),
                 one.blue().abs_diff(other.blue()),
                 one.alpha().abs_diff(other.alpha()),
             ] {
+                if difference > TRANSFORM_TOLERANCE {
+                    eprintln!(
+                        "transform {index}: pixel ({}, {}): app {one:?}, browser {other:?}",
+                        place % 1600,
+                        place / 1600
+                    );
+                }
                 largest = largest.max(difference);
                 for (limit, counted) in [0_u8, 2, 4, 8].iter().zip(above.iter_mut()) {
                     if difference > *limit {
@@ -718,10 +730,10 @@ fn the_transformed_draws_match_the_browsers() -> Result<(), String> {
             }
         }
         eprintln!("transform {index}: largest difference {largest}, above 0, 2, 4, 8: {above:?}");
-        assert!(
-            largest <= TRANSFORM_TOLERANCE,
-            "transform {index}: {largest}"
-        );
+        if largest > TRANSFORM_TOLERANCE {
+            failures.push(format!("transform {index}: {largest}"));
+        }
     }
+    assert!(failures.is_empty(), "{failures:?}");
     Ok(())
 }

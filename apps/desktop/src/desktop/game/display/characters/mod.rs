@@ -15,7 +15,8 @@
 //! frames a spawn shows ([`Event::PartFrame`]), the skin's color filters
 //! (`update_player_color_sp`), the places the redraw gives the limb,
 //! toe, body and head clips ([`Event::RedrawCharacter`]) and the bones
-//! bend into the limbs' parts ([`Event::LimbBones`]), and the scales
+//! bend into the limbs' parts ([`Event::LimbBones`]), the offset a climb
+//! onto a ledge moves them by ([`Event::ShiftCharacterClips`]), and the scales
 //! `redraw_psi` sets ([`Event::RedrawClipScales`]: each part's `scaleX`
 //! the side times the scale, its `scaleY` the scale). The `player` clip
 //! takes the character's place, visibility and opacity, and the glows
@@ -234,6 +235,11 @@ impl CharacterLook {
                     clip.scaled_after_redraw = true;
                 }
             }
+            Event::ShiftCharacterClips(index, horizontal, vertical) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    shift(&mut clip.redrawn, (*horizontal, *vertical));
+                }
+            }
             Event::RemoveCharacterClip(index) => {
                 if let Some(at) = pb2_game::atom::slot(*index) {
                     self.characters.remove(&at);
@@ -404,6 +410,26 @@ impl CharacterLook {
             return Vec::new();
         }
         CHARACTER_PARTS.to_vec()
+    }
+}
+
+/// `gui`, `body`, `head`, `toe`, `arm1`, `arm2`, `leg1` and `leg2` moved
+/// by `offset`, as a climb onto a ledge moves them.
+fn shift(redrawn: &mut RedrawnParts, offset: (f64, f64)) {
+    redrawn.gui.0 += offset.0;
+    redrawn.gui.1 += offset.1;
+    let parts = redrawn.body_parts.get_or_insert_default();
+    for place in [
+        &mut parts.body,
+        &mut parts.head,
+        &mut parts.toe,
+        &mut parts.arm1,
+        &mut parts.arm2,
+        &mut parts.leg1,
+        &mut parts.leg2,
+    ] {
+        place.horizontal += offset.0;
+        place.vertical += offset.1;
     }
 }
 

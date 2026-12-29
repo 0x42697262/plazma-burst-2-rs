@@ -153,6 +153,21 @@
       "notes": []
     },
     {
+      "item": "SettingTarget::RagdollCollide",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "the setting `ragdoll_collide`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "SkinColors",
       "kind": "enum",
       "original": [

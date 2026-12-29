@@ -15,11 +15,26 @@ const QUEUE: usize = 65536;
 /// reads as a number in [1, 2).
 const ONE_BITS: u64 = 0x3FF0_0000_0000_0000;
 
-/// The generator's state.
-#[derive(Debug, Clone, Copy)]
+/// The generator's state, and the values a recording gives the game
+/// instead of it.
+#[derive(Debug, Clone)]
 pub(crate) struct Draws {
     first: u64,
     second: u64,
+    /// The recorded values, given in order from the fill after
+    /// [`Recorded::skipped_fills`] fills on; the generator's afterwards.
+    recorded: Option<Recorded>,
+}
+
+/// Recorded `Math.random()` values.
+#[derive(Debug, Clone)]
+struct Recorded {
+    /// Fills that still take the generator's values.
+    skipped_fills: usize,
+    /// The values not yet given.
+    values: std::collections::VecDeque<f64>,
+    /// The queue has been switched to the recorded values.
+    started: bool,
 }
 
 impl Draws {
@@ -32,7 +47,31 @@ impl Draws {
         } else {
             first
         };
-        Self { first, second }
+        Self {
+            first,
+            second,
+            recorded: None,
+        }
+    }
+
+    /// The generator of `seed`, whose values the game takes for its first
+    /// `skipped_fills` fills; from the next fill on the game's queue holds
+    /// `values` in order (what it had left is dropped), then the
+    /// generator's: a page's values recorded from a level's start, given
+    /// to a page that declared itself with the generator first.
+    #[cfg(test)]
+    pub(crate) fn recorded_after(
+        (first, second): (u64, u64),
+        skipped_fills: usize,
+        values: Vec<f64>,
+    ) -> Self {
+        let mut draws = Self::from_seed(first, second);
+        draws.recorded = Some(Recorded {
+            skipped_fills,
+            values: values.into(),
+            started: false,
+        });
+        draws
     }
 
     /// A generator seeded by the operating system.
@@ -61,6 +100,22 @@ impl Draws {
     /// `performance.now()` reads up to [`PERFORMANCE_QUEUE`]; give it the
     /// host's local time zone.
     pub(crate) fn fill(&mut self, state: &mut State) {
+        if let Some(recorded) = &mut self.recorded {
+            if recorded.skipped_fills > 0 {
+                recorded.skipped_fills -= 1;
+            } else {
+                if !recorded.started {
+                    recorded.started = true;
+                    state.draws.clear();
+                }
+                while state.draws.len() < QUEUE {
+                    let Some(value) = recorded.values.pop_front() else {
+                        break;
+                    };
+                    state.draws.push_back(value);
+                }
+            }
+        }
         while state.draws.len() < QUEUE {
             let value = self.next();
             state.draws.push_back(value);

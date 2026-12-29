@@ -319,6 +319,32 @@ enum Frames {
     Recorded,
 }
 
+/// The fills of the game's draws the page's declarations take before
+/// the level starts: the page drew those values when it loaded, before
+/// the oracle recorded any.
+const DECLARATION_FILLS: usize = 1;
+
+/// The `Math.random()` values the oracle's page drew from the click that
+/// played the map to the screenshot (`draws.json`, whole.ts), in order;
+/// `None` without the file.
+fn recorded_draws(root: &Path) -> Result<Option<Vec<f64>>, String> {
+    let Ok(text) = std::fs::read_to_string(root.join("draws.json")) else {
+        return Ok(None);
+    };
+    let chunks: Vec<Vec<serde_json::Value>> =
+        serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    chunks
+        .iter()
+        .flatten()
+        .map(|draw| {
+            draw.get("value")
+                .and_then(serde_json::Value::as_f64)
+                .ok_or_else(|| String::from("draws.json: a draw without a value"))
+        })
+        .collect::<Result<Vec<f64>, String>>()
+        .map(Some)
+}
+
 /// The time between the animation frames of `frames`, from the oracle's
 /// `elapsed.txt` under `root`.
 fn frame_steps(root: &Path, frames: Frames) -> Result<Vec<f64>, String> {
@@ -362,7 +388,13 @@ fn stage_and_screenshot_of(
     let mut assets =
         crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
     let time = Cell::new(START);
-    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let draws = match recorded_draws(&root)? {
+        Some(values) if frames == Frames::Recorded => {
+            Draws::recorded_after(SEED, DECLARATION_FILLS, values)
+        }
+        _ => Draws::from_seed(SEED.0, SEED.1),
+    };
+    let mut host = Host::new(|| time.get(), draws);
     let mut page = load(
         map(path)?,
         SaveData::new(),
@@ -809,7 +841,7 @@ fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
 /// The largest difference of a channel between the app's decorations and
 /// the oracle's: the sheet drawables agree to 1
 /// (`the_sheet_drawables_match_the_browsers`), the frames drawn off the
-/// pixel grid, scaled, mirrored and turned to 1, 3 on a turned edge
+/// pixel grid, scaled, mirrored and turned to 1
 /// (`the_fractional_draws_match_the_browsers`,
 /// `the_transformed_draws_match_the_browsers`), the shrinking of the
 /// canvas to the window to 1 (`tools/oracle/canvas-scale.ts`); the sky's
@@ -920,17 +952,14 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
 /// view, which the stage does not draw yet.
 const CHARACTERS_GUI: [Area; 2] = [(535, 185, 610, 215), (665, 185, 740, 215)];
 
-/// The head of the characters map's teammate of character 3, whose skin
-/// draws its parts through the palette's first matrix: up to 15 apart on
-/// 61 values inside the head (the body and limbs of the same character
-/// within 4); the cause is not found.
-const SKINNED_HEAD: Area = (680, 238, 712, 262);
-
 /// The characters map: the player and two teammates of characters 0 and
 /// 3 facing left, one of them in a pusher of no stability, match the
 /// oracle's screenshot (`target/screens/characters`) outside what the
-/// stage does not draw yet, within [`DECORATIONS_TOLERANCE`]. A teammate
-/// at (-320,-80) and one dropped from (-170,-700) are hidden in both.
+/// stage does not draw yet, within [`DECORATIONS_TOLERANCE`]: character
+/// 3 keeps its own head (frame 3) as a custom map's character does, where
+/// a campaign level gives it the hero's (`skin_model[1]`, 60). A teammate
+/// at (-320,-80) (character 5, which the game hides) and one dropped
+/// from (-170,-700) (unseen, asleep) are hidden in both.
 /// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -940,14 +969,84 @@ fn the_characters_match_the_oracle_screenshot() -> Result<(), String> {
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(CHARACTERS_GUI);
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
-    excluded.push(SKINNED_HEAD);
-    let (outside_head, _, _) = difference_outside(&app, &original, &excluded);
     eprintln!(
-        "characters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}; outside the skinned head {outside_head}"
+        "characters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
     assert!(
-        outside_head <= DECORATIONS_TOLERANCE,
-        "largest difference {outside_head}"
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// The health bars and labels of the character states map's teammates in
+/// view: the escort's beside the player's, and the one standing on the
+/// small box.
+const STATES_GUI: [Area; 2] = [(330, 185, 440, 215), (645, 185, 715, 215)];
+
+/// The character states map, played on the oracle's random values
+/// (`draws.json`): a teammate killed at once by a pusher of 500 damage
+/// lying dead, one gone limp in a pusher of stability 100, a patroller
+/// walking, an escort following the player and one standing on a small
+/// box, beside the player, match the oracle's screenshot
+/// (`target/screens/character_states`) outside what the stage does not
+/// draw yet, within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "character_states",
+        "screens/character_states",
+        Frames::Recorded,
+    )?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.extend(STATES_GUI);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!(
+        "character_states: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// The health bars and labels of the crouching map's characters in
+/// view, and the light markers at the lower corners of its two low boxes,
+/// which the stage does not draw yet.
+const CROUCH_NOT_DRAWN: [Area; 4] = [
+    (260, 175, 470, 220),
+    (142, 198, 178, 228),
+    (188, 198, 228, 228),
+    (268, 198, 304, 228),
+];
+
+/// The crouching map, played on the oracle's random values: at the
+/// screenshot one teammate rises from a crouch (`sit` 0.536) after its
+/// landing and the patroller jumps crouched (`sit` 1), beside the player
+/// and a teammate standing, match the oracle's screenshot
+/// (`target/screens/character_crouch`) outside what the stage does not
+/// draw yet, within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the
+/// local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "character_crouch",
+        "screens/character_crouch",
+        Frames::Recorded,
+    )?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.extend(CROUCH_NOT_DRAWN);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!(
+        "character_crouch: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
     );
     Ok(())
 }
