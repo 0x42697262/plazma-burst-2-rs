@@ -1820,6 +1820,27 @@ fn replay_round_network() -> ReplayResult<()> {
     replay_network(ROUND_ROOT, "replay_round_network", Stops::Fail)
 }
 
+/// The capture of a match on the test map `acid_floor` (served by
+/// `PB2_LOBBY_MAPS`), the first client's sounds' ends logged
+/// (`PB2_LOBBY_LOG`): it stands in a damaging water, its health falls
+/// under half and the low health beep plays; each time the beep's sound
+/// ends its listener `handle_hp_beep` plays it again.
+const LOW_HEALTH_ROOT: &str = "target/mp-beep1";
+
+/// [`replay_match_network`] on `target/mp-beep1`: the beep's ends between
+/// the ticks ([`run_sound_end`]).
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-beep1; run with --ignored"]
+fn replay_low_health_beep_network() -> ReplayResult<()> {
+    replay_network(
+        LOW_HEALTH_ROOT,
+        "replay_low_health_beep_network",
+        Stops::Fail,
+    )
+}
+
 /// The time between every two recorded ticks of the match capture
 /// `capture` ([`replay_between`]), reported under `name`.
 fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {

@@ -1,0 +1,6 @@
+<box x="-600" y="0" w="1200" h="160" m="1" />
+<box x="-600" y="-800" w="40" h="800" m="1" />
+<box x="560" y="-800" w="40" h="800" m="1" />
+<player x="-300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="0" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="1" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<water x="-560" y="-120" w="1120" h="120" damage="0.8" />
