@@ -163,6 +163,7 @@ try {
     if (vertical) {
       const position = { x: horizontal, y: vertical };
       if (item === "400,320") policy = "advance";
+      if (item === "400,320" && map && process.env.PB2_SCREENSHOT) await page.evaluate(() => Math.random.drain());
       const mouse = async (params: {
         type: "mouseMoved" | "mousePressed" | "mouseReleased";
         x: number;
@@ -278,8 +279,16 @@ try {
   if (map && process.env.PB2_SCREENSHOT) {
     const dispatches = 61;
     const elapsed = [];
+    // The Math.random values the page drew from the click that plays the
+    // map to each dispatch's end, each with the line that drew it: the
+    // first entry holds the level's load and the first dispatch.
+    const drawn: { value: number; site: string }[][] = [];
+    const drain = () => page.evaluate(() => Math.random.drain().map(({ value, stack }) => ({
+      value, site: stack.match(/\/(scripts\/[^():]+\.js):(\d+):(\d+)/)?.slice(1).join(":") ?? stack,
+    })));
     for (let index = 1; index <= dispatches; index++) {
       if (index > 1) await delay(Math.ceil(1000 / rates[rate - 1]));
+      drawn.push(await drain());
       const current = await page.evaluate(
         (delta) => ({ tick: Math.random.dispatches(), elapsed: globalThis[delta] }),
         identifier("fps_delta"),
@@ -294,6 +303,8 @@ try {
     if (await page.evaluate(() => Math.random.dispatches()) !== dispatches)
       throw Error("Screenshot advanced logic");
     await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
+    drawn.push(await drain());
+    await writeFile(output + "/draws.json", JSON.stringify(drawn) + "\n", { flag: "wx" });
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });
     // The game layer's place after the frame (the three layers share it) and
     // its interpolation samples, read without running game code.

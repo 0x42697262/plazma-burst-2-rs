@@ -1013,7 +1013,18 @@ map made one. The desktop app's screenshot tests draw the stage at that place
 dispatch, each after the time `elapsed.txt` gives (the game's `fps_delta`
 at it): the first dispatch comes 10 ms after the level start in these
 captures, and the game's speeds average that time over the next ticks, so
-a falling gun lands elsewhere with another first step. `node tools/oracle/image-decode.ts
+a falling gun lands elsewhere with another first step. The capture also writes `draws.json`: the `Math.random()` values the
+page drew from the click that plays the map to each dispatch's end, with
+the line that drew each; a screenshot test with the file gives the
+game's queue those values from the level's start on (its page
+declarations take the app's own first), so bots, pain and deaths play as
+in the oracle (`the_character_states_match_the_oracle_screenshot`).
+`the_page_starts_a_screenshot_map_as_the_oracle_did`
+(crates/game/tests/page_replay.rs) runs the same page start and ticks
+against the whole frame of every tick of the character states map; it
+found three globals the page start left at 0: the hit regions
+(`body_hit` 3 and its kin, frame2.js:4792–4800), `dying_after` (30, 4044)
+and the saved setting `ragdoll_collide` (true, 2978). `node tools/oracle/image-decode.ts
 <image> …` prints how far the pinned Chrome's decoding of an image is from
 `ffmpeg`'s, the app's decoder: the tolerance of a comparison comes from it.
 The capture also writes the game canvas itself (`canvas.png`, 1600 by 800).

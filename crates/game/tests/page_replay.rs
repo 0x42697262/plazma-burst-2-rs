@@ -1463,3 +1463,187 @@ fn the_page_replays_the_keys_of_an_input_script() -> ReplayResult<()> {
     assert!(failures.is_empty(), "{} ticks differ", failures.len());
     Ok(())
 }
+
+/// The screenshot capture of the character states map whose draws the
+/// page start below takes (`draws.json`, whole.ts with `PB2_SCREENSHOT`).
+const STATES_SCREENSHOT: &str = "target/screens/character_states";
+
+/// The whole frame of every tick of the same map
+/// (`tools/oracle/player-capture.sh`, scene `character_states`).
+const STATES_SAMPLES: &str = "target/frame-whole-character-states/20-full/character_states";
+
+/// The prefixes of the recorded globals the comparison reads: the
+/// characters and the atoms, which the page's start and its ticks move.
+/// The page's own path to the map (the menus, the custom map's name, the
+/// volumes, the chat, the badges) differs from the oracle's and is left
+/// out.
+const WORLD_KEYS: [&str; 11] = [
+    ".mens",
+    ".ax[",
+    ".ay[",
+    ".lax",
+    ".lay",
+    ".atox",
+    ".atoy",
+    ".aio",
+    ".atim",
+    ".atom_interpolation",
+    ".atom_pos",
+];
+
+/// The clock of the oracle's page when the level loaded: its first
+/// dispatch came 10 ms later (`elapsed.txt`), its second sample's at
+/// `1800000012400`.
+const STATES_LOAD_CLOCK: f64 = 1_800_000_012_340.0;
+
+/// The dispatches the screenshot capture recorded the draws of.
+const STATES_DISPATCHES: u64 = 61;
+
+/// The dispatch of the whole frame capture's sample `0`: its second.
+const SAMPLE_DISPATCH_OFFSET: u64 = 2;
+
+/// The time to the first dispatch and between dispatches.
+const STATES_STEPS: (f64, f64) = (10.0, 50.0);
+
+/// A page host that gives the page's declarations placeholder draws and
+/// the level's start and ticks the recorded ones, and compares the world
+/// at each frame handler's start with a sample.
+#[derive(Default)]
+struct StatesHost {
+    now: f64,
+    fills: usize,
+    values: VecDeque<f64>,
+    entry: Option<Value>,
+    found: Vec<String>,
+}
+
+/// The draws the page's declarations take: the page drew those values when
+/// it loaded, before the capture recorded any.
+const STATES_DECLARATION_DRAWS: usize = 4096;
+
+impl PageHost for StatesHost {
+    fn date_now(&mut self) -> f64 {
+        self.now
+    }
+    fn timer_now(&mut self) -> f64 {
+        self.now
+    }
+    fn supply(&mut self, state: &mut State) {
+        self.fills += 1;
+        if self.fills == 1 {
+            state.draws = VecDeque::from(vec![0.5; STATES_DECLARATION_DRAWS]);
+        } else if self.fills == 2 {
+            state.draws = std::mem::take(&mut self.values);
+        }
+        while state.performance_reads.len() < STATES_DECLARATION_DRAWS {
+            state.performance_reads.push_back(0.0);
+        }
+    }
+    fn frame_handler_starts(&mut self, game: &Game) {
+        let Some(sample) = self.entry.take() else {
+            return;
+        };
+        self.found = match world_differences(game, &sample) {
+            Ok(found) => found,
+            Err(error) => vec![error.to_string()],
+        };
+    }
+    fn frame_handler_ended(&mut self, _events: Events) {}
+    fn draw(&mut self, _game: &Game, _time: f64) {}
+}
+
+/// The differences of the characters and atoms at the frame handler's
+/// start from the sample's input.
+fn world_differences(game: &Game, sample: &Value) -> ReplayResult<Vec<String>> {
+    let input = object(field(field(sample, "input")?, "globals")?)?;
+    let mut copy = whole_frame::Game {
+        state: game.state.clone(),
+        world: game.world.clone(),
+        level: game.level.clone(),
+    };
+    let mut wanted = input.clone();
+    wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
+    let actual = whole_frame::dump(&mut copy, input, input, &Events::default())?;
+    Ok(
+        whole_frame::differences(&Value::Object(wanted), &Value::Object(actual), usize::MAX)
+            .into_iter()
+            .filter(|line| WORLD_KEYS.iter().any(|key| line.starts_with(key)))
+            .collect(),
+    )
+}
+
+/// The page starts the character states map (`maps/test/character_states.xml`)
+/// as the oracle's page did and runs its ticks: given the draws the
+/// oracle's screenshot capture recorded from its level's load on, the
+/// characters and atoms at each frame handler's start equal the whole
+/// frame samples of the same map from the second dispatch to the last
+/// one the screenshot recorded, whose own
+/// ticks `replay_on_enter_frame` checks. This is the path of the desktop
+/// app's screenshot tests. Ignored: it needs both local captures.
+#[test]
+#[ignore = "needs the screenshot and whole frame captures of the character states map under target/"]
+fn the_page_starts_a_screenshot_map_as_the_oracle_did() -> ReplayResult<()> {
+    let screenshot = root().join(STATES_SCREENSHOT);
+    let samples_root = root().join(STATES_SAMPLES);
+    if !screenshot.exists() || !samples_root.exists() {
+        evidence::record(
+            "the_page_starts_a_screenshot_map_as_the_oracle_did skipped: missing captures\n",
+        )?;
+        return Ok(());
+    }
+    let draws: Vec<Vec<Value>> =
+        serde_json::from_str(&std::fs::read_to_string(screenshot.join("draws.json"))?)?;
+    let values = draws
+        .iter()
+        .flatten()
+        .map(|draw| draw.get("value").and_then(Value::as_f64).ok_or("a draw"))
+        .collect::<Result<VecDeque<f64>, _>>()?;
+    let samples = scene_samples(&samples_root)?;
+    let mut host = StatesHost {
+        now: STATES_LOAD_CLOCK,
+        values,
+        ..StatesHost::default()
+    };
+    let start = pb2_game::page::LevelStart {
+        map_text: std::fs::read_to_string(root().join("maps/test/character_states.xml"))?,
+        nickname: "Observer".to_owned(),
+        save: SaveData::new(),
+        window: ORACLE_VIEW,
+        cached_maps: Vec::new(),
+    };
+    let mut page = Page::start(start, &mut host).map_err(|stop| format!("{stop:?}"))?;
+    pb2_game::page::input::pointer_move(&mut page, ORACLE_POINTER.0, ORACLE_POINTER.1);
+    let (first, step) = STATES_STEPS;
+    host.now += first;
+    tick_frame(&mut page, &mut host).map_err(|stop| format!("{stop:?}"))?;
+    render_frame(&mut page, &mut host).map_err(|stop| format!("{stop:?}"))?;
+    let mut failures = Vec::new();
+    let mut compared = 0_usize;
+    for sample in &samples {
+        let tick = sample.get("tick").and_then(Value::as_u64).ok_or("tick")?;
+        if tick + SAMPLE_DISPATCH_OFFSET > STATES_DISPATCHES {
+            break;
+        }
+        host.now += step;
+        compared += 1;
+        host.entry = Some(sample.clone());
+        tick_frame(&mut page, &mut host).map_err(|stop| format!("{stop:?}"))?;
+        render_frame(&mut page, &mut host).map_err(|stop| format!("{stop:?}"))?;
+        let found = std::mem::take(&mut host.found);
+        let is_load_time = found
+            .iter()
+            .all(|line| line.starts_with(".atom_hash_cells") || line.contains("last_touched"));
+        if !found.is_empty() && !is_load_time {
+            failures.push(format!("tick {tick}:\n    {}", found.join("\n    ")));
+        }
+    }
+    eprintln!(
+        "the_page_starts_a_screenshot_map_as_the_oracle_did: {compared} ticks, {} differ",
+        failures.len()
+    );
+    for failure in failures.iter().take(FAILURES_SHOWN) {
+        eprintln!("  {failure}");
+    }
+    assert!(failures.is_empty(), "{} ticks differ", failures.len());
+    Ok(())
+}

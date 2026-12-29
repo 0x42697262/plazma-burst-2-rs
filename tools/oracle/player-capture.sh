@@ -138,6 +138,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         skills) scene_run skills skills entry 7 ;;
         hands) scene_run hands hands entry 6 ;;
         speakers) scene_run speakers speakers entry 4 ;;
+        character_states) scene_run character_states character_states entry 61 ;;
         darkness) scene_run darkness darkness entry 6 ;;
         flags) scene_run flags flags entry 6 ;;
         gun_stats) scene_run gun_stats gun_stats entry 7 ;;

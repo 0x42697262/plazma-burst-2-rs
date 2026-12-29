@@ -982,7 +982,7 @@ const localRoots = triggerRunner
   : inputScript ? [inputScriptRoot]
   : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-variable-shots", "target/frame-whole-variable-scales", "target/frame-whole-inherited-values", "target/frame-whole-prototype-values", "target/frame-whole-camera", "target/frame-whole-keys",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-variable-shots", "target/frame-whole-variable-scales", "target/frame-whole-inherited-values", "target/frame-whole-prototype-values", "target/frame-whole-camera", "target/frame-whole-keys", "target/frame-whole-character-states",
     "target/mp-whole3", "target/mp-clock3", "target/mp-net1", ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

@@ -158,6 +158,8 @@ pub enum SettingTarget {
     QKeyAction,
     /// An item of one of the heroes' skin color lists.
     SkinColor(SkinColors, usize),
+    /// `ragdoll_collide`.
+    RagdollCollide,
 }
 
 /// The heroes' skin color lists, each an index of the palette `clrs` per
@@ -239,7 +241,7 @@ impl SettingDefault {
 
 /// The saved settings this crate reads, in the order the page registers
 /// them.
-pub const SETTINGS: [Setting; 31] = [
+pub const SETTINGS: [Setting; 32] = [
     Setting {
         key: "plays",
         default: SettingDefault::Number(1.0),
@@ -352,6 +354,12 @@ pub const SETTINGS: [Setting; 31] = [
         key: "SHOW_EXP_BAR",
         default: SettingDefault::Number(2.0),
         target: SettingTarget::ShowExpBar,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "ragdoll_collide",
+        default: SettingDefault::Boolean(true),
+        target: SettingTarget::RagdollCollide,
         after_load: AfterLoad::Nothing,
     },
     Setting {
@@ -584,6 +592,7 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
         SettingTarget::EnterKeyAction => state.chat_input.enter_key_action = number_of(value),
         SettingTarget::TKeyAction => state.chat_input.t_key_action = number_of(value),
         SettingTarget::QKeyAction => state.q_key_action = number_of(value),
+        SettingTarget::RagdollCollide => state.ragdoll_collide = boolean_of(value),
         SettingTarget::SkinColor(colors, hero) => {
             let list = skin_colors_mut(state, colors);
             if list.len() <= hero {
@@ -620,6 +629,7 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
         SettingTarget::EnterKeyAction => SaveValue::Number(state.chat_input.enter_key_action),
         SettingTarget::TKeyAction => SaveValue::Number(state.chat_input.t_key_action),
         SettingTarget::QKeyAction => SaveValue::Number(state.q_key_action),
+        SettingTarget::RagdollCollide => SaveValue::Boolean(state.ragdoll_collide),
         SettingTarget::SkinColor(colors, hero) => {
             match skin_colors(state, colors).get(hero).copied() {
                 Some(ScriptValue::Number(color)) => SaveValue::Number(color),
