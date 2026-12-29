@@ -454,7 +454,7 @@ fn step_atom(
         || read_optional(&world.atoms.aactive, element(&world.atoms.aof, index)).is_truthy();
     if is_active {
         let may_collide = state.ragdoll_collide
-            && (state.mp_gamestate != NO_RAGDOLL_COLLIDE_GAMESTATE || !state.mp_mode);
+            && (state.mp_gamestate() != NO_RAGDOLL_COLLIDE_GAMESTATE || !state.mp_mode);
         if may_collide {
             if at(&world.atoms.arad, atom)? > 1.0 {
                 if !read(&world.atoms.aio, index).loosely_equals_number(-1.0) {

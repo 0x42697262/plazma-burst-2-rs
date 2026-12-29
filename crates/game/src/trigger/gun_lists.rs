@@ -202,6 +202,7 @@ fn parse_number(number: f64) -> f64 {
 pub(crate) fn copy_gun_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let gun = first
@@ -245,7 +246,10 @@ pub(crate) fn copy_gun_to_region(
         game.state, game.world, game.level, &model, &params, &mut made,
     );
     game.events.push(Event::LoadMap(made));
-    result
-        .map(|_| ())
-        .map_err(|error| constructor_stop(error, Site::CopyGunToRegion3))
+    let made = result.map_err(|error| constructor_stop(error, Site::CopyGunToRegion3))?;
+    *mc = match made {
+        Some(_) => crate::trigger::RunnerClip::Gun,
+        None => crate::trigger::RunnerClip::Null,
+    };
+    Ok(())
 }

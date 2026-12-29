@@ -216,7 +216,32 @@ function wholeSample(group, graph) {
   if (filterAlias !== undefined) globals.color_filter_alias = filterAlias;
   const spriteAlias = overlaySpriteAlias(group, graph);
   if (spriteAlias !== undefined) globals.overlay_sprite_alias = spriteAlias;
+  const barrelObjects = sharedBarrels(group, graph);
+  if (barrelObjects) globals.barrel_objects = barrelObjects;
   return {globals, args: graph.args.map(value => decodeHoles(graph, value))};
+}
+
+// The barrel each slot of barrels holds: a new round of a match reuses the
+// clip of the barrel before for a start barrel of a model no class names
+// (frame2.js:15866–15879), and case 461 its own last clip (actions.js:
+// 5074–5093), so two slots can hold one object. Decoding copies every
+// object, which drops that identity; this names, for each slot, the first
+// slot holding the same object, null for a slot that holds none.
+function sharedBarrels(group, graph) {
+  const slot = group.globals.findIndex(key => (names.get(key) ?? key) === "barrels");
+  const value = slot < 0 ? undefined : graph.globals[slot];
+  if (!Array.isArray(value) || value[0] !== "ref") return undefined;
+  const record = graph.objects[value[1]];
+  if (record.length === undefined) return undefined;
+  const firsts = new Map();
+  const objects = new Array(record.length).fill(null);
+  for (const [key, child] of record.fields) {
+    if (!Array.isArray(child) || child[0] !== "ref") continue;
+    const index = Number(key);
+    if (!firsts.has(child[1])) firsts.set(child[1], index);
+    objects[index] = firsts.get(child[1]);
+  }
+  return objects;
 }
 
 // The first level variable in text order that holds the array the color
@@ -1056,9 +1081,11 @@ function emitWholeFrame(directory: string) {
     outputs[index] = null;
     assert.equal(entry.ordinal, result.ordinal);
     // Since target/mp-whole3 the frame records its own draws (sample.ts
-    // drawRecorded): a tick's trace also holds those of the timers'
-    // listener and of the network's handlers before the frame.
-    const own = result.output.draws?.filter(draw => draw.site.startsWith("scripts/frame2.js:"));
+    // drawRecorded): the draws since its entry, wherever they are drawn
+    // (the clip library's, spritesheets.js, when a trigger makes a barrel
+    // clip); a tick's trace also holds those of the timers' listener and of
+    // the network's handlers before the frame.
+    const own = result.output.draws;
     const head = JSON.stringify({label: directory + "#" + entry.ordinal, directory, tick: entry.tick,
       complete, lite,
       draws: own ? own.map(draw => hexOf(draw.value)) : draws?.[entry.tick]?.map(([draw]) => draw) ?? null,

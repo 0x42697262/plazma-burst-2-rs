@@ -156,6 +156,21 @@
       ]
     },
     {
+      "item": "RunnerClip",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the runner's `var` local `mc`",
+          "file": "game/scripts/actions.js",
+          "lines": "2653",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Runner::push",
       "kind": "fn",
       "original": [
@@ -318,6 +333,21 @@
       "notes": [
         "`$lcAОТ`: whether triggers may set a character's health; not in a\nmatch whose details force the players' health."
       ]
+    },
+    {
+      "item": "FORCE_PLAYER_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "string `$pеoоO`",
+          "file": "game/scripts/actions.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

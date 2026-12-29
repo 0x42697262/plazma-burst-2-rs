@@ -341,7 +341,7 @@ pub(crate) fn remove_rider(world: &mut World, index: f64, rider_slot: usize) -> 
 }
 
 /// `release_all()`: every rider is removed, first to last.
-fn drop_riders(world: &mut World, index: f64) -> Option<()> {
+pub(crate) fn drop_riders(world: &mut World, index: f64) -> Option<()> {
     while let Some(first) = vehicle(world, index)?.riders.first().copied() {
         remove_rider(world, index, first)?;
     }

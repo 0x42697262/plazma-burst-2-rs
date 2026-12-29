@@ -129,6 +129,7 @@ pub(crate) fn set_character(game: &mut Game, action: Action) -> Result<(), Stop>
 pub(crate) fn set_character_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
@@ -136,6 +137,7 @@ pub(crate) fn set_character_by_variables(
         crate::trigger::variables::variable_of(game, first, Site::SetCharacterByVariables1)?
             .to_number(arrays),
     );
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let at = crate::atom::slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
         .ok_or(Stop::Thrown(Site::SetCharacterByVariables2))?;
@@ -186,8 +188,13 @@ fn floor_first(game: &mut Game, action: Action, line: Site) -> Result<TargetValu
 /// # Quirk
 /// A lone surrogate cannot be held by a Rust [`String`] and becomes
 /// U+FFFD.
-pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn set_palette(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = floor_first(game, action, Site::SetPalette1)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     let second = read(game.level, action, Side::Second, Site::SetPalette2)?;
     let text = second
         .to_text()
@@ -284,6 +291,7 @@ pub(crate) fn set_palette_floored(game: &mut Game, action: Action) -> Result<(),
 pub(crate) fn set_palette_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
@@ -291,6 +299,7 @@ pub(crate) fn set_palette_by_variables(
         crate::trigger::variables::variable_of(game, first, Site::SetPaletteByVariables1)?
             .to_number(arrays),
     );
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let text = crate::trigger::variables::variable_of(game, second, Site::SetPaletteByVariables2)?
         .to_text(arrays);
     let at = crate::atom::slot(index).ok_or(Stop::Thrown(Site::SetPaletteByVariables3))?;
@@ -429,8 +438,13 @@ pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 164: character A's head becomes model `int(B)`, and it spawns at
 /// once.
-pub(crate) fn set_head_model(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn set_head_model(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = floor_first(game, action, Site::SetHeadModel1)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     let second = read(game.level, action, Side::Second, Site::SetHeadModel2)?;
     let model = int(&second, Site::SetHeadModel2)?;
     character_mut(game, &first, Site::SetHeadModel2)?
@@ -441,8 +455,13 @@ pub(crate) fn set_head_model(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 165: character A's body becomes model `int(B)`, and it spawns at
 /// once.
-pub(crate) fn set_body_model(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn set_body_model(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = floor_first(game, action, Site::SetBodyModel1)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     let second = read(game.level, action, Side::Second, Site::SetBodyModel2)?;
     let model = int(&second, Site::SetBodyModel2)?;
     character_mut(game, &first, Site::SetBodyModel2)?
@@ -453,10 +472,15 @@ pub(crate) fn set_body_model(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 166: character A's arms become model `int(B)`, and it spawns at
 /// once. `B` is a local of the case.
-pub(crate) fn set_arm_models(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn set_arm_models(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = floor_first(game, action, Site::SetArmModels1)?;
     let second = read(game.level, action, Side::Second, Site::SetArmModels2)?;
     let model = int(&second, Site::SetArmModels2)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     let character = character_mut(game, &first, Site::SetArmModels3)?;
     character.models.arm1_upper = model.clone();
     character.models.arm1_lower = model.clone();
@@ -467,10 +491,15 @@ pub(crate) fn set_arm_models(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 167: character A's legs and toe become model `int(B)`, and it
 /// spawns at once. `B` is a local of the case.
-pub(crate) fn set_leg_models(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn set_leg_models(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = floor_first(game, action, Site::SetLegModels1)?;
     let second = read(game.level, action, Side::Second, Site::SetLegModels2)?;
     let model = int(&second, Site::SetLegModels2)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     let character = character_mut(game, &first, Site::SetLegModels3)?;
     character.models.leg1_upper = model.clone();
     character.models.leg1_middle = model.clone();
@@ -518,12 +547,14 @@ pub(crate) fn set_models_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
     parts: ModelParts,
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let (read, store, spawned) = model_lines(parts);
     let arrays = &game.state.level_variables.arrays;
     let index =
         js_floor(crate::trigger::variables::variable_of(game, first, read)?.to_number(arrays));
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let model_of = |game: &Game| -> Result<CharacterValue, Stop> {
         let value = crate::trigger::variables::variable_of(game, second, store)?;
         Ok(CharacterValue::number(js_floor(
@@ -580,28 +611,44 @@ const ARM_PARTS: u32 = 4;
 const LEG_PARTS: u32 = 7;
 
 /// Case 318: character A cannot be hit. `mc` is the runner's local.
-pub(crate) fn make_unhittable(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn make_unhittable(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::MakeUnhittable1)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     character_mut(game, &first, Site::MakeUnhittable2)?.can_be_hit = false;
     Ok(())
 }
 
 /// Case 319: character A can be hit. `mc` is the runner's local.
-pub(crate) fn make_hittable(game: &mut Game, action: Action) -> Result<(), Stop> {
+pub(crate) fn make_hittable(
+    game: &mut Game,
+    action: Action,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::MakeHittable1)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     character_mut(game, &first, Site::MakeHittable2)?.can_be_hit = true;
     Ok(())
 }
 
 /// Cases 321 and 322: character A cannot drop its guns (321) or can
 /// (322). `mc` is the runner's local.
-pub(crate) fn set_gun_drops(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+pub(crate) fn set_gun_drops(
+    game: &mut Game,
+    action: Action,
+    case: u32,
+    mc: &mut crate::trigger::RunnerClip,
+) -> Result<(), Stop> {
     let lines = if case == NO_GUN_DROPS {
         (Site::SetGunDrops1, Site::SetGunDrops2)
     } else {
         (Site::SetGunDrops3, Site::SetGunDrops4)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, first.slot());
     character_mut(game, &first, lines.1)?.can_drop_guns = case != NO_GUN_DROPS;
     Ok(())
 }
@@ -632,6 +679,7 @@ pub(crate) fn set_stability(
 pub(crate) fn set_voice_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
@@ -642,6 +690,7 @@ pub(crate) fn set_voice_by_variable(
     let key = second
         .to_text()
         .ok_or(Stop::Untranslated(Site::SetVoiceByVariable2))?;
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let at = crate::atom::slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
         .ok_or(Stop::Thrown(Site::SetVoiceByVariable3))?;

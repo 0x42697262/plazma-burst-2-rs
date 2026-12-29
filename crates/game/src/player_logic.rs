@@ -363,7 +363,7 @@ fn update_visible_player(
     tick_time: f64,
 ) -> Option<()> {
     activate(state, world, events, frame)?;
-    if state.mp_gamestate != MATCH_STATE_ONE || !player(world, frame.player_index)?.dead {
+    if state.mp_gamestate() != MATCH_STATE_ONE || !player(world, frame.player_index)?.dead {
         correct_network_position(state, world, events, frame)?;
     }
     if state.mp_mode {
@@ -475,7 +475,7 @@ fn control_local_player(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
-    let is_playing = state.mp_gamestate != MATCH_STATE_TWO;
+    let is_playing = state.mp_gamestate() != MATCH_STATE_TWO;
     let mover = world.mens.get_mut(state.mc.character()?)?;
     if is_playing {
         if state.key_left {
@@ -500,7 +500,7 @@ fn control_local_player(
     }
     mover.tarx = (state.mouse_x - state.game_horizontal) / state.game_scale;
     mover.tary = (state.mouse_y - state.game_vertical) / state.game_scale;
-    if state.is_fire_held && state.mp_gamestate == MATCH_STATE_ZERO {
+    if state.is_fire_held && state.mp_gamestate() == MATCH_STATE_ZERO {
         if !mover.act_fire {
             if !state.mp_favor_the_shooter {
                 events.announce_shot(state.mp_myid, mover.tarx, mover.tary);

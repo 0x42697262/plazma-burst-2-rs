@@ -547,7 +547,10 @@ fn with_vehicle_records(
 }
 
 /// An element's modeled properties loaded from its recorded object.
-fn load_element<Item: Default>(recorded: &Value, modeled: Modeled<Item>) -> ReplayResult<Item> {
+pub(crate) fn load_element<Item: Default>(
+    recorded: &Value,
+    modeled: Modeled<Item>,
+) -> ReplayResult<Item> {
     let mut item = Item::default();
     for (key, value) in object(recorded)? {
         if let Some(slot) = modeled(&mut item, key) {
@@ -561,7 +564,7 @@ fn load_element<Item: Default>(recorded: &Value, modeled: Modeled<Item>) -> Repl
 /// back from the element where modeled, else as it was before the frame;
 /// an element the frame made takes its unmodeled properties from the
 /// expected object.
-fn dump_element<Item>(
+pub(crate) fn dump_element<Item>(
     item: &mut Item,
     before: Option<&Value>,
     after: &Value,
@@ -1016,8 +1019,36 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
     if let Some(recorded) = element.get("auth_id") {
         record.auth_id = number(recorded)?;
     }
+    record.spawn_memory = spawn_memory(element)?;
     Ok(record)
 }
+
+/// What a multiplayer bot keeps of its element for its next spawn, where
+/// the sample records the four properties (`team#2`, `side`, `char` and
+/// `botaction#2` of the readable names).
+fn spawn_memory(
+    element: &Value,
+) -> ReplayResult<Option<pb2_game::map_load::character::SpawnMemory>> {
+    let [team, side, character, botaction] = SPAWN_MEMORY_KEYS.map(|key| element.get(key));
+    let (Some(team), Some(side), Some(character), Some(botaction)) =
+        (team, side, character, botaction)
+    else {
+        return Ok(None);
+    };
+    if is_undefined(team) {
+        return Ok(None);
+    }
+    Ok(Some(pb2_game::map_load::character::SpawnMemory {
+        team: number(team)?,
+        side: number(side)?,
+        botaction: number(botaction)?,
+        char: CharacterValue::number(number(character)?),
+    }))
+}
+
+/// The recorded keys of a bot's spawn memory: team, side, character and
+/// bot action.
+const SPAWN_MEMORY_KEYS: [&str; 4] = ["@team#2", "@side", "@char", "@botaction#2"];
 
 /// The constraint ids a [`CharacterRecord`] holds, by the names the
 /// samples give them (recorded since target/custom-trigger17).
@@ -1543,6 +1574,10 @@ const PART_PSI_POSITIONS: [(usize, usize); 2] = [(14, 15), (1, 2)];
 
 /// Load a global that is a list of objects or a clip this crate keeps;
 /// `false` for any other.
+/// The sample's identity of the barrels' objects (tools/oracle/replay-values.ts
+/// `sharedBarrels`).
+const BARREL_OBJECTS: &str = "barrel_objects";
+
 pub(crate) fn load_object_global(
     game: &mut Game,
     key: &str,
@@ -1586,7 +1621,9 @@ pub(crate) fn load_object_global(
             crate::whole_frame::ignored::load_ignored(&mut world.puls, value)?;
             crate::whole_frame::server_positions::load_server_positions(&mut world.puls, value)?;
         }
-        "barrels" => crate::whole_frame::barrels::load_barrels(world, value)?,
+        "barrels" => {
+            crate::whole_frame::barrels::load_barrels(game, value, input.get(BARREL_OBJECTS))?;
+        }
         "doors" => crate::whole_frame::doors::load_doors(game, value)?,
         "regions" => crate::whole_frame::doors::load_regions(game, value)?,
         "triggers" => crate::whole_frame::triggers::load_triggers(game, value)?,
@@ -1603,7 +1640,7 @@ pub(crate) fn load_object_global(
         crate::whole_frame::songs::CURRENT_SONG => {
             crate::whole_frame::songs::load_current_song(&mut game.state, value, input)?;
         }
-        crate::whole_frame::songs::CURRENT_SONG_SLOT => {}
+        crate::whole_frame::songs::CURRENT_SONG_SLOT | BARREL_OBJECTS => {}
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
@@ -1887,7 +1924,7 @@ pub(crate) fn dump_object_global(
             crate::whole_frame::server_positions::dump_server_positions(&world.puls, &mut dumped);
             dumped
         }
-        "barrels" => crate::whole_frame::barrels::dump_barrels(world, before, after)?,
+        "barrels" => crate::whole_frame::barrels::dump_barrels(game, before, after)?,
         "doors" => crate::whole_frame::doors::dump_doors(game, before, after)?,
         "regions" => crate::whole_frame::doors::dump_regions(game, before, after, events)?,
         "triggers" => crate::whole_frame::triggers::dump_triggers(game, before, after)?,
@@ -1949,6 +1986,16 @@ pub(crate) fn dump_object_global(
         crate::whole_frame::songs::CURRENT_SONG => {
             crate::whole_frame::songs::dump_current_song(&game.state, &game.level, before, after)?
         }
+        BARREL_OBJECTS => Value::Array(
+            (0..world.barrels.len())
+                .map(|position| {
+                    world
+                        .barrels
+                        .first_holder(position)
+                        .map_or(Value::Null, |first| serde_json::json!(first))
+                })
+                .collect(),
+        ),
         crate::whole_frame::songs::CURRENT_SONG_SLOT => {
             crate::whole_frame::songs::dump_current_slot(&game.state)
         }

@@ -680,8 +680,8 @@ game/scripts/frame2.js	15538	15	15552	$oАOТТI			crates/game/src/vehicle.rs::r
 game/scripts/frame2.js	15554	15	15558	$НоH0lM			crates/game/src/vehicle.rs::drop_riders				
 game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic	crates/game/src/hurt_feedback.rs::hurt_my_player		replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events		
 game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
-game/scripts/frame2.js	15818	0	15838	$НТсclT							
-game/scripts/frame2.js	15839	0	16271	$MрHMрI							
+game/scripts/frame2.js	15818	0	15838	$НТсclT			crates/game/src/multiplayer/match_update.rs::drop_held_guns				
+game/scripts/frame2.js	15839	0	16271	$MрHMрI			crates/game/src/round.rs::start_new_round		replay_round_network (198 intervals of target/mp-round3, 0 differences; its ticks 199 of 199)		
 game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic	crates/game/src/limb_break.rs::hurt_nopain		replay_hurt_nopain (12 snapshots)		
 game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic	crates/game/src/heal.rs::make_dying		replay_make_dying (2 snapshots)		
 game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic	crates/game/src/alert.rs::make_happy				
@@ -1612,7 +1612,7 @@ game/scripts/libs/flash.js	6988	7	7103	$cpТОpО
 game/scripts/libs/flash.js	7105	7	7137	$р0THTо							
 game/scripts/libs/flash.js	7139	7	7181	$се0еОО							
 game/scripts/libs/flash.js	7183	7	7227	$lI0ОНO							
-game/scripts/libs/flash.js	7229	7	7298	$ТccHeT							
+game/scripts/libs/flash.js	7229	7	7298	$ТccHeT			crates/game/src/multiplayer/match_update.rs::set_received				
 game/scripts/libs/flash.js	7300	7	7323	$рeеocТ							
 game/scripts/libs/flash.js	7325	7	7379	$1cеpоA							
 game/scripts/libs/flash.js	7354	0	7367								
@@ -3155,7 +3155,7 @@ game/scripts/screens/GameScene.js	423	7	435	action
 game/scripts/screens/GameScene.js	609	34	619	context2d_prerender_callback							
 game/scripts/screens/GameScene.js	674	40	690	onFrameChanged							
 game/scripts/screens/GameScene.js	867	11	921	$сОplp			crates/game/src/main_timeline/stop_game.rs::dispose_game_screen				
-game/scripts/screens/GameScene.js	925	12	1039	$plО0H1							
+game/scripts/screens/GameScene.js	925	12	1039	$plО0H1			crates/game/src/frame_close.rs::update_coop_timer		replay_on_enter_frame (target/mp-round3: 199 ticks of a co-operative match on a local private lobby server)		
 game/scripts/screens/GameScene.js	1044	12	1055	$AM0е01							
 game/scripts/screens/GameScene.js	1057	11	1234	$ТНООH							
 game/scripts/screens/GameScene.js	1098	12	1201	$HO0eоМ							

@@ -102,7 +102,7 @@ pub(crate) fn scale_vehicle_health(game: &mut Game, action: Action) -> Result<()
 pub(crate) fn set_health_percent(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealthPercent1)?;
     let second = parse_integer(game.level, action, Side::Second, Site::SetHealthPercent2)?;
-    if !may_set_health(game.state, Site::SetHealthPercent3)? {
+    if !may_set_health(game.state) {
         return Ok(());
     }
     let target = character_mut(game, &first, Site::SetHealthPercent4)?;
@@ -584,7 +584,7 @@ pub(crate) fn set_health_percent_by_variables(
         )?
         .to_number(arrays),
     );
-    if !may_set_health(game.state, Site::SetHealthPercentByVariables3)? {
+    if !may_set_health(game.state) {
         return Ok(());
     }
     let target = slot(index)
@@ -840,6 +840,7 @@ pub(crate) fn set_stability_by_variable(
 pub(crate) fn set_jump_scale_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
@@ -851,6 +852,7 @@ pub(crate) fn set_jump_scale_by_variables(
     let scale =
         crate::trigger::variables::variable_of(game, second, Site::SetJumpScaleByVariables2)?
             .parse_float(arrays);
+    *mc = crate::trigger::RunnerClip::character(game.world, slot(index));
     slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
         .ok_or(Stop::Thrown(Site::SetJumpScaleByVariables3))?
@@ -1096,7 +1098,7 @@ pub(crate) fn aim_into_region(game: &mut Game, action: Action) -> Result<(), Sto
 pub(crate) fn scale_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::ScaleHealth1)?;
     let second = parse_integer(game.level, action, Side::Second, Site::ScaleHealth2)?;
-    if !may_set_health(game.state, Site::ScaleHealth3)? {
+    if !may_set_health(game.state) {
         return Ok(());
     }
     let target = character_mut(game, &first, Site::ScaleHealth4)?;

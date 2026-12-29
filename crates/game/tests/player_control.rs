@@ -137,7 +137,13 @@ fn the_movement_keys_are_ignored_in_match_state_two() {
     let mut world = world(vec![character(1.0, 0.0)]);
     let mut state = state(1.0);
     state.key_up = true;
-    state.mp_gamestate = 2.0;
+    state.mp_mode = true;
+    state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails {
+        fields: vec![(
+            String::from("coop_state"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(2.0),
+        )],
+    });
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(

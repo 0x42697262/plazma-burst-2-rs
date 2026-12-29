@@ -138,7 +138,7 @@ pub fn control_bot(
     if mover.botaction == 4.0 {
         return Some(());
     }
-    if state.mp_gamestate == MATCH_STATE_TWO {
+    if state.mp_gamestate() == MATCH_STATE_TWO {
         return Some(());
     }
     if mover.isplayer && !(state.mp_myid == index && state.mp_half_bot) {
@@ -2016,7 +2016,7 @@ fn steer_half_bot(
             } else if state.key_right {
                 mover.act_movex = 1.0;
             }
-            if state.mp_gamestate == MATCH_STATE_TWO {
+            if state.mp_gamestate() == MATCH_STATE_TWO {
                 mover.act_movex = 0.0;
                 mover.act_movey = 0.0;
             }

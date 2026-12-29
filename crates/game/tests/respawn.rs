@@ -291,8 +291,12 @@ fn the_v2_respawn_model_asks_the_server() {
     state.game_mode = 3.0;
     level.load_count = 4.0;
     state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails {
-        respawn_model: Some(String::from(pb2_game::multiplayer::RESPAWN_MODEL_V2)),
-        ..pb2_game::multiplayer::MatchDetails::default()
+        fields: vec![(
+            String::from("respawn_model"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Text(String::from(
+                pb2_game::multiplayer::RESPAWN_MODEL_V2,
+            )),
+        )],
     });
     let (result, events) = run(&mut state, &mut world, &mut level, 0.0);
     assert_eq!(result, Some(()));

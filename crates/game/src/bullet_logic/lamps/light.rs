@@ -172,7 +172,11 @@ pub(crate) fn turn_on_lamp(
 /// whose display steps go out as one [`Event::LoadMap`]. `None` where the
 /// update throws, with the exception recorded ([`crate::thrown::throw`])
 /// for the `catch` that takes it, or where it stops.
-fn update_lightmap(state: &mut State, events: &mut Events, clock: &dyn Fn() -> f64) -> Option<()> {
+pub(crate) fn update_lightmap(
+    state: &mut State,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let mut drawn = Vec::new();
     let updated = crate::map_load::lightmap::update_lightmap(
         state,

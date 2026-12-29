@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/match_update.rs",
+  "items": [
+    {
+      "item": "match_info_partial_update",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3292–3299",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_received",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТccHeT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7229–7264, 7276–7296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7265–7275"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "drop_held_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НТсclT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15818–15837",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

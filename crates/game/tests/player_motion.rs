@@ -132,14 +132,14 @@ fn an_intact_barrel_is_a_box_widened_by_half_its_speed() {
         atoy: vec![-1.0, -3.0],
         ..Atoms::default()
     });
-    world.barrels = vec![Barrel {
+    world.barrels = pb2_game::barrel_slots::Slots::from(vec![Barrel {
         hea: 15.0,
         position_horizontal: 500.0,
         position_vertical: 0.0,
         b_left_top: 0.0,
         b_right_bottom: 1.0,
         ..Barrel::default()
-    }];
+    }]);
     let center = run(&mut state, &mut world);
     assert_eq!(
         arguments(&state, center),
@@ -164,14 +164,14 @@ fn a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom() {
         atoy: vec![1.0, 1.0, 0.0, 0.0],
         ..Atoms::default()
     });
-    world.barrels = vec![Barrel {
+    world.barrels = pb2_game::barrel_slots::Slots::from(vec![Barrel {
         hea: 0.0,
         b_left_top: 0.0,
         b_right1: 1.0,
         b_left_bottom: 2.0,
         b_right2: 3.0,
         ..Barrel::default()
-    }];
+    }]);
     let center = run(&mut state, &mut world);
     assert_eq!(
         arguments(&state, center),
@@ -193,14 +193,14 @@ fn a_broken_barrel_lower_half_adds_its_speed_to_its_bottom() {
         atoy: vec![1.0, 1.0, -4.0, -2.0],
         ..Atoms::default()
     });
-    world.barrels = vec![Barrel {
+    world.barrels = pb2_game::barrel_slots::Slots::from(vec![Barrel {
         hea: 0.0,
         b_left_top: 0.0,
         b_right1: 1.0,
         b_left_bottom: 2.0,
         b_right2: 3.0,
         ..Barrel::default()
-    }];
+    }]);
     let center = run(&mut state, &mut world);
     assert_eq!(
         arguments(&state, center),

@@ -9,7 +9,7 @@ use crate::physics::math_abs;
 use crate::script_text::parse_float;
 use crate::site::Site;
 use crate::trigger::target::TargetValue;
-use crate::trigger::{Game, Stop};
+use crate::trigger::{Game, RunnerClip, Stop};
 use alloc::vec::Vec;
 use pb2_js_number::js_floor;
 
@@ -43,52 +43,88 @@ fn loader_stop(error: LoadError, line: Site) -> Stop {
     }
 }
 
-/// Case 461: a new barrel clip of the model of barrel A (the runner's
-/// `var` local `mc`) is added to the stage, then made a barrel
-/// (`create_barrel`) at the middle of region B (`x+Number(w)/2`,
-/// `y+Number(h)/2`), at rest and driven by nobody. A and B are the values
-/// the runner read before the `switch`, not converted: a barrel or region
-/// they do not name throws.
+/// Case 461: barrel A's model picks a new barrel clip of that model, added
+/// to the stage, into the runner's `var` local `mc`; a model no class
+/// names leaves `mc` as an earlier action left it, which only a barrel of
+/// a match's new round can have. `mc` takes barrel A's model and the
+/// middle of region B (`x+Number(w)/2`, `y+Number(h)/2`), at rest and
+/// driven by nobody, and is made a barrel
+/// ([`crate::map_load::barrel::create_barrel_from_clip`]): a clip an
+/// earlier action made is the same object in two elements of `barrels`.
+/// A and B are the values the runner read before the `switch`, not
+/// converted: a barrel or region they do not name throws.
 ///
-/// # Incomplete
-/// A barrel of none of the three models, which only a multiplayer
-/// server's barrels could be, leaves `mc` as an earlier action left it:
-/// it stops.
+/// # Errors
+/// [`Stop::Thrown`] where the original throws: barrel A does not exist,
+/// `mc` holds no clip (`no_mouse` of `undefined` or `null`), region B
+/// does not exist. [`Stop::Untranslated`] where `mc` holds a character or
+/// a gun, which the barrels' list does not hold, or the clip's atoms
+/// cannot be made.
 pub(crate) fn copy_barrel_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    let model = first
-        .slot()
-        .and_then(|at| game.world.barrels.get(at))
-        .map(|found| found.mdl.clone())
-        .ok_or(Stop::Thrown(Site::CopyBarrelToRegion1))?;
-    if !BARREL_MODELS.contains(&model.as_str()) {
-        return Err(Stop::Untranslated(Site::CopyBarrelToRegion1));
+    let model_of = |game: &Game| {
+        first
+            .slot()
+            .and_then(|at| game.world.barrels.get(at))
+            .map(|found| found.mdl.clone())
+            .ok_or(Stop::Thrown(Site::CopyBarrelToRegion1))
+    };
+    for name in BARREL_MODELS {
+        if model_of(game)? == name {
+            let index = game.state.barrelstotal;
+            let at = slot(index).ok_or(Stop::Untranslated(Site::CopyBarrelToRegion1))?;
+            let mut made = Vec::from([crate::map_load::events::MapEvent::ClipMade(
+                crate::map_load::level::ClipRef::Barrel(at),
+            )]);
+            let glass = crate::map_load::barrel::make_barrel_clip(game.state, index, &mut made)
+                .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion1));
+            game.events.push(Event::LoadMap(made));
+            let glass = glass?;
+            let object = crate::map_load::barrel::make_new_clip(game.world, game.level, &glass)
+                .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion1))?;
+            *mc = RunnerClip::Barrel(object);
+        }
     }
-    let index = game.state.barrelstotal;
-    let at = slot(index).ok_or(Stop::Untranslated(Site::CopyBarrelToRegion1))?;
-    let mut made = Vec::from([crate::map_load::events::MapEvent::ClipMade(
-        crate::map_load::level::ClipRef::Barrel(at),
-    )]);
-    let glass = crate::map_load::barrel::make_barrel_clip(game.state, index, &mut made)
-        .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion1));
-    game.events.push(Event::LoadMap(made));
-    let glass = glass?;
+    let clip = match *mc {
+        RunnerClip::Barrel(clip) => clip,
+        RunnerClip::Undefined | RunnerClip::Null => {
+            return Err(Stop::Thrown(Site::CopyBarrelToRegion4));
+        }
+        RunnerClip::Character | RunnerClip::Gun => {
+            return Err(Stop::Untranslated(Site::CopyBarrelToRegion4));
+        }
+    };
+    let model = model_of(game)?;
+    let missing = Stop::Untranslated(Site::CopyBarrelToRegion4);
+    game.world.barrels.object_mut(clip).ok_or(missing)?.mdl = model;
     let place = crate::trigger::characters::region(game, second, Site::CopyBarrelToRegion2)?;
     let horizontal = place.position_horizontal + parse_number(place.width) / 2.0;
+    game.world
+        .barrels
+        .object_mut(clip)
+        .ok_or(missing)?
+        .position_horizontal = horizontal;
+    let place = crate::trigger::characters::region(game, second, Site::CopyBarrelToRegion2)?;
     let vertical = place.position_vertical + parse_number(place.height) / 2.0;
-    crate::map_load::barrel::create_barrel(
-        game.state,
-        game.world,
-        game.level,
-        model,
-        [horizontal, vertical, 0.0, 0.0],
-        &glass,
-    )
-    .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion3))
+    game.world
+        .barrels
+        .object_mut(clip)
+        .ok_or(missing)?
+        .position_vertical = vertical;
+    let record = game.level.barrels.object_mut(clip).ok_or(missing)?;
+    record.tox = 0.0;
+    record.toy = 0.0;
+    game.world.barrels.object_mut(clip).ok_or(missing)?.master = NOBODY;
+    crate::map_load::barrel::create_barrel_from_object(game.state, game.world, game.level, clip)
+        .map_err(|error| loader_stop(error, Site::CopyBarrelToRegion3))
 }
+
+/// `master` of a barrel driven by nobody.
+const NOBODY: f64 = -1.0;
 
 /// The box's kind, whose clip turns a decoration in case 437.
 const BOX_KIND: f64 = 3.0;

@@ -1461,6 +1461,12 @@
       "rust": "crates/game/src/trigger/region_objects.rs",
       "description": "where it throws or writes"
     },
+    "CopyBarrelToRegion4": {
+      "script": "triggers",
+      "line": 5086,
+      "rust": "crates/game/src/trigger/region_objects.rs",
+      "description": "In `copy_barrel_to_region`: `no_mouse(mc)`"
+    },
     "CopyCharacter1": {
       "script": "triggers",
       "line": 744,
@@ -2120,6 +2126,12 @@
       "line": 6115,
       "rust": "crates/game/src/trigger/gun_moves.rs",
       "description": "In `drop_held_gun` (`crates/game/src/trigger/gun_moves.rs`): given to `slot`."
+    },
+    "DropHeldGuns": {
+      "script": "game",
+      "line": 15818,
+      "rust": "crates/game/src/multiplayer/match_update.rs",
+      "description": "`drop_held_guns`, the first line"
     },
     "DyingVoiceLines": {
       "script": "game",
@@ -4785,6 +4797,24 @@
       "rust": "crates/game/src/trigger/display_actions.rs",
       "description": "where it throws or writes"
     },
+    "MatchDetailsSet": {
+      "script": "multiplayer",
+      "line": 7243,
+      "rust": "crates/game/src/multiplayer/match_update.rs",
+      "description": "In `set_received`: the walk of the path's keys and the write"
+    },
+    "MatchDetailsTeamScores": {
+      "script": "multiplayer",
+      "line": 7295,
+      "rust": "crates/game/src/multiplayer/match_update.rs",
+      "description": "In `set_received`: a team score remakes the multiplayer interface"
+    },
+    "MatchInfoPartialUpdate": {
+      "script": "multiplayer",
+      "line": 3298,
+      "rust": "crates/game/src/multiplayer/match_update.rs",
+      "description": "In `match_info_partial_update`: the path and the JSON value read"
+    },
     "MirrorAlive1": {
       "script": "triggers",
       "line": 6281,
@@ -6009,6 +6039,12 @@
       "rust": "crates/game/src/trigger/songs.rs",
       "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the call with A read again."
     },
+    "PlaySoundMessage": {
+      "script": "multiplayer",
+      "line": 3308,
+      "rust": "crates/game/src/multiplayer/server_messages.rs",
+      "description": "In `play_sound`: the hosted test and the sound"
+    },
     "PlayerDies": {
       "script": "multiplayer",
       "line": 2082,
@@ -6423,6 +6459,12 @@
       "rust": "crates/game/src/trigger/projectile_regions.rs",
       "description": "In `regions_see_each_other` (`crates/game/src/trigger/projectile_regions.rs`): where it throws or writes."
     },
+    "RelayedBarrel": {
+      "script": "multiplayer",
+      "line": 4811,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `barrel`: the relayed barrel's fields and its reaction"
+    },
     "RelayedDamage": {
       "script": "multiplayer",
       "line": 4386,
@@ -6591,12 +6633,6 @@
       "rust": "crates/game/src/trigger/revive.rs",
       "description": "In `revive_by` (`crates/game/src/trigger/revive.rs`): given to `index_of`."
     },
-    "ReviveLines1": {
-      "script": "triggers",
-      "line": 5121,
-      "rust": "crates/game/src/trigger/revive.rs",
-      "description": "In `revive_lines` (`crates/game/src/trigger/revive.rs`)."
-    },
     "ReviveLines10": {
       "script": "triggers",
       "line": 5167,
@@ -6624,12 +6660,6 @@
     "ReviveLines14": {
       "script": "triggers",
       "line": 5185,
-      "rust": "crates/game/src/trigger/revive.rs",
-      "description": "In `revive_lines` (`crates/game/src/trigger/revive.rs`)."
-    },
-    "ReviveLines15": {
-      "script": "triggers",
-      "line": 5453,
       "rust": "crates/game/src/trigger/revive.rs",
       "description": "In `revive_lines` (`crates/game/src/trigger/revive.rs`)."
     },
@@ -6705,12 +6735,6 @@
       "rust": "crates/game/src/trigger/revive.rs",
       "description": "In `revive_lines` (`crates/game/src/trigger/revive.rs`)."
     },
-    "ReviveLines8": {
-      "script": "triggers",
-      "line": 5156,
-      "rust": "crates/game/src/trigger/revive.rs",
-      "description": "In `revive_lines` (`crates/game/src/trigger/revive.rs`)."
-    },
     "ReviveLines9": {
       "script": "triggers",
       "line": 5162,
@@ -6770,12 +6794,6 @@
       "line": 1390,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_health` (`crates/game/src/trigger/characters.rs`): given to `parse_integer`."
-    },
-    "ScaleHealth3": {
-      "script": "triggers",
-      "line": 1392,
-      "rust": "crates/game/src/trigger/characters.rs",
-      "description": "In `scale_health` (`crates/game/src/trigger/characters.rs`): given to `!may_set_health`."
     },
     "ScaleHealth4": {
       "script": "triggers",
@@ -6980,6 +6998,12 @@
       "line": 885,
       "rust": "crates/game/src/multiplayer/sync.rs",
       "description": "In `handle_sync`: the server's branch, not translated"
+    },
+    "ServiceMessage": {
+      "script": "multiplayer",
+      "line": 2057,
+      "rust": "crates/game/src/multiplayer/server_messages.rs",
+      "description": "In `service_message`: the chat line"
     },
     "Set1": {
       "script": "triggers",
@@ -8637,12 +8661,6 @@
       "rust": "crates/game/src/trigger/revive.rs",
       "description": "In `set_health_and_maximum` (`crates/game/src/trigger/revive.rs`): given to `parse_number`."
     },
-    "SetHealthAndMaximum3": {
-      "script": "triggers",
-      "line": 1561,
-      "rust": "crates/game/src/trigger/revive.rs",
-      "description": "In `set_health_and_maximum` (`crates/game/src/trigger/revive.rs`): given to `!may_set_health`."
-    },
     "SetHealthAndMaximum4": {
       "script": "triggers",
       "line": 1568,
@@ -8703,12 +8721,6 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_health_percent` (`crates/game/src/trigger/characters.rs`): given to `parse_integer`."
     },
-    "SetHealthPercent3": {
-      "script": "triggers",
-      "line": 187,
-      "rust": "crates/game/src/trigger/characters.rs",
-      "description": "In `set_health_percent` (`crates/game/src/trigger/characters.rs`): given to `!may_set_health`."
-    },
     "SetHealthPercent4": {
       "script": "triggers",
       "line": 190,
@@ -8724,12 +8736,6 @@
     "SetHealthPercentByVariables2": {
       "script": "triggers",
       "line": 5580,
-      "rust": "crates/game/src/trigger/characters.rs",
-      "description": "In `set_health_percent_by_variables` (`crates/game/src/trigger/characters.rs`): where it throws or writes."
-    },
-    "SetHealthPercentByVariables3": {
-      "script": "triggers",
-      "line": 5583,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_health_percent_by_variables` (`crates/game/src/trigger/characters.rs`): where it throws or writes."
     },
@@ -10929,6 +10935,12 @@
       "rust": "crates/game/src/map_load/prologue.rs",
       "description": "In `start` (`crates/game/src/map_load/prologue.rs`): where the original writes a value the types cannot hold."
     },
+    "StartBarrelClip": {
+      "script": "game",
+      "line": 15872,
+      "rust": "crates/game/src/round.rs",
+      "description": "In `make_start_barrels`: `no_mouse(mc)` of no clip"
+    },
     "StartFrameStart": {
       "script": "game",
       "line": 38300,
@@ -10940,6 +10952,12 @@
       "line": 14449,
       "rust": "crates/game/src/map_load/finish.rs",
       "description": "In `start_level` (`crates/game/src/map_load/finish.rs`): where the original throws."
+    },
+    "StartNewRound": {
+      "script": "game",
+      "line": 15839,
+      "rust": "crates/game/src/round.rs",
+      "description": "`start_new_round`, the first line: a missing character, gun or atom"
     },
     "StartRegion1": {
       "script": "triggers",
@@ -11708,6 +11726,12 @@
       "line": 41890,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate_tail` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "UpdateCoopTimer": {
+      "script": "game_scene",
+      "line": 938,
+      "rust": "crates/game/src/frame_close.rs",
+      "description": "In `update_coop_timer`: the match details read"
     },
     "UpdateCrosshairStart": {
       "script": "game",

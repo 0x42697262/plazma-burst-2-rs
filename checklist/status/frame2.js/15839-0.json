@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/round.rs::start_new_round",
+  "function_checked": "replay_round_network (198 intervals of target/mp-round3, 0 differences; its ticks 199 of 199)"
+}

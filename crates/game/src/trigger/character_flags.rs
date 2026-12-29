@@ -109,8 +109,10 @@ pub(crate) fn set_character_switch(
     targets: &(TargetValue, TargetValue),
     switch: CharacterSwitch,
     is_on: bool,
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let index = floored_variable(game, &targets.0, Site::SetCharacterSwitch)?;
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let character = character_mut(game, index, Site::SetCharacterSwitch)?;
     match switch {
         CharacterSwitch::Hittable => character.can_be_hit = is_on,

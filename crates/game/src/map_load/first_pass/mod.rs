@@ -853,11 +853,13 @@ fn add_timer(
 /// [`LoadError::Unrepresentable`] where a slot, an atom or a constraint
 /// cannot be made.
 ///
+/// A model that is none of the three barrels keeps the previous `mc`
+/// ([`add_barrel_on_clip`]).
+///
 /// # Incomplete
-/// A model that is none of the three barrels keeps the previous `mc`, a
-/// door, switch, barrel or vehicle clip, which then gets the barrel's
-/// properties and becomes `barrels[barrelstotal]` too: one object in two
-/// arrays, which the per-kind vectors of [`World`] and [`Level`] cannot
+/// Where that `mc` is a door, switch or vehicle clip, the clip would get
+/// the barrel's properties and be `barrels[barrelstotal]` too: one object
+/// in two lists of different kinds, which [`World`] and [`Level`] cannot
 /// hold. That case stops with [`LoadError::Untranslated`] at 11339.
 fn add_barrel(
     state: &mut State,
@@ -881,10 +883,7 @@ fn add_barrel(
             text
         }
         MapText::Text(_) | MapText::Undefined | MapText::Method => {
-            if state.mc == ClipRef::Undefined || state.mc == ClipRef::Null {
-                return Err(LoadError::Thrown(Site::AddBarrel1));
-            }
-            return Err(LoadError::Untranslated(Site::AddBarrel2));
+            return add_barrel_on_clip(state, world, level, attributes);
         }
     };
     let index = state.barrelstotal;
@@ -904,4 +903,54 @@ fn add_barrel(
         [horizontal, vertical, tox, toy],
         &glass,
     )
+}
+
+/// A barrel of a model no class names: the global `mc` keeps the clip an
+/// earlier element left there, which takes the element's model, place and
+/// speed, driven by nobody, and is made a barrel again
+/// ([`crate::map_load::barrel::create_barrel_from_clip`]): a barrel clip
+/// an earlier barrel made is then the same object in two elements of
+/// `barrels`.
+///
+/// # Errors
+/// [`LoadError::Thrown`] at `no_mouse` where `mc` holds no clip
+/// (`undefined` or `null`); [`LoadError::Untranslated`] where `mc` holds
+/// a clip that is no barrel, which the barrels' list does not hold, or
+/// the model is no text.
+fn add_barrel_on_clip(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    attributes: &Attributes,
+) -> Result<(), LoadError> {
+    let from = match state.mc {
+        ClipRef::Undefined | ClipRef::Null => return Err(LoadError::Thrown(Site::AddBarrel1)),
+        ClipRef::Barrel(from) => from,
+        ClipRef::Character(_)
+        | ClipRef::Door(_)
+        | ClipRef::Switch(_)
+        | ClipRef::BackgroundSprite(_)
+        | ClipRef::Region(_)
+        | ClipRef::WaterClip(_)
+        | ClipRef::Vehicle(_)
+        | ClipRef::Gun(_)
+        | ClipRef::Decor(_)
+        | ClipRef::Flare(_)
+        | ClipRef::FormerGun
+        | ClipRef::UnlistedGun => return Err(LoadError::Untranslated(Site::AddBarrel2)),
+    };
+    let MapText::Text(model) = attributes.get("model") else {
+        return Err(LoadError::Untranslated(Site::AddBarrel2));
+    };
+    let missing = LoadError::Untranslated(Site::AddBarrel2);
+    let barrel = world.barrels.get_mut(from).ok_or(missing)?;
+    barrel.mdl = model;
+    barrel.position_horizontal = attributes.float("x");
+    barrel.position_vertical = attributes.float("y");
+    let record = level.barrels.get_mut(from).ok_or(missing)?;
+    record.tox = attributes.float("tox");
+    record.toy = attributes.float("toy");
+    world.barrels.get_mut(from).ok_or(missing)?.master = -1.0;
+    push_synonym(level, &attributes.get("uid"), state.barrelstotal)?;
+    crate::map_load::barrel::create_barrel_from_clip(state, world, level, from)
 }

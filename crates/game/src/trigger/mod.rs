@@ -18,6 +18,7 @@
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::FrameLabel;
+use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::region::UseTarget;
 use crate::site::Site;
@@ -186,7 +187,7 @@ struct Entry {
     position: f64,
 }
 
-/// The stack and the runner's locals `a` and `action_index`.
+/// The stack and the runner's locals `a`, `action_index` and `mc`.
 #[derive(Debug)]
 pub(crate) struct Runner {
     /// `stack`.
@@ -195,6 +196,46 @@ pub(crate) struct Runner {
     trigger: UseTarget,
     /// `action_index`.
     position: f64,
+    /// `mc`, the `var` local the cases that name a character or a gun
+    /// write and case 461 reads: `undefined` at each run of the runner.
+    mc: RunnerClip,
+}
+
+/// The runner's local `mc`: what it holds as case 461 reads it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum RunnerClip {
+    /// `undefined`.
+    #[default]
+    Undefined,
+    /// `null`, which the gun constructor returns for a model no class
+    /// test matches.
+    Null,
+    /// A character.
+    Character,
+    /// A gun.
+    Gun,
+    /// A barrel clip case 461 made, by its object in `barrels`
+    /// ([`crate::barrel_slots::Slots`]), held by an element or not.
+    Barrel(usize),
+}
+
+impl RunnerClip {
+    /// `mens[index]`: a character, or `undefined` where none is at the
+    /// index (`None` names no element).
+    pub(crate) fn character(world: &crate::atom::World, index: Option<usize>) -> Self {
+        match index.and_then(|at| world.mens.get(at)) {
+            Some(_) => Self::Character,
+            None => Self::Undefined,
+        }
+    }
+
+    /// `guns[index]`: a gun, or `undefined` where none is at the index.
+    pub(crate) fn gun(world: &crate::atom::World, index: Option<usize>) -> Self {
+        match index.and_then(|at| world.guns.get(at)) {
+            Some(_) => Self::Gun,
+            None => Self::Undefined,
+        }
+    }
 }
 
 impl Runner {
@@ -236,6 +277,7 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
         }]),
         trigger: UseTarget::Index(START_TRIGGER),
         position: START_POSITION,
+        mc: RunnerClip::Undefined,
     };
     while !runner.stack.is_empty() {
         match step(game, &mut runner) {
@@ -694,7 +736,7 @@ fn run_action(
         }
         375 => characters::set_stability_by_variable(game, targets),
         376 => variables::set_stability_of(game, targets),
-        541 => characters::set_jump_scale_by_variables(game, targets),
+        541 => characters::set_jump_scale_by_variables(game, targets, &mut runner.mc),
         148 => variables::set_room_name(game, action),
         291 | 292 => {
             settings::set_freeze_offscreen(game, case);
@@ -711,10 +753,10 @@ fn run_action(
         }
         480 | 481 => region_moves::move_by_variable(game, targets, case),
         484 => characters::store_gun_in_hand(game, targets),
-        347 => models::set_character_by_variables(game, targets),
+        347 => models::set_character_by_variables(game, targets, &mut runner.mc),
         159 | 160 => variables::set_user_says(game, action, case),
         403 => filters::set_gun_filter(game, targets),
-        537 => models::set_voice_by_variable(game, targets),
+        537 => models::set_voice_by_variable(game, targets, &mut runner.mc),
         54 | 55 => lamps::switch_lamp(game, action, case),
         392 => water_moves::move_to_region(game, targets),
         312 => characters::set_weapon_in_hand(game, action),
@@ -738,7 +780,7 @@ fn run_action(
         ),
         177 => variables::set_game_mode(game, action),
         331 => variables::set_match_settings(game, action),
-        355 => guns::set_gun_cursor(game, targets),
+        355 => guns::set_gun_cursor(game, targets, &mut runner.mc),
         377 => guns::set_gun_upgrade(game, targets),
         372 => variable_arrays::slice_variable(game, targets),
         193 => decor_looks::set_sky_color(game, action),
@@ -805,11 +847,11 @@ fn run_action(
         154 => variables::negate_variable(game, action),
         155 => variables::set_game_speed(game, action),
         156 => variable_values::set_chat_trigger(game, action),
-        164 => models::set_head_model(game, action),
-        165 => models::set_body_model(game, action),
-        166 => models::set_arm_models(game, action),
-        167 => models::set_leg_models(game, action),
-        168 => models::set_palette(game, action),
+        164 => models::set_head_model(game, action, &mut runner.mc),
+        165 => models::set_body_model(game, action, &mut runner.mc),
+        166 => models::set_arm_models(game, action, &mut runner.mc),
+        167 => models::set_leg_models(game, action, &mut runner.mc),
+        168 => models::set_palette(game, action, &mut runner.mc),
         170 => guns::set_speed_multiplier(game, action),
         171 => guns::set_speed_multiplier_from_variable(game, action),
         172 => guns::set_recoil_multiplier(game, action),
@@ -858,9 +900,9 @@ fn run_action(
         304 => guns::set_back_reach(game, action),
         305 => guns::set_attachment(game, action),
         306 => guns::set_gun_length(game, action),
-        318 => models::make_unhittable(game, action),
-        319 => models::make_hittable(game, action),
-        321 | 322 => models::set_gun_drops(game, action, case),
+        318 => models::make_unhittable(game, action, &mut runner.mc),
+        319 => models::make_hittable(game, action, &mut runner.mc),
+        321 | 322 => models::set_gun_drops(game, action, case, &mut runner.mc),
         323 => region_moves::center_on_gun(game, action),
         324 => guns::set_reload_trigger(game, action),
         342 => variables::set_named_variable(game, targets),
@@ -872,11 +914,19 @@ fn run_action(
         352 => variable_arrays::push_text(game, targets),
         353 => region_moves::center_on_toe(game, targets),
         354 => variable_arrays::make_array(game, targets),
-        356 => models::set_models_by_variables(game, targets, models::ModelParts::Head),
-        357 => models::set_models_by_variables(game, targets, models::ModelParts::Body),
-        358 => models::set_models_by_variables(game, targets, models::ModelParts::Arms),
-        359 => models::set_palette_by_variables(game, targets),
-        360 => models::set_models_by_variables(game, targets, models::ModelParts::Legs),
+        356 => {
+            models::set_models_by_variables(game, targets, models::ModelParts::Head, &mut runner.mc)
+        }
+        357 => {
+            models::set_models_by_variables(game, targets, models::ModelParts::Body, &mut runner.mc)
+        }
+        358 => {
+            models::set_models_by_variables(game, targets, models::ModelParts::Arms, &mut runner.mc)
+        }
+        359 => models::set_palette_by_variables(game, targets, &mut runner.mc),
+        360 => {
+            models::set_models_by_variables(game, targets, models::ModelParts::Legs, &mut runner.mc)
+        }
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),
         363 => {
@@ -993,12 +1043,14 @@ fn run_action(
             targets,
             character_flags::CharacterSwitch::Hittable,
             case == 546,
+            &mut runner.mc,
         ),
         547 | 548 => character_flags::set_character_switch(
             game,
             targets,
             character_flags::CharacterSwitch::DropsGuns,
             case == 548,
+            &mut runner.mc,
         ),
         452 => character_flags::set_sword_life_by_variable(
             game,
@@ -1057,10 +1109,14 @@ fn run_action(
             game,
             targets,
             character_values::Antigravity::Strength,
+            &mut runner.mc,
         ),
-        536 => {
-            character_values::set_antigravity(game, targets, character_values::Antigravity::Radius)
-        }
+        536 => character_values::set_antigravity(
+            game,
+            targets,
+            character_values::Antigravity::Radius,
+            &mut runner.mc,
+        ),
         500 => settings::set_frame_rate_by_variable(game, targets),
         282 => status_effects::clear_starter_effects(game),
         538 => status_effects::add_damage_over_time(game, targets),
@@ -1364,8 +1420,8 @@ fn run_action(
         514 | 515 => character_copies::copy_at_random(game, action, targets),
         179 => gun_lists::make_guns_at(game, action),
         532 => gun_lists::make_guns_by_variable(game, targets),
-        494 => gun_lists::copy_gun_to_region(game, targets),
-        461 => region_objects::copy_barrel_to_region(game, targets),
+        494 => gun_lists::copy_gun_to_region(game, targets, &mut runner.mc),
+        461 => region_objects::copy_barrel_to_region(game, targets, &mut runner.mc),
         437 => region_objects::move_to_vehicle(game, targets),
         195 => display_actions::tint_sky(game, action, display_actions::SkyChannel::Red),
         196 => display_actions::tint_sky(game, action, display_actions::SkyChannel::Green),
@@ -1426,17 +1482,19 @@ fn unknown(game: &mut Game, kind: f64) {
 }
 
 /// `may_set_health`: whether triggers may set a character's health;
-/// not in a match whose details force the players' health.
-///
-/// # Errors
-/// [`Stop::Untranslated`] at `line` in a match with details, whose
-/// `force_player_health` the state does not hold.
+/// not in a match whose details hold a `force_player_health` that is not
+/// `null` (`undefined`, a key the details lack, forces it too).
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-pub(crate) fn may_set_health(state: &State, line: Site) -> Result<bool, Stop> {
+pub(crate) fn may_set_health(state: &State) -> bool {
     if state.mp_mode {
-        if state.multiplayer.match_details.is_some() {
-            return Err(Stop::Untranslated(line));
+        if let Some(details) = &state.multiplayer.match_details {
+            if *details.get(FORCE_PLAYER_HEALTH) != SkinValue::Null {
+                return false;
+            }
         }
     }
-    Ok(true)
+    true
 }
+
+/// The key of the match details that forces the players' health.
+const FORCE_PLAYER_HEALTH: &str = "force_player_health";

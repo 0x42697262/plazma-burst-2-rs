@@ -428,7 +428,6 @@ fn numbers<'state>(
         ("lite_phys_from", &mut state.lite_phys_from),
         ("extra_low_mult", &mut state.extra_low_mult),
         ("fps_last", &mut state.fps_last),
-        ("mp_gamestate", &mut state.mp_gamestate),
         ("owner_base_players", &mut state.owner_base_players),
         ("owner_range", &mut state.owner_range),
         ("owner_base_projectiles", &mut state.owner_base_projectiles),
@@ -628,7 +627,8 @@ fn load(globals: &Value, state: &mut State, world: &mut World) -> ReplayResult<(
                 hea: number(field(barrel, "hea")?)?,
                 ..Barrel::default()
             })
-        })?;
+        })?
+        .into();
     }
     if let Some(value) = globals.get("vehicles") {
         world.vehicles = list(value, |vehicle| {
@@ -708,6 +708,7 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
         );
     }
     let atoms = &world.atoms;
+    globals.insert("mp_gamestate".to_owned(), hex(state.mp_gamestate()));
     globals.insert("around".to_owned(), json!(atoms.around));
     globals.insert("ainwater".to_owned(), json!(atoms.ainwater));
     globals.insert(
@@ -784,6 +785,7 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
             world
                 .barrels
                 .iter()
+                .flatten()
                 .map(|barrel| json!({"hea": hex(barrel.hea)}))
                 .collect(),
         ),
@@ -2490,7 +2492,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         state.hurt_feedback = hurt_feedback(input, BeepEnd::Disposes)?;
         state.global_regen_speed = number(field(input, "global_regen_speed")?)?;
         state.global_regen_delay = number(field(input, "global_regen_delay")?)?;
-        world.barrels = list(field(input, "barrels")?, full_barrel)?;
+        world.barrels = list(field(input, "barrels")?, full_barrel)?.into();
         for (name, target) in hurt_points(&mut state) {
             load_optional(input, name, target)?;
         }
@@ -2554,6 +2556,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
                 world
                     .barrels
                     .iter()
+                    .flatten()
                     .zip(field(output, "barrels")?.as_array().ok_or("barrels")?)
                     .map(|(found, recorded)| full_barrel_json(found, recorded))
                     .collect::<ReplayResult<_>>()?,

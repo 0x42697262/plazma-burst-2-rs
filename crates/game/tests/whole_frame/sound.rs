@@ -62,6 +62,7 @@ pub(crate) fn apply_sounds(
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
                 | Event::PlaySoundFull(_)
+                | Event::PlaySoundSourceFull(..)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
                 | Event::SayAlways(..)
@@ -178,7 +179,7 @@ pub(crate) fn apply_sounds(
                 volumes = None;
                 continue;
             }
-            Event::PlaySoundFull(_) if is_full_heard => {
+            Event::PlaySoundFull(_) | Event::PlaySoundSourceFull(..) if is_full_heard => {
                 channel_mixes.push((channel, ChannelMix::Full));
                 channel += 1.0;
                 if channel >= limit {

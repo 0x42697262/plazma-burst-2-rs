@@ -1801,6 +1801,25 @@ fn replay_duel_rockets_network() -> ReplayResult<()> {
     )
 }
 
+/// The capture of a co-operative match on the test map `round_barrels`
+/// (served by `PB2_LOBBY_MAPS`) whose owner, the second client, ends the
+/// round from the chat (`PB2_LOBBY_SECOND_CHAT`): the server's partial
+/// updates of the match's details move its co-op state, and at its second
+/// state the first client starts a new round, which makes the map's
+/// barrels (one of a model no class names shares the clip before it), and
+/// a timer's trigger then copies barrels to a region.
+const ROUND_ROOT: &str = "target/mp-round3";
+
+/// [`replay_match_network`] on `target/mp-round3`: the round's end and
+/// the new round.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-round3; run with --ignored"]
+fn replay_round_network() -> ReplayResult<()> {
+    replay_network(ROUND_ROOT, "replay_round_network", Stops::Fail)
+}
+
 /// The time between every two recorded ticks of the match capture
 /// `capture` ([`replay_between`]), reported under `name`.
 fn replay_network(capture: &str, name: &str, stops: Stops) -> ReplayResult<()> {

@@ -839,3 +839,92 @@ pub(crate) fn set_weapon_slot(
     }
     Ok(())
 }
+
+/// The message log's keys of a relayed barrel: the barrel, whether a
+/// player hurt it, and its place.
+const BARREL_DETAILS: (&str, &str, &str, &str) = ("barrel_id", "by_player", "xx", "yy");
+
+/// `RELIABLE_BARREL` relayed from another player: a barrel of the index
+/// sent that exists and is not broken is logged, moves its four atoms by
+/// the move from its place to the place sent, keeps the lower of its
+/// health and the health sent, takes the sender as the player that hurt
+/// it where a player did, and reacts to the damage
+/// ([`crate::barrel::hurt_barrel`], not sent again).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a field read past the end)
+/// or the barrel's reaction stops.
+pub(crate) fn barrel(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    sender: f64,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let mut reader = Parts { parts, offset: 1 };
+    let index = reader.next_number()?;
+    let health = reader.next_number()?;
+    let Some(cause) = reader.next_text() else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedBarrel));
+    };
+    let by_player = !cause.is_empty();
+    let horizontal = reader.next_number()?;
+    let vertical = reader.next_number()?;
+    let Some(at) = slot(index).filter(|found| world.barrels.get(*found).is_some()) else {
+        return Ok(());
+    };
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedBarrel);
+    let found = world.barrels.get(at).ok_or(callee)?;
+    if found.hea <= 0.0 {
+        return Ok(());
+    }
+    let (id_key, player_key, horizontal_key, vertical_key) = BARREL_DETAILS;
+    crate::multiplayer::log_detail(state, id_key, SkinValue::Number(index));
+    crate::multiplayer::log_detail(
+        state,
+        crate::original_names::HEALTH_KEY,
+        SkinValue::Number(health),
+    );
+    crate::multiplayer::log_detail(state, player_key, SkinValue::Boolean(by_player));
+    crate::multiplayer::log_detail(state, horizontal_key, SkinValue::Number(horizontal));
+    crate::multiplayer::log_detail(state, vertical_key, SkinValue::Number(vertical));
+    let found = world.barrels.get(at).ok_or(callee)?;
+    let moved_horizontal = horizontal - found.position_horizontal;
+    let moved_vertical = vertical - found.position_vertical;
+    let corners = [
+        found.b_left_top,
+        found.b_right_top,
+        found.b_right_bottom,
+        found.b_left_bottom,
+    ];
+    for corner in corners {
+        let atom = slot(corner).ok_or(NetworkStop::new(
+            StopKind::Untranslated,
+            Site::RelayedBarrel,
+        ))?;
+        let atoms = &mut world.atoms;
+        *atoms.ax.get_mut(atom).ok_or(callee)? += moved_horizontal;
+        *atoms.lax.get_mut(atom).ok_or(callee)? += moved_horizontal;
+        *atoms.ay.get_mut(atom).ok_or(callee)? += moved_vertical;
+        *atoms.lay.get_mut(atom).ok_or(callee)? += moved_vertical;
+    }
+    let found = world.barrels.get_mut(at).ok_or(callee)?;
+    let before = found.hea;
+    found.hea = crate::contact::js_min(before, health);
+    if by_player {
+        found.master = sender;
+    }
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    crate::barrel::hurt_barrel(
+        state,
+        world,
+        events,
+        index,
+        crate::barrel::BarrelSync::Quiet,
+        crate::barrel::BarrelBlow::Other,
+        &read,
+    )
+    .ok_or_else(|| thrown_or(state, callee))
+}

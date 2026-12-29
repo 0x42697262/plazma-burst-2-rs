@@ -474,7 +474,6 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "owner_base_guns" => Slot::Number(&mut state.owner_base_guns),
         "mp_app" => Slot::Flag(&mut state.mp_app),
         "game_mode" => Slot::Number(&mut state.game_mode),
-        "mp_gamestate" => Slot::Number(&mut state.mp_gamestate),
         "casual_mode" => Slot::Flag(&mut state.casual_mode),
         "strict_mode" => Slot::Flag(&mut state.strict_mode),
         "meat_mode" => Slot::Flag(&mut state.meat_mode),
@@ -591,6 +590,21 @@ fn load(
     value: &Value,
     globals: &Map<String, Value>,
 ) -> ReplayResult<bool> {
+    if key == MP_GAMESTATE {
+        let recorded = number(value)?;
+        if recorded != 0.0 {
+            replayed
+                .state
+                .multiplayer
+                .match_details
+                .get_or_insert_with(pb2_game::multiplayer::MatchDetails::default)
+                .set(
+                    "coop_state",
+                    pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(recorded),
+                );
+        }
+        return Ok(true);
+    }
     if let Some(slot) = state_slot(&mut replayed.state, key) {
         load_slot(slot, value)?;
         return Ok(true);
@@ -791,7 +805,15 @@ fn load(
     Ok(true)
 }
 
+/// The global `mp_gamestate`, a getter over the match's details
+/// ([`pb2_game::contact::State::mp_gamestate`]): a recorded state other
+/// than 0 is the details' `coop_state`, which the getter reads in a match.
+const MP_GAMESTATE: &str = "mp_gamestate";
+
 fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Option<Value>> {
+    if key == MP_GAMESTATE {
+        return Ok(Some(hex(replayed.state.mp_gamestate())));
+    }
     if let Some(slot) = state_slot(&mut replayed.state, key) {
         return Ok(Some(dump_slot(slot)));
     }
@@ -910,6 +932,7 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .world
                 .barrels
                 .iter()
+                .flatten()
                 .zip(recorded.as_array().ok_or("barrels")?)
                 .map(|(found, before)| barrel_json(found, before))
                 .collect::<ReplayResult<_>>()?,

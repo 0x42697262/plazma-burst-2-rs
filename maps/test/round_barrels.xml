@@ -1,0 +1,11 @@
+<box x="-600" y="0" w="1200" h="160" m="1" />
+<box x="-600" y="-800" w="40" h="800" m="1" />
+<box x="560" y="-800" w="40" h="800" m="1" />
+<player x="-300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="0" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<player x="300" y="-80" tox="0" toy="0" hea="140" hmax="140" team="0" botaction="0" side="1" incar="-1" char="-1" ondeath="-1" />
+<barrel uid="#barrel*1" x="-150" y="-13" model="bar_orange" tox="0" toy="0" />
+<barrel uid="#barrel*2" x="0" y="-13" model="bar_green" tox="0" toy="0" />
+<barrel uid="#barrel*3" x="150" y="-13" model="bar_blue" tox="0" toy="0" />
+<region uid="#region*1" x="-50" y="-300" w="100" h="60" use_on="0" use_target="-1" />
+<trigger uid="#trigger*1" x="0" y="-400" enabled="true" maxcalls="1" actions_1_type="461" actions_1_targetA="2" actions_1_targetB="#region*1" actions_2_type="461" actions_2_targetA="0" actions_2_targetB="#region*1" />
+<timer uid="#timer*1" x="0" y="-440" enabled="true" maxcalls="1" target="#trigger*1" delay="20" />

@@ -9,6 +9,7 @@ use crate::whole_frame::values::{
     ReplayResult, field, flag, hex, is_undefined, list, number, script_json, script_value,
 };
 use pb2_game::lag_display::ScoreboardRow;
+use pb2_game::map_load::first_pass::skin_properties::SkinValue;
 use pb2_game::map_load::level::TimedEntry;
 use pb2_game::multiplayer::connection::Connection;
 use pb2_game::multiplayer::{MatchDetails, Peer, PendingConnection};
@@ -17,6 +18,185 @@ use serde_json::{Value, json};
 
 /// The recorded key of the match's details.
 const MATCH_DETAILS: &str = "multiplayer.match_details";
+
+/// The recorded key of the match's details whole, one JSON text in the
+/// network snapshot's encoding (tools/oracle/function-samples.ts
+/// `multiplayer.match_details.whole`); captures before it record only the
+/// listed keys ([`MATCH_DETAILS`]). Sorted after that key, it is loaded
+/// after it.
+const MATCH_DETAILS_WHOLE: &str = "multiplayer.match_details.whole";
+
+/// A listed key's recorded value: a number as the hex of its bits, a text,
+/// a boolean, `null` or `undefined`.
+fn listed_value(recorded: &Value) -> ReplayResult<SkinValue> {
+    Ok(match recorded {
+        found if is_undefined(found) => SkinValue::Undefined,
+        Value::Null => SkinValue::Null,
+        Value::Bool(flag) => SkinValue::Boolean(*flag),
+        found if crate::whole_frame::values::is_number(found) => SkinValue::Number(number(found)?),
+        Value::String(text) => SkinValue::Text(text.clone()),
+        other => return Err(format!("a match detail {other}").into()),
+    })
+}
+
+/// The details of a whole record: `null`, `undefined` or the JSON text.
+fn whole_details(value: &Value) -> ReplayResult<Option<MatchDetails>> {
+    if value.is_null() || is_undefined(value) {
+        return Ok(None);
+    }
+    let text = value.as_str().ok_or("match details text")?;
+    let parsed: Value = serde_json::from_str(text)?;
+    match whole_value(&parsed)? {
+        SkinValue::Object(fields) => Ok(Some(MatchDetails { fields })),
+        other => Err(format!("match details {other:?}").into()),
+    }
+}
+
+/// A value of the network snapshot's encoding.
+fn whole_value(value: &Value) -> ReplayResult<SkinValue> {
+    if let Some(bits) = value.get("bits").and_then(Value::as_str) {
+        return Ok(SkinValue::Number(f64::from_bits(u64::from_str_radix(
+            bits, 16,
+        )?)));
+    }
+    if let Some(entries) = value.get("object").and_then(Value::as_array) {
+        let mut fields = Vec::new();
+        for entry in entries {
+            let pair = entry.as_array().ok_or("an object entry")?;
+            let (Some(key), Some(child)) = (pair.first().and_then(Value::as_str), pair.get(1))
+            else {
+                return Err("an object entry".into());
+            };
+            fields.push((key.to_owned(), whole_value(child)?));
+        }
+        return Ok(SkinValue::Object(fields));
+    }
+    if let Some(elements) = value.get("array").and_then(Value::as_array) {
+        return Ok(SkinValue::Array(
+            elements
+                .iter()
+                .map(whole_value)
+                .collect::<ReplayResult<_>>()?,
+        ));
+    }
+    Ok(match value {
+        Value::Null => SkinValue::Null,
+        Value::Bool(flag) => SkinValue::Boolean(*flag),
+        Value::String(text) => SkinValue::Text(text.clone()),
+        found if is_undefined(found) => SkinValue::Undefined,
+        other => return Err(format!("a whole value {other}").into()),
+    })
+}
+
+/// [`whole_value`] written back.
+fn whole_json(value: &SkinValue) -> Value {
+    match value {
+        SkinValue::Undefined => json!(["undefined"]),
+        SkinValue::Null => Value::Null,
+        SkinValue::Boolean(flag) => json!(flag),
+        SkinValue::Number(found) => json!({"bits": format!("{:016x}", found.to_bits())}),
+        SkinValue::Text(text) => json!(text),
+        SkinValue::Array(elements) => {
+            json!({"array": elements.iter().map(whole_json).collect::<Vec<_>>()})
+        }
+        SkinValue::Object(fields) => json!({
+            "object": fields
+                .iter()
+                .map(|(key, child)| json!([key, whole_json(child)]))
+                .collect::<Vec<_>>()
+        }),
+    }
+}
+
+/// [`listed_value`] written back.
+fn listed_json(value: &SkinValue) -> Value {
+    match value {
+        SkinValue::Undefined => json!(["undefined"]),
+        SkinValue::Null => Value::Null,
+        SkinValue::Boolean(flag) => json!(flag),
+        SkinValue::Number(found) => hex(*found),
+        SkinValue::Text(text) => json!(text),
+        SkinValue::Array(_) | SkinValue::Object(_) => json!(["object"]),
+    }
+}
+
+/// The match's details after the frame where the sample records them: the
+/// listed keys the record holds, each as the details hold it.
+fn dump_listed_details(state: &pb2_game::contact::State, before: &Value) -> Value {
+    let (Some(details), Some(recorded)) = (&state.multiplayer.match_details, before.as_object())
+    else {
+        return before.clone();
+    };
+    let mut fields = recorded.clone();
+    for (key, value) in &mut fields {
+        *value = listed_json(details.get(key));
+    }
+    Value::Object(fields)
+}
+
+/// The recorded key of the co-op timer of a multiplayer HUD and the two
+/// locals of its update, one JSON text (tools/oracle/function-samples.ts
+/// `hud.coop_timer`).
+const COOP_TIMER: &str = "hud.coop_timer";
+
+/// Load the co-op timer, where the sample records it.
+fn load_coop_timer(state: &mut pb2_game::contact::State, value: &Value) -> ReplayResult<()> {
+    let Some(text) = value.as_str() else {
+        return Ok(());
+    };
+    let parsed: Value = serde_json::from_str(text)?;
+    let timer = if flag(field(&parsed, "exists")?)? {
+        Some(pb2_game::frame_close::CoopTimer {
+            has_parent: flag(field(&parsed, "parent")?)?,
+            visible: flag(field(&parsed, "visible")?)?,
+            text: field(&parsed, "text")?
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            color: field(&parsed, "color")?
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+        })
+    } else {
+        None
+    };
+    let close = &mut state.frame_close;
+    close.coop_timer = timer;
+    close.coop_timer_seconds = whole_value(field(&parsed, "seconds")?)?.to_number();
+    close.coop_timer_state = whole_value(field(&parsed, "state")?)?;
+    Ok(())
+}
+
+/// The co-op timer after the frame, as the sample writes it: its keys in
+/// the order the page's `JSON.stringify` gives them.
+fn coop_timer_text(state: &pb2_game::contact::State) -> String {
+    let close = &state.frame_close;
+    let timer = close.coop_timer.as_ref();
+    let parts = [
+        ("exists", json!(timer.is_some())),
+        ("parent", json!(timer.is_some_and(|found| found.has_parent))),
+        (
+            "visible",
+            timer.map_or(Value::Null, |found| json!(found.visible)),
+        ),
+        ("text", timer.map_or(Value::Null, |found| json!(found.text))),
+        (
+            "color",
+            timer.map_or(Value::Null, |found| json!(found.color)),
+        ),
+        (
+            "seconds",
+            whole_json(&SkinValue::Number(close.coop_timer_seconds)),
+        ),
+        ("state", whole_json(&close.coop_timer_state)),
+    ];
+    let fields: Vec<String> = parts
+        .iter()
+        .map(|(key, value)| format!("{}:{value}", json!(key)))
+        .collect();
+    format!("{{{}}}", fields.join(","))
+}
 
 /// The recorded key of the pending player-hosted connection.
 const PENDING_CONNECTION: &str = "multiplayer.pending_connection";
@@ -84,20 +264,19 @@ pub(crate) fn load_multiplayer_global(
             let details = if value.is_null() || is_undefined(value) {
                 None
             } else {
-                Some(MatchDetails {
-                    p2p: property(value, "p2p")?,
-                    players_max: property(value, "players_max")?,
-                    netcode: property(value, "netcode")?.to_number(),
-                    respawn_model: value
-                        .get("respawn_model")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned),
-                    coop_state_rethink_after: property(value, "coop_state_rethink_after")?
-                        .to_number(),
-                })
+                let fields = value.as_object().ok_or("match details")?;
+                let mut loaded = Vec::new();
+                for (key, recorded) in fields {
+                    loaded.push((key.clone(), listed_value(recorded)?));
+                }
+                Some(MatchDetails { fields: loaded })
             };
             state.multiplayer.match_details = details;
         }
+        MATCH_DETAILS_WHOLE => {
+            state.multiplayer.match_details = whole_details(value)?;
+        }
+        COOP_TIMER => load_coop_timer(state, value)?,
         PENDING_CONNECTION => {
             let pending = if value.is_null() || is_undefined(value) {
                 None
@@ -193,7 +372,15 @@ pub(crate) fn dump_multiplayer_global(
 ) -> ReplayResult<Option<Value>> {
     let state = &game.state;
     Ok(Some(match key {
-        MATCH_DETAILS | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
+        MATCH_DETAILS => dump_listed_details(state, before),
+        MATCH_DETAILS_WHOLE => match &state.multiplayer.match_details {
+            Some(details) if before.is_string() => {
+                Value::String(whole_json(&SkinValue::Object(details.fields.clone())).to_string())
+            }
+            Some(_) | None => before.clone(),
+        },
+        COOP_TIMER if before.is_string() => Value::String(coop_timer_text(state)),
+        COOP_TIMER | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
         LOBBY_CONNECTION_PING => match state.multiplayer.connection_ping() {
             Some(ping) if state.multiplayer.pending_connection.is_none() => {
                 crate::whole_frame::values::hex(ping)
@@ -261,4 +448,30 @@ pub(crate) fn dump_multiplayer_global(
         }
         _ => return Ok(None),
     }))
+}
+
+/// A capture that records the match's details by their listed keys only
+/// lacks `coop_state`, which the getter `mp_gamestate` reads: the recorded
+/// `mp_gamestate` gives it.
+pub(crate) fn seed_coop_state(
+    state: &mut pb2_game::contact::State,
+    input: &serde_json::Map<String, Value>,
+) -> ReplayResult<()> {
+    if input.contains_key(MATCH_DETAILS_WHOLE) {
+        return Ok(());
+    }
+    let Some(recorded) = input.get("mp_gamestate") else {
+        return Ok(());
+    };
+    let is_mp = state.mp_mode;
+    if let Some(details) = state.multiplayer.match_details.as_mut()
+        && is_mp
+        && *details.get("coop_state") == SkinValue::Undefined
+    {
+        details.fields.push((
+            String::from("coop_state"),
+            SkinValue::Number(number(recorded)?),
+        ));
+    }
+    Ok(())
 }

@@ -205,7 +205,7 @@ pub(crate) fn first_sync_response(
         let Some(found) = state.multiplayer.match_details.as_ref() else {
             return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails));
         };
-        found.p2p.is_truthy()
+        found.is_p2p()
     };
     if is_hosted_match {
         return Err(NetworkStop::new(
@@ -222,8 +222,7 @@ pub(crate) fn first_sync_response(
         .match_details
         .as_ref()
         .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails))?
-        .players_max
-        .to_number();
+        .players_max();
     if !(index < players_max) {
         return Err(NetworkStop::new(
             StopKind::Untranslated,

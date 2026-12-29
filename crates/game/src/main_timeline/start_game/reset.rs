@@ -280,7 +280,6 @@ pub(crate) fn reset_counts(
     state.last_psi = 1.0;
     state.main_timeline.level_start.mp_teamkills = 0.0;
     level.force_snow = false;
-    state.mp_gamestate = 0.0;
     state.tooltip.tooltip_updated = false;
     let start = &mut state.main_timeline.level_start;
     if start.chat_was_open && start.mp_chat_input {

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/frame_close.rs::update_coop_timer",
+  "function_checked": "replay_on_enter_frame (target/mp-round3: 199 ticks of a co-operative match on a local private lobby server)"
+}

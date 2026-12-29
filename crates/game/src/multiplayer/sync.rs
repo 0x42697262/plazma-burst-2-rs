@@ -117,7 +117,7 @@ pub fn handle_sync(
         } else {
             rethink + time
         };
-        details.coop_state_rethink_after = rethink_after;
+        details.set_coop_state_rethink_after(rethink_after);
     }
     while pointer < parts.len() {
         let player_slot = decode_field(next(&mut pointer).as_deref())?;
