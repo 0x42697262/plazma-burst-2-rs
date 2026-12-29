@@ -1014,11 +1014,14 @@ fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
 /// An input event the first page of a match capture got
 /// (`page-inputs.jsonl`, tools/oracle/lobby.ts `installInputLog`), as the
 /// page received it, with the page's dispatch count when it was sent and
-/// what the page held then.
+/// what the page held then; or the end of a sound the page played.
 struct PageInput {
     /// The event's type: `keydown`, `keyup`, `mousedown`, `mouseup` or
-    /// `pointermove`.
+    /// `pointermove`, or `ended` for a sound's end.
     kind: String,
+    /// The end of a sound: its name, the `ended` listeners the page's
+    /// code held on its source, and whether the page had stopped it.
+    sound_end: Option<SoundEnd>,
     /// The dispatches before it.
     counter: u64,
     /// `keyCode`.
@@ -1039,6 +1042,23 @@ struct PageInput {
     mouse_up: bool,
 }
 
+/// The end of a sound the page played (an `ended` entry of
+/// `page-inputs.jsonl`).
+struct SoundEnd {
+    /// The sound's name in the page's sound library, `None` for a sound
+    /// it does not list.
+    sound: Option<String>,
+    /// The `ended` listeners the page's code held on the sound's source:
+    /// the sound's own, and a channel's `SOUND_COMPLETE` listener.
+    listeners: u64,
+    /// The page stopped the source before: its listeners went, and its
+    /// end runs nothing of the page.
+    stopped: bool,
+}
+
+/// The type of a sound's end in `page-inputs.jsonl`.
+const SOUND_ENDED: &str = "ended";
+
 /// The input events of a match capture, none where it logged none.
 fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
     let path = root.join("page-inputs.jsonl");
@@ -1048,8 +1068,14 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
     let mut inputs = Vec::new();
     for line in std::fs::read_to_string(path)?.lines() {
         let row: Value = serde_json::from_str(line)?;
+        let kind = field(&row, "type")?.as_str().ok_or("type")?;
+        if kind == SOUND_ENDED {
+            inputs.push(sound_end(&row)?);
+            continue;
+        }
         inputs.push(PageInput {
-            kind: field(&row, "type")?.as_str().ok_or("type")?.to_owned(),
+            sound_end: None,
+            kind: kind.to_owned(),
             counter: field(&row, "counter")?.as_u64().ok_or("counter")?,
             key_code: u32::try_from(row.get("keyCode").and_then(Value::as_u64).unwrap_or(0))?,
             key: row.get("key").and_then(Value::as_str).map(str::to_owned),
@@ -1068,6 +1094,63 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
         });
     }
     Ok(inputs)
+}
+
+/// A sound's end of `page-inputs.jsonl`, which holds no input fields.
+fn sound_end(row: &Value) -> ReplayResult<PageInput> {
+    Ok(PageInput {
+        kind: SOUND_ENDED.to_owned(),
+        sound_end: Some(SoundEnd {
+            sound: field(row, "sound")?.as_str().map(str::to_owned),
+            listeners: field(row, "listeners")?.as_u64().ok_or("listeners")?,
+            stopped: field(row, "stopped")?.as_bool().ok_or("stopped")?,
+        }),
+        counter: field(row, "counter")?.as_u64().ok_or("counter")?,
+        key_code: 0,
+        key: None,
+        ctrl: false,
+        page_place: (0.0, 0.0),
+        window: (0.0, 0.0),
+        log_panel: None,
+        mouse_down: false,
+        mouse_up: false,
+    })
+}
+
+/// The sounds the beep channel `hpbeepch` plays, and only it: the death
+/// beep and the low health beep.
+const BEEP_SOUNDS: [&str; 2] = ["hp_dead", "hp_warn"];
+
+/// The `ended` listeners of a beep whose channel holds a `SOUND_COMPLETE`
+/// listener: the sound's own and that one.
+const COMPLETING_LISTENERS: u64 = 2;
+
+/// The page task of a sound's end: a beep's (unless the page stopped it)
+/// runs [`pb2_game::hurt_feedback::end_beep`], with what the recorded
+/// listeners say its end does where the channel plays (a sample does not
+/// record it). Another sound's end is not run.
+fn run_sound_end(
+    page: &mut pb2_game::page::Page,
+    events: &mut Events,
+    end: &SoundEnd,
+) -> Option<()> {
+    let is_beep = end
+        .sound
+        .as_deref()
+        .is_some_and(|sound| BEEP_SOUNDS.contains(&sound));
+    if !is_beep || end.stopped {
+        return Some(());
+    }
+    let feedback = &mut page.game.state.hurt_feedback;
+    if let pb2_game::hurt_feedback::BeepChannel::Playing(_) = feedback.beep_channel {
+        let ends = if end.listeners >= COMPLETING_LISTENERS {
+            pb2_game::hurt_feedback::BeepEnd::HandlesHpBeep
+        } else {
+            pb2_game::hurt_feedback::BeepEnd::Disposes
+        };
+        feedback.beep_channel = pb2_game::hurt_feedback::BeepChannel::Playing(ends);
+    }
+    pb2_game::hurt_feedback::end_beep(&mut page.game.state, &page.game.world, events)
 }
 
 /// The page between the network's work and the next dispatch: the input
@@ -1174,6 +1257,10 @@ fn run_inputs(
     clock: f64,
 ) -> ReplayResult<()> {
     for input in inputs.iter().filter(|input| input.counter == counter) {
+        if let Some(end) = &input.sound_end {
+            run_sound_end(page, events, end).ok_or("the end of a sound stopped")?;
+            continue;
+        }
         let timeline = &mut page.game.state.main_timeline;
         timeline.listeners.mouse_down = input.mouse_down;
         timeline.listeners.mouse_up = input.mouse_up;
@@ -1696,16 +1783,16 @@ fn replay_duel_both_network() -> ReplayResult<()> {
 /// The capture of a duel with rocket launchers on the test map `duel`
 /// (served by `PB2_LOBBY_MAPS`), the first sampled: both clients fire
 /// rockets; the first's rocket explodes and it reports the damage.
-const DUEL_ROCKETS_ROOT: &str = "target/mp-duel11";
+const DUEL_ROCKETS_ROOT: &str = "target/mp-duel13";
 
-/// [`replay_match_network`] on `target/mp-duel11`, with the first page's
+/// [`replay_match_network`] on `target/mp-duel13`, with the first page's
 /// input events ([`run_inputs`]). The messages whose handlers are not
 /// translated yet stop their interval, which is reported; every other
 /// interval must match.
 ///
 /// Ignored by default: it reads the local capture. Run with `--ignored`.
 #[test]
-#[ignore = "reads the local match capture target/mp-duel11; run with --ignored"]
+#[ignore = "reads the local match capture target/mp-duel13; run with --ignored"]
 fn replay_duel_rockets_network() -> ReplayResult<()> {
     replay_network(
         DUEL_ROCKETS_ROOT,

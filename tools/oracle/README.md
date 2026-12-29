@@ -942,7 +942,15 @@ each grant the log goes to `page-inputs.jsonl` with the page's dispatch
 count when its events were sent (`Math.random.dispatches()`); the page
 handles them before its next dispatch, and the replay of the time
 between its ticks runs them there. An event the window does not get (a
-pointer move outside it) is not logged.
+pointer move outside it) is not logged. The same log takes the `ended`
+event of every sound the page starts once the log is installed (`type:
+"ended"`): the sound's name in `library_sounds`, the `ended` listeners
+the page's code held on its source (the sound's own, and a channel's
+`SOUND_COMPLETE` listener), whether the page had stopped it, and the
+page's dispatch count at the event, its own `counter`. A sound's end runs
+on the browser's audio clock, not the page's virtual time, so only the
+log tells when it came; the replay runs the beep channel's end
+(`pb2_game::hurt_feedback::end_beep`) there.
 
 ```sh
 PB2_LOBBY_DUEL=b20,b45,b70,b95,b120,b145,b170 PB2_LOBBY_TICKS=200 PB2_LOBBY_SCENE=entry PB2_SCOPE=whole PB2_SAMPLE_RANGE=0-300 PB2_SIDE_EFFECT_CHECK=0 \
@@ -965,12 +973,16 @@ events its page got are in `page-inputs.jsonl`.
 `replay_duel_both_network` replays its intervals with them; Observer's
 projectile message of its shots is sent through its connection.
 
-target/mp-duel11: the test map `duel` (`PB2_LOBBY_MAPS` with a folder
+target/mp-duel13: the test map `duel` (`PB2_LOBBY_MAPS` with a folder
 holding a link to `maps/test/duel.xml`, `text:duel` in the create steps,
 `PB2_LOBBY_DUEL=a50,b75,a150,b175`): each spawn brings both players a
-rocket launcher; Observer's rocket of tick 51 explodes at 71 and Observer
-sends its removal and its damage report; Second's rockets reach it.
-`replay_duel_rockets_network` replays its intervals.
+rocket launcher; Observer's rocket of tick 51 explodes and Observer
+sends its removal and its damage report; Second's rockets reach it and
+kill it near tick 180, after which its death beep's sound ends (logged
+with the other sounds' ends in `page-inputs.jsonl`).
+`replay_duel_rockets_network` replays its intervals. It replaces
+target/mp-duel11, the same duel captured before the log took the
+sounds' ends.
 
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the

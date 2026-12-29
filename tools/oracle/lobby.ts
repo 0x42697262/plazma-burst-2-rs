@@ -91,6 +91,8 @@ const duelSwitch = 5;
 const firstInputs: Record<string, unknown>[] = [];
 /** The first page's dispatch count when its pending events were sent, `null` with none pending. */
 let firstCounter: number | null = null;
+/** Whether the first page's input log is installed: it is drained after every grant from then on. */
+let inputLogged = false;
 /** The key of the first page's input log on its window: a symbol, which no game code enumerates. */
 const INPUT_LOG = "pb2.oracle.inputs";
 
@@ -104,10 +106,73 @@ const INPUT_LOG = "pb2.oracle.inputs";
  * `m_release` `$МAсAT`). The game replaces the global `addEventListener`
  * with the stage's (flash.js:3571), so the window's own is called.
  * The listener only reads.
+ *
+ * It also logs the `ended` event of every sound the page starts from then
+ * on (libs/audio.js `_play` starts an `AudioBufferSourceNode`, then
+ * `StartSoundPlaybackByObj` adds its own `ended` listener, and a
+ * `SOUND_COMPLETE` listener of the page adds one more): a listener added
+ * when the source starts, before the page's, writes the sound's name (the
+ * entry of `library_sounds` whose decoded data the source plays), how many
+ * `ended` listeners the page's code holds on it then, whether the page
+ * stopped it (a stopped source still fires `ended`, after its listeners
+ * went), and the page's dispatch count at the event. The wrapped `start`,
+ * `stop`, `addEventListener` and `removeEventListener` call the native
+ * ones with the same arguments.
  */
 const installInputLog = (key: string) => {
   const log: Record<string, unknown>[] = [];
   Object.defineProperty(window, Symbol.for(key), { value: log });
+  const sources = new WeakMap<AudioBufferSourceNode, { listeners: Set<unknown>; stopped: boolean }>();
+  const sourceOf = (node: AudioBufferSourceNode) => {
+    let found = sources.get(node);
+    if (!found) {
+      found = { listeners: new Set(), stopped: false };
+      sources.set(node, found);
+    }
+    return found;
+  };
+  const soundName = (buffer: AudioBuffer | null) => {
+    for (const [name, sound] of Object.entries(library_sounds as Record<string, { data?: unknown }>))
+      if (buffer !== null && sound?.data === buffer) return name;
+    return null;
+  };
+  const bufferSource = AudioBufferSourceNode.prototype as unknown as Record<string, unknown>;
+  const nativeStart = AudioBufferSourceNode.prototype.start;
+  const nativeStop = AudioScheduledSourceNode.prototype.stop;
+  const nativeAdd = EventTarget.prototype.addEventListener;
+  const nativeRemove = EventTarget.prototype.removeEventListener;
+  Object.defineProperty(bufferSource, "start", {
+    configurable: true, writable: true,
+    value: function (this: AudioBufferSourceNode, ...args: number[]) {
+      const source = sourceOf(this);
+      nativeAdd.call(this, "ended", () => {
+        log.push({ type: "ended", sound: soundName(this.buffer), listeners: source.listeners.size,
+          stopped: source.stopped, counter: Math.random.dispatches() });
+      });
+      return nativeStart.apply(this, args as [number?, number?, number?]);
+    },
+  });
+  Object.defineProperty(bufferSource, "stop", {
+    configurable: true, writable: true,
+    value: function (this: AudioBufferSourceNode, ...args: number[]) {
+      sourceOf(this).stopped = true;
+      return nativeStop.apply(this, args as [number?]);
+    },
+  });
+  Object.defineProperty(bufferSource, "addEventListener", {
+    configurable: true, writable: true,
+    value: function (this: AudioBufferSourceNode, type: string, listener: unknown, ...rest: unknown[]) {
+      if (type === "ended") sourceOf(this).listeners.add(listener);
+      return nativeAdd.call(this, type, listener as EventListener, ...(rest as []));
+    },
+  });
+  Object.defineProperty(bufferSource, "removeEventListener", {
+    configurable: true, writable: true,
+    value: function (this: AudioBufferSourceNode, type: string, listener: unknown, ...rest: unknown[]) {
+      if (type === "ended") sourceOf(this).listeners.delete(listener);
+      return nativeRemove.call(this, type, listener as EventListener, ...(rest as []));
+    },
+  });
   const listened = (type: string, handler: string) => {
     const listeners = stage.listeners?.[MouseEvent[type]];
     return Array.isArray(listeners) && listeners.includes(globalThis[handler]);
@@ -370,9 +435,9 @@ try {
       try {
         await Promise.all(firstPending);
         firstPending = [];
-        if (firstCounter !== null) {
+        if (inputLogged) {
           const taken = await page.evaluate(drainInputLog, INPUT_LOG);
-          for (const input of taken) firstInputs.push({ ...input, counter: firstCounter });
+          for (const input of taken) firstInputs.push({ counter: firstCounter, ...input });
           firstCounter = null;
         }
         const secondEvents = duel ? await duelEvents(page, secondPage, firstPending) : [];
@@ -440,7 +505,10 @@ try {
     const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
     for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);
     if (!(await page.evaluate(ready))) throw Error("The match did not start");
-    if (duel.some((shot) => shot.client === "a")) await page.evaluate(installInputLog, INPUT_LOG);
+    if (duel.some((shot) => shot.client === "a")) {
+      await page.evaluate(installInputLog, INPUT_LOG);
+      inputLogged = true;
+    }
     const first = await readState(page);
     const snapshots = await captureWindows(session, output);
     const counted = {
@@ -452,9 +520,9 @@ try {
     const trace = await record(page, session, tickCount, first.rate, first.lite, process.env.PB2_LOBBY_SCENE ?? "entry",
       { name: "lobby", hash: "", campaign: true }, undefined, counted);
     await snapshots.finish();
-    if (firstCounter !== null) {
+    if (inputLogged) {
       const taken = await page.evaluate(drainInputLog, INPUT_LOG);
-      for (const input of taken) firstInputs.push({ ...input, counter: firstCounter });
+      for (const input of taken) firstInputs.push({ counter: firstCounter, ...input });
     }
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
     if (duel.some((shot) => shot.client === "a"))

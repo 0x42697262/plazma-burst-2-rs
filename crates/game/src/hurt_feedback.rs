@@ -1,9 +1,11 @@
 //! `hurt_my_player`: the local player was hurt. The red screen edges
 //! (`stage["pb"+n]`) are [`crate::screen_edges`], also told to the
 //! display as [`Event::HurtMyPlayer`]; the loop variable `hurt_i4`, the
-//! low health warning `hpwarning` and whether the beep channel `hpbeepch`
-//! is set are globals kept in [`HurtFeedback`], and the beeps are
-//! [`Event::HpBeep`].
+//! low health warning `hpwarning` and the beep channel `hpbeepch` are
+//! globals kept in [`HurtFeedback`], and the beeps are [`Event::HpBeep`].
+//! The end of a beep's sound is a page task ([`end_beep`]): the death
+//! beep's channel is disposed of, and the low health beep's listener
+//! `handle_hp_beep` starts it again while the warning holds.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::script_value::ScriptValue;
@@ -21,14 +23,40 @@ pub enum HpBeep {
     /// The low health beep `hp_warn.play(0,0,vol)`, which calls
     /// `handle_hp_beep` when it ends.
     LowHealth,
+    /// The sound of the beep ended with no listener of its end: its
+    /// channel is disposed of (`isPlaying` false, its update callback
+    /// leaves the sound transform), and `hpbeepch` still holds it.
+    Ended,
+}
+
+/// The channel `hpbeepch` holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BeepChannel {
+    /// `null`.
+    Null,
+    /// The `new SoundChannel()` it is declared with: not playing, and its
+    /// `stop` does nothing.
+    Silent,
+    /// A beep that plays, and what its end does.
+    Playing(BeepEnd),
+    /// A beep whose sound ended and was disposed of: not playing, and its
+    /// `stop` does nothing.
+    Ended,
+}
+
+/// What the end of a playing beep's sound does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BeepEnd {
+    /// The channel holds no `SOUND_COMPLETE` listener: the sound's own
+    /// `ended` listener disposes of it (the death beep).
+    Disposes,
+    /// The channel's `SOUND_COMPLETE` listener `handle_hp_beep` runs (the
+    /// low health beep).
+    HandlesHpBeep,
 }
 
 /// The globals of `hurt_my_player`.
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "Independent globals of the original"
-)]
 pub struct HurtFeedback {
     /// `psychoblood_mode`: 1 where it is declared, then the
     /// setting.
@@ -43,9 +71,8 @@ pub struct HurtFeedback {
     pub hurt_i4: ScriptValue,
     /// `hpwarning`: `false` where it is declared.
     pub hpwarning: bool,
-    /// `hpbeepch!=null`: a `new SoundChannel()` where it is
-    /// declared.
-    pub has_beep_channel: bool,
+    /// `hpbeepch`: a `new SoundChannel()` where it is declared.
+    pub beep_channel: BeepChannel,
 }
 
 impl Default for HurtFeedback {
@@ -57,7 +84,7 @@ impl Default for HurtFeedback {
             hp_warn_max: 0.5,
             hurt_i4: ScriptValue::Undefined,
             hpwarning: false,
-            has_beep_channel: true,
+            beep_channel: BeepChannel::Silent,
         }
     }
 }
@@ -94,7 +121,7 @@ pub fn hurt_my_player(
             if !state.mp_spectator {
                 if feedback.beep_on_death {
                     events.push(Event::HpBeep(HpBeep::Death));
-                    feedback.has_beep_channel = true;
+                    feedback.beep_channel = BeepChannel::Playing(BeepEnd::Disposes);
                 }
             }
         }
@@ -108,7 +135,8 @@ pub fn hurt_my_player(
                         if state.global_regen_speed != 0.0 {
                             if state.global_regen_delay < BEEP_REGEN_DELAY {
                                 events.push(Event::HpBeep(HpBeep::LowHealth));
-                                feedback.has_beep_channel = true;
+                                feedback.beep_channel =
+                                    BeepChannel::Playing(BeepEnd::HandlesHpBeep);
                             }
                         }
                     }
@@ -121,8 +149,66 @@ pub fn hurt_my_player(
 
 /// `if(hpbeepch!=null){hpbeepch.stop();hpbeepch=null;}`.
 fn stop_beep(feedback: &mut HurtFeedback, events: &mut Events) {
-    if feedback.has_beep_channel {
+    if feedback.beep_channel != BeepChannel::Null {
         events.push(Event::HpBeep(HpBeep::Stop));
-        feedback.has_beep_channel = false;
+        feedback.beep_channel = BeepChannel::Null;
     }
+}
+
+/// The page task of the end of the beep's sound, which `hpbeepch` plays
+/// (the death beep and the low health beep play on no other channel, and
+/// each is stopped before the channel takes another): the sound's own
+/// `ended` listener runs first, and disposes of a channel that holds no
+/// `SOUND_COMPLETE` listener; then the channel's listener
+/// `handle_hp_beep` runs. A channel that does not play has no sound to
+/// end. `None` where `handle_hp_beep` throws.
+///
+/// # Quirk
+/// The sound's own listener counts a channel's `SOUND_COMPLETE` listener
+/// by the function's `length`: `handle_hp_beep` takes one parameter, so
+/// the channel is not disposed of before it runs.
+pub fn end_beep(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
+    match state.hurt_feedback.beep_channel {
+        BeepChannel::Playing(BeepEnd::Disposes) => {
+            events.push(Event::HpBeep(HpBeep::Ended));
+            state.hurt_feedback.beep_channel = BeepChannel::Ended;
+            Some(())
+        }
+        BeepChannel::Playing(BeepEnd::HandlesHpBeep) => handle_hp_beep(state, world, events),
+        BeepChannel::Null | BeepChannel::Silent | BeepChannel::Ended => Some(()),
+    }
+}
+
+/// `handle_hp_beep`, the low health beep's `SOUND_COMPLETE` listener: the
+/// channel lets the listener go, stops and is dropped; then, in a running
+/// level whose local player is alive while the warning holds, the beep
+/// plays again below the warning's health share (unless the local player
+/// spectates, regeneration is off or slower), and the warning ends
+/// above it. `None` where the original throws: the local player is
+/// missing.
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn handle_hp_beep(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
+    stop_beep(&mut state.hurt_feedback, events);
+    let is_gaming = crate::main_timeline::FrameLabel::from_frame(state.main_timeline_frame)
+        == Some(crate::main_timeline::FrameLabel::Gaming);
+    if !is_gaming || !state.system_non_stop || !state.hurt_feedback.hpwarning {
+        return Some(());
+    }
+    let me = world.mens.get(slot(state.mp_myid)?)?;
+    if me.dead {
+        return Some(());
+    }
+    if me.hea / me.hmax < state.hurt_feedback.hp_warn_max {
+        if !state.mp_spectator {
+            if state.global_regen_speed != 0.0 {
+                if state.global_regen_delay < BEEP_REGEN_DELAY {
+                    events.push(Event::HpBeep(HpBeep::LowHealth));
+                    state.hurt_feedback.beep_channel = BeepChannel::Playing(BeepEnd::HandlesHpBeep);
+                }
+            }
+        }
+    } else {
+        state.hurt_feedback.hpwarning = false;
+    }
+    Some(())
 }

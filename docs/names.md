@@ -94,7 +94,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$cTоpeо` | `pick_up_gun` | — | frame2.js:15018 | — | manual | crates/game/src/gun_pickup.rs::GRENADE_WEAPON, crates/game/src/gun_pickup.rs::GRENADE_KINDS, crates/game/src/gun_pickup.rs::MOST_GRENADES, crates/game/src/gun_pickup.rs::CHOSEN_GUN_CHARACTERS, crates/game/src/gun_pickup.rs::WEAPON_SLOTS, crates/game/src/gun_pickup.rs::NEW_GUN_SLOT_FRAME, crates/game/src/gun_pickup.rs::pick_up_gun, crates/game/src/gun_pickup.rs::take_if_better, crates/game/src/gun_pickup.rs::take_if_chosen |
 | `$coОlp` | `drop_game_timer` | DropGameTimer | frame2.js:1007 | MainTimeline.as:5635 | manual | crates/game/src/main_timeline/stop_game.rs::drop_game_timer |
 | `$cАрlHc` | `var_change_check` | VarChangeCheck | frame2.js:37968 | MainTimeline.as:33911 | automatic | crates/game/src/var_change_cache.rs::strictly_equals, crates/game/src/var_change_cache.rs::TOLERANCE, crates/game/src/var_change_cache.rs::FAR, crates/game/src/var_change_cache.rs::var_change_check |
-| `$cНOМH` | `handle_hp_beep` | handleHpBeep | frame2.js:4911 | MainTimeline.as:8061 | automatic | — |
+| `$cНOМH` | `handle_hp_beep` | handleHpBeep | frame2.js:4911 | MainTimeline.as:8061 | automatic | crates/game/src/hurt_feedback.rs::handle_hp_beep |
 | `$cНcAсс` | `goto_map_failed` | GotoMap_failed | frame2.js:20006 | MainTimeline.as:18442 | automatic | — |
 | `$cНе0I` | `create_player` | create_player | frame2.js:7283 | MainTimeline.as:9756 | manual | crates/game/src/map_load/create_player.rs::create_player, crates/game/src/map_load/create_player.rs::halve_toward_300, crates/game/src/map_load/create_player.rs::make_body |
 | `$e1ММTо` | `mp_attribute` | MP_attribute | frame2.js:20095 | MainTimeline.as:18513 | automatic | — |
@@ -1301,7 +1301,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `sqrt` | `sqrt` | sqrt | — | — | automatic | — |
 | `stand` | `stand` | stand | — | — | automatic | — |
 | `stat` | `stat` | stat | — | — | automatic | — |
-| `stop` | `stop` | stop | — | — | automatic | — |
+| `stop` | `stop` | stop | — | — | automatic | crates/game/src/hurt_feedback.rs::BeepChannel::Silent |
 | `substr` | `substr` | substr | — | — | automatic | — |
 | `substring` | `substring` | substring | — | — | automatic | — |
 | `target` | `target` | target | — | — | automatic | — |

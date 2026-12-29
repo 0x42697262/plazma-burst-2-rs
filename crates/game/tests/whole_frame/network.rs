@@ -19,7 +19,7 @@ use std::fmt::Write as _;
 pub(crate) const NETWORK: &str = "multiplayer.network";
 
 /// The recorded `network_report_allowed`, which the sent state reads
-/// (since target/mp-duel11; older captures do not record it).
+/// (since the duel captures with rocket launchers; older captures do not record it).
 const REPORT_ALLOWED: &str = "network_report_allowed";
 
 /// A recorded number.
