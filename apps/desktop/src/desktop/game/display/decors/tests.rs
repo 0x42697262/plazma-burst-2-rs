@@ -1,7 +1,9 @@
 //! The decorations as the page assembles them: their layers and order,
 //! the sprites of their frame logic, `on_move`, the animation and the
 //! occlusion test.
-use crate::desktop::game::display::decors::{DecorLook, DecorParts, FrontChild, SpriteKind};
+use crate::desktop::game::display::decors::{
+    DecorLook, DecorParts, FrontChild, GameChild, SpriteKind,
+};
 use pb2_game::contact::{Event, Events};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::main_timeline::events::ScreenEvent;
@@ -53,7 +55,7 @@ fn decorations_take_their_layers_in_order() {
     }
     let mut look = DecorLook::default();
     look.follow(&level(steps));
-    assert_eq!(look.game_layer, vec![2, 0, 1, 3]);
+    assert_eq!(look.game_layer, [2, 0, 1, 3].map(GameChild::Decor).to_vec());
     assert_eq!(
         look.front_layer,
         vec![FrontChild::Decor(4), FrontChild::LoadEnd]
@@ -186,7 +188,7 @@ fn the_occlusion_test_widens_the_screen() {
         ..DecorRecord::default()
     };
     game.level.decors = vec![record(840.0, 0.0), record(850.0, 0.0), record(850.0, 5.0)];
-    let clips = look.clips(&game, &DecorParts::default(), 0.0);
+    let clips = look.clips(&game, (&DecorParts::default(), &|_| None), 0.0);
     let results: Vec<Option<(usize, bool)>> =
         clips.game_layer.iter().map(|clip| clip.occlusion).collect();
     assert_eq!(
@@ -203,8 +205,10 @@ fn the_ship_flies_and_explodes() {
     let still = placement(100.0, 50.0, VariableValue::Number(0.0));
     let mut look = DecorLook::default();
     look.follow(&level(made(0.0, 1.0, "ship_noir", &still)));
-    let ship_key = usize::MAX / 2;
-    assert_eq!(look.game_layer, vec![0, ship_key]);
+    assert_eq!(
+        look.game_layer,
+        vec![GameChild::Decor(0), GameChild::Ship(0)]
+    );
     let rays = look.sprites.iter().flatten().count();
     assert_eq!(rays, 3);
     let mut game = Game::default();
@@ -279,7 +283,7 @@ fn an_interpolated_decoration_is_drawn_between_its_samples() {
         alpha: 1.0,
         ..DecorRecord::default()
     }];
-    let clips = look.clips(&game, &DecorParts::default(), 1125.0);
+    let clips = look.clips(&game, (&DecorParts::default(), &|_| None), 1125.0);
     let drawn = clips
         .game_layer
         .first()

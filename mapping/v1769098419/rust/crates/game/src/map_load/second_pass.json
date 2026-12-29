@@ -215,6 +215,36 @@
       ]
     },
     {
+      "item": "NEW_CLIP_VISIBLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`_visible` in the `MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "666",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEW_CLIP_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`alpha` in the `MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "695",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "add_character",
       "kind": "fn",
       "original": [

@@ -189,6 +189,11 @@ pub trait PageHost {
     fn frame_handler_starts(&mut self, game: &Game);
     /// The game's frame handler finished with these events.
     fn frame_handler_ended(&mut self, events: Events);
+    /// The drawing placed the characters and guns as at its moment, with
+    /// these events (the characters' redraws).
+    fn moving_objects_placed(&mut self, events: Events) {
+        let _ = events;
+    }
     /// Draw the stage, the moving objects placed as at `time`.
     fn draw(&mut self, game: &Game, time: f64);
     /// A frame change of the stage outside the frame handler (the page's

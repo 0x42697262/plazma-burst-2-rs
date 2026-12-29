@@ -13,10 +13,38 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, SpawnStep, State};
 use pb2_game::map_load::character::{CharacterValue, PartModels};
+use pb2_game::part_clip::PartSlot;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::site::Site;
 use pb2_game::spawn::{NameColor, spawn_player_immediately};
 use pb2_game::thrown::Exception;
+
+/// The part clips in the order a spawn shows their models, none broken.
+const PART_SLOTS: [PartSlot; 13] = [
+    PartSlot::Leg1Upper,
+    PartSlot::Leg1Middle,
+    PartSlot::Leg1Lower,
+    PartSlot::Leg2Upper,
+    PartSlot::Leg2Middle,
+    PartSlot::Leg2Lower,
+    PartSlot::Arm1Upper,
+    PartSlot::Arm1Lower,
+    PartSlot::Arm2Upper,
+    PartSlot::Arm2Lower,
+    PartSlot::Toe,
+    PartSlot::Body,
+    PartSlot::Head,
+];
+
+/// The frame changes a spawn of `character` shows on its part clips, each
+/// at its frame of `frames`, in [`PART_SLOTS`]' order.
+fn part_frames(character: f64, frames: [f64; 13]) -> Vec<Event> {
+    PART_SLOTS
+        .iter()
+        .zip(frames)
+        .map(|(slot, frame)| Event::PartFrame(character, *slot, frame))
+        .collect()
+}
 
 /// A character with every part model 1, as the loader gives every
 /// character a number.
@@ -80,9 +108,11 @@ fn a_hero_of_the_local_team_spawns_with_its_skin() {
             Event::ShowGui(1.0),
             Event::SpawnDisplay(1.0, SpawnStep::Skin(0.0)),
             Event::SpawnDisplay(1.0, SpawnStep::Models),
-            Event::RedrawClipScales(1.0),
-            Event::RedrawClipScales(1.0),
         ]
+        .into_iter()
+        .chain(part_frames(1.0, [1.0; 13]))
+        .chain([Event::RedrawClipScales(1.0), Event::RedrawClipScales(1.0)])
+        .collect::<Vec<_>>()
     );
 }
 
@@ -116,9 +146,11 @@ fn a_spawned_enemy_hides_its_bar_and_has_no_skin() {
             Event::SpawnDisplay(1.0, SpawnStep::Nick),
             Event::GuiVisible(1.0, false),
             Event::SpawnDisplay(1.0, SpawnStep::Models),
-            Event::RedrawClipScales(1.0),
-            Event::RedrawClipScales(1.0),
         ]
+        .into_iter()
+        .chain(part_frames(1.0, [1.0; 13]))
+        .chain([Event::RedrawClipScales(1.0), Event::RedrawClipScales(1.0)])
+        .collect::<Vec<_>>()
     );
 }
 
@@ -151,10 +183,15 @@ fn the_local_player_in_multiplayer_logs_the_disabled_check() {
             Event::SpawnDisplay(0.0, SpawnStep::Nick),
             Event::ShowGui(0.0),
             Event::SpawnDisplay(0.0, SpawnStep::Models),
+        ]
+        .into_iter()
+        .chain(part_frames(0.0, [1.0; 13]))
+        .chain([
             Event::UpdateWeps,
             Event::RedrawClipScales(0.0),
             Event::RedrawClipScales(0.0),
-        ]
+        ])
+        .collect::<Vec<_>>()
     );
 }
 
@@ -317,7 +354,13 @@ fn a_nan_head_model_throws_in_the_frame_logic() {
             site: Site::FrameEntry
         })
     );
-    assert_eq!(events, steps_to_models());
+    let mut frames = [3.0; 13];
+    frames[12] = f64::NAN;
+    let expected: Vec<Event> = steps_to_models()
+        .into_iter()
+        .chain(part_frames(1.0, frames))
+        .collect();
+    assert_eq!(format!("{events:?}"), format!("{expected:?}"));
 }
 
 /// A frame that is not a whole number has no sheet entry either
@@ -336,7 +379,16 @@ fn only_a_whole_frame_has_a_sheet_entry() {
     let (result, exception, events) = spawn_with(models, [false; 4]);
     assert_eq!(result, Some(()));
     assert_eq!(exception, None);
-    assert_eq!(events.len(), steps_to_models().len() + 2);
+    assert_eq!(events.len(), steps_to_models().len() + PART_SLOTS.len() + 2);
+    let head_frames = pb2_game::sprite_sheet::part_frames("head");
+    assert!(events.contains(&Event::PartFrame(1.0, PartSlot::Toe, 1.0)));
+    assert!(
+        head_frames.is_some_and(|last| events.contains(&Event::PartFrame(
+            1.0,
+            PartSlot::Head,
+            last
+        )))
+    );
 }
 
 /// `undefined`, `null` and a boolean have no `substring` and throw in the

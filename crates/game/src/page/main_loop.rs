@@ -343,7 +343,8 @@ pub fn render(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop>
     }
     let state = &page.game.state;
     if state.unlimited_screen_refresh_rate && state.system_non_stop {
-        place_moving_objects(page, time).ok_or(PageStop::Render)?;
+        let placed = place_moving_objects(page, time).ok_or(PageStop::Render)?;
+        host.moving_objects_placed(placed);
     }
     host.draw(&page.game, time);
     let ended = host.date_now();
@@ -371,8 +372,9 @@ pub fn render(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop>
     Ok(())
 }
 
-/// Each living character, then each gun, placed as at `time`.
-fn place_moving_objects(page: &mut Page, time: f64) -> Option<()> {
+/// Each living character, then each gun, placed as at `time`; the
+/// redraws' events, which place the characters' clips.
+fn place_moving_objects(page: &mut Page, time: f64) -> Option<Events> {
     let game = &mut page.game;
     let mut events = Events::default();
     for index in 0..game.world.mens.len() {
@@ -394,5 +396,5 @@ fn place_moving_objects(page: &mut Page, time: f64) -> Option<()> {
         }
         index += 1.0;
     }
-    Some(())
+    Some(events)
 }

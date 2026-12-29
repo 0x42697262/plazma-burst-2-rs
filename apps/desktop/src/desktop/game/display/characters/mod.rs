@@ -1,0 +1,516 @@
+//! The characters' clips as the page assembles them
+//! (`AssembleCharacterMovieClip`): a `player` clip at the character's
+//! place whose children are, bottom first, the health bar `gui`, `arm2`
+//! (`upper`, `lower` with its glow `psi`), `leg2` (`upper`, `lower`,
+//! `middle`), `toe`, `body`, `head`, `leg1` and `arm1`. Each part clip
+//! shows a sprite sheet part (`UpperLeg`, `LowerLeg`, `FootLeg`,
+//! `upperarm`, `lowrerarm copy` and its glow `lowrerarm copy 2`, drawn
+//! additively, `Toe copy`, `body`, `head`) through the frame logic
+//! `InstallFrameChangeLogic` gives it: it draws nothing until its first
+//! frame change, then the frame `currentFrame` of its part, nothing where
+//! that frame is not a whole number (the logic clears the graphics, then
+//! throws).
+//!
+//! The game sends what the page writes on these clips as events: the
+//! frames a spawn shows ([`Event::PartFrame`]), the skin's color filters
+//! (`update_player_color_sp`), the places the redraw gives the limb,
+//! toe, body and head clips ([`Event::RedrawCharacter`]) and the bones
+//! bend into the limbs' parts ([`Event::LimbBones`]), and the scales
+//! `redraw_psi` sets ([`Event::RedrawClipScales`]: each part's `scaleX`
+//! the side times the scale, its `scaleY` the scale). The `player` clip
+//! takes the character's place, visibility and opacity, and the glows
+//! their visibility, from the game when it is drawn.
+//!
+//! # Incomplete
+//! The health bar and the label (`gui`), the toe's blood clip, the
+//! broken limbs' frames, colors and hidden parts
+//! ([`Event::LimbDisplay`]), custom skins and the skin animation are not
+//! drawn. The skin's palette index and the scales `redraw_psi` sets are
+//! read from the game when the clip is drawn, not when the page set them;
+//! a palette index outside `clrs` (the filters `[undefined]`) is drawn
+//! unfiltered.
+use crate::desktop::game::display::sheet::Part;
+use crate::desktop::game::display::{Blending, Clip};
+use pb2_game::character_redraw::{PartPlace, RedrawnParts};
+use pb2_game::contact::{Event, Events, SpawnStep};
+use pb2_game::limb_bone::{LimbBones, Placement};
+use pb2_game::map_load::events::MapEvent;
+use pb2_game::page::Game;
+use pb2_game::part_clip::PartSlot;
+use pb2_game::script_value::ScriptValue;
+use pb2_game::trigger::filters::{ColorFilter, FilterMatrix};
+use std::collections::BTreeMap;
+
+/// The sprite sheet parts a character's clips show, in the order of
+/// [`CharacterParts`].
+pub(crate) const CHARACTER_PARTS: [&str; 9] = [
+    "UpperLeg",
+    "LowerLeg",
+    "FootLeg",
+    "upperarm",
+    "lowrerarm copy",
+    "lowrerarm copy 2",
+    "Toe copy",
+    "body",
+    "head",
+];
+
+/// The loaded sprite sheet parts of [`CHARACTER_PARTS`], `None` for one
+/// not loaded yet.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct CharacterParts<'parts> {
+    /// Each part, in the order of [`CHARACTER_PARTS`].
+    pub(crate) parts: [Option<&'parts Part>; 9],
+}
+
+/// The part clips whose frames a character's clip keeps: the thirteen
+/// of [`PartSlot`] and the two glows.
+const PART_CLIPS: usize = 15;
+
+/// The place of each glow's frame among the part clips' frames.
+const GLOWS: (usize, usize) = (13, 14);
+
+/// The place of a part clip's frame and filter among a character's.
+const fn clip_index(slot: PartSlot) -> usize {
+    match slot {
+        PartSlot::Leg1Upper => 0,
+        PartSlot::Leg1Middle => 1,
+        PartSlot::Leg1Lower => 2,
+        PartSlot::Leg2Upper => 3,
+        PartSlot::Leg2Middle => 4,
+        PartSlot::Leg2Lower => 5,
+        PartSlot::Arm1Upper => 6,
+        PartSlot::Arm1Lower => 7,
+        PartSlot::Arm2Upper => 8,
+        PartSlot::Arm2Lower => 9,
+        PartSlot::Toe => 10,
+        PartSlot::Body => 11,
+        PartSlot::Head => 12,
+    }
+}
+
+/// The place in [`CHARACTER_PARTS`] of the part a part clip shows.
+const fn part_index(slot: PartSlot) -> usize {
+    match slot {
+        PartSlot::Leg1Upper | PartSlot::Leg2Upper => 0,
+        PartSlot::Leg1Middle | PartSlot::Leg2Middle => 1,
+        PartSlot::Leg1Lower | PartSlot::Leg2Lower => 2,
+        PartSlot::Arm1Upper | PartSlot::Arm2Upper => 3,
+        PartSlot::Arm1Lower | PartSlot::Arm2Lower => 4,
+        PartSlot::Toe => 6,
+        PartSlot::Body => 7,
+        PartSlot::Head => 8,
+    }
+}
+
+/// The place in [`CHARACTER_PARTS`] of the glows' part.
+const GLOW_PART: usize = 5;
+
+/// Which skin colors a part clip takes from `update_player_color_sp`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SkinPlace {
+    /// `skin_color_head`.
+    Head,
+    /// `skin_color_body`.
+    Body,
+    /// `skin_color_arms`.
+    Arms,
+    /// `skin_color_legs`.
+    Legs,
+}
+
+/// The palette `clrs`: the nine color matrices skin colors index.
+const PALETTE: [[f64; 20]; 9] = [
+    [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.3, 0.2, 0.2, 0.0, 0.0, 0.2, 0.3, 0.2, 0.0, 0.0, 0.2, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        1.1, 0.3, 0.3, 0.0, 0.0, 0.3, 1.1, 0.3, 0.0, 0.0, 0.3, 0.3, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+    [
+        0.3, 0.3, 0.3, 0.0, 0.0, 0.3, 0.3, 0.3, 0.0, 0.0, 0.3, 0.3, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0,
+        1.0, 0.0,
+    ],
+];
+
+/// The skins `update_player_color_sp` colors: 0 and 1.
+const COLORED_SKINS: (f64, f64) = (0.0, 1.0);
+
+/// What a character's clip keeps between the page's events.
+#[derive(Debug, Clone, PartialEq, Default)]
+struct CharacterClip {
+    /// Each part clip's `currentFrame` since its first frame change,
+    /// `None` before it (the clip has drawn nothing yet).
+    frames: [Option<f64>; PART_CLIPS],
+    /// The skin `update_player_color_sp` colored the parts by, `None`
+    /// before it.
+    skin: Option<f64>,
+    /// The places the last redraw gave the clips.
+    redrawn: RedrawnParts,
+    /// The limb bones the last redraw bent.
+    bones: LimbBones,
+    /// `redraw_psi` set the parts' `scaleY`.
+    scaled: bool,
+    /// `redraw_psi` set the parts' `scaleX` after the last redraw.
+    scaled_after_redraw: bool,
+}
+
+/// The characters' clips, as the page's events make them.
+#[derive(Debug, Default)]
+pub(crate) struct CharacterLook {
+    /// Each character's clip, by its index.
+    characters: BTreeMap<usize, CharacterClip>,
+}
+
+impl CharacterLook {
+    /// Follow the events of the page in order.
+    pub(crate) fn follow(&mut self, events: &Events) {
+        for event in &events.0 {
+            self.follow_event(event);
+        }
+    }
+
+    /// Follow one event.
+    fn follow_event(&mut self, event: &Event) {
+        match event {
+            Event::LoadMap(made) => {
+                for step in made {
+                    self.follow_load(step);
+                }
+            }
+            Event::PartFrame(index, slot, frame) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    set_frame(clip, *slot, *frame);
+                }
+            }
+            Event::SpawnDisplay(index, SpawnStep::Skin(skin)) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.skin = Some(*skin);
+                }
+            }
+            Event::RedrawCharacter(index, _, parts) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.redrawn.gui = parts.gui;
+                    if parts.body_parts.is_some() {
+                        clip.redrawn.body_parts = parts.body_parts;
+                        clip.scaled_after_redraw = false;
+                    }
+                }
+            }
+            Event::LimbBones(index, bones) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.bones = *bones;
+                }
+            }
+            Event::RedrawClipScales(index) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.scaled = true;
+                    clip.scaled_after_redraw = true;
+                }
+            }
+            Event::RemoveCharacterClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.characters.remove(&at);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Follow one step of the level's load.
+    fn follow_load(&mut self, step: &MapEvent) {
+        match step {
+            MapEvent::ClipMade(pb2_game::map_load::level::ClipRef::Character(at)) => {
+                self.characters.insert(*at, CharacterClip::default());
+            }
+            MapEvent::SkinColors { character, skin } => {
+                if let Some(clip) = self.characters.get_mut(character) {
+                    clip.skin = Some(*skin);
+                }
+            }
+            MapEvent::Simulation(event) => self.follow_event(event),
+            _ => {}
+        }
+    }
+
+    /// The clip of character `index`.
+    fn clip_mut(&mut self, index: f64) -> Option<&mut CharacterClip> {
+        self.characters.get_mut(&pb2_game::atom::slot(index)?)
+    }
+
+    /// The clip of character `at` in `game`, drawn with `parts`; `None`
+    /// for a character the page made no clip of.
+    pub(crate) fn clip(&self, game: &Game, at: usize, parts: &CharacterParts<'_>) -> Option<Clip> {
+        let kept = self.characters.get(&at)?;
+        let mover = game.world.mens.get(at)?;
+        let arrays = &game.state.level_variables.arrays;
+        let scale_y = if kept.scaled {
+            mover.scale_number(arrays)
+        } else {
+            1.0
+        };
+        let filter = |place: SkinPlace| skin_filter(game, kept.skin, place);
+        let mut body_parts = kept.redrawn.body_parts.unwrap_or_default();
+        if kept.scaled_after_redraw {
+            let side_scale = mover.side * mover.scale_number(arrays);
+            for place in [
+                &mut body_parts.leg1,
+                &mut body_parts.leg2,
+                &mut body_parts.toe,
+                &mut body_parts.body,
+                &mut body_parts.arm1,
+                &mut body_parts.arm2,
+                &mut body_parts.head,
+            ] {
+                place.scale_x = side_scale;
+            }
+        }
+        let part_clip = |slot: PartSlot, place: SkinPlace| Clip {
+            graphics: frame_graphics(
+                parts.parts.get(part_index(slot)).copied().flatten(),
+                kept.frames.get(clip_index(slot)).copied().flatten(),
+            ),
+            color_filter: filter(place),
+            ..Clip::default()
+        };
+        let glow = |frame_at: usize, visible: bool| Clip {
+            graphics: frame_graphics(
+                parts.parts.get(GLOW_PART).copied().flatten(),
+                kept.frames.get(frame_at).copied().flatten(),
+            ),
+            color_filter: filter(SkinPlace::Arms),
+            blending: Blending::Additive,
+            visible,
+            ..Clip::default()
+        };
+        let leg = |place: PartPlace, bone: usize, slots: [PartSlot; 3]| {
+            let bend = kept.bones.legs.get(bone).copied().unwrap_or_default();
+            let [upper, middle, lower] = slots;
+            Clip {
+                children: vec![
+                    Clip {
+                        rotation: bend.upper_rotation,
+                        ..part_clip(upper, SkinPlace::Legs)
+                    },
+                    placed(part_clip(lower, SkinPlace::Legs), bend.lower),
+                    placed(part_clip(middle, SkinPlace::Legs), bend.middle),
+                ],
+                ..limb(place, scale_y)
+            }
+        };
+        let arm = |place: PartPlace, bone: usize, slots: [PartSlot; 2], glow_clip: Clip| {
+            let bend = kept.bones.arms.get(bone).copied().unwrap_or_default();
+            let [upper, lower] = slots;
+            let mut lower_clip = placed(part_clip(lower, SkinPlace::Arms), bend.lower);
+            lower_clip.children.push(glow_clip);
+            Clip {
+                children: vec![
+                    Clip {
+                        rotation: bend.upper_rotation,
+                        ..part_clip(upper, SkinPlace::Arms)
+                    },
+                    lower_clip,
+                ],
+                ..limb(place, scale_y)
+            }
+        };
+        let (first_glow, second_glow) = GLOWS;
+        let children = vec![
+            arm(
+                body_parts.arm2,
+                1,
+                [PartSlot::Arm2Upper, PartSlot::Arm2Lower],
+                glow(second_glow, mover.arm2_psi_visible),
+            ),
+            leg(
+                body_parts.leg2,
+                1,
+                [
+                    PartSlot::Leg2Upper,
+                    PartSlot::Leg2Middle,
+                    PartSlot::Leg2Lower,
+                ],
+            ),
+            limb_with(
+                body_parts.toe,
+                scale_y,
+                part_clip(PartSlot::Toe, SkinPlace::Legs),
+            ),
+            limb_with(
+                body_parts.body,
+                scale_y,
+                part_clip(PartSlot::Body, SkinPlace::Body),
+            ),
+            limb_with(
+                body_parts.head,
+                scale_y,
+                part_clip(PartSlot::Head, SkinPlace::Head),
+            ),
+            leg(
+                body_parts.leg1,
+                0,
+                [
+                    PartSlot::Leg1Upper,
+                    PartSlot::Leg1Middle,
+                    PartSlot::Leg1Lower,
+                ],
+            ),
+            arm(
+                body_parts.arm1,
+                0,
+                [PartSlot::Arm1Upper, PartSlot::Arm1Lower],
+                glow(first_glow, mover.arm1_psi_visible),
+            ),
+        ];
+        Some(Clip {
+            horizontal: mover.position_horizontal,
+            vertical: mover.position_vertical,
+            visible: mover.visible,
+            alpha: mover.alpha,
+            children,
+            ..Clip::default()
+        })
+    }
+
+    /// The sprite sheet parts the characters' clips draw.
+    pub(crate) fn parts(&self) -> Vec<&'static str> {
+        if self.characters.is_empty() {
+            return Vec::new();
+        }
+        CHARACTER_PARTS.to_vec()
+    }
+}
+
+/// A part clip's frame change to `frame`; the lower arms' glows follow a
+/// whole frame (the frame logic throws before them at any other).
+fn set_frame(clip: &mut CharacterClip, slot: PartSlot, frame: f64) {
+    if let Some(kept) = clip.frames.get_mut(clip_index(slot)) {
+        *kept = Some(frame);
+    }
+    let is_whole = frame.fract() == 0.0;
+    let glow = match slot {
+        PartSlot::Arm1Lower => Some(GLOWS.0),
+        PartSlot::Arm2Lower => Some(GLOWS.1),
+        PartSlot::Leg1Upper
+        | PartSlot::Leg1Middle
+        | PartSlot::Leg1Lower
+        | PartSlot::Leg2Upper
+        | PartSlot::Leg2Middle
+        | PartSlot::Leg2Lower
+        | PartSlot::Arm1Upper
+        | PartSlot::Arm2Upper
+        | PartSlot::Toe
+        | PartSlot::Body
+        | PartSlot::Head => None,
+    };
+    if let (true, Some(at)) = (is_whole, glow)
+        && let Some(kept) = clip.frames.get_mut(at)
+    {
+        *kept = Some(frame);
+    }
+}
+
+/// The graphics a part clip of `part` at `frame` draws: none before its
+/// first frame change or at a frame that is not a whole number (its
+/// graphics were cleared), else the frame.
+fn frame_graphics(
+    part: Option<&Part>,
+    frame: Option<f64>,
+) -> Option<Vec<crate::desktop::game::display::Operation>> {
+    let (part, frame) = (part?, frame?);
+    if frame.fract() != 0.0 {
+        return Some(Vec::new());
+    }
+    part.frame_graphics(frame, 1.0)
+}
+
+/// A limb clip at `place` with `scaleY` `scale_y`.
+fn limb(place: PartPlace, scale_y: f64) -> Clip {
+    Clip {
+        horizontal: place.horizontal,
+        vertical: place.vertical,
+        rotation: place.rotation,
+        scale_x: place.scale_x,
+        scale_y,
+        ..Clip::default()
+    }
+}
+
+/// `part`, a clip with its own graphics, at `place` with `scaleY`
+/// `scale_y`.
+fn limb_with(place: PartPlace, scale_y: f64, part: Clip) -> Clip {
+    Clip {
+        graphics: part.graphics,
+        color_filter: part.color_filter,
+        ..limb(place, scale_y)
+    }
+}
+
+/// `clip` at a bone's placement.
+fn placed(clip: Clip, placement: Placement) -> Clip {
+    Clip {
+        horizontal: placement.horizontal,
+        vertical: placement.vertical,
+        rotation: placement.rotation,
+        ..clip
+    }
+}
+
+/// The filter `update_player_color_sp` gives a part clip of `place` for
+/// `skin`: `clrs[skin_color_<place>[skin]]` where the skin is 0 or 1;
+/// none for another skin or before it, or where the palette has no such
+/// matrix.
+#[expect(clippy::float_cmp, reason = "The page compares with `==`")]
+fn skin_filter(game: &Game, skin: Option<f64>, place: SkinPlace) -> Option<ColorFilter> {
+    let skin = skin?;
+    let (first, second) = COLORED_SKINS;
+    if skin != first && skin != second {
+        return None;
+    }
+    let timeline = &game.state.main_timeline;
+    let colors = match place {
+        SkinPlace::Head => &timeline.skin_color_head,
+        SkinPlace::Body => &timeline.skin_color_body,
+        SkinPlace::Arms => &timeline.skin_color_arms,
+        SkinPlace::Legs => &timeline.skin_color_legs,
+    };
+    let index = pb2_game::atom::slot(skin)?;
+    let matrix = match colors.get(index) {
+        Some(ScriptValue::Number(color)) => pb2_game::atom::slot(*color)
+            .and_then(|at| PALETTE.get(at))
+            .map(|found| found.to_vec()),
+        _ => None,
+    }?;
+    Some(ColorFilter {
+        matrix: FilterMatrix::Numbers(matrix),
+    })
+}
+
+#[cfg(test)]
+mod tests;

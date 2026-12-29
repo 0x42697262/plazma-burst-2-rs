@@ -1,3 +1,4 @@
 {
-  "translated": "crates/game/src/character_redraw.rs::redraw_character"
+  "translated": "crates/game/src/character_redraw.rs::redraw_character",
+  "function_checked": "replay_on_enter_frame (the redraw's places of gui, legs, toe, body, arms and head in 936 whole-frame samples)"
 }

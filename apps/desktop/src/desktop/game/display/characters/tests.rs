@@ -1,0 +1,73 @@
+use crate::desktop::game::display::characters::{CharacterLook, CharacterParts};
+use pb2_game::character_redraw::{BodyParts, PartPlace, RedrawnParts};
+use pb2_game::contact::{Event, Events, Player};
+use pb2_game::map_load::events::MapEvent;
+use pb2_game::map_load::level::ClipRef;
+use pb2_game::page::Game;
+use pb2_game::part_clip::PartSlot;
+
+/// A look that made the clip of character 0.
+fn made() -> CharacterLook {
+    let mut look = CharacterLook::default();
+    look.follow(&Events(vec![Event::LoadMap(vec![MapEvent::ClipMade(
+        ClipRef::Character(0),
+    )])]));
+    look
+}
+
+/// A game with one visible character at (10, 20).
+fn game() -> Game {
+    let mut game = Game::default();
+    game.world.mens = vec![Player {
+        position_horizontal: 10.0,
+        position_vertical: 20.0,
+        visible: true,
+        alpha: 1.0,
+        ..Player::default()
+    }];
+    game
+}
+
+/// The clip's children are, bottom first, `arm2`, `leg2`, `toe`, `body`,
+/// `head`, `leg1` and `arm1`, at the places of the last redraw; a lower
+/// arm's whole frame is its glow's too, a part frame that is not whole
+/// draws nothing.
+#[test]
+#[expect(clippy::float_cmp, reason = "The places are copied, not computed")]
+fn a_character_clip_takes_its_redraw_and_frames() {
+    let mut look = made();
+    let place = |horizontal: f64| PartPlace {
+        horizontal,
+        vertical: 1.0,
+        rotation: 2.0,
+        scale_x: -1.0,
+    };
+    let parts = RedrawnParts {
+        gui: (0.0, -50.0),
+        body_parts: Some(BodyParts {
+            leg1: place(1.0),
+            leg2: place(2.0),
+            toe: place(3.0),
+            body: place(4.0),
+            arm1: place(5.0),
+            arm2: place(6.0),
+            head: place(7.0),
+        }),
+    };
+    look.follow(&Events(vec![
+        Event::PartFrame(0.0, PartSlot::Arm1Lower, 3.0),
+        Event::PartFrame(0.0, PartSlot::Head, 1.5),
+        Event::RedrawCharacter(0.0, 0.0, parts),
+    ]));
+    let clip = look
+        .clip(&game(), 0, &CharacterParts::default())
+        .unwrap_or_default();
+    assert_eq!((clip.horizontal, clip.vertical), (10.0, 20.0));
+    let places: Vec<f64> = clip.children.iter().map(|child| child.horizontal).collect();
+    assert_eq!(places, vec![6.0, 2.0, 3.0, 4.0, 7.0, 1.0, 5.0]);
+    assert!(clip.children.iter().all(|child| child.scale_x == -1.0));
+    let kept = look.characters.get(&0).map(|kept| kept.frames);
+    assert_eq!(kept.and_then(|frames| frames[7]), Some(3.0));
+    assert_eq!(kept.and_then(|frames| frames[13]), Some(3.0));
+    assert_eq!(kept.and_then(|frames| frames[12]), Some(1.5));
+}

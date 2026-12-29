@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 58990 of 93111 (63.4%) |
-| Functions checked against the original | 101 of 3694 |
+| Original lines translated (all game scripts) | 59040 of 93111 (63.4%) |
+| Functions checked against the original | 102 of 3694 |
 
 ## Milestones
 
@@ -99,7 +99,7 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 34413 | 44717 | 77.0% |
+| frame2.js | 34420 | 44717 | 77.0% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6295 | 6506 | 96.8% |
 | libs/flash.js | 2327 | 7555 | 30.8% |
@@ -108,8 +108,8 @@ Scripts with the most translated lines first; the rest are not started.
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
 | main.js | 951 | 1661 | 57.3% |
 | screens/GameScene.js | 932 | 1235 | 75.5% |
+| spritesheets.js | 826 | 2729 | 30.3% |
 | connection.js | 809 | 1269 | 63.8% |
-| spritesheets.js | 783 | 2729 | 28.7% |
 | quicksave.js | 511 | 518 | 98.6% |
 
 ## Checked functions
@@ -153,6 +153,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `connect` | `$0pHАс` frame2.js:7128–7190 | replay_connect (6 snapshots) |
 | `re_connect` | `$loсАТ` frame2.js:7191–7209 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), 48 constraints joined anew |
 | `create_player` | `$cНе0I` frame2.js:7283–8238 | replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map) |
+| `redraw_character` | `$OМoMА` frame2.js:7891–8119 | replay_on_enter_frame (the redraw's places of gui, legs, toe, body, arms and head in 936 whole-frame samples) |
 | `destroy_gun` | `$oОHМp` frame2.js:8269–8295 | gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out) |
 | `?` | `` frame2.js:8868–8981 | gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded) |
 | `?` | `$орООр` frame2.js:9062–9075 | replay_guns (81 snapshots of the gun loop) |

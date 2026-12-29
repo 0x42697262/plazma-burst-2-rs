@@ -50,6 +50,7 @@ use pb2_game::level_variables::VariableValue;
 use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::map_load::decor::{DecorPlacement, DecorRecord, frame_of};
 use pb2_game::map_load::events::MapEvent;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::page::Game;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::filters::ColorFilter;
@@ -276,12 +277,24 @@ pub(crate) enum FrontChild {
     LoadEnd,
 }
 
+/// A child of the `game` layer this look orders.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GameChild {
+    /// The clip of decoration `at`.
+    Decor(usize),
+    /// The falkok ship of decoration `at`.
+    Ship(usize),
+    /// The clip of character `at`, which the loader adds at the top.
+    Character(usize),
+}
+
 /// The decorations' clips and their sprites, as the page's events make
-/// them.
+/// them, and the order of the children of `game`.
 #[derive(Debug, Default)]
 pub(crate) struct DecorLook {
-    /// The decorations in `game`, bottom first.
-    game_layer: Vec<usize>,
+    /// The decorations, their ships and the characters in `game`, bottom
+    /// first.
+    game_layer: Vec<GameChild>,
     /// The children of `graphics_3d_front` the decorations add, bottom
     /// first.
     front_layer: Vec<FrontChild>,
@@ -450,6 +463,12 @@ impl DecorLook {
                         }
                     }
                 }
+                Event::RemoveCharacterClip(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.game_layer
+                            .retain(|child| *child != GameChild::Character(at));
+                    }
+                }
                 Event::ClearInterpolatedClips => {
                     for data in self.interpolation.values_mut() {
                         data.clear();
@@ -484,9 +503,9 @@ impl DecorLook {
                 let is_back = *depth == BACK_DEPTH;
                 let is_game = *depth == GAME_DEPTH;
                 if is_back {
-                    self.game_layer.insert(0, at);
+                    self.game_layer.insert(0, GameChild::Decor(at));
                 } else if is_game {
-                    self.game_layer.push(at);
+                    self.game_layer.push(GameChild::Decor(at));
                 } else {
                     self.front_layer.push(FrontChild::Decor(at));
                 }
@@ -506,6 +525,9 @@ impl DecorLook {
                     self.run_on_move(at, placement);
                 }
             }
+            MapEvent::ClipMade(ClipRef::Character(at)) => {
+                self.game_layer.push(GameChild::Character(*at));
+            }
             _ => {}
         }
     }
@@ -517,7 +539,8 @@ impl DecorLook {
     fn change_frame(&mut self, at: usize, frame: Option<usize>, placement: &DecorPlacement) {
         if at < SHIP_KEY_OFFSET && self.ships.remove(&at).is_some() {
             let key = SHIP_KEY_OFFSET + at;
-            self.game_layer.retain(|child| *child != key);
+            self.game_layer
+                .retain(|child| *child != GameChild::Ship(at));
             self.remove_sprites(key);
         }
         self.remove_sprites(at);
@@ -556,7 +579,7 @@ impl DecorLook {
     /// turned by 75 degrees and placed again; and the explosion, hidden.
     fn make_ship(&mut self, at: usize) {
         let key = SHIP_KEY_OFFSET + at;
-        self.game_layer.push(key);
+        self.game_layer.push(GameChild::Ship(at));
         let made = DecorPlacement {
             position_horizontal: 0.0,
             position_vertical: 0.0,
@@ -761,7 +784,12 @@ impl DecorLook {
     /// The clips of `game`'s decorations and the children of
     /// `graphics_3d_front` the decorations add, split where the loader's
     /// later children go: those before it and those after.
-    pub(crate) fn clips(&self, game: &Game, parts: &DecorParts<'_>, moment: f64) -> DecorClips {
+    pub(crate) fn clips(
+        &self,
+        game: &Game,
+        (parts, character_clip): (&DecorParts<'_>, &dyn Fn(usize) -> Option<Clip>),
+        moment: f64,
+    ) -> DecorClips {
         let state = &game.state;
         let is_interpolated = state.unlimited_screen_refresh_rate && state.system_non_stop;
         let decor_child = |at: usize| {
@@ -801,8 +829,9 @@ impl DecorLook {
             clip.color_filter = self.filters.get(&at).cloned();
             Some(clip)
         };
-        let ship_clip = |key: usize| {
-            let ship = self.ships.get(&(key - SHIP_KEY_OFFSET))?;
+        let ship_clip = |at: usize| {
+            let key = SHIP_KEY_OFFSET + at;
+            let ship = self.ships.get(&at)?;
             let record = DecorRecord {
                 position_horizontal: ship.placement.position_horizontal,
                 position_vertical: ship.placement.position_vertical,
@@ -819,9 +848,10 @@ impl DecorLook {
         let game_layer = self
             .game_layer
             .iter()
-            .filter_map(|key| match key.checked_sub(SHIP_KEY_OFFSET) {
-                Some(_) => ship_clip(*key),
-                None => decor_child(*key),
+            .filter_map(|child| match child {
+                GameChild::Decor(at) => decor_child(*at),
+                GameChild::Ship(at) => ship_clip(*at),
+                GameChild::Character(at) => character_clip(*at),
             })
             .collect();
         let mut front = (Vec::new(), Vec::new());

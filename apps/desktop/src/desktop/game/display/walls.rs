@@ -15,13 +15,15 @@
 //! ([`crate::desktop::game::display::decors`]), the shared and attached
 //! front backgrounds' sprites, the textures around the map, then the
 //! decorations' sprites added since. The `game` layer between them holds
-//! the decorations of depths 0 and 1. A `texture_front0` clip draws
+//! the decorations of depths 0 and 1 and the characters' clips
+//! ([`crate::desktop::game::display::characters`]), in the order the page
+//! added them. A `texture_front0` clip draws
 //! a black square of 100 units, scaled to its box.
 //!
 //! # Incomplete
 //! The door clips (hidden), the snow sprite and the lamps' decorations of `graphics_3d`,
 //! the lens flares of `graphics_3d_front` and every child of `game` but
-//! the decorations are not drawn.
+//! the decorations and the characters are not drawn.
 use crate::desktop::game::display::backgrounds::LayerBackgrounds;
 use crate::desktop::game::display::decors::DecorClips;
 use crate::desktop::game::display::{Clip, DrawImage, Operation, RectangleFill};

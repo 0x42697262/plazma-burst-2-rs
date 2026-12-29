@@ -14,6 +14,7 @@
 //! at 0.5 of a parent at 0.2 draws at 0.5, and a child at 1 draws at the
 //! parent's 0.2 (`opacity_replaces_the_parents`).
 pub(crate) mod backgrounds;
+pub(crate) mod characters;
 pub(crate) mod color;
 pub(crate) mod decors;
 pub(crate) mod filter_cache;

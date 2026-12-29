@@ -4,6 +4,7 @@
 //! and the interpolation samples of the `game` clip, which the frame
 //! handler sends as events.
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+use crate::desktop::game::display::characters::CharacterLook;
 use crate::desktop::game::display::decors::DecorLook;
 use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::sky::SkyLook;
@@ -89,6 +90,8 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) lights: LightMapLook,
     /// The decorations' clips and sprites.
     pub(crate) decors: DecorLook,
+    /// The characters' clips.
+    pub(crate) characters: CharacterLook,
     /// Effects the frame handler made.
     pub(crate) effects: usize,
     /// Frame handler runs that finished.
@@ -111,6 +114,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             backgrounds: BackgroundPlaces::default(),
             lights: LightMapLook::default(),
             decors: DecorLook::default(),
+            characters: CharacterLook::default(),
             effects: 0,
             frames: 0,
             wants_save: false,
@@ -147,6 +151,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.backgrounds.follow(&events);
         self.lights.follow(&events);
         self.decors.follow(&events);
+        self.characters.follow(&events);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,
@@ -154,6 +159,10 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
                 _ => {}
             }
         }
+    }
+
+    fn moving_objects_placed(&mut self, events: Events) {
+        self.characters.follow(&events);
     }
 
     fn draw(&mut self, _game: &Game, time: f64) {
@@ -167,6 +176,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.backgrounds.follow(&events);
         self.lights.follow(&events);
         self.decors.follow(&events);
+        self.characters.follow(&events);
     }
 
     fn display_frame_listeners(&mut self, game: &Game) {

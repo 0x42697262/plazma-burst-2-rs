@@ -17,6 +17,7 @@
 //! The sky takes the color transform and visibility the frame handler's
 //! events give it ([`SkyLook`]).
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+use crate::desktop::game::display::characters::{CHARACTER_PARTS, CharacterLook, CharacterParts};
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::decors::{
     DECOR_PART, DecorLook, DecorParts, EXPLOSION_PART, GLOW_PART, RAYS_PART, RAYS2_PART,
@@ -78,6 +79,8 @@ pub(crate) struct StageView<'game> {
     pub(crate) lights: &'game LightMapLook,
     /// The decorations' clips and sprites.
     pub(crate) decors: &'game DecorLook,
+    /// The characters' clips.
+    pub(crate) characters: &'game CharacterLook,
     /// `Date.now()` of the drawing, which the cache of filtered images
     /// keeps.
     pub(crate) time: f64,
@@ -391,7 +394,14 @@ impl Stage {
             glow: self.sheets.loaded(GLOW_PART),
             explosion: self.sheets.loaded(EXPLOSION_PART),
         };
-        let decors = view.decors.clips(view.game, &parts, view.moment);
+        let mut character_parts = CharacterParts::default();
+        for (slot, name) in character_parts.parts.iter_mut().zip(CHARACTER_PARTS) {
+            *slot = self.sheets.loaded(name);
+        }
+        let character_clip = |at: usize| view.characters.clip(view.game, at, &character_parts);
+        let decors = view
+            .decors
+            .clips(view.game, (&parts, &character_clip), view.moment);
         let layers = crate::desktop::game::display::walls::layers(
             view.game,
             view.camera,
@@ -430,6 +440,9 @@ impl Stage {
         self.update_shared_backgrounds(&view.game.level);
         self.update_light_map(view.lights);
         for part in view.decors.parts() {
+            let _ = self.sheets.part(part, &mut self.textures);
+        }
+        for part in view.characters.parts() {
             let _ = self.sheets.part(part, &mut self.textures);
         }
         self.canvas.fill(Color::TRANSPARENT);

@@ -10,7 +10,7 @@
 use crate::atom::{World, element, slot};
 use crate::contact::State;
 use crate::script_text::parse_float;
-use crate::script_value::string_to_number;
+use crate::script_value::{ScriptValue, string_to_number};
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 
@@ -156,6 +156,44 @@ pub enum SettingTarget {
     TKeyAction,
     /// `Q_KEY_ACTION`.
     QKeyAction,
+    /// An item of one of the heroes' skin color lists.
+    SkinColor(SkinColors, usize),
+}
+
+/// The heroes' skin color lists, each an index of the palette `clrs` per
+/// hero.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkinColors {
+    /// `skin_color_head`.
+    Head,
+    /// `skin_color_body`.
+    Body,
+    /// `skin_color_arms`.
+    Arms,
+    /// `skin_color_legs`.
+    Legs,
+}
+
+/// The list `colors` of the main timeline.
+fn skin_colors(state: &State, colors: SkinColors) -> &[ScriptValue] {
+    let timeline = &state.main_timeline;
+    match colors {
+        SkinColors::Head => &timeline.skin_color_head,
+        SkinColors::Body => &timeline.skin_color_body,
+        SkinColors::Arms => &timeline.skin_color_arms,
+        SkinColors::Legs => &timeline.skin_color_legs,
+    }
+}
+
+/// The list `colors` of the main timeline, to write.
+fn skin_colors_mut(state: &mut State, colors: SkinColors) -> &mut alloc::vec::Vec<ScriptValue> {
+    let timeline = &mut state.main_timeline;
+    match colors {
+        SkinColors::Head => &mut timeline.skin_color_head,
+        SkinColors::Body => &mut timeline.skin_color_body,
+        SkinColors::Arms => &mut timeline.skin_color_arms,
+        SkinColors::Legs => &mut timeline.skin_color_legs,
+    }
 }
 
 /// What runs after a setting is loaded.
@@ -201,7 +239,7 @@ impl SettingDefault {
 
 /// The saved settings this crate reads, in the order the page registers
 /// them.
-pub const SETTINGS: [Setting; 19] = [
+pub const SETTINGS: [Setting; 31] = [
     Setting {
         key: "plays",
         default: SettingDefault::Number(1.0),
@@ -230,6 +268,78 @@ pub const SETTINGS: [Setting; 19] = [
         key: "CURSOR_SENSITIVITY",
         default: SettingDefault::Number(1.0),
         target: SettingTarget::CursorSensitivity,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_head0",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Head, 0),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_body0",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Body, 0),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_arms0",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Arms, 0),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_legs0",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Legs, 0),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_head1",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Head, 1),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_body1",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Body, 1),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_arms1",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Arms, 1),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_legs1",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Legs, 1),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_head2",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Head, 2),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_body2",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Body, 2),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_arms2",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Arms, 2),
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "skin_color_legs2",
+        default: SettingDefault::Number(0.0),
+        target: SettingTarget::SkinColor(SkinColors::Legs, 2),
         after_load: AfterLoad::Nothing,
     },
     Setting {
@@ -474,6 +584,15 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
         SettingTarget::EnterKeyAction => state.chat_input.enter_key_action = number_of(value),
         SettingTarget::TKeyAction => state.chat_input.t_key_action = number_of(value),
         SettingTarget::QKeyAction => state.q_key_action = number_of(value),
+        SettingTarget::SkinColor(colors, hero) => {
+            let list = skin_colors_mut(state, colors);
+            if list.len() <= hero {
+                list.resize(hero + 1, ScriptValue::Undefined);
+            }
+            if let Some(item) = list.get_mut(hero) {
+                *item = ScriptValue::Number(number_of(value));
+            }
+        }
     }
 }
 
@@ -501,6 +620,12 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
         SettingTarget::EnterKeyAction => SaveValue::Number(state.chat_input.enter_key_action),
         SettingTarget::TKeyAction => SaveValue::Number(state.chat_input.t_key_action),
         SettingTarget::QKeyAction => SaveValue::Number(state.q_key_action),
+        SettingTarget::SkinColor(colors, hero) => {
+            match skin_colors(state, colors).get(hero).copied() {
+                Some(ScriptValue::Number(color)) => SaveValue::Number(color),
+                _ => return None,
+            }
+        }
     };
     Some(value)
 }

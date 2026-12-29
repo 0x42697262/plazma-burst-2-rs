@@ -113,13 +113,17 @@ fn a_dead_teammate_is_revived_at_its_toe() {
     assert_eq!(world.atoms.atoy[8], 8.0 - 8.0 - 4.0);
     assert_eq!(world.atoms.aio[8], ScriptValue::Boolean(true));
     assert_eq!(world.atoms.atim[8], ScriptValue::Number(0.0));
+    assert!(
+        matches!(
+            events.0.first(),
+            Some(Event::RedrawCharacter(1.0, 500.0, _))
+        ),
+        "{:?}",
+        events.0.first()
+    );
     assert_eq!(
-        events.0,
-        vec![
-            Event::RedrawCharacter(1.0, 500.0),
-            Event::RedrawClipScales(1.0),
-            Event::ShowGui(1.0),
-        ]
+        events.0[1..],
+        vec![Event::RedrawClipScales(1.0), Event::ShowGui(1.0)]
     );
 }
 

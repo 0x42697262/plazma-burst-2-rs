@@ -202,6 +202,12 @@ fn chose_proxy(input: &LoadInput) -> bool {
     skin_model(input, 0).to_number() >= 49.0
 }
 
+/// `visible` of a new clip (`_visible`, the `MovieClip` constructor).
+const NEW_CLIP_VISIBLE: bool = true;
+
+/// `alpha` of a new clip (the `MovieClip` constructor).
+const NEW_CLIP_ALPHA: f64 = 1.0;
+
 /// A `player` or `enemy` element: its clip and start values, then
 /// `create_player`, its speed, death trigger, team, bot action, facing,
 /// vehicle and character; the local player's character; the part models;
@@ -235,7 +241,11 @@ fn add_character(
     let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddCharacter1))?;
     state.mc = ClipRef::Character(at);
     events.push(MapEvent::ClipMade(ClipRef::Character(at)));
-    let mut character = Player::default();
+    let mut character = Player {
+        visible: NEW_CLIP_VISIBLE,
+        alpha: NEW_CLIP_ALPHA,
+        ..Player::default()
+    };
     let mut record = CharacterRecord::default();
     character.position_horizontal = attributes.float("x");
     character.position_vertical = attributes.float("y");

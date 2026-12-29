@@ -147,10 +147,18 @@ fn a_hidden_character_wakes_and_is_redrawn() {
     assert_eq!(state.xx, js_atan2(3.0, 30.0));
     assert!(matches!(events.0.first(), Some(Event::LimbBones(0.0, _))));
     assert_eq!(state.minus_trans.map(|minus| 1.0 - minus), state.trans);
+    let body_parts = match events.0.get(1) {
+        Some(Event::RedrawCharacter(0.0, TICK_TIME, parts)) => parts.body_parts,
+        _ => None,
+    };
+    assert!(body_parts.is_some(), "{:?}", events.0.get(1));
+    let body_parts = body_parts.unwrap_or_default();
+    assert_eq!(body_parts.body.rotation, -state.xx / PI * 180.0);
+    assert_eq!(body_parts.leg2.horizontal, body_parts.leg1.horizontal + 2.0);
+    assert_eq!(body_parts.arm2.vertical, body_parts.arm1.vertical);
     assert_eq!(
-        events.0[1..],
+        events.0[2..],
         vec![
-            Event::RedrawCharacter(0.0, TICK_TIME),
             Event::UpdateHealthBar(0.0, 100.0, 100.0, 100.0, 1.0),
             Event::AnimateSkin(0.0, 33.333_333_3),
         ]
