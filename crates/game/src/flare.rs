@@ -163,10 +163,26 @@ fn is_on_screen(state: &State, flare: &Flare) -> bool {
 pub fn record_interpolation(
     state: &mut State,
     world: &mut World,
-    events: &mut Events,
+    (level, events): (&crate::map_load::level::Level, &mut Events),
     frame_time: f64,
 ) -> Option<()> {
     events.push(Event::InterpolateTriggerClips(frame_time));
+    if state.unlimited_screen_refresh_rate && !state.interpolated_decors.is_empty() {
+        let arrays = &state.level_variables.arrays;
+        let samples = state
+            .interpolated_decors
+            .iter()
+            .filter_map(|index| {
+                let record = level.decors.get(crate::atom::slot(*index)?)?;
+                Some((
+                    *index,
+                    (record.position_horizontal, record.position_vertical),
+                    record.rotation.to_number(arrays),
+                ))
+            })
+            .collect();
+        events.push(Event::DecorInterpolation(frame_time, samples));
+    }
     state.interpolated_decors.clear();
     record_atom_interpolation(state, world, frame_time)?;
     events.push(Event::FadeClipCopies(state.gspeed));

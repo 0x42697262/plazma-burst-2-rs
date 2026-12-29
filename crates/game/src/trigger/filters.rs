@@ -97,8 +97,13 @@ pub(crate) fn set_decor_filter(
     crate::atom::slot(index)
         .and_then(|at| game.level.decors.get(at))
         .ok_or(Stop::Thrown(Site::SetDecorFilter2))?;
+    let filter = game
+        .state
+        .color_filter
+        .clone()
+        .ok_or(Stop::Thrown(Site::SetDecorFilter2))?;
     game.events.push(crate::contact::Event::Trigger(
-        TriggerEvent::DecorColorFilter(index),
+        TriggerEvent::DecorColorFilter(index, filter),
     ));
     Ok(())
 }

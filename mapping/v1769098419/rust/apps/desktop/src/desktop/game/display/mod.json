@@ -231,6 +231,21 @@
       "notes": []
     },
     {
+      "item": "filtered_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the color transform and matrix filter of Graphics._drawImage",
+          "file": "game/scripts/flash.js",
+          "lines": "3139–3176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "fill_rectangle",
       "kind": "fn",
       "original": [

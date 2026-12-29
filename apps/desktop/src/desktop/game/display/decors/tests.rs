@@ -186,7 +186,7 @@ fn the_occlusion_test_widens_the_screen() {
         ..DecorRecord::default()
     };
     game.level.decors = vec![record(840.0, 0.0), record(850.0, 0.0), record(850.0, 5.0)];
-    let clips = look.clips(&game, &DecorParts::default());
+    let clips = look.clips(&game, &DecorParts::default(), 0.0);
     let results: Vec<Option<(usize, bool)>> =
         clips.game_layer.iter().map(|clip| clip.occlusion).collect();
     assert_eq!(
@@ -244,4 +244,52 @@ fn the_ship_flies_and_explodes() {
     );
     assert_eq!(ship.map(|found| found.explosion_frame), Some(60.0));
     assert_eq!(look.sprites.iter().flatten().count(), 0);
+}
+
+/// A decoration a trigger interpolates takes two samples and is drawn
+/// between them at the drawing's moment, its turn from the samples'
+/// sines and cosines; a third sample pushes the oldest out.
+#[test]
+fn an_interpolated_decoration_is_drawn_between_its_samples() {
+    let still = placement(0.0, 0.0, VariableValue::Number(0.0));
+    let mut look = DecorLook::default();
+    look.follow(&level(made(0.0, 1.0, "stone", &still)));
+    for (time, place, rotation) in [
+        (1000.0, (0.0, 0.0), 0.0),
+        (1050.0, (10.0, 20.0), 90.0),
+        (1100.0, (20.0, 40.0), 90.0),
+    ] {
+        look.follow(&Events(vec![Event::DecorInterpolation(
+            time,
+            vec![(0.0, place, rotation)],
+        )]));
+    }
+    let mut game = Game::default();
+    game.state.unlimited_screen_refresh_rate = true;
+    game.state.system_non_stop = true;
+    game.state.screen_max_x = 800.0;
+    game.state.screen_max_y = 400.0;
+    game.level.decors = vec![DecorRecord {
+        position_horizontal: 20.0,
+        position_vertical: 40.0,
+        rotation: VariableValue::Number(5.0),
+        scale_x: VariableValue::Number(1.0),
+        scale_y: VariableValue::Number(1.0),
+        visible: true,
+        alpha: 1.0,
+        ..DecorRecord::default()
+    }];
+    let clips = look.clips(&game, &DecorParts::default(), 1125.0);
+    let drawn = clips
+        .game_layer
+        .first()
+        .map(|clip| (clip.horizontal, clip.vertical, clip.rotation));
+    assert!(
+        drawn.is_some_and(
+            |(horizontal, vertical, rotation)| (horizontal - 15.0).abs() < 1e-9
+                && (vertical - 30.0).abs() < 1e-9
+                && (rotation - 90.0).abs() < 1e-9
+        ),
+        "{drawn:?}"
+    );
 }

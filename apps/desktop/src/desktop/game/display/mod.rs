@@ -16,6 +16,7 @@
 pub(crate) mod backgrounds;
 pub(crate) mod color;
 pub(crate) mod decors;
+pub(crate) mod filter_cache;
 pub(crate) mod lights;
 pub(crate) mod precache;
 pub(crate) mod sampling;
@@ -25,9 +26,12 @@ pub(crate) mod sky;
 pub(crate) mod stage;
 pub(crate) mod walls;
 
-use crate::desktop::game::display::color::ColorTransform;
+use crate::desktop::game::display::color::{ColorTransform, resolve_matrix};
+use crate::desktop::game::display::filter_cache::{FilterCache, Source};
 use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
 use num_traits::ToPrimitive;
+use pb2_game::level_variables::ScriptArray;
+use pb2_game::trigger::filters::ColorFilter;
 use std::ops::ControlFlow;
 use tiny_skia::{
     BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, Shader,
@@ -281,6 +285,9 @@ pub(crate) struct Clip {
     /// `transform.colorTransform` where it was set, which its graphics'
     /// images are drawn through (not its children's).
     pub(crate) color_transform: Option<ColorTransform>,
+    /// The first `ColorMatrixFilter` of its `filters`, which its
+    /// graphics' images are drawn through after the color transform.
+    pub(crate) color_filter: Option<ColorFilter>,
     /// `context2d_prerender_callback`, a far background's fill.
     pub(crate) prerender: Option<FarFill>,
     /// `onOcclusionTest`: the key its result is recorded under as
@@ -306,6 +313,7 @@ impl Default for Clip {
             blending: Blending::Normal,
             graphics: None,
             color_transform: None,
+            color_filter: None,
             prerender: None,
             occlusion: None,
             children: Vec::new(),
@@ -404,15 +412,40 @@ pub(crate) fn render_recursively(
     canvas: &mut Pixmap,
     textures: &[Option<Pixmap>],
 ) -> ControlFlow<()> {
-    render_recording(clip, context, (canvas, textures), &mut Vec::new())
+    let mut surface = Surface {
+        canvas,
+        textures,
+        arrays: &[],
+        cache: &mut FilterCache::default(),
+        time: 0.0,
+    };
+    render_recording(clip, context, &mut surface, &mut Vec::new())
 }
 
-/// [`render_recursively`], recording in `occlusions` the result of each
-/// occlusion test the drawing reaches, in order.
+/// Where a drawing goes and what it reads: the canvas, the textures, the
+/// level variables' arrays a filter reads, the cache of filtered images
+/// and the drawing's `Date.now()`.
+#[derive(Debug)]
+pub(crate) struct Surface<'drawing> {
+    /// The canvas.
+    pub(crate) canvas: &'drawing mut Pixmap,
+    /// The textures.
+    pub(crate) textures: &'drawing [Option<Pixmap>],
+    /// The level variables' arrays.
+    pub(crate) arrays: &'drawing [ScriptArray],
+    /// The filtered images.
+    pub(crate) cache: &'drawing mut FilterCache,
+    /// `Date.now()` of the drawing.
+    pub(crate) time: f64,
+}
+
+/// [`render_recursively`] onto `surface`, recording in `occlusions` the
+/// result of each occlusion test the drawing reaches, in order.
+/// [`ControlFlow::Break`] also where a color matrix filter throws.
 pub(crate) fn render_recording(
     clip: &Clip,
     context: Context,
-    (canvas, textures): (&mut Pixmap, &[Option<Pixmap>]),
+    surface: &mut Surface<'_>,
     occlusions: &mut Vec<(usize, bool)>,
 ) -> ControlFlow<()> {
     if !clip.visible {
@@ -429,7 +462,7 @@ pub(crate) fn render_recording(
     }
     let inside = enter(context, clip);
     if let Some(far) = &clip.prerender {
-        far_fill(canvas, inside, far, textures)?;
+        far_fill(surface.canvas, inside, far, surface.textures)?;
     }
     if let Some(operations) = &clip.graphics {
         let (left, top, right, bottom) = bounds(operations);
@@ -439,19 +472,24 @@ pub(crate) fn render_recording(
             for operation in operations {
                 match operation {
                     Operation::Image(image) => draw_image(
-                        canvas,
+                        surface,
                         inside,
-                        (image, clip.color_transform.as_ref()),
-                        textures,
-                    ),
-                    Operation::Fill(fill) => fill_rectangle(canvas, inside, fill),
-                    Operation::Bitmap(fill) => fill_bitmap(canvas, inside, fill, textures),
+                        (
+                            image,
+                            clip.color_transform.as_ref(),
+                            clip.color_filter.as_ref(),
+                        ),
+                    )?,
+                    Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
+                    Operation::Bitmap(fill) => {
+                        fill_bitmap(surface.canvas, inside, fill, surface.textures);
+                    }
                 }
             }
         }
     }
     for child in &clip.children {
-        render_recording(child, inside, (canvas, textures), occlusions)?;
+        render_recording(child, inside, surface, occlusions)?;
     }
     ControlFlow::Continue(())
 }
@@ -580,29 +618,41 @@ const FAR_COVER: (f64, f64) = (800.0, 400.0);
 /// otherwise each is rounded to a whole pixel. The image goes through the
 /// clip's color transform where it has one.
 fn draw_image(
-    canvas: &mut Pixmap,
+    surface: &mut Surface<'_>,
     context: Context,
-    (operation, color_transform): (&DrawImage, Option<&ColorTransform>),
-    textures: &[Option<Pixmap>],
-) {
-    let Some(Some(texture)) = textures.get(operation.texture) else {
-        return;
+    (operation, color_transform, color_filter): (
+        &DrawImage,
+        Option<&ColorTransform>,
+        Option<&ColorFilter>,
+    ),
+) -> ControlFlow<()> {
+    let Some(Some(texture)) = surface.textures.get(operation.texture) else {
+        return ControlFlow::Continue(());
+    };
+    let image = match filtered_image(
+        surface,
+        (operation.texture, texture),
+        (color_transform, color_filter),
+    ) {
+        Filtered::Thrown => return ControlFlow::Break(()),
+        Filtered::Cached(id) => surface.cache.image(id),
+        Filtered::Texture => Some(texture),
+    };
+    let Some(image) = image else {
+        return ControlFlow::Continue(());
     };
     let (source_left, source_top, source_width, source_height) = operation.source;
     let (left, top, width, height) = operation.destination;
-    let Some((mut part, (part_left, part_top))) = source_part(texture, operation.source) else {
-        return;
+    let Some((part, (part_left, part_top))) = source_part(image, operation.source) else {
+        return ControlFlow::Continue(());
     };
-    if let Some(transform) = color_transform {
-        part = transform.apply(&part);
-    }
     let placed = Matrix::IDENTITY
         .translate(left, top)
         .scale(width / source_width, height / source_height)
         .translate(part_left - source_left, part_top - source_top);
     let device = context.matrix.multiply(placed);
     let Some(opacity) = context.alpha.to_f32() else {
-        return;
+        return ControlFlow::Continue(());
     };
     let coverage = if is_smoothed(context.matrix, (width, height)) {
         let corners =
@@ -634,7 +684,55 @@ fn draw_image(
         opacity,
         blend_mode: context.blending.blend_mode(),
     };
-    let _ = draw_filtered(canvas, &part, (device, coverage), mixing);
+    let _ = draw_filtered(surface.canvas, &part, (device, coverage), mixing);
+    ControlFlow::Continue(())
+}
+
+/// What [`filtered_image`] gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Filtered {
+    /// The texture itself.
+    Texture,
+    /// A filtered image of the cache, by its id.
+    Cached(u64),
+    /// The matrix filter's `join` threw.
+    Thrown,
+}
+
+/// The texture `texture` at `index` through the clip's color transform,
+/// then its color matrix filter, from the cache of filtered images.
+fn filtered_image(
+    surface: &mut Surface<'_>,
+    (index, texture): (usize, &Pixmap),
+    (color_transform, color_filter): (Option<&ColorTransform>, Option<&ColorFilter>),
+) -> Filtered {
+    let mut current = None;
+    if let Some(transform) = color_transform {
+        let (key, matrix) = transform.resolve(surface.arrays);
+        current = surface
+            .cache
+            .get_or_make((Source::Texture(index), key), surface.time, |_| {
+                Some(matrix.apply(texture))
+            });
+    }
+    if let Some(filter) = color_filter {
+        let (key, matrix) = resolve_matrix(filter, surface.arrays);
+        let source = current.map_or(Source::Texture(index), Source::Filtered);
+        let made = surface
+            .cache
+            .get_or_make((source, key), surface.time, |cache| {
+                let image = match current {
+                    Some(id) => cache.image(id)?,
+                    None => texture,
+                };
+                Some(matrix?.apply(image))
+            });
+        let Some(made) = made else {
+            return Filtered::Thrown;
+        };
+        current = Some(made);
+    }
+    current.map_or(Filtered::Texture, Filtered::Cached)
 }
 
 /// The point `(x, y)` through `matrix`.

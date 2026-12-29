@@ -320,6 +320,13 @@ try {
     }, shadowbmp);
     if (lightMap)
       await writeFile(output + "/lightmap.png", Buffer.from(lightMap.split(",")[1], "base64"), { flag: "wx" });
+    // The values the screenshot's drawing took its moment from
+    // (main.js:379, min(lastTickEnd+64, Date.now())+renderLead), read
+    // without running game code, and the clock after it.
+    const moment = await page.evaluate(
+      "[" + identifier("lastTickEnd") + "," + identifier("renderLead") + ",Date.now()]",
+    );
+    await writeFile(output + "/render.json", JSON.stringify(moment) + "\n", { flag: "wx" });
     // The game canvas the screenshot shows (1600 by 800 at the render
     // resolution 2, main.js:859-874), as its PNG, read from the document.
     const canvas = await page.evaluate(() =>

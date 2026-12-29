@@ -31,6 +31,8 @@ pub(crate) struct View<'host> {
     pub(crate) stage: Transform,
     /// The moment drawn.
     pub(crate) time: f64,
+    /// `Date.now()` of the drawing.
+    pub(crate) clock: f64,
     /// The `game` clip's position at that moment.
     pub(crate) camera: (f64, f64),
     /// The stage's mouse position.
@@ -261,6 +263,8 @@ pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &
         backgrounds: &view.backgrounds,
         lights: view.lights,
         decors: view.decors,
+        time: view.clock,
+        moment: view.time,
     };
     if assets.stage.draw(frame, view.stage, &stage).is_break() {
         return;

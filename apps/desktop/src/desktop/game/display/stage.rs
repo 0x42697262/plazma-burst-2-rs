@@ -21,12 +21,13 @@ use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::decors::{
     DECOR_PART, DecorLook, DecorParts, EXPLOSION_PART, GLOW_PART, RAYS_PART, RAYS2_PART,
 };
+use crate::desktop::game::display::filter_cache::FilterCache;
 use crate::desktop::game::display::lights::LightMapLook;
 use crate::desktop::game::display::precache::{Fill, Precached, precache, precache_fills};
 use crate::desktop::game::display::sheet::{Part, drawable_of, part_of_files};
 use crate::desktop::game::display::sheets::SpriteSheets;
 use crate::desktop::game::display::sky::SkyLook;
-use crate::desktop::game::display::{Clip, Context, DrawImage, Matrix, render_recording};
+use crate::desktop::game::display::{Clip, Context, DrawImage, Matrix, Surface, render_recording};
 use num_traits::ToPrimitive;
 use pb2_game::map_load::level::{BackgroundFill, BackgroundImage, EdgePanel};
 use pb2_game::page::Game;
@@ -77,6 +78,11 @@ pub(crate) struct StageView<'game> {
     pub(crate) lights: &'game LightMapLook,
     /// The decorations' clips and sprites.
     pub(crate) decors: &'game DecorLook,
+    /// `Date.now()` of the drawing, which the cache of filtered images
+    /// keeps.
+    pub(crate) time: f64,
+    /// The moment the moving clips are drawn at.
+    pub(crate) moment: f64,
 }
 
 /// The sky's file of a frame, from 1.
@@ -114,6 +120,8 @@ pub(crate) struct Stage {
     /// The sprite sheets, whose drawables are added to `textures` as they
     /// load.
     sheets: SpriteSheets,
+    /// The images drawn through filters.
+    filtered: FilterCache,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -160,6 +168,7 @@ impl Stage {
             shared_origins: [None, None],
             light_version: None,
             sheets: SpriteSheets::new(root),
+            filtered: FilterCache::default(),
         })
     }
 
@@ -345,7 +354,7 @@ impl Stage {
     fn stage_clip(&self, view: &StageView<'_>) -> Clip {
         let sky = Clip {
             graphics: self.sky.frame_graphics(view.game.level.sky_frame, 1.0),
-            color_transform: view.sky.color_transform,
+            color_transform: view.sky.color_transform.clone(),
             visible: view.sky.visible,
             ..Clip::default()
         };
@@ -382,7 +391,7 @@ impl Stage {
             glow: self.sheets.loaded(GLOW_PART),
             explosion: self.sheets.loaded(EXPLOSION_PART),
         };
-        let decors = view.decors.clips(view.game, &parts);
+        let decors = view.decors.clips(view.game, &parts, view.moment);
         let layers = crate::desktop::game::display::walls::layers(
             view.game,
             view.camera,
@@ -429,12 +438,15 @@ impl Stage {
             ..Context::default()
         };
         let mut occlusions = Vec::new();
-        let flow = render_recording(
-            &self.stage_clip(view),
-            context,
-            (&mut self.canvas, &self.textures),
-            &mut occlusions,
-        );
+        let clip = self.stage_clip(view);
+        let mut surface = Surface {
+            canvas: &mut self.canvas,
+            textures: &self.textures,
+            arrays: &view.game.state.level_variables.arrays,
+            cache: &mut self.filtered,
+            time: view.time,
+        };
+        let flow = render_recording(&clip, context, &mut surface, &mut occlusions);
         view.decors.record_occlusion(&occlusions);
         let Some(shrink) = (1.0 / RENDER_RESOLUTION).to_f32() else {
             return flow;

@@ -16,7 +16,7 @@ use pb2_game::trigger::events::TriggerEvent;
 const UNTINTED: [f64; 3] = [1.0, 1.0, 1.0];
 
 /// The sky clip's color transform and visibility.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct SkyLook {
     /// `transform.colorTransform`, `None` until one is set.
     pub(crate) color_transform: Option<ColorTransform>,

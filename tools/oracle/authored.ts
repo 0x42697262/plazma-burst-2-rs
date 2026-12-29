@@ -163,6 +163,7 @@ export const maps = [
   "lights",
   "decorations",
   "decor_motion",
+  "decor_filters",
   "prototype_values",
 ];
 

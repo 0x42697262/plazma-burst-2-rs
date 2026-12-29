@@ -18,6 +18,27 @@
       "notes": []
     },
     {
+      "item": "ColorTransform::resolve",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the hash of GetColorTransformedVersionOf",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "213–231",
+          "note": ""
+        },
+        {
+          "description": "toSVGFilter",
+          "file": "game/scripts/flash.js",
+          "lines": "370–380",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ColorTransform::apply",
       "kind": "fn",
       "original": [
@@ -31,6 +52,27 @@
           "description": "`ColorTransform.toSVGFilter` and `toCSSFilter`",
           "file": "game/scripts/flash.js",
           "lines": "369–399",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "resolve_matrix",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the hash of GetColorMatrixFilteredVersionOf",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "187–212",
+          "note": ""
+        },
+        {
+          "description": "ColorMatrixFilter.toCSSFilter",
+          "file": "game/scripts/flash.js",
+          "lines": "537–541",
           "note": ""
         }
       ],

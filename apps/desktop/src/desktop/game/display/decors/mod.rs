@@ -34,10 +34,14 @@
 //! ([`pb2_game::decor_listeners`]), when the ship goes to `null` and
 //! hides.
 //!
+//! A decoration case 408 gives a color matrix filter is drawn through it
+//! after its tint; one a trigger asks to interpolate (case 300) takes the
+//! samples `SetMCInterpolationData` keeps and is drawn between them while
+//! the refresh rate is unlimited and the game runs.
+//!
 //! # Incomplete
-//! The text fields of the text frames, a custom image's bitmap, the color
-//! matrix filter case 408 gives, and the interpolated place of a
-//! decoration case 300 puts on a gun are not drawn.
+//! The text fields of the text frames and a custom image's bitmap are not
+//! drawn.
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, Operation, bounds};
@@ -48,6 +52,7 @@ use pb2_game::map_load::decor::{DecorPlacement, DecorRecord, frame_of};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::page::Game;
 use pb2_game::trigger::events::TriggerEvent;
+use pb2_game::trigger::filters::ColorFilter;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
@@ -288,11 +293,123 @@ pub(crate) struct DecorLook {
     sprites: Vec<Option<Sprite>>,
     /// Each decoration's tint.
     tints: BTreeMap<usize, ColorTransform>,
+    /// Each decoration's color matrix filter (case 408).
+    filters: BTreeMap<usize, ColorFilter>,
     /// `last_occlusion_result` of each decoration, true until a drawing
     /// tests it.
     occlusion: RefCell<BTreeMap<usize, bool>>,
     /// The falkok ship of each decoration at `ship_noir`.
     ships: BTreeMap<usize, Ship>,
+    /// The interpolation samples of each decoration a trigger asked to
+    /// interpolate (`interpolation_data`, newest first), the decorations in
+    /// `MovieClip.interpolated_mcs`.
+    interpolation: BTreeMap<usize, Vec<InterpolationSample>>,
+}
+
+/// A sample `SetMCInterpolationData` keeps.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct InterpolationSample {
+    /// `x`.
+    horizontal: f64,
+    /// `y`.
+    vertical: f64,
+    /// `rot`, in radians.
+    rotation: f64,
+    /// `rot_sin`.
+    sine: f64,
+    /// `rot_cos`.
+    cosine: f64,
+    /// `t`.
+    time: f64,
+}
+
+/// `MAX_INTERPOLATION_SAMPLES`.
+const INTERPOLATION_SAMPLES: usize = 2;
+
+/// `MAX_INTERPOLATION_MORPH`.
+const MAX_MORPH: f64 = 2.0;
+
+/// `SetMCInterpolationData(time)` of a clip at `(horizontal, vertical)`
+/// turned by `rotation` degrees, onto its samples `data`.
+#[expect(clippy::float_cmp, reason = "The page compares exactly")]
+fn add_sample(
+    data: &mut Vec<InterpolationSample>,
+    time: f64,
+    ((horizontal, vertical), rotation): ((f64, f64), f64),
+) {
+    let angle = rotation * DEGREES_TO_RADIANS;
+    if let Some(first) = data.first_mut().filter(|first| first.time == time) {
+        *first = InterpolationSample {
+            horizontal,
+            vertical,
+            rotation: angle,
+            sine: angle.sin(),
+            cosine: angle.cos(),
+            time,
+        };
+        return;
+    }
+    if data.len() == INTERPOLATION_SAMPLES {
+        let Some(added) = data.first().copied() else {
+            return;
+        };
+        let mut newest = InterpolationSample {
+            horizontal,
+            vertical,
+            time,
+            ..added
+        };
+        if added.rotation != angle {
+            newest.rotation = angle;
+            newest.sine = angle.sin();
+            newest.cosine = angle.cos();
+        }
+        *data = vec![newest, added];
+        return;
+    }
+    data.insert(
+        0,
+        InterpolationSample {
+            horizontal,
+            vertical,
+            rotation: angle,
+            sine: angle.sin(),
+            cosine: angle.cos(),
+            time,
+        },
+    );
+    data.truncate(INTERPOLATION_SAMPLES);
+}
+
+/// `Math.PI/180`.
+const DEGREES_TO_RADIANS: f64 = core::f64::consts::PI / 180.0;
+
+/// `SetEnabledInterpolatedPosition(true, time)` of a clip at `place`
+/// turned by `rotation`: between its last two samples, its turn from
+/// their sines and cosines where it is not the newest sample's.
+fn interpolated(
+    data: &[InterpolationSample],
+    time: f64,
+    (place, rotation): ((f64, f64), &VariableValue),
+) -> ((f64, f64), Option<f64>) {
+    let (Some(last), Some(previous)) = (data.first(), data.get(1)) else {
+        return (place, None);
+    };
+    let mut morph = (time - last.time) / (last.time - previous.time);
+    if morph > MAX_MORPH {
+        morph = MAX_MORPH;
+    }
+    let morph_inverse = 1.0 - morph;
+    let moved = (
+        last.horizontal * morph + previous.horizontal * morph_inverse,
+        last.vertical * morph + previous.vertical * morph_inverse,
+    );
+    if rotation.strictly_equals_number(last.rotation) {
+        return (moved, None);
+    }
+    let sine = last.sine * morph + previous.sine * morph_inverse;
+    let cosine = last.cosine * morph + previous.cosine * morph_inverse;
+    (moved, Some(sine.atan2(cosine) / DEGREES_TO_RADIANS))
 }
 
 impl DecorLook {
@@ -325,10 +442,28 @@ impl DecorLook {
                         self.run_on_move(at, placement);
                     }
                 }
+                Event::DecorInterpolation(time, samples) => {
+                    for (index, place, rotation) in samples {
+                        if let Some(at) = pb2_game::atom::slot(*index) {
+                            let data = self.interpolation.entry(at).or_default();
+                            add_sample(data, *time, (*place, *rotation));
+                        }
+                    }
+                }
+                Event::ClearInterpolatedClips => {
+                    for data in self.interpolation.values_mut() {
+                        data.clear();
+                    }
+                }
+                Event::Trigger(TriggerEvent::DecorColorFilter(index, filter)) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.filters.insert(at, filter.clone());
+                    }
+                }
                 Event::Trigger(TriggerEvent::DecorTint(index, red, green, blue)) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         let tint = ColorTransform::of_numbers([*red, *green, *blue]);
-                        self.tints.insert(at, tint);
+                        self.tints.insert(at, tint.clone());
                         if let Some(ship) = self.ships.get_mut(&at) {
                             ship.explosion_tint = Some(tint);
                         }
@@ -626,24 +761,45 @@ impl DecorLook {
     /// The clips of `game`'s decorations and the children of
     /// `graphics_3d_front` the decorations add, split where the loader's
     /// later children go: those before it and those after.
-    pub(crate) fn clips(&self, game: &Game, parts: &DecorParts<'_>) -> DecorClips {
+    pub(crate) fn clips(&self, game: &Game, parts: &DecorParts<'_>, moment: f64) -> DecorClips {
         let state = &game.state;
+        let is_interpolated = state.unlimited_screen_refresh_rate && state.system_non_stop;
         let decor_child = |at: usize| {
-            let record = game.level.decors.get(at)?;
+            let stored = game.level.decors.get(at)?;
+            let mut moved = None;
+            if let (true, Some(data)) = (is_interpolated, self.interpolation.get(&at)) {
+                let (place, rotation) = interpolated(
+                    data,
+                    moment,
+                    (
+                        (stored.position_horizontal, stored.position_vertical),
+                        &stored.rotation,
+                    ),
+                );
+                let mut copy = stored.clone();
+                (copy.position_horizontal, copy.position_vertical) = place;
+                if let Some(turned) = rotation {
+                    copy.rotation = VariableValue::Number(turned);
+                }
+                moved = Some(copy);
+            }
+            let record = moved.as_ref().unwrap_or(stored);
             let explosion = self.ships.get(&at).map(|ship| Clip {
                 visible: ship.explosion_visible,
-                color_transform: ship.explosion_tint,
+                color_transform: ship.explosion_tint.clone(),
                 graphics: parts
                     .explosion
                     .and_then(|part| part.frame_graphics(ship.explosion_frame, 1.0)),
                 ..Clip::default()
             });
-            Some(decor_clip(
+            let mut clip = decor_clip(
                 at,
                 (record, explosion),
                 (state, parts.decor),
                 self.tints.get(&at),
-            ))
+            );
+            clip.color_filter = self.filters.get(&at).cloned();
+            Some(clip)
         };
         let ship_clip = |key: usize| {
             let ship = self.ships.get(&(key - SHIP_KEY_OFFSET))?;
@@ -953,7 +1109,7 @@ fn decor_clip(
         alpha: record.alpha,
         visible: record.visible,
         graphics,
-        color_transform: tint.copied(),
+        color_transform: tint.cloned(),
         occlusion: Some((at, is_on_screen)),
         children,
         ..Clip::default()

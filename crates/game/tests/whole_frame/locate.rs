@@ -135,7 +135,9 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         {
             return "update_flares";
         }
-        if pb2_game::flare::record_interpolation(state, world, &mut events, frame_time).is_none() {
+        if pb2_game::flare::record_interpolation(state, world, (level, &mut events), frame_time)
+            .is_none()
+        {
             return "record_interpolation";
         }
         if pb2_game::hud::update_bars(state, world, &mut locals).is_none() {

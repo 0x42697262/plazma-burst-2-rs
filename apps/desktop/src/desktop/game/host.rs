@@ -76,6 +76,9 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) frame: Option<(Box<Game>, Vec<f64>)>,
     /// The moment the page last asked to draw, until the window draws it.
     pub(crate) drawn_at: Option<f64>,
+    /// `Date.now()` when the page last asked to draw, which the drawing's
+    /// cache of filtered images reads.
+    pub(crate) drawn_clock: f64,
     /// The `game` clip's samples.
     pub(crate) layers: Layers,
     /// The sky clip's color transform and visibility.
@@ -102,6 +105,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             draws,
             frame: None,
             drawn_at: None,
+            drawn_clock: 0.0,
             layers: Layers::default(),
             sky: SkyLook::default(),
             backgrounds: BackgroundPlaces::default(),
@@ -154,6 +158,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn draw(&mut self, _game: &Game, time: f64) {
         self.drawn_at = Some(time);
+        self.drawn_clock = (self.clock)();
     }
 
     fn frame_change_ended(&mut self, events: Events) {

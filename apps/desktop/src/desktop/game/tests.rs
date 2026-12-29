@@ -184,9 +184,10 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
     let view = crate::desktop::game::draw::View {
         stage: tiny_skia::Transform::identity(),
         time: drawn,
+        clock: host.drawn_clock,
         camera: host.layers.position(&page.game.state, drawn),
         cursor: page.pointer.stage_mouse,
-        sky: host.sky,
+        sky: host.sky.clone(),
         backgrounds: host.backgrounds.clone(),
         lights: &host.lights,
         decors: &host.decors,
@@ -360,6 +361,8 @@ fn stage_and_screenshot_of(
         backgrounds: &host.backgrounds,
         lights: &host.lights,
         decors: &host.decors,
+        time: host.drawn_clock,
+        moment: host.drawn_at.unwrap_or(time.get()),
     };
     let _ = assets.stage.draw(
         &mut frame,
@@ -819,6 +822,28 @@ fn the_moving_decorations_match_the_oracle_screenshot() -> Result<(), String> {
     let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!(
         "decor_motion: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// Decorations through the color matrix filters of case 408 (a gray
+/// matrix, a matrix after a tint of case 232, a matrix of three values,
+/// which is the identity, and the same filter on a second decoration)
+/// match the oracle's screenshot (`target/screens/decor_filters`)
+/// outside what the stage does not draw yet, within
+/// [`DECORATIONS_TOLERANCE`]. Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_filtered_decorations_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("decor_filters", "screens/decor_filters", SCREENSHOT_FRAMES)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "decor_filters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
     assert!(
         largest <= DECORATIONS_TOLERANCE,

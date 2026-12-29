@@ -738,6 +738,11 @@ pub enum Event {
     /// `SetMCInterpolationData(time)` of each clip a trigger asked to
     /// interpolate, then the set emptied; display only.
     InterpolateTriggerClips(f64),
+    /// The samples `SetMCInterpolationData(time)` takes of the
+    /// decorations a trigger asked to interpolate, while the refresh rate
+    /// is unlimited: each one's index, `x`, `y` and `rotation` as a number;
+    /// display only.
+    DecorInterpolation(f64, alloc::vec::Vec<(f64, (f64, f64), f64)>),
     /// `fade_clip_copies(gspeed)`: the clip copies fade and are removed at
     /// no opacity; display only.
     FadeClipCopies(f64),

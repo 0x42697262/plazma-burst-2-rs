@@ -166,8 +166,8 @@ pub enum TriggerEvent {
     NickLabelShown(f64, bool),
     /// `decors[index].filters=new Array(color_filter)`: the decoration is
     /// drawn through the filter [`crate::contact::State::color_filter`]
-    /// holds now (case 408); display only.
-    DecorColorFilter(f64),
+    /// holds now (case 408), which the event carries; display only.
+    DecorColorFilter(f64, crate::trigger::filters::ColorFilter),
     /// `nrg.visible`: the time shift energy bar shows or hides (cases 261
     /// and 262); display only.
     EnergyBarShown(bool),

@@ -108,6 +108,36 @@
       "notes": []
     },
     {
+      "item": "add_sample",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "SetMCInterpolationData",
+          "file": "game/scripts/flash.js",
+          "lines": "793–860",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "interpolated",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "SetEnabledInterpolatedPosition",
+          "file": "game/scripts/flash.js",
+          "lines": "725–771",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "DecorLook::follow_load",
       "kind": "fn",
       "original": [

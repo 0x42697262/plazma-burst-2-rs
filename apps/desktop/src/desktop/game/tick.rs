@@ -216,7 +216,9 @@ fn locate_systems(
     if pb2_game::flare::update_flares(state, world, &mut events, locals, frame_time).is_none() {
         return Some(("update_flares", Site::UpdateFlaresStart));
     }
-    if pb2_game::flare::record_interpolation(state, world, &mut events, frame_time).is_none() {
+    if pb2_game::flare::record_interpolation(state, world, (level, &mut events), frame_time)
+        .is_none()
+    {
         return Some(("record_interpolation", Site::RecordInterpolationStart));
     }
     if pb2_game::hud::update_bars(state, world, locals).is_none() {

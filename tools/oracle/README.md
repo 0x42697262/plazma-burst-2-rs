@@ -995,4 +995,9 @@ tests) the way the page shows its canvas and writes Chrome's window of it
 to 1 (`the_sheet_drawables_match_the_browsers`,
 `the_fractional_draws_match_the_browsers`, which found that Chrome's bilinear
 filter weighs a fraction in sixteenths, rounded down), and the app's window
-of its canvas matches Chrome's to 1.
+of its canvas matches Chrome's to 1. `node tools/oracle/color-matrix.ts
+target/screens/color-matrix.json` writes what the page's SVG color matrix
+filter makes of opaque and translucent pixels under seven matrices
+(`the_color_matrices_match_the_browsers`). The capture also writes
+`render.json`: `lastTickEnd`, `renderLead` and `Date.now()` after the
+screenshot, from which the drawing took its moment.
