@@ -15,13 +15,14 @@
 //! the fill: its colors are taken then, at frame 2 (a damage over time)
 //! alternating by `fps_now` at that moment ([`GuiState::redraw`]).
 //!
-//! # Incomplete
 //! Above full health (a share above 1) or at a share that is not a
-//! number, the page adds three dots of one pixel in black or red, a
-//! path of three rectangles, which is not convex: they are not drawn.
+//! number, three dots of one unit follow the fill, black or red: one
+//! path of three rectangles, which is not convex.
+//!
+//! # Incomplete
 //! The labels (`txt1`, `txt2`) are not drawn.
 use crate::desktop::game::display::paths::{
-    LinearGradient, Paint, Target, clip_polygon, fill_polygon, stroke_hairline,
+    LinearGradient, Paint, Target, clip_polygon, fill_contours, fill_polygon, stroke_hairline,
 };
 use crate::desktop::game::display::{Context, Matrix};
 use num_traits::ToPrimitive;
@@ -57,6 +58,13 @@ const DAMAGE_PERIOD: (f64, f64) = (250.0, 125.0);
 
 /// The frame of the clip while a damage over time runs.
 const DAMAGE_FRAME: f64 = 2.0;
+
+/// The dots' color at a share that is not a number, `#ff0000`.
+const NOT_A_NUMBER_DOTS: [u8; 3] = [0xFF, 0x00, 0x00];
+
+/// The dots: their side, how far the first's left side is from the
+/// bar's right end, how far apart they are, and how far below its top.
+const DOTS: (f64, f64, f64, f64) = (1.0, 5.0, 2.0, 1.5);
 
 /// The share a bar's width stops growing at.
 const SHARE_LIMIT: f64 = 1.1;
@@ -129,29 +137,61 @@ pub(crate) fn draw_bar(
     let Some(clip) = clip_polygon(canvas, context.matrix, &single(&corners())?) else {
         return Some(());
     };
-    let (left, top) = ((-HALF_WIDTH).to_f32()?, TOP.to_f32()?);
-    let width = (HALF_WIDTH * 2.0 * share).to_f32()?;
-    let height = HEIGHT.to_f32()?;
-    if !width.is_finite() || (width == 0.0 && height == 0.0) {
-        return Some(());
-    }
-    let rectangle = [
-        (left, top),
-        (left + width, top),
-        (left + width, top + height),
-        (left, top + height),
-    ];
-    let paint = Paint::Linear(LinearGradient {
-        start: GRADIENT_LINE.0,
-        end: GRADIENT_LINE.1,
-        colors,
-    });
     let mut target = Target {
         canvas,
         matrix: context.matrix,
         alpha: context.alpha,
     };
-    fill_polygon(&mut target, &rectangle, Some(&clip), &paint)
+    let (left, top) = ((-HALF_WIDTH).to_f32()?, TOP.to_f32()?);
+    let width = (HALF_WIDTH * 2.0 * share).to_f32()?;
+    let height = HEIGHT.to_f32()?;
+    let is_drawn = width.is_finite() && !(width == 0.0 && height == 0.0);
+    if is_drawn {
+        let paint = Paint::Linear(LinearGradient {
+            start: GRADIENT_LINE.0,
+            end: GRADIENT_LINE.1,
+            colors,
+        });
+        fill_polygon(
+            &mut target,
+            &rectangle_points((left, top, width, height)),
+            Some(&clip),
+            &paint,
+        )?;
+    }
+    if share.is_nan() || share > 1.0 {
+        draw_dots(&mut target, share)?;
+    }
+    Some(())
+}
+
+/// `AddRect` of `(x, y, width, height)` in single precision.
+fn rectangle_points((left, top, width, height): (f32, f32, f32, f32)) -> [(f32, f32); 4] {
+    [
+        (left, top),
+        (left + width, top),
+        (left + width, top + height),
+        (left, top + height),
+    ]
+}
+
+/// The three dots after the fill: red at a share that is not a number,
+/// else black, `drawRect(w - 5 - 2*i, y + 1.5, 1, 1)` for `i` from 0
+/// to 2, filled as one path.
+fn draw_dots(target: &mut Target<'_>, share: f64) -> Option<()> {
+    let (side, inset, gap, drop) = DOTS;
+    let paint = if share.is_nan() {
+        Paint::Solid(NOT_A_NUMBER_DOTS)
+    } else {
+        Paint::Black
+    };
+    let mut contours = Vec::new();
+    for step in [0.0, 1.0, 2.0] {
+        let left = (HALF_WIDTH - inset - gap * step).to_f32()?;
+        let top = (TOP + drop).to_f32()?;
+        contours.push(rectangle_points((left, top, side.to_f32()?, side.to_f32()?)).to_vec());
+    }
+    fill_contours(target, &contours, &paint)
 }
 
 /// `drawRect(-w, y, w*2*share, h)` of the fill, which widens the bar

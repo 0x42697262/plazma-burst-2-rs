@@ -13,7 +13,9 @@
  *   under each transform of `TRANSFORMS` at each share of `SHARES`: the
  *   context clipped to the trapezoid (`startMask`), a vertical gradient
  *   from y -1 to 7 of the two colors, the rectangle of the share
- *   (`drawRect(-w, y, w*2*share, h)`), `closePath` and `fill`;
+ *   (`drawRect(-w, y, w*2*share, h)`), `closePath` and `fill`; above a
+ *   share of 1 three black dots of one unit, red at a share that is not
+ *   a number, as one path (`drawRect(w-5-2*i, y+1.5, 1, 1)`);
  * - `gui-<index>.png`: both as the page draws the clip: the frame's
  *   canvas at (-31, -2), then the fill.
  *
@@ -34,7 +36,7 @@ export const TRANSFORMS = [
   [-2, 0, 0, 2, 1000.81, 400.33],
 ];
 /** The fill's share of each drawing, `gui.h.scaleX`. */
-export const SHARES = [1, 0.537, 0.12];
+export const SHARES = [1, 0.537, 0.12, 1.1, NaN];
 /** The gradient's colors of a character's bar. */
 export const COLORS = ["#FF0000", "#990000"];
 
@@ -88,6 +90,13 @@ try {
         context.closePath();
         context.fill();
         context.restore();
+        if (Number.isNaN(share) || share > 1) {
+          context.fillStyle = Number.isNaN(share) ? "#ff0000" : "#000000";
+          context.beginPath();
+          for (const step of [0, 1, 2]) context.rect(w - 5 - 2 * step, y + 1.5, 1, 1);
+          context.closePath();
+          context.fill();
+        }
       };
       const drawn: { name: string; data: string }[] = [
         { name: "outline.png", data: outline.toDataURL("image/png") },

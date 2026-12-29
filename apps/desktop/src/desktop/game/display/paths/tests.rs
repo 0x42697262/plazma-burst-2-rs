@@ -14,7 +14,7 @@ const TRANSFORMS: [[f64; 6]; 5] = [
 ];
 
 /// The shares of `tools/oracle/path-draw.ts`.
-const SHARES: [f64; 3] = [1.0, 0.537, 0.12];
+const SHARES: [f64; 5] = [1.0, 0.537, 0.12, 1.1, f64::NAN];
 
 /// The largest difference of a premultiplied channel between the app's
 /// and the browser's drawing of a health bar: the PNG round trip's 1.

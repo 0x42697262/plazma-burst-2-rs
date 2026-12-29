@@ -28,7 +28,9 @@ pub(crate) mod gui;
 pub(crate) mod hairline;
 
 use crate::desktop::game::display::Matrix;
-use crate::desktop::game::display::sampling::coverage::{Alphas, Blitting, polygon_coverage};
+use crate::desktop::game::display::sampling::coverage::{
+    Alphas, Blitting, Shape, path_coverage, polygon_coverage,
+};
 use num_traits::ToPrimitive;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
@@ -274,6 +276,8 @@ pub(crate) struct LinearGradient {
 pub(crate) enum Paint {
     /// Opaque black (`#000000`).
     Black,
+    /// Another opaque color, red, green and blue.
+    Solid([u8; 3]),
     /// A linear gradient.
     Linear(LinearGradient),
 }
@@ -551,9 +555,51 @@ pub(crate) fn fill_polygon(
         None => (canvas_bounds(target.canvas)?, Blitting::Chosen),
     };
     let alphas = polygon_coverage(&corners, bounds, upright(&corners), blitting)?;
+    paint_alphas(target, &alphas, clip, paint)
+}
+
+/// `fill()` with `paint` on `target` of the path of the closed `points`
+/// contours (`rect` after `rect`), which is not convex: the nonzero
+/// winding rule over all of them.
+pub(crate) fn fill_contours(
+    target: &mut Target<'_>,
+    contours: &[Vec<(f32, f32)>],
+    paint: &Paint,
+) -> Option<()> {
+    let mut mapped = Vec::new();
+    for contour in contours {
+        mapped.push(device_points(target.matrix, contour)?);
+    }
+    let borrowed: Vec<&[(f32, f32)]> = mapped.iter().map(Vec::as_slice).collect();
+    let bounds = canvas_bounds(target.canvas)?;
+    let rectangle = match borrowed.as_slice() {
+        [only] => upright(only),
+        _ => None,
+    };
+    let alphas = path_coverage(
+        &borrowed,
+        (bounds, rectangle),
+        Blitting::Chosen,
+        Shape::Concave,
+    )?;
+    paint_alphas(target, &alphas, None, paint)
+}
+
+/// The coverage `alphas`, under `clip` where one is set, painted with
+/// `paint` onto `target`.
+fn paint_alphas(
+    target: &mut Target<'_>,
+    alphas: &Alphas,
+    clip: Option<&ClipMask>,
+    paint: &Paint,
+) -> Option<()> {
     let shader = match paint {
-        Paint::Black => None,
+        Paint::Black | Paint::Solid(_) => None,
         Paint::Linear(gradient) => Some(Shader::new(gradient, Affine::of(target.matrix)?)?),
+    };
+    let solid = match paint {
+        Paint::Solid(color) => Some((*color, alphas.is_mask())),
+        Paint::Black | Paint::Linear(_) => None,
     };
     let opacity = target.alpha.to_f32()?;
     for row in alphas.top..alphas.top + alphas.height {
@@ -565,7 +611,12 @@ pub(crate) fn fill_polygon(
             if coverage == 0 {
                 continue;
             }
-            blend(target, (column, row), coverage, (shader.as_ref(), opacity))?;
+            match solid {
+                Some((color, is_mask)) => {
+                    blend_solid(target, (column, row), coverage, (color, is_mask))?;
+                }
+                None => blend(target, (column, row), coverage, (shader.as_ref(), opacity))?,
+            }
         }
     }
     Some(())
@@ -597,6 +648,51 @@ fn blend(
         }
     };
     *target.canvas.pixels_mut().get_mut(index)? = blended;
+    Some(())
+}
+
+/// One pixel of `coverage` in the opaque `color`, by the legacy opaque
+/// blitter: drawn as a mask (`blit_mask_d32_a8_opaque`: each channel
+/// `(s*aa + s)/256 + (d*(255-aa) + d)/256`) where the mask blitter made
+/// the coverage; else as a run (`blitAntiH`: the color times
+/// `coverage + 1` over 256, laid over the pixel times `256 - its alpha`
+/// over 256), written whole at full coverage.
+///
+/// # Incomplete
+/// A full row's pair of pixels the run blitter's real blitter takes
+/// (`blitAntiH2`, `SkFastFourByteInterp`) is blended as a run.
+fn blend_solid(
+    target: &mut Target<'_>,
+    (column, row): (i32, i32),
+    coverage: u8,
+    (color, is_mask): ([u8; 3], bool),
+) -> Option<()> {
+    let Some(index) = pixel_index(target.canvas, column, row) else {
+        return Some(());
+    };
+    let pixel = *target.canvas.pixels().get(index)?;
+    let [red, green, blue] = color;
+    let source = [red, green, blue, FULL];
+    let under = [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()];
+    let scale = |value: u8, by: u16| (u16::from(value) * by + u16::from(value)) >> 8;
+    let mut blended = [0_u8; 4];
+    let alpha = u16::from(coverage);
+    if is_mask {
+        for (slot, (top, bottom)) in blended.iter_mut().zip(source.iter().zip(under)) {
+            *slot = u8::try_from(scale(*top, alpha) + scale(bottom, 255 - alpha)).ok()?;
+        }
+    } else if coverage == FULL {
+        blended = source;
+    } else {
+        let scaled = source.map(|value| (u16::from(value) * (alpha + 1)) >> 8);
+        let keep = 256 - scaled.get(3).copied()?;
+        for (slot, (top, bottom)) in blended.iter_mut().zip(scaled.iter().zip(under)) {
+            *slot = u8::try_from(top + ((u16::from(bottom) * keep) >> 8)).ok()?;
+        }
+    }
+    let [red, green, blue, alpha] = blended;
+    *target.canvas.pixels_mut().get_mut(index)? =
+        PremultipliedColorU8::from_rgba(red, green, blue, alpha)?;
     Some(())
 }
 

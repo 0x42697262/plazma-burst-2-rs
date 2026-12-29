@@ -13,6 +13,9 @@
 //!
 //! Measured with `tools/oracle/fraction-draw.ts` (squares turned by 30
 //! and by 3.6 degrees, one mirrored): `the_transformed_draws_match_the_browsers`.
+pub(crate) mod walk;
+
+use crate::desktop::game::display::sampling::coverage::walk::{EdgeList, walk_edges};
 use num_traits::ToPrimitive;
 
 /// `SK_Fixed1`, one in 16.16 fixed point.
@@ -60,7 +63,7 @@ const RUN_ALPHA_LIMITS: (u8, u8) = (8, 247);
 
 /// One edge of the outline in 16.16 fixed point (`SkAnalyticEdge`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Edge {
+pub(crate) struct Edge {
     /// `fX`.
     current_x: i32,
     /// `fDX`.
@@ -232,9 +235,11 @@ impl Edge {
     }
 }
 
-/// `SkAnalyticEdgeBuilder::combineVertical` for a convex outline (which
-/// cannot cull to the right): whether the vertical `edge` joins `last`.
-fn combine_vertical(edge: &Edge, last: &mut Edge) -> Combine {
+/// `SkAnalyticEdgeBuilder::combineVertical`: whether the vertical `edge`
+/// joins `last`, or cancels it where the outline is not convex
+/// (`fCanCullToTheRight`).
+fn combine_vertical(edge: &Edge, last: &mut Edge, shape: Shape) -> Combine {
+    let nearly = |first: i32, second: i32| (first - second).abs() < 0x100;
     if last.dx != 0 || edge.current_x != last.current_x {
         return Combine::No;
     }
@@ -244,12 +249,52 @@ fn combine_vertical(edge: &Edge, last: &mut Edge) -> Combine {
             last.current_y = last.upper_y;
             return Combine::Partial;
         }
-        if (edge.upper_y - last.lower_y).abs() < 0x100 {
+        if nearly(edge.upper_y, last.lower_y) {
             last.lower_y = edge.lower_y;
             return Combine::Partial;
         }
+        return Combine::No;
+    }
+    if shape == Shape::Convex {
+        return Combine::No;
+    }
+    if nearly(edge.upper_y, last.upper_y) {
+        if nearly(edge.lower_y, last.lower_y) {
+            return Combine::Total;
+        }
+        if edge.lower_y < last.lower_y {
+            last.upper_y = edge.lower_y;
+            last.current_y = last.upper_y;
+            return Combine::Partial;
+        }
+        last.upper_y = last.lower_y;
+        last.current_y = last.upper_y;
+        last.lower_y = edge.lower_y;
+        last.winding = edge.winding;
+        return Combine::Partial;
+    }
+    if nearly(edge.lower_y, last.lower_y) {
+        if edge.upper_y > last.upper_y {
+            last.lower_y = edge.upper_y;
+            return Combine::Partial;
+        }
+        last.lower_y = last.upper_y;
+        last.upper_y = edge.upper_y;
+        last.current_y = last.upper_y;
+        last.winding = edge.winding;
+        return Combine::Partial;
     }
     Combine::No
+}
+
+/// Whether a path is known to be convex (`isKnownToBeConvex`), which
+/// picks the walk of its edges.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Shape {
+    /// One convex contour: `aaa_walk_convex_edges`.
+    Convex,
+    /// Any other: `aaa_walk_edges` with the nonzero winding rule.
+    Concave,
 }
 
 /// What `combineVertical` did.
@@ -259,19 +304,25 @@ enum Combine {
     No,
     /// The edge joined the last.
     Partial,
+    /// The edge and the last cancel: the last is dropped.
+    Total,
 }
 
 /// `SkAnalyticEdgeBuilder::addLine`.
-fn add_line(edges: &mut Vec<Edge>, start: (f32, f32), end: (f32, f32)) {
+fn add_line(edges: &mut Vec<Edge>, (start, end): ((f32, f32), (f32, f32)), shape: Shape) {
     let Some(edge) = Edge::line(start, end) else {
         return;
     };
     let combine = match edges.last_mut() {
-        Some(last) if edge.dx == 0 => combine_vertical(&edge, last),
+        Some(last) if edge.dx == 0 => combine_vertical(&edge, last, shape),
         Some(_) | None => Combine::No,
     };
-    if combine == Combine::No {
-        edges.push(edge);
+    match combine {
+        Combine::No => edges.push(edge),
+        Combine::Partial => {}
+        Combine::Total => {
+            edges.pop();
+        }
     }
 }
 
@@ -322,6 +373,7 @@ fn intersect_vertical(start: (f32, f32), end: (f32, f32), level: f32) -> f32 {
 fn clip_line(
     (start, end): ((f32, f32), (f32, f32)),
     (left, top, right, bottom): (f32, f32, f32, f32),
+    shape: Shape,
 ) -> Vec<(f32, f32)> {
     let start_is_upper = start.1 < end.1;
     let (upper, lower) = if start_is_upper {
@@ -354,6 +406,9 @@ fn clip_line(
         return vec![(left, clipped.0.1), (left, clipped.1.1)];
     }
     if leftward.0 >= right {
+        if shape == Shape::Concave {
+            return Vec::new();
+        }
         return vec![(right, clipped.0.1), (right, clipped.1.1)];
     }
     let mut parts = Vec::new();
@@ -383,6 +438,9 @@ enum Target {
     Mask,
     /// `RunBasedAdditiveBlitter`.
     Runs,
+    /// `SafeRLEAdditiveBlitter`: the run blitter whose additions clamp
+    /// at 255, for an outline that is not convex.
+    SafeRuns,
 }
 
 /// The alphas of the outline over its rows and columns.
@@ -402,6 +460,9 @@ pub(crate) struct Alphas {
     target: Target,
     /// Each pixel the run blitter's buffer added an alpha to, row by row.
     in_runs: Vec<bool>,
+    /// `noRealBlitter` of the trapezoid row being blitted: a full row is
+    /// added rather than written.
+    no_real_blitter: bool,
 }
 
 impl Alphas {
@@ -415,6 +476,7 @@ impl Alphas {
             values: vec![FULL_ALPHA; count],
             target: Target::Runs,
             in_runs: Vec::new(),
+            no_real_blitter: false,
         }
     }
 
@@ -425,6 +487,12 @@ impl Alphas {
             return None;
         }
         usize::try_from(row * self.width + column).ok()
+    }
+
+    /// Whether the mask blitter made the alphas, which the real blitter
+    /// then draws as a mask (`blitMask`).
+    pub(crate) fn is_mask(&self) -> bool {
+        self.target == Target::Mask
     }
 
     /// The alpha at `(column, row)`, 0 outside.
@@ -443,6 +511,11 @@ impl Alphas {
     /// `add_alpha`: an addition that turns 256 into 255; for the run
     /// blitter, into its buffer of the row, which its flush snaps.
     fn add(&mut self, column: i32, row: i32, alpha: u8) {
+        if self.target == Target::SafeRuns {
+            self.mark_in_runs(column, row);
+            self.add_safely(column, row, alpha);
+            return;
+        }
         if self.target == Target::Runs
             && let Some(index) = self.index(column, row)
         {
@@ -457,6 +530,25 @@ impl Alphas {
             let sum = u16::from(*slot) + u16::from(alpha);
             *slot = u8::try_from(sum - (sum >> 8)).unwrap_or(FULL_ALPHA);
         }
+    }
+
+    /// The pixel `(column, row)` is in the run blitter's buffer.
+    fn mark_in_runs(&mut self, column: i32, row: i32) {
+        let Some(index) = self.index(column, row) else {
+            return;
+        };
+        if self.in_runs.is_empty() {
+            self.in_runs = vec![false; self.values.len()];
+        }
+        if let Some(flag) = self.in_runs.get_mut(index) {
+            *flag = true;
+        }
+    }
+
+    /// Whether a blit of `full` goes to the real blitter: a full row,
+    /// unless `noRealBlitter`.
+    const fn is_real(&self, full: u8) -> bool {
+        full == FULL_ALPHA && !self.no_real_blitter
     }
 
     /// `RunBasedAdditiveBlitter::flush` of each row: the alphas its buffer
@@ -526,29 +618,29 @@ impl Alphas {
 
     /// `blit_single_alpha`.
     fn single(&mut self, (column, row): (i32, i32), alpha: u8, full: u8) {
-        if full == FULL_ALPHA {
+        if self.is_real(full) {
             self.set(column, row, alpha);
             return;
         }
         let partial = partial_alpha(alpha, full);
         match self.target {
             Target::Mask => self.add_safely(column, row, partial),
-            Target::Runs => self.add(column, row, partial),
+            Target::Runs | Target::SafeRuns => self.add(column, row, partial),
         }
     }
 
     /// `blit_two_alphas`.
     fn two(&mut self, (column, row): (i32, i32), (first, second): (u8, u8), full: u8) {
-        match (self.target, full == FULL_ALPHA) {
+        match (self.target, self.is_real(full)) {
             (Target::Mask, _) => {
                 self.add_safely(column, row, first);
                 self.add_safely(column + 1, row, second);
             }
-            (Target::Runs, true) => {
+            (Target::Runs | Target::SafeRuns, true) => {
                 self.set(column, row, first);
                 self.set(column + 1, row, second);
             }
-            (Target::Runs, false) => {
+            (Target::Runs | Target::SafeRuns, false) => {
                 self.add(column, row, first);
                 self.add(column + 1, row, second);
             }
@@ -558,10 +650,10 @@ impl Alphas {
     /// `blit_full_alpha`.
     fn full_run(&mut self, (column, row): (i32, i32), length: i32, full: u8) {
         for offset in 0..length {
-            match (self.target, full == FULL_ALPHA) {
+            match (self.target, self.is_real(full)) {
                 (Target::Mask, _) => self.add_safely(column + offset, row, full),
-                (Target::Runs, true) => self.set(column + offset, row, full),
-                (Target::Runs, false) => self.add(column + offset, row, full),
+                (Target::Runs | Target::SafeRuns, true) => self.set(column + offset, row, full),
+                (Target::Runs | Target::SafeRuns, false) => self.add(column + offset, row, full),
             }
         }
     }
@@ -570,10 +662,12 @@ impl Alphas {
     /// `column` on.
     fn row(&mut self, (column, row): (i32, i32), alphas: &[u8], full: u8) {
         for (offset, alpha) in (0..).zip(alphas) {
-            match (self.target, full == FULL_ALPHA) {
+            match (self.target, self.is_real(full)) {
                 (Target::Mask, _) => self.add_safely(column + offset, row, *alpha),
-                (Target::Runs, true) => self.set(column + offset, row, *alpha),
-                (Target::Runs, false) => self.add(column + offset, row, *alpha),
+                (Target::Runs | Target::SafeRuns, true) => self.set(column + offset, row, *alpha),
+                (Target::Runs | Target::SafeRuns, false) => {
+                    self.add(column + offset, row, *alpha);
+                }
             }
         }
     }
@@ -1277,7 +1371,26 @@ pub(crate) fn polygon_coverage(
     rectangle: Option<(f32, f32, f32, f32)>,
     blitting: Blitting,
 ) -> Option<Alphas> {
-    let bounds = corners.iter().fold(
+    path_coverage(&[corners], (clip, rectangle), blitting, Shape::Convex)
+}
+
+/// `(left, top, right, bottom)` in whole pixels.
+type PixelBounds = (i32, i32, i32, i32);
+
+/// `(left, top, right, bottom)` of an upright rectangle.
+type UprightRectangle = (f32, f32, f32, f32);
+
+/// The alphas the canvas gives the path of closed `contours` filled by
+/// the nonzero winding rule, in the canvas's pixels, within `clip`
+/// `(left, top, right, bottom)`; the rectangle `(left, top, right,
+/// bottom)` where the path is one upright rectangle (`isRect`).
+pub(crate) fn path_coverage(
+    contours: &[&[(f32, f32)]],
+    (clip, rectangle): (PixelBounds, Option<UprightRectangle>),
+    blitting: Blitting,
+    shape: Shape,
+) -> Option<Alphas> {
+    let bounds = contours.iter().flat_map(|contour| contour.iter()).fold(
         (
             f32::INFINITY,
             f32::INFINITY,
@@ -1314,10 +1427,10 @@ pub(crate) fn polygon_coverage(
     let width = outline.2 - outline.0;
     let storage = i64::from((width + 3) & !3) * i64::from(outline.3 - outline.1);
     let is_small = width <= MASK_WIDTH && storage <= MASK_STORAGE && blitting == Blitting::Chosen;
-    let target = if is_small {
-        Target::Mask
-    } else {
-        Target::Runs
+    let target = match (is_small, shape) {
+        (true, _) => Target::Mask,
+        (false, Shape::Convex) => Target::Runs,
+        (false, Shape::Concave) => Target::SafeRuns,
     };
     let mut alphas = Alphas {
         left: clipped.0,
@@ -1327,6 +1440,7 @@ pub(crate) fn polygon_coverage(
         values: vec![0; usize::try_from((clipped.2 - clipped.0) * (clipped.3 - clipped.1)).ok()?],
         target,
         in_runs: Vec::new(),
+        no_real_blitter: false,
     };
     if let (true, Some(upright)) = (is_small, rectangle) {
         {
@@ -1350,30 +1464,36 @@ pub(crate) fn polygon_coverage(
     let is_contained =
         outline.0 >= clip.0 && outline.1 >= clip.1 && outline.2 <= clip.2 && outline.3 <= clip.3;
     let mut edges = Vec::new();
-    let count = corners.len();
-    for index in 0..count {
-        let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % count))
-        else {
-            continue;
-        };
-        if is_contained {
-            add_line(&mut edges, *start, *end);
-        } else {
-            let clip_rectangle = (
-                clip.0.to_f32()?,
-                clip.1.to_f32()?,
-                clip.2.to_f32()?,
-                clip.3.to_f32()?,
-            );
-            let parts = clip_line((*start, *end), clip_rectangle);
-            for pair in parts.windows(2) {
-                if let [first, second] = pair {
-                    add_line(&mut edges, *first, *second);
+    let clip_rectangle = (
+        clip.0.to_f32()?,
+        clip.1.to_f32()?,
+        clip.2.to_f32()?,
+        clip.3.to_f32()?,
+    );
+    for corners in contours {
+        let count = corners.len();
+        for index in 0..count {
+            let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % count))
+            else {
+                continue;
+            };
+            if is_contained {
+                add_line(&mut edges, (*start, *end), shape);
+            } else {
+                let parts = clip_line((*start, *end), clip_rectangle, shape);
+                for pair in parts.windows(2) {
+                    if let [first, second] = pair {
+                        add_line(&mut edges, (*first, *second), shape);
+                    }
                 }
             }
         }
     }
-    if edges.len() < 2 {
+    let minimum_edges = match shape {
+        Shape::Convex => 2,
+        Shape::Concave => 1,
+    };
+    if edges.len() < minimum_edges {
         return Some(alphas);
     }
     edges.sort_by(|first, second| {
@@ -1396,12 +1516,27 @@ pub(crate) fn polygon_coverage(
         left_bound = left_bound.max(int_to_fixed(outline.0));
         right_bound = right_bound.min(int_to_fixed(outline.2));
     }
-    walk_convex(
-        &mut edges,
-        &mut alphas,
-        (start_y, stop_y),
-        (left_bound, right_bound),
-    );
+    match shape {
+        Shape::Convex => walk_convex(
+            &mut edges,
+            &mut alphas,
+            (start_y, stop_y),
+            (left_bound, right_bound),
+        ),
+        Shape::Concave => {
+            edges.pop();
+            let point_count = contours.iter().map(|contour| contour.len()).sum::<usize>();
+            let skips_intersections = point_count > usize::try_from((stop_y - start_y) * 2).ok()?;
+            let mut list = EdgeList::new(edges);
+            walk_edges(
+                &mut list,
+                &mut alphas,
+                (start_y, stop_y),
+                (left_bound, right_bound),
+                (skips_intersections, blitting == Blitting::Runs),
+            );
+        }
+    }
     alphas.flush_runs();
     Some(alphas)
 }

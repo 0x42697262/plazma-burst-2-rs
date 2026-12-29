@@ -24,7 +24,7 @@
         {
           "description": "gui.h's redraw",
           "file": "game/scripts/screens/HUD.js",
-          "lines": "336–378",
+          "lines": "339–378",
           "note": ""
         }
       ],
@@ -54,7 +54,7 @@
         {
           "description": "gui.h's scaleX setter",
           "file": "game/scripts/screens/HUD.js",
-          "lines": "322–335",
+          "lines": "323–334",
           "note": ""
         }
       ],
@@ -69,7 +69,7 @@
         {
           "description": "gui._onFrameChanged",
           "file": "game/scripts/screens/HUD.js",
-          "lines": "404–409",
+          "lines": "405–410",
           "note": ""
         }
       ],
