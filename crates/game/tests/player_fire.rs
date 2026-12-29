@@ -135,6 +135,7 @@ fn a_teammate_with_broken_legs_is_revived_dying() {
     let mut world = world(patient);
     let mut state = state();
     state.draws = [0.6].into();
+    let voice = pb2_game::positioned_sound::voice_transform(&state, 0.0, 0.0);
     let mut events = Events::default();
     assert_eq!(
         heal_gun_applied(
@@ -159,7 +160,8 @@ fn a_teammate_with_broken_legs_is_revived_dying() {
             VoiceList::Dying,
             2.0,
             (0.0, 0.0),
-            500.0
+            500.0,
+            voice
         ))
     );
 }

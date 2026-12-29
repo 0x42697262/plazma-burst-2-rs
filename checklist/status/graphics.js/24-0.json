@@ -1,0 +1,3 @@
+{
+  "function_checked": "desktop::audio::tests::every_library_sound_has_a_local_asset; native preload is not reachable by the browser oracle"
+}

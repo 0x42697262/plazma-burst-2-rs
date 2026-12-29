@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/positioned_sound.rs::say",
+  "function_checked": "player_control; player_death; player_fire voice event tests"
+}

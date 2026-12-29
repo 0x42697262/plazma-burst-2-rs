@@ -184,8 +184,9 @@ pub trait PageHost {
     fn frame_handler_starts(&mut self, game: &Game);
     /// The game's frame handler finished with these events.
     fn frame_handler_ended(&mut self, events: Events);
-    /// Events from a page task that is not the frame handler, in source
-    /// order. Hosts that do not consume them can leave this empty.
+    /// Events of a page task, in source order: the frame handler's too,
+    /// before [`PageHost::frame_handler_ended`]. Hosts that do not consume
+    /// them can leave this empty.
     fn events(&mut self, _game: &Game, _events: &Events) {}
     /// Draw the stage, the moving objects placed as at `time`.
     fn draw(&mut self, game: &Game, time: f64);

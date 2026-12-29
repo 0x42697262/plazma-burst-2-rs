@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/hurt_feedback.rs::handle_hp_beep",
+  "function_checked": "sound_events::low_health_beep_callback_updates_game_state; sound_events::low_health_beep_callback_throws_for_a_missing_player"
+}

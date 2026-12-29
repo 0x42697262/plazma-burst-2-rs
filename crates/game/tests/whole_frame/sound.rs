@@ -61,7 +61,7 @@ pub(crate) fn apply_sounds(
                 | Event::PlayVehicleSound(..)
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
-                | Event::PlaySoundFull(_)
+                | Event::PlaySoundFull(..)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
                 | Event::SayAlways(..)
@@ -118,9 +118,9 @@ pub(crate) fn apply_sounds(
                 game_vertical = placed_vertical;
                 continue;
             }
-            Event::PlaySound(_, horizontal, vertical)
-            | Event::PlayGunSound(_, horizontal, vertical)
-            | Event::PlayVehicleSound(_, horizontal, vertical)
+            Event::PlaySound(_, horizontal, vertical, _)
+            | Event::PlayGunSound(_, _, horizontal, vertical, _)
+            | Event::PlayVehicleSound(_, horizontal, vertical, _)
                 if is_positioned_heard =>
             {
                 channel_mixes.push((channel, ChannelMix::Positioned));
@@ -142,7 +142,7 @@ pub(crate) fn apply_sounds(
                 channel_mixes.push((channel, ChannelMix::Volume));
                 continue;
             }
-            Event::Trigger(TriggerEvent::NamedSound(_, horizontal, vertical))
+            Event::Trigger(TriggerEvent::NamedSound(_, horizontal, vertical, _))
                 if is_positioned_heard =>
             {
                 channel_mixes.push((channel, ChannelMix::Positioned));
@@ -152,8 +152,8 @@ pub(crate) fn apply_sounds(
                 }
                 (horizontal, vertical)
             }
-            Event::DoorStopSound(door, horizontal, vertical)
-            | Event::Trigger(TriggerEvent::DoorStartSound(door, horizontal, vertical))
+            Event::DoorStopSound(door, horizontal, vertical, _)
+            | Event::Trigger(TriggerEvent::DoorStartSound(door, horizontal, vertical, _))
                 if is_positioned_heard =>
             {
                 channel_mixes.push((channel, ChannelMix::Positioned));
@@ -168,7 +168,7 @@ pub(crate) fn apply_sounds(
                 volumes = None;
                 continue;
             }
-            Event::PlaySoundFull(_) if is_full_heard => {
+            Event::PlaySoundFull(..) if is_full_heard => {
                 channel_mixes.push((channel, ChannelMix::Full));
                 channel += 1.0;
                 if channel >= limit {
@@ -184,7 +184,7 @@ pub(crate) fn apply_sounds(
                 beep = Some(true);
                 continue;
             }
-            Event::Say(speaker, _, _, at, _) | Event::SayAlways(speaker, _, _, at, _) => {
+            Event::Say(speaker, _, _, at, _, _) | Event::SayAlways(speaker, _, _, at, _, _) => {
                 if !speak(actual, speaker, &mut said) {
                     continue;
                 }

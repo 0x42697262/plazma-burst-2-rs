@@ -1,3 +1,4 @@
 {
-  "translated": "crates/game/src/trigger/messages.rs::dialog_talk"
+  "translated": "crates/game/src/trigger/messages.rs::dialog_talk",
+  "function_checked": "trigger_runner::a_muted_dialog_voice_is_not_sent; a_missing_dialog_sound_is_reported_and_denied; a_voice_lights_the_nearest_switch"
 }

@@ -4162,7 +4162,7 @@ fn sound_after(input: &Value, events: &Events) -> ReplayResult<Option<SoundGloba
         pb2_js_number::js_sqrt(horizontal * horizontal + vertical * vertical + face * face)
     };
     for event in &events.0 {
-        if let Event::PlaySound(_, horizontal, vertical) = *event {
+        if let Event::PlaySound(_, horizontal, vertical, _) = *event {
             let screen_vertical = vertical * scale + game_vertical - 200.0;
             sound.right_volume = face
                 / distance(

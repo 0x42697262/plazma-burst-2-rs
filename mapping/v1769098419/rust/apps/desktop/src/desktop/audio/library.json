@@ -146,6 +146,12 @@
           "file": "game/scripts/graphics.js",
           "lines": "114–138",
           "note": ""
+        },
+        {
+          "description": "the looping OGG overrides",
+          "file": "game/scripts/graphics.js",
+          "lines": "19–22, 56–59",
+          "note": ""
         }
       ],
       "flash": [],

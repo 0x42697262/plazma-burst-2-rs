@@ -363,7 +363,13 @@ fn a_new_hint_swaps_the_text() {
     state.hint.current_hint = "Jump".to_owned();
     assert!(update_hint(&mut state, &mut events).is_some());
     assert_eq!(state.hint.alpha, ScriptValue::Number(1.0 - 0.1));
-    assert_eq!(events.0, vec![Event::PlaySoundFull(Sound::HintDisappear)]);
+    assert_eq!(
+        events.0,
+        vec![Event::PlaySoundFull(
+            Sound::HintDisappear,
+            state.sound_mix.master_volume
+        )]
+    );
     assert_eq!(state.hint.pitimer, 0.1);
     assert_eq!(state.hint.text_alpha, 0.8);
     state.hint.visible = false;
@@ -375,7 +381,10 @@ fn a_new_hint_swaps_the_text() {
     assert_eq!(state.hint.alpha, ScriptValue::Number(0.0));
     assert_eq!(
         events.0.last(),
-        Some(&Event::PlaySoundFull(Sound::HintAppear))
+        Some(&Event::PlaySoundFull(
+            Sound::HintAppear,
+            state.sound_mix.master_volume
+        ))
     );
 }
 
@@ -501,7 +510,7 @@ fn hit_sounds_play_by_damage() {
         events.0,
         vec![
             Event::PlaySoundFullLater(Sound::HitFrag, 500.0),
-            Event::PlaySoundFull(Sound::HitDamage2),
+            Event::PlaySoundFull(Sound::HitDamage2, state.sound_mix.master_volume),
         ]
     );
     assert_eq!(state.hit_sound.hit_frame_damage, 0.0);

@@ -33,9 +33,9 @@ pub enum TriggerEvent {
     /// The runner stopped where its translation ends: the case label of
     /// the action and the line of the original.
     Stopped(Option<u32>, Site),
-    /// `play_sound(t_door1_start, x+w/2, y+h/2, door)` for this
-    /// door.
-    DoorStartSound(f64, f64, f64),
+    /// `play_sound(t_door1_start, x+w/2, y+h/2, door)` for this door, with
+    /// the transform the original built for it.
+    DoorStartSound(f64, f64, f64, crate::gravitator_sound::SoundTransform),
     /// `multiplayer.Event(…, onshot, "", "")`: the local player's gun
     /// ran this `onshot` trigger in a match.
     SendGunTrigger(UseTarget),
@@ -110,11 +110,9 @@ pub enum TriggerEvent {
     /// occlusion radius of the clip, its parents and its children is
     /// cleared.
     DecorShapes(f64),
-    /// `guns[index].sou` becomes `null` (`None`) or
-    /// `DefineSoundSource(name)`: the sound this gun plays when it
-    /// fires, which the simulation reads only as
-    /// [`crate::integration::Gun::has_sound`].
-    GunSound(f64, Option<String>),
+    /// `ReportCaughtError(error)` and `trace(error)` of a dialog sound
+    /// that could not be played, before the denied sound falls back.
+    VoiceError(String),
     /// `multiplayer.Event(RELIABLE_RESSURECT, x, y, health)`: the local
     /// player, dead before case 59 gave it health, tells the match it is
     /// back at this position with this health; network only.
@@ -144,10 +142,15 @@ pub enum TriggerEvent {
     /// [`TriggerEvent::CharacterLabel`] for a vehicle; display only.
     VehicleLabel(f64, crate::level_variables::VariableValue),
     /// `play_sound(DefineSoundSource(name), x, y)`: the library's sound
-    /// of this name plays at this place, on the next channel; `None` for
-    /// a name that is no text, which only a sound nobody hears leaves
-    /// without a throw.
-    NamedSound(Option<String>, f64, f64),
+    /// of this name plays at this place with this transform, on the next
+    /// channel; `None` for a name that is no text, which only a sound
+    /// nobody hears leaves without a throw.
+    NamedSound(
+        Option<String>,
+        f64,
+        f64,
+        crate::gravitator_sound::SoundTransform,
+    ),
     /// `update_player_color_mp(mens[index], true)`
     /// (`update_player_color_mp`, called): the part clips of the
     /// character take the filters of its palette; display only.

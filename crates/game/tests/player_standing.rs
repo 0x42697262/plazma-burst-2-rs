@@ -235,6 +235,7 @@ fn a_robot_steps_with_robot_sounds() {
     let mut world = world(vec![mover]);
     let mut state = state(1.0);
     state.draws = VecDeque::from([0.6]);
+    let sound = pb2_game::positioned_sound::positioned_transform(&state, 0.0, 100.0);
     let events = run(&mut state, &mut world);
     assert_eq!(state.i3, 2.0);
     assert_eq!(
@@ -243,7 +244,7 @@ fn a_robot_steps_with_robot_sounds() {
     );
     assert_eq!(
         events.0,
-        vec![Event::PlaySound(Sound::RoboStep3, 0.0, 100.0)]
+        vec![Event::PlaySound(Sound::RoboStep3, 0.0, 100.0, sound)]
     );
     assert!(state.draws.is_empty());
 }

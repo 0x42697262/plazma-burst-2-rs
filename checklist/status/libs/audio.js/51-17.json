@@ -1,0 +1,3 @@
+{
+  "function_checked": "desktop::audio::tests; native rodio output is not reachable by the browser oracle"
+}

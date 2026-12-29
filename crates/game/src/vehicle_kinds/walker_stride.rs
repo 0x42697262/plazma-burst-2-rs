@@ -293,64 +293,76 @@ fn step_forward(
     let position = (walker.position_horizontal, walker.position_vertical);
     let half_turn = core::f64::consts::PI;
     if walker.jump_state > half_turn {
-        crate::positioned_sound::place_sound(
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             position.0,
             position.1,
             crate::positioned_sound::Listing::Listed,
         )?;
-        events.push(Event::PlayVehicleSound(
-            VehicleSound::WalkerPhase1,
-            position.0,
-            position.1,
-        ));
+        if let Some(transform) = placement.played() {
+            events.push(Event::PlayVehicleSound(
+                VehicleSound::WalkerPhase1,
+                position.0,
+                position.1,
+                transform,
+            ));
+        }
         walker.jump_state -= half_turn;
     }
     if walker.jump_state < -half_turn {
-        crate::positioned_sound::place_sound(
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             position.0,
             position.1,
             crate::positioned_sound::Listing::Listed,
         )?;
-        events.push(Event::PlayVehicleSound(
-            VehicleSound::WalkerPhase1,
-            position.0,
-            position.1,
-        ));
+        if let Some(transform) = placement.played() {
+            events.push(Event::PlayVehicleSound(
+                VehicleSound::WalkerPhase1,
+                position.0,
+                position.1,
+                transform,
+            ));
+        }
         walker.jump_state += half_turn;
     }
     walker.jump_state2 += state.xx2 * gspeed;
     if walker.jump_state2 > half_turn {
-        crate::positioned_sound::place_sound(
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             position.0,
             position.1,
             crate::positioned_sound::Listing::Listed,
         )?;
-        events.push(Event::PlayVehicleSound(
-            VehicleSound::WalkerPhase2,
-            position.0,
-            position.1,
-        ));
+        if let Some(transform) = placement.played() {
+            events.push(Event::PlayVehicleSound(
+                VehicleSound::WalkerPhase2,
+                position.0,
+                position.1,
+                transform,
+            ));
+        }
         walker.jump_state2 -= half_turn;
     }
     if walker.jump_state2 < -half_turn {
-        crate::positioned_sound::place_sound(
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             position.0,
             position.1,
             crate::positioned_sound::Listing::Listed,
         )?;
-        events.push(Event::PlayVehicleSound(
-            VehicleSound::WalkerPhase2,
-            position.0,
-            position.1,
-        ));
+        if let Some(transform) = placement.played() {
+            events.push(Event::PlayVehicleSound(
+                VehicleSound::WalkerPhase2,
+                position.0,
+                position.1,
+                transform,
+            ));
+        }
         walker.jump_state2 += half_turn;
     }
     let (top, first_foot, second_foot) = (walker.b_p1, walker.b_w1, walker.b_w2);

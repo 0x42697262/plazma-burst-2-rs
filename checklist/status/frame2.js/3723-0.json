@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/positioned_sound.rs::play_sound_full",
+  "function_checked": "sound_events::full_sounds_follow_the_original_visibility_rule; frame_overlay::hit_sounds_play_by_damage"
+}

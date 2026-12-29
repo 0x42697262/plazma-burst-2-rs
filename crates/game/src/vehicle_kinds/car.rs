@@ -147,18 +147,21 @@ fn wreck(
     car.dead = true;
     car.current_frame = WRECK_FRAME;
     events.push(Event::VehicleFrame(index, WRECK_FRAME));
-    crate::positioned_sound::place_sound(
+    let placement = crate::positioned_sound::place_sound(
         state,
         events,
         car.position_horizontal,
         car.position_vertical,
         crate::positioned_sound::Listing::Listed,
     )?;
-    events.push(Event::PlayVehicleSound(
-        VehicleSound::SteelHard,
-        car.position_horizontal,
-        car.position_vertical,
-    ));
+    if let Some(transform) = placement.played() {
+        events.push(Event::PlayVehicleSound(
+            VehicleSound::SteelHard,
+            car.position_horizontal,
+            car.position_vertical,
+            transform,
+        ));
+    }
     events.push(Event::VehicleBodyScale(index, car.side));
     if car.master != -1.0 {
         putout_car(state, world, events, index, SeatCheck::Checked)?;

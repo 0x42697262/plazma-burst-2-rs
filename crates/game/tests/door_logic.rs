@@ -120,6 +120,7 @@ fn a_far_door_steps_toward_its_target_and_wakes_near_atoms() {
 #[test]
 fn a_near_door_stops_on_its_target_with_its_sound() {
     let (mut state, mut world, mut level) = moving_door();
+    let sound = pb2_game::positioned_sound::positioned_transform(&state, 37.0, 56.0);
     state.doors[0].position_horizontal = 27.0;
     state.doors[0].position_vertical = 36.0;
     state.regionstotal = 1.0;
@@ -154,7 +155,7 @@ fn a_near_door_stops_on_its_target_with_its_sound() {
     assert_eq!((door.tox, door.toy), (0.0, 0.0));
     assert_eq!(
         events.0,
-        vec![Event::DoorStopSound(0.0, 27.0 + 10.0, 36.0 + 20.0)]
+        vec![Event::DoorStopSound(0.0, 27.0 + 10.0, 36.0 + 20.0, sound)]
     );
     assert_eq!(state.i2, 1.0);
 }

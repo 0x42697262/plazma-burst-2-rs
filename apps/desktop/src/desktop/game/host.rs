@@ -3,6 +3,7 @@
 //! (to say where a tick stopped), the moment the page last asked to draw,
 //! and the interpolation samples of the `game` clip, which the frame
 //! handler sends as events.
+#[cfg(feature = "audio")]
 use crate::desktop::audio::Audio;
 use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::draws::Draws;
@@ -69,6 +70,7 @@ impl Layers {
 pub(crate) struct Host<Clock: FnMut() -> f64> {
     clock: Clock,
     draws: Draws,
+    #[cfg(feature = "audio")]
     audio: Option<Audio>,
     /// The game before the running frame handler, and the clock values it
     /// read.
@@ -93,6 +95,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
         Self {
             clock,
             draws,
+            #[cfg(feature = "audio")]
             audio: None,
             frame: None,
             drawn_at: None,
@@ -104,24 +107,35 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
         }
     }
 
-    /// A host that sends the game's sound events to `audio`.
-    pub(crate) fn with_audio(clock: Clock, draws: Draws, audio: Audio) -> Self {
-        let mut host = Self::new(clock, draws);
-        host.audio = Some(audio);
-        host
+    /// Send the game's sound events to `audio`.
+    #[cfg(feature = "audio")]
+    pub(crate) fn set_audio(&mut self, audio: Audio) {
+        self.audio = Some(audio);
     }
 
     /// Change the audio output's page-visibility gain.
+    #[cfg(feature = "audio")]
     pub(crate) fn set_visibility(&mut self, is_visible: bool) {
         if let Some(audio) = &mut self.audio {
             audio.set_visible(is_visible);
         }
     }
 
-    /// Play delayed sounds whose time has come.
-    pub(crate) fn update_audio(&mut self) {
-        if let Some(audio) = &mut self.audio {
-            audio.update();
+    /// Play delayed sounds whose time has come and run a finished beep's
+    /// game callback.
+    #[cfg(feature = "audio")]
+    pub(crate) fn update_audio(&mut self, game: &mut Game) {
+        if let Some(audio) = &mut self.audio
+            && audio.update(game)
+        {
+            let mut events = Events::default();
+            if pb2_game::hurt_feedback::handle_hp_beep(&mut game.state, &game.world, &mut events)
+                .is_none()
+                && let Some(exception) = pb2_game::thrown::catch(&mut game.state)
+            {
+                eprintln!("{exception:?}");
+            }
+            audio.follow(game, &events);
         }
     }
 }
@@ -162,11 +176,12 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
     }
 
     fn events(&mut self, game: &Game, events: &Events) {
-        let Self { audio, frame, .. } = self;
-        if let Some(audio) = audio {
-            let before = frame.as_ref().map_or(game, |(before, _)| before.as_ref());
-            audio.follow(before, game, events);
+        #[cfg(feature = "audio")]
+        if let Some(audio) = &mut self.audio {
+            audio.follow(game, events);
         }
+        #[cfg(not(feature = "audio"))]
+        let _ = (game, events);
     }
 
     fn draw(&mut self, _game: &Game, time: f64) {

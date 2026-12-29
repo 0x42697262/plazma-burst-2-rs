@@ -154,12 +154,13 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
     let mut world = world(vec![character(0, 1.0, true)]);
     let mut state = state(1.0);
     state.draws = [0.6, 0.25].into();
+    let voice = pb2_game::positioned_sound::voice_transform(&state, 0.0, 0.0);
     let (result, events) = run(&mut state, &mut world, 0.0);
     assert_eq!(result, Some(()));
     assert_eq!(
         events,
         vec![
-            Event::SayAlways(0.0, VoiceList::Death, 2.0, (0.0, 0.0), 0.0),
+            Event::SayAlways(0.0, VoiceList::Death, 2.0, (0.0, 0.0), 0.0, voice),
             Event::ShakeView(
                 (0.25 * PI * 2.0).sin() * 200.0,
                 (0.25 * PI * 2.0).cos() * 200.0
@@ -245,6 +246,7 @@ fn casual_rules_hand_the_controls_to_the_nearest_teammate() {
     players[0].voice_death_lines = 0.0;
     let mut world = world(players);
     let mut state = state(4.0);
+    let master_volume = state.sound_mix.master_volume;
     state.render_min_x = 5000.0;
     state.render_max_x = 6000.0;
     state.casual_mode = true;
@@ -258,7 +260,7 @@ fn casual_rules_hand_the_controls_to_the_nearest_teammate() {
         events,
         vec![
             Event::ShowNewActive,
-            Event::PlaySoundFull(Sound::TeamSwitch),
+            Event::PlaySoundFull(Sound::TeamSwitch, master_volume),
             Event::UpdateWeps,
             Event::GuiFrame(2.0, 1.0),
         ]
@@ -324,7 +326,10 @@ fn a_sword_kill_of_an_enemy_awards_its_badges() {
         .filter(|event| matches!(event, Event::SaveGame))
         .count();
     assert_eq!(saves, 6);
-    assert!(events.contains(&Event::PlaySoundFull(Sound::BadgeEarned)));
+    assert!(events.contains(&Event::PlaySoundFull(
+        Sound::BadgeEarned,
+        state.sound_mix.master_volume
+    )));
 }
 
 #[test]
@@ -411,7 +416,7 @@ fn april_grenades_spawn_three_held_grenades() {
     assert_eq!(result, Some(()));
     let sounds = events
         .iter()
-        .filter(|event| matches!(event, Event::PlaySound(Sound::NadeThrow, _, _)))
+        .filter(|event| matches!(event, Event::PlaySound(Sound::NadeThrow, _, _, _)))
         .count();
     assert_eq!(sounds, 3);
     assert!(state.draws.is_empty());

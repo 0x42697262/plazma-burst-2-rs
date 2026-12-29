@@ -2793,6 +2793,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
+    "HpBeepPlayer": {
+      "script": "game",
+      "line": 4925,
+      "rust": "crates/game/src/hurt_feedback.rs",
+      "description": "the low-health beep callback reads the local player"
+    },
     "HuntInRegion1": {
       "script": "triggers",
       "line": 943,
@@ -5132,6 +5138,12 @@
       "line": 159,
       "rust": "crates/game/src/trigger/doors.rs",
       "description": "In `move_door` (`crates/game/src/trigger/doors.rs`): where the original throws."
+    },
+    "MoveDoorSound": {
+      "script": "triggers",
+      "line": 158,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "the door start sound"
     },
     "MoveDown1": {
       "script": "triggers",

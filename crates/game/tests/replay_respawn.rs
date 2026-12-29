@@ -152,8 +152,10 @@ fn replay_damage_sound_logic() -> ReplayResult<()> {
             .filter(|event| {
                 matches!(
                     event,
-                    Event::PlaySoundFull(Sound::HitDamage | Sound::HitDamage2 | Sound::HitDamage3)
-                        | Event::PlaySoundFullLater(Sound::HitFrag, _)
+                    Event::PlaySoundFull(
+                        Sound::HitDamage | Sound::HitDamage2 | Sound::HitDamage3,
+                        _
+                    ) | Event::PlaySoundFullLater(Sound::HitFrag, _)
                 )
             })
             .count();

@@ -62,45 +62,54 @@ pub fn explosion_sound(
     find_water(state, world, horizontal, vertical);
     if state.xx == 0.0 {
         if state.random()? > HALF {
-            crate::positioned_sound::place_sound(
+            let placement = crate::positioned_sound::place_sound(
                 state,
                 events,
                 horizontal,
                 vertical,
                 crate::positioned_sound::Listing::Listed,
             )?;
-            events.push(Event::PlayVehicleSound(
-                VehicleSound::Explode1,
-                horizontal,
-                vertical,
-            ));
+            if let Some(transform) = placement.played() {
+                events.push(Event::PlayVehicleSound(
+                    VehicleSound::Explode1,
+                    horizontal,
+                    vertical,
+                    transform,
+                ));
+            }
         } else {
-            crate::positioned_sound::place_sound(
+            let placement = crate::positioned_sound::place_sound(
                 state,
                 events,
                 horizontal,
                 vertical,
                 crate::positioned_sound::Listing::Listed,
             )?;
-            events.push(Event::PlayVehicleSound(
-                VehicleSound::Explode2,
-                horizontal,
-                vertical,
-            ));
+            if let Some(transform) = placement.played() {
+                events.push(Event::PlayVehicleSound(
+                    VehicleSound::Explode2,
+                    horizontal,
+                    vertical,
+                    transform,
+                ));
+            }
         }
     } else {
-        crate::positioned_sound::place_sound(
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             horizontal,
             vertical,
             crate::positioned_sound::Listing::Listed,
         )?;
-        events.push(Event::PlayVehicleSound(
-            VehicleSound::ExplodeUnderwater,
-            horizontal,
-            vertical,
-        ));
+        if let Some(transform) = placement.played() {
+            events.push(Event::PlayVehicleSound(
+                VehicleSound::ExplodeUnderwater,
+                horizontal,
+                vertical,
+                transform,
+            ));
+        }
     }
     Some(())
 }

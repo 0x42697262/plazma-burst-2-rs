@@ -237,6 +237,8 @@ fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
     };
     let mut events = Events::default();
     let mut locals = FrameLocals::default();
+    let steel = pb2_game::positioned_sound::positioned_transform(&state, 3.0, 4.0);
+    let explosion = pb2_game::positioned_sound::positioned_transform(&state, 10.0, 35.0);
     let result = car::update_car(
         &mut state,
         &mut world,
@@ -252,9 +254,9 @@ fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
         events.0,
         [
             Event::VehicleFrame(0.0, 3.0),
-            Event::PlayVehicleSound(VehicleSound::SteelHard, 3.0, 4.0),
+            Event::PlayVehicleSound(VehicleSound::SteelHard, 3.0, 4.0, steel),
             Event::VehicleBodyScale(0.0, -1.0),
-            Event::PlayVehicleSound(VehicleSound::Explode1, 10.0, 35.0),
+            Event::PlayVehicleSound(VehicleSound::Explode1, 10.0, 35.0, explosion),
         ]
     );
 }
@@ -448,6 +450,7 @@ fn a_box_grabs_a_loose_gun_and_carries_it() {
 #[test]
 fn a_box_breaks_into_debris_and_lets_its_gun_go() {
     let mut state = state();
+    let box_sound = pb2_game::positioned_sound::positioned_transform(&state, 100.0, 200.0);
     state.gunstotal = 1.0;
     state.atotal = 7.0;
     state.owner_base_vehicles = 100.0;
@@ -526,7 +529,7 @@ fn a_box_breaks_into_debris_and_lets_its_gun_go() {
     assert_eq!(
         events.0[..3],
         [
-            Event::PlayVehicleSound(VehicleSound::BoxDie, 100.0, 200.0),
+            Event::PlayVehicleSound(VehicleSound::BoxDie, 100.0, 200.0, box_sound),
             Event::VehicleRotation(0.0, 0.0),
             Event::VehicleFrame(0.0, 2.0),
         ]

@@ -22,7 +22,7 @@ pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), St
     let place = region(game, &second, Site::PlayNamedSound3)?;
     let horizontal = place.position_horizontal + place.width / 2.0;
     let vertical = place.position_vertical + place.height / 2.0;
-    place_sound(
+    let placement = place_sound(
         game.state,
         game.events,
         horizontal,
@@ -30,8 +30,10 @@ pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), St
         listing_of(name.as_deref()),
     )
     .ok_or(Stop::Thrown(Site::PlayNamedSound4))?;
-    game.events.push(Event::Trigger(TriggerEvent::NamedSound(
-        name, horizontal, vertical,
-    )));
+    if let Some(transform) = placement.played() {
+        game.events.push(Event::Trigger(TriggerEvent::NamedSound(
+            name, horizontal, vertical, transform,
+        )));
+    }
     Ok(())
 }

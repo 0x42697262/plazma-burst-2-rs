@@ -141,6 +141,21 @@
       ]
     },
     {
+      "item": "handle_hp_beep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the low-health beep completion callback",
+          "file": "game/scripts/frame2.js",
+          "lines": "4911–4943",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "stop_beep",
       "kind": "fn",
       "original": [

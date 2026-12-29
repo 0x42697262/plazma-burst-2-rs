@@ -16,6 +16,7 @@ use crate::projectile::{
 use crate::script_value::ScriptValue;
 use crate::shot::{Aim, apply_recoil, is_fast_firing, shoot_bullet};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
+use alloc::string::String;
 use alloc::vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
@@ -266,18 +267,25 @@ fn shoot(
     let gun = world.guns.get(weapon)?;
     if gun.has_sound {
         let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
-        crate::positioned_sound::place_sound(
+        let record = level.guns.get(weapon)?;
+        let name = gun.sound_name(record.sou)?;
+        let placement = crate::positioned_sound::place_sound(
             state,
             events,
             horizontal,
             vertical,
-            crate::positioned_sound::Listing::Listed,
+            crate::positioned_sound::listing_of(Some(name)),
         )?;
-        events.push(Event::PlayGunSound(
-            crate::atom::index_value(weapon)?,
-            horizontal,
-            vertical,
-        ));
+        if let Some(transform) = placement.played() {
+            let is_library_source = gun.sound.is_none();
+            events.push(Event::PlayGunSound(
+                String::from(name),
+                is_library_source,
+                horizontal,
+                vertical,
+                transform,
+            ));
+        }
     }
     Some(())
 }

@@ -73,12 +73,23 @@ pub(crate) fn move_door(game: &mut Game, action: Action) -> Result<(), Stop> {
                 .ok_or(Stop::Thrown(Site::MoveDoor6))?;
             let horizontal = moved.position_horizontal + moved.width / 2.0;
             let vertical = moved.position_vertical + moved.height / 2.0;
-            game.events
-                .push(Event::Trigger(TriggerEvent::DoorStartSound(
-                    first.to_number(),
-                    horizontal,
-                    vertical,
-                )));
+            let placement = crate::positioned_sound::place_sound(
+                game.state,
+                game.events,
+                horizontal,
+                vertical,
+                crate::positioned_sound::Listing::Listed,
+            )
+            .ok_or(Stop::Thrown(Site::MoveDoorSound))?;
+            if let Some(transform) = placement.played() {
+                game.events
+                    .push(Event::Trigger(TriggerEvent::DoorStartSound(
+                        first.to_number(),
+                        horizontal,
+                        vertical,
+                        transform,
+                    )));
+            }
         }
     }
     Ok(())

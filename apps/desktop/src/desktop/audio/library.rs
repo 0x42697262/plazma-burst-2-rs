@@ -249,7 +249,12 @@ pub(crate) const fn loop_sound_name(sound: LoopSound) -> &'static str {
 /// The local file of one named sound.
 #[must_use]
 pub(crate) fn sound_path(root: &Path, name: &str) -> PathBuf {
-    root.join("sounds").join(format!("{name}.mp3"))
+    match name {
+        "am_base" | "am_wind" | "gravitator2" => {
+            root.join("audio_overrides").join(format!("{name}.ogg"))
+        }
+        _ => root.join("sounds").join(format!("{name}.mp3")),
+    }
 }
 
 const MUTE: Voice = Voice {
@@ -508,7 +513,7 @@ const MINE_DROID: Voice = Voice {
     dying: &[],
 };
 
-const REAKOHHSHA: Voice = Voice {
+const REAKHOHSHA: Voice = Voice {
     name: "reakhohsha",
     death: &[("reakhohsha_death3", 1.0)],
     enemy_down: &[],
@@ -624,7 +629,7 @@ pub(crate) const VOICES: &[Voice] = &[
     FALKOK_PHOENIX,
     STAR_DEFENDER,
     MINE_DROID,
-    REAKOHHSHA,
+    REAKHOHSHA,
     HEXAGON,
     CIVILIAN_MALE,
     VULTURE,

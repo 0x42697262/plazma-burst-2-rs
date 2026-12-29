@@ -153,6 +153,21 @@
       ]
     },
     {
+      "item": "Gun::sound_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the current gun sound source",
+          "file": "game/scripts/actions.js",
+          "lines": "3490–3507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "GunClip",
       "kind": "struct",
       "original": [],

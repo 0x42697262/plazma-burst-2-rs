@@ -64,7 +64,7 @@ game/scripts/flash.js	45	6	57
 game/scripts/flash.js	71	11	76	constructor							
 game/scripts/flash.js	77	16	81	addEventListener							
 game/scripts/flash.js	82	4	84	stop							
-game/scripts/flash.js	87	22	124	DefineSoundSource							
+game/scripts/flash.js	87	22	124	DefineSoundSource					desktop::audio::tests::voice_lines_apply_their_custom_volume_twice; native rodio playback is not reachable by the browser oracle		
 game/scripts/flash.js	95	5	118	play							
 game/scripts/flash.js	125	28	303	DefineSpriteSourceClass							
 game/scripts/flash.js	140	33	298	SpawnAssumedChildren							
@@ -536,9 +536,9 @@ game/scripts/frame2.js	3587	18	3591
 game/scripts/frame2.js	3624	0	3631	$ОlcТе			crates/game/src/chat_input.rs::show_no_achievements				
 game/scripts/frame2.js	3633	0	3638	replace	replace	names/map.jsonl automatic					
 game/scripts/frame2.js	3642	0	3645	$0р1AH	dist3_dm	names/map.jsonl automatic	crates/game/src/explosion.rs::dist3_dm		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the screen shake		
-game/scripts/frame2.js	3652	0	3722	$оp0Нc	play_sound	names/map.jsonl automatic					
+game/scripts/frame2.js	3652	0	3722	$оp0Нc	play_sound	names/map.jsonl automatic			sound_events::positioned_sounds_are_silent_when_muted_or_hidden; nan_stores::a_sound_at_a_nan_place_throws		
 game/scripts/frame2.js	3704	0	3713	$coОIТ							
-game/scripts/frame2.js	3723	0	3765	$Аоео0	play_sound_full	names/map.jsonl automatic					
+game/scripts/frame2.js	3723	0	3765	$Аоео0	play_sound_full	names/map.jsonl automatic	crates/game/src/positioned_sound.rs::play_sound_full		sound_events::full_sounds_follow_the_original_visibility_rule; frame_overlay::hit_sounds_play_by_damage		
 game/scripts/frame2.js	3767	0	3776	$M1ММH							
 game/scripts/frame2.js	3785	0	3789	$сOoНН	no_mouse	names/map.jsonl automatic					
 game/scripts/frame2.js	3791	0	3794	$Нclcс	no_mouse2	names/map.jsonl automatic					
@@ -564,7 +564,7 @@ game/scripts/frame2.js	4641	0	4648	$Нер1с	set_atom_original_position	names/m
 game/scripts/frame2.js	4649	0	4659	$МlНMo	get_atom_original_position	names/map.jsonl automatic	crates/game/src/atom_life.rs::get_atom_original_position		replay_get_atom_original_position (1616 snapshots)		
 game/scripts/frame2.js	4805	0	4810	$TсТMp							
 game/scripts/frame2.js	4900	0	4906	$eМорН							
-game/scripts/frame2.js	4911	0	4949	$cНOМH	handle_hp_beep	names/map.jsonl automatic					
+game/scripts/frame2.js	4911	0	4949	$cНOМH	handle_hp_beep	names/map.jsonl automatic	crates/game/src/hurt_feedback.rs::handle_hp_beep		sound_events::low_health_beep_callback_updates_game_state; sound_events::low_health_beep_callback_throws_for_a_missing_player		
 game/scripts/frame2.js	4953	0	5125	$pрMТl	update_weps	names/map.jsonl automatic	crates/game/src/weapon_bar.rs::update_weps		weapon_bar::single_player_recounts_the_frag_grenades, multiplayer_app_caps_the_health (hand-built; no capture records grenades_total around it); the bar's clips are the UpdateWeps event		
 game/scripts/frame2.js	5127	0	5143	$ТеTAo							
 game/scripts/frame2.js	5144	0	5151	$HсТoТ	explode_shield	names/map.jsonl automatic					
@@ -594,7 +594,7 @@ game/scripts/frame2.js	6674	0	6724	$АATHc	flow_at	names/map.jsonl automatic	cra
 game/scripts/frame2.js	6725	0	6741	$HOНОO	dispose_projectile	names/map.jsonl manual	crates/game/src/projectile.rs::dispose_projectile		replay_dispose_projectile (14 snapshots)		
 game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic	crates/game/src/projectile.rs::nextpul		replay_nextpul (7 snapshots)		
 game/scripts/frame2.js	6793	0	6809	$оpHНI							
-game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic					
+game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic	crates/game/src/positioned_sound.rs::say		player_control; player_death; player_fire voice event tests		
 game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl automatic					
 game/scripts/frame2.js	6896	0	6899	$НOНОН	dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::dist2_d		replay_dist2_d (53 snapshots)		
 game/scripts/frame2.js	6900	0	6903	$Н1еHl	vector_dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::vector_dist2_d		replay_vector_dist2_d (2172 snapshots)		
@@ -854,7 +854,7 @@ game/scripts/frame2.js	43586	8	43599
 game/scripts/frame2.js	43601	8	43615								
 game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic					
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
-game/scripts/frame2.js	43689	0	43716	$TОIAM			crates/game/src/trigger/messages.rs::dialog_talk				
+game/scripts/frame2.js	43689	0	43716	$TОIAM			crates/game/src/trigger/messages.rs::dialog_talk		trigger_runner::a_muted_dialog_voice_is_not_sent; a_missing_dialog_sound_is_reported_and_denied; a_voice_lights_the_nearest_switch		
 game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic	crates/game/src/trigger/messages.rs::dialog_say		replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise)		
 game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					
@@ -887,7 +887,7 @@ game/scripts/frame2.js	44637	11	44640
 game/scripts/frame2.js	44643	0	44673	$pcрМHe							
 game/scripts/frame2.js	44648	11	44651								
 game/scripts/frame2.js	44704	0	44717	$ToеНIT							
-game/scripts/graphics.js	24	0	153	LoadLibraryFiles							
+game/scripts/graphics.js	24	0	153	LoadLibraryFiles					desktop::audio::tests::every_library_sound_has_a_local_asset; native preload is not reachable by the browser oracle		
 game/scripts/graphics.js	33	32	146								
 game/scripts/graphics.js	73	18	107								
 game/scripts/graphics.js	75	11	80	onload							
@@ -904,9 +904,9 @@ game/scripts/libs/audio.js	31	7	34	connect
 game/scripts/libs/audio.js	35	13	38	GetInputPoint							
 game/scripts/libs/audio.js	40	14	42	leftVolume							
 game/scripts/libs/audio.js	44	15	46	rightVolume							
-game/scripts/libs/audio.js	51	17	184	init_class							
+game/scripts/libs/audio.js	51	17	184	init_class					desktop::audio::tests; native rodio output is not reachable by the browser oracle		
 game/scripts/libs/audio.js	71	27	85	UpdateGlobalVolume							
-game/scripts/libs/audio.js	89	23	183	CreateFromFile							
+game/scripts/libs/audio.js	89	23	183	CreateFromFile					desktop::audio::tests::every_library_sound_has_a_local_asset; native rodio decode is not reachable by the browser oracle		
 game/scripts/libs/audio.js	99	5	102	play							
 game/scripts/libs/audio.js	105	6	145	_play							
 game/scripts/libs/audio.js	132	12	142	dispose							
@@ -918,8 +918,8 @@ game/scripts/libs/audio.js	162	6	172
 game/scripts/libs/audio.js	173	7	179								
 game/scripts/libs/audio.js	185	11	193	init							
 game/scripts/libs/audio.js	187	45	191								
-game/scripts/libs/audio.js	195	25	214	StartSoundPlayback							
-game/scripts/libs/audio.js	215	30	374	StartSoundPlaybackByObj							
+game/scripts/libs/audio.js	195	25	214	StartSoundPlayback					desktop::audio::tests; native rodio playback is not reachable by the browser oracle		
+game/scripts/libs/audio.js	215	30	374	StartSoundPlaybackByObj					desktop::audio::tests; native rodio playback is not reachable by the browser oracle		
 game/scripts/libs/audio.js	225	20	230	update_callback							
 game/scripts/libs/audio.js	238	0	254	onEnded							
 game/scripts/libs/audio.js	266	16	285	DisposeFull							

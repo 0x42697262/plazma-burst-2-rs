@@ -143,11 +143,25 @@ const SWITCH_REGION: f64 = 1.0;
 /// The state a lit switch takes.
 const LIT_SWITCH: f64 = 3.0;
 
-/// `dialog_talk(name)`: with sound on, the voice line `name` plays; the
-/// voice channel it writes is sound only.
+/// `dialog_talk(name)`: with sound on, the voice line `name` plays. A
+/// source the library lacks is reported before the denied sound plays;
+/// the voice channel itself is sound only.
 fn dialog_talk(game: &mut Game, name: String) {
     if game.state.sound_mix.nonmute {
-        game.events.push(Event::Trigger(TriggerEvent::Voice(name)));
+        match crate::positioned_sound::listing_of(Some(&name)) {
+            crate::positioned_sound::Listing::Listed => {
+                game.events.push(Event::Trigger(TriggerEvent::Voice(name)));
+            }
+            crate::positioned_sound::Listing::Unlisted
+            | crate::positioned_sound::Listing::NoSound => {
+                game.events
+                    .push(Event::Trigger(TriggerEvent::VoiceError(name)));
+                game.events
+                    .push(Event::Trigger(TriggerEvent::Voice(String::from(
+                        "t_switch_denied",
+                    ))));
+            }
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { citedRanges, readMapping } from "#mapping/mapping";
 
 /**
@@ -88,8 +88,10 @@ export function scriptLengths() {
   const files = readdirSync(SCRIPTS, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".js") && !BUNDLED_LIBRARY.test(file))
     .sort();
-  for (const file of files)
-    lengths.set(file, readFileSync(join(SCRIPTS, file), "utf8").split("\n").length);
+  for (const file of files) {
+    const name = file.split(sep).join("/");
+    lengths.set(name, readFileSync(join(SCRIPTS, file), "utf8").split("\n").length);
+  }
   return lengths;
 }
 

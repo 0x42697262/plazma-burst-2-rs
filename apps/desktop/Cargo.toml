@@ -5,8 +5,9 @@ edition = "2024"
 publish = false
 
 [features]
-default = ["desktop"]
-desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json", "dep:jiff", "dep:rodio"]
+default = ["audio"]
+desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json", "dep:jiff"]
+audio = ["desktop", "dep:rodio"]
 
 [dependencies]
 pb2_game = { workspace = true, optional = true }

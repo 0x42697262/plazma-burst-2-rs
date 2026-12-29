@@ -60,6 +60,11 @@ use winit::{
     window::{Window, WindowId},
 };
 
+#[cfg(feature = "audio")]
+type OptionalAudio = crate::desktop::audio::Audio;
+#[cfg(not(feature = "audio"))]
+type OptionalAudio = ();
+
 /// The level `PB2_MAP` names when it is not set: campaign level 25.
 const DEFAULT_MAP: &str = "maps/campaign/c24a.map";
 const TITLE: &str = "Plazma Burst 2 • pb2_game   |   Ctrl+1–3 20, 30, 60 FPS   Ctrl+4 physics   Ctrl+5 refresh   |   Ctrl+Q exit";
@@ -124,6 +129,9 @@ fn date_now() -> f64 {
         .unwrap_or_default()
 }
 
+/// The page clock as a function pointer for the host's generic parameter.
+const DATE_NOW: fn() -> f64 = date_now;
+
 /// The level, the page around it and what the window shows.
 struct Session {
     page: Option<Page>,
@@ -143,11 +151,17 @@ impl Session {
         assets: Assets,
         draws: Draws,
         window: (f64, f64),
-        audio: crate::desktop::audio::Audio,
+        audio: Option<OptionalAudio>,
     ) -> Result<Self, String> {
         let text =
             std::fs::read_to_string(map).map_err(|error| format!("{} — {error}", map.display()))?;
-        let mut host: Host<fn() -> f64> = Host::with_audio(date_now, draws, audio);
+        let mut host: Host<fn() -> f64> = Host::new(DATE_NOW, draws);
+        #[cfg(feature = "audio")]
+        if let Some(audio) = audio {
+            host.set_audio(audio);
+        }
+        #[cfg(not(feature = "audio"))]
+        let _ = audio;
         let save = SaveFile::open();
         let (page, stop) = match start::load(text, save.data(), window, &mut host) {
             Ok(page) => (Some(page), None),
@@ -201,7 +215,10 @@ impl Session {
     /// Run the page's timers that are due: the catch-up timer, then the
     /// game's timeouts.
     fn run_timers(&mut self) {
-        self.host.update_audio();
+        #[cfg(feature = "audio")]
+        if let Some(page) = &mut self.page {
+            self.host.update_audio(&mut page.game);
+        }
         let now = date_now();
         let visibility = self.visibility;
         let is_catch_up_due = self
@@ -243,7 +260,10 @@ impl Session {
 
     /// One animation frame of the browser: the page's two callbacks.
     fn animation_frame(&mut self) {
-        self.host.update_audio();
+        #[cfg(feature = "audio")]
+        if let Some(page) = &mut self.page {
+            self.host.update_audio(&mut page.game);
+        }
         let result = self.with_host(pb2_game::page::main_loop::tick_frame);
         self.follow(result);
         let result = self.with_host(pb2_game::page::main_loop::render_frame);
@@ -511,6 +531,7 @@ impl App {
                     Visibility::Visible
                 };
                 self.session.visibility = visibility;
+                #[cfg(feature = "audio")]
                 self.session
                     .host
                     .set_visibility(visibility == Visibility::Visible);
@@ -617,7 +638,16 @@ impl ApplicationHandler for App {
 pub(crate) fn run(settings: &crate::desktop::settings::Settings) -> Result<(), String> {
     let map = std::env::var_os("PB2_MAP").map_or_else(|| PathBuf::from(DEFAULT_MAP), PathBuf::from);
     let assets = Assets::load(&settings.assets)?;
-    let audio = crate::desktop::audio::Audio::new(settings.assets.clone())?;
+    #[cfg(feature = "audio")]
+    let audio = match crate::desktop::audio::Audio::new(&settings.assets) {
+        Ok(audio) => Some(audio),
+        Err(error) => {
+            eprintln!("{error}");
+            None
+        }
+    };
+    #[cfg(not(feature = "audio"))]
+    let audio = None;
     let window = (f64::from(settings.window[0]), f64::from(settings.window[1]));
     let session = Session::start(&map, assets, Draws::from_system()?, window, audio)?;
     if let Some(stop) = session.stop {

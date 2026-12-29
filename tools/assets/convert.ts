@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import manifest from "#manifest" with { type: "json" };
 
 /**
@@ -8,7 +8,8 @@ import manifest from "#manifest" with { type: "json" };
  * desktop, web and mobile apps need no download:
  *
  * - every media file (the sprite sheets' pictures, `images/`, `sky/`,
- *   `sounds/`, `menu_reference.jpg`) is copied as it is;
+ *   `sounds/`, `menu_reference.jpg`) is copied as it is, together with
+ *   the looping sounds in `game/audio_overrides/`;
  * - each sprite sheet script `<sheet>.js` becomes `sheets/<sheet>.json`: the
  *   sheet's picture and, per symbol in declaration order, its frames
  *   `[left, top, width, height, rotation, registration x, registration y]`
@@ -21,6 +22,7 @@ import manifest from "#manifest" with { type: "json" };
  * so and passes when `game/` is missing); `--write` rewrites `assets/`.
  */
 export const SOURCE = "game/flash_export";
+export const AUDIO_OVERRIDES = "game/audio_overrides";
 export const ASSETS = "assets";
 const SHEETS = "sheets";
 const MANIFEST = "manifest.json";
@@ -87,18 +89,30 @@ function filesUnder(root: string): string[] {
   return files.sort();
 }
 
+/** A repository-relative name with `/` on every host. */
+function relativeName(root: string, path: string) {
+  return relative(root, path).split(sep).join("/");
+}
+
 /** Every file of `assets/` with its bytes, from the game's `flash_export`. */
 export function assetFiles(source = SOURCE) {
   const files = new Map<string, Buffer>();
   for (const path of filesUnder(source)) {
-    const name = relative(source, path);
+    const name = relativeName(source, path);
     if (name.endsWith(".js") && !name.includes("/") && name !== "just_sounds_and_bitmaps.js") {
       const sheet = name.replace(/\.js$/u, "");
-      files.set(join(SHEETS, sheet + ".json"), Buffer.from(serializeSheet(sheetData(readFileSync(path, "utf8")))));
+      files.set(SHEETS + "/" + sheet + ".json", Buffer.from(serializeSheet(sheetData(readFileSync(path, "utf8")))));
       continue;
     }
     if (LEFT_OUT.test(name)) continue;
     files.set(name, readFileSync(path));
+  }
+  if (existsSync(AUDIO_OVERRIDES)) {
+    for (const path of filesUnder(AUDIO_OVERRIDES)) {
+      const name = relativeName(AUDIO_OVERRIDES, path);
+      if (LEFT_OUT.test(name)) continue;
+      files.set("audio_overrides/" + name, readFileSync(path));
+    }
   }
   const listed: Record<string, string> = {};
   for (const name of [...files.keys()].sort()) listed[name] = createHash("sha256").update(files.get(name) ?? "").digest("hex");
@@ -110,7 +124,7 @@ export function assetFiles(source = SOURCE) {
 /** Differences between `assets/` and the files it should hold. */
 export function differences(files: Map<string, Buffer>, root = ASSETS) {
   const found: string[] = [];
-  const present = existsSync(root) ? filesUnder(root).map((path) => relative(root, path)) : [];
+  const present = existsSync(root) ? filesUnder(root).map((path) => relativeName(root, path)) : [];
   for (const name of present) if (!files.has(name)) found.push("extra " + name);
   for (const [name, bytes] of files) {
     const path = join(root, name);

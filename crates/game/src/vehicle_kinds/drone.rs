@@ -345,18 +345,21 @@ fn destroy(
     } else {
         VehicleSound::CorvettDie
     };
-    crate::positioned_sound::place_sound(
+    let placement = crate::positioned_sound::place_sound(
         state,
         events,
         flier.position_horizontal,
         flier.position_vertical,
         crate::positioned_sound::Listing::Listed,
     )?;
-    events.push(Event::PlayVehicleSound(
-        sound,
-        flier.position_horizontal,
-        flier.position_vertical,
-    ));
+    if let Some(transform) = placement.played() {
+        events.push(Event::PlayVehicleSound(
+            sound,
+            flier.position_horizontal,
+            flier.position_vertical,
+            transform,
+        ));
+    }
     let (drone_blast, corvette_blast) = BLASTS;
     let strength = if flier.typ == DRONE {
         drone_blast

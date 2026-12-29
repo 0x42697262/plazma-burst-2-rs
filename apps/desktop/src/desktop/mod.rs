@@ -1,6 +1,7 @@
 //! The desktop window: one level of the translated game `pb2_game`
 //! ([`game`]), drawn with the HTML5 build's textures ([`media`]) and the
 //! settings of the command line ([`settings`]).
+#[cfg(feature = "audio")]
 mod audio;
 mod game;
 mod media;

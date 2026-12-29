@@ -1,0 +1,3 @@
+{
+  "function_checked": "sound_events::positioned_sounds_are_silent_when_muted_or_hidden; nan_stores::a_sound_at_a_nan_place_throws"
+}

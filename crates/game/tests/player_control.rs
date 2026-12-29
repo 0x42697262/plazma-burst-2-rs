@@ -214,6 +214,7 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     state.mouse_y = 20.0;
     state.mp_favor_the_shooter = true;
     state.draws = [0.7].into();
+    let voice = pb2_game::positioned_sound::voice_transform(&state, 0.0, 0.0);
     let mut events = Events::default();
     assert_eq!(
         player_logic(
@@ -232,7 +233,14 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemySpotted, 2.0, (0.0, 0.0), SAID_AT),
+            Event::Say(
+                0.0,
+                VoiceList::EnemySpotted,
+                2.0,
+                (0.0, 0.0),
+                SAID_AT,
+                voice
+            ),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]
@@ -249,6 +257,7 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
     let mut state = state(2.0);
     state.mp_mode = true;
     state.draws = [0.9].into();
+    let voice = pb2_game::positioned_sound::voice_transform(&state, 0.0, 0.0);
     let mut events = Events::default();
     assert_eq!(
         player_logic(
@@ -266,7 +275,7 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0), SAID_AT),
+            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0), SAID_AT, voice),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]

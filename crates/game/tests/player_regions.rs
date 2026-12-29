@@ -225,6 +225,7 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     );
     state.key_pick = true;
     let mut events = Events::default();
+    let sound = pb2_game::positioned_sound::positioned_transform(&state, 50.0, 50.0);
     assert_eq!(
         player_logic(
             &mut state,
@@ -247,7 +248,7 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::PlaySound(Sound::TSwitch2, 50.0, 50.0),
+            Event::PlaySound(Sound::TSwitch2, 50.0, 50.0, sound),
             Event::RegionButton(0.0, 2.0),
             Event::GuiFrame(0.0, 1.0)
         ]

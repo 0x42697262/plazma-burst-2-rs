@@ -1,0 +1,3 @@
+{
+  "function_checked": "desktop::audio::tests::voice_lines_apply_their_custom_volume_twice; native rodio playback is not reachable by the browser oracle"
+}

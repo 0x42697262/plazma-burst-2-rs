@@ -44,6 +44,7 @@ fn think_now_refills_after_the_cooldown() {
     rifle.shots_left = 3.0;
     let mut events = Events::default();
     let mut state = pb2_game::contact::State::default();
+    let sound = pb2_game::positioned_sound::positioned_transform(&state, 0.0, 0.0);
     think_now(
         ThinkNowScript::LazyrainAlienLaserRifle,
         &mut state,
@@ -63,7 +64,7 @@ fn think_now_refills_after_the_cooldown() {
     assert_eq!(rifle.shots_left, 60.0);
     assert_eq!(
         events.0,
-        [Event::PlaySound(Sound::Beam1RechargeB, 0.0, 0.0)]
+        [Event::PlaySound(Sound::Beam1RechargeB, 0.0, 0.0, sound)]
     );
     think_now(
         ThinkNowScript::GunOicw,
@@ -159,10 +160,14 @@ fn rocket_and_grenade_launcher_scripts_run() {
     world.guns[0].idd = 0.0;
     world.guns[0].xpos2 = 0.0;
     world.guns[0].current_frame = 24.0;
+    let sound = pb2_game::positioned_sound::positioned_transform(&state, 0.0, 0.0);
     assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
     assert_eq!(world.guns[0].current_frame, 25.0);
     assert_eq!((world.guns[0].xpos1, world.guns[0].xpos2), (0.6, 1.0));
-    assert_eq!(events.0, [Event::PlaySound(Sound::RlReload, 0.0, 0.0)]);
+    assert_eq!(
+        events.0,
+        [Event::PlaySound(Sound::RlReload, 0.0, 0.0, sound)]
+    );
     world.guns = vec![gun("gun_gl")];
     world.guns[0].current_frame = 13.0;
     assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());

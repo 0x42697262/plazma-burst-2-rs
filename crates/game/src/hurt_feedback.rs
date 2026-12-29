@@ -7,6 +7,7 @@
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 
 /// `global_regen_delay` below which the low health beep plays.
 const BEEP_REGEN_DELAY: f64 = 10.0;
@@ -114,6 +115,40 @@ pub fn hurt_my_player(
                     }
                 }
             }
+        }
+    }
+    Some(())
+}
+
+/// The low-health beep's completion callback: the adapter has stopped and
+/// cleared the finished channel; the callback clears the game's channel
+/// flag, then repeats the beep only while the original conditions hold.
+/// `None` where the original reads a missing local player.
+pub fn handle_hp_beep(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
+    state.hurt_feedback.has_beep_channel = false;
+    let is_gaming = crate::main_timeline::FrameLabel::from_frame(state.main_timeline_frame)
+        == Some(crate::main_timeline::FrameLabel::Gaming);
+    if !is_gaming {
+        return Some(());
+    }
+    if !state.system_non_stop {
+        return Some(());
+    }
+    if !state.hurt_feedback.hpwarning {
+        return Some(());
+    }
+    let index = slot(state.mp_myid)?;
+    let Some(player) = world.mens.get(index) else {
+        return crate::thrown::throw(state, Site::HpBeepPlayer);
+    };
+    if !player.dead {
+        if player.hea / player.hmax < state.hurt_feedback.hp_warn_max {
+            if state.global_regen_speed != 0.0 && state.global_regen_delay < BEEP_REGEN_DELAY {
+                events.push(Event::HpBeep(HpBeep::LowHealth));
+                state.hurt_feedback.has_beep_channel = true;
+            }
+        } else {
+            state.hurt_feedback.hpwarning = false;
         }
     }
     Some(())

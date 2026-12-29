@@ -336,7 +336,10 @@ fn a_level_completes() {
     assert_eq!(state.darkness_alpha.to_bits(), 0.0_f64.to_bits());
     assert_eq!(state.frame_rate.mp_fps.to_bits(), 1.0_f64.to_bits());
     assert!(events.0.contains(&Event::SaveGame));
-    assert!(events.0.contains(&Event::PlaySoundFull(Sound::MissionDone)));
+    assert!(events.0.contains(&Event::PlaySoundFull(
+        Sound::MissionDone,
+        state.sound_mix.master_volume
+    )));
     assert_eq!(state.respawn.last_badge.to_bits(), 0.0_f64.to_bits());
 
     let mut game = level_in_play(0.0, 7.0);
@@ -421,6 +424,34 @@ fn a_voice_lights_the_nearest_switch() {
             .iter()
             .any(|event| matches!(event, Event::Trigger(TriggerEvent::RegionButton(..))))
     );
+}
+
+/// A muted dialog sends neither the requested voice nor its fallback.
+#[test]
+fn a_muted_dialog_voice_is_not_sent() {
+    let mut game = game_with(vec![record(&[(41.0, text("t_switch2"), number(0.0))])]);
+    game.0.sound_mix.nonmute = false;
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(!events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::Voice(..) | TriggerEvent::VoiceError(..))
+    )));
+}
+
+/// A dialog sound the library lacks is reported before the denied sound
+/// plays, as the original `catch` does.
+#[test]
+fn a_missing_dialog_sound_is_reported_and_denied() {
+    let mut game = game_with(vec![record(&[(41.0, text("not_a_sound"), number(0.0))])]);
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(events.0.contains(&Event::Trigger(TriggerEvent::VoiceError(
+        "not_a_sound".to_owned()
+    ))));
+    assert!(events.0.contains(&Event::Trigger(TriggerEvent::Voice(
+        "t_switch_denied".to_owned()
+    ))));
 }
 
 /// A level with region 0 at (0, 0) and region 1 at, both `size` wide and

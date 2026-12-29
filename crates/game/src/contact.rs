@@ -329,8 +329,9 @@ pub enum LimbChange {
 /// Calls crossing the simulation boundary, in source order.
 #[derive(Debug, PartialEq)]
 pub enum Event {
-    /// Sound, horizontal position and vertical position.
-    PlaySound(Sound, f64, f64),
+    /// Sound, horizontal position, vertical position and the transform the
+    /// original wrote before it played the source.
+    PlaySound(Sound, f64, f64, crate::gravitator_sound::SoundTransform),
     /// A sound at this position whose ear volumes `play_sound` set and
     /// then threw on, as they are not finite or the library has no such
     /// sound ([`crate::positioned_sound::place_sound`]): the channel does
@@ -408,14 +409,17 @@ pub enum Event {
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit`.
     IncludeRegenInHpLimit(f64, f64),
-    /// Character index, the voice list, the index into it and the
-    /// character's `x` and `y` when it speaks, for `say`, which plays the
-    /// line unless the character spoke in the last 500 ms; it writes its
-    /// own time stamp `last_say_sound`, which nothing else reads, and the
-    /// volumes `smod` and `smod2` from that place, which only sound code
-    /// reads. The last value is the `getTimer()` `say` reads first, read
-    /// here in call order.
-    Say(f64, VoiceList, f64, (f64, f64), f64),
+    /// Character index, the voice list, the index into it, the character's
+    /// `x` and `y` when it speaks, the `getTimer()` `say` reads first and
+    /// the transform the original built for the line.
+    Say(
+        f64,
+        VoiceList,
+        f64,
+        (f64, f64),
+        f64,
+        crate::gravitator_sound::SoundTransform,
+    ),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
@@ -447,13 +451,21 @@ pub enum Event {
     /// part's `scaleX` is `side*scale` and its `scaleY` is `scale`;
     /// display only.
     RedrawClipScales(f64),
-    /// `say` with its third argument `true`: the line plays even if
-    /// the character spoke in the last 500 ms. Character index, voice
-    /// list, line, the character's `x` and `y`, and the `getTimer()`
-    /// `say` reads first.
-    SayAlways(f64, VoiceList, f64, (f64, f64), f64),
-    /// `play_sound_full`: a sound heard everywhere.
-    PlaySoundFull(Sound),
+    /// `say` with its third argument `true`: the line plays even if the
+    /// character spoke in the last 500 ms. Character index, voice list,
+    /// line, the character's `x` and `y`, the `getTimer()` `say` reads
+    /// first and the transform the original built for the line.
+    SayAlways(
+        f64,
+        VoiceList,
+        f64,
+        (f64, f64),
+        f64,
+        crate::gravitator_sound::SoundTransform,
+    ),
+    /// `play_sound_full`: a sound heard everywhere, with the master volume
+    /// the original read when it played.
+    PlaySoundFull(Sound, f64),
     /// Network message `RELIABLE_PROJECTILE_CREATE` from
     /// `sync_projectile_create`: the projectile's network kind, its
     /// network id, the position and the angle times 1000.
@@ -506,9 +518,16 @@ pub enum Event {
     /// `mc.report_health()`: a timer that sends this bot's health to the
     /// server 200 ms later; it writes only its own handle.
     ReportBotHealth(f64),
-    /// `play_sound(mc2.sou, mc2.x, mc2.y)`: the firing sound of this gun
-    /// index at the gun's position.
-    PlayGunSound(f64, f64, f64),
+    /// `play_sound(mc2.sou, mc2.x, mc2.y)`: the firing sound's name,
+    /// whether it is the gun class's library source, the gun's position
+    /// and the transform the original built for it.
+    PlayGunSound(
+        String,
+        bool,
+        f64,
+        f64,
+        crate::gravitator_sound::SoundTransform,
+    ),
     /// Network message `RELIABLE_PROJECTILE_CREATE` sent once for all the
     /// bullets of a shot: the values after the message name, the gun slot
     /// and then four per numbered bullet.
@@ -613,8 +632,14 @@ pub enum Event {
     /// `setTimeout` of `play_sound_full`: the sound plays after this many
     /// milliseconds.
     PlaySoundFullLater(Sound, f64),
-    /// `play_sound` of a vehicle's sound at this point; sound only.
-    PlayVehicleSound(crate::vehicle_kinds::VehicleSound, f64, f64),
+    /// `play_sound` of a vehicle's sound at this point, with the transform
+    /// the original built for it; sound only.
+    PlayVehicleSound(
+        crate::vehicle_kinds::VehicleSound,
+        f64,
+        f64,
+        crate::gravitator_sound::SoundTransform,
+    ),
     /// `gotoAndStop(frame)` of the clip of this vehicle index;
     /// [`crate::atom::Vehicle::current_frame`] keeps the frame the simulation reads,
     /// the shown frame is display only.
@@ -672,9 +697,9 @@ pub enum Event {
     /// slot: slot, time; display only.
     InterpolateEffect(f64, f64),
     /// `play_sound(t_door1_stop, x, y, door)` for this door index at this
-    /// point: the sound stops the door's last one and becomes its
-    /// channel; sound only.
-    DoorStopSound(f64, f64, f64),
+    /// point, with the transform the original built for it: the sound
+    /// stops the door's last one and becomes its channel; sound only.
+    DoorStopSound(f64, f64, f64, crate::gravitator_sound::SoundTransform),
     /// `timeshiftch=s_slow_up.play(0,0,vol)`: the time shift's end
     /// sound; only sound code reads the channel.
     TimeshiftEnd,
@@ -778,8 +803,15 @@ pub enum Event {
 pub struct Events(pub Vec<Event>);
 
 impl Events {
-    pub(crate) fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
-        self.0.push(Event::PlaySound(sound, horizontal, vertical));
+    pub(crate) fn play_sound(
+        &mut self,
+        sound: Sound,
+        horizontal: f64,
+        vertical: f64,
+        transform: crate::gravitator_sound::SoundTransform,
+    ) {
+        self.0
+            .push(Event::PlaySound(sound, horizontal, vertical, transform));
     }
     pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
         self.0.push(Event::ThrowOnce(atom, owner));

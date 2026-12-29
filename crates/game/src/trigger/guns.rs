@@ -6,7 +6,6 @@ use crate::contact::{Event, Subject};
 use crate::integration::Gun;
 use crate::level_variables::{VariableValue, read_variable};
 use crate::site::Site;
-use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -475,30 +474,24 @@ pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 260: gun A fires with no sound where B is the text `null`, else
 /// with the sound named B, `DefineSoundSource(B)`. A is converted and not
-/// written back. The simulation reads only whether the gun has a sound
-/// ([`crate::integration::Gun::has_sound`]); the name goes to the sound
-/// as [`TriggerEvent::GunSound`].
+/// written back. The gun keeps the current source in its own state.
 pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, Site::SetSound1)?;
     let is_silent = matches!(&second, TargetValue::Text(text) if text == NO_SOUND);
     if is_silent {
         let first = read(game.level, action, Side::First, Site::SetSound2)?.parse_integer();
-        gun_mut(game, &first, Site::SetSound2)?.has_sound = false;
-        game.events.push(Event::Trigger(TriggerEvent::GunSound(
-            first.to_number(),
-            None,
-        )));
+        let gun = gun_mut(game, &first, Site::SetSound2)?;
+        gun.has_sound = false;
+        gun.sound = None;
     } else {
         let first = read(game.level, action, Side::First, Site::SetSound3)?.parse_integer();
         gun_mut(game, &first, Site::SetSound3)?;
         let name = second
             .to_text()
             .ok_or(Stop::Untranslated(Site::SetSound3))?;
-        gun_mut(game, &first, Site::SetSound3)?.has_sound = true;
-        game.events.push(Event::Trigger(TriggerEvent::GunSound(
-            first.to_number(),
-            Some(name),
-        )));
+        let gun = gun_mut(game, &first, Site::SetSound3)?;
+        gun.has_sound = true;
+        gun.sound = Some(name);
     }
     Ok(())
 }

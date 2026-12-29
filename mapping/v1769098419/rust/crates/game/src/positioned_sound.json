@@ -185,6 +185,21 @@
       ]
     },
     {
+      "item": "SoundPlacement",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the sound-on and visibility test and transform",
+          "file": "game/scripts/frame2.js",
+          "lines": "3652–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "place_sound",
       "kind": "fn",
       "original": [
@@ -196,8 +211,15 @@
         }
       ],
       "flash": [],
-      "incomplete": [],
-      "notes": []
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "3686–3687, 3691–3692, 3696, 3699, 3701, 3704, 3706, 3708, 3710, 3715, 3718–3720"
+        }
+      ],
+      "notes": [
+        "The source play, door channel bookkeeping and ring advance are implemented by the desktop audio adapter; this function stops after computing the transform."
+      ]
     },
     {
       "item": "play_sound",
@@ -222,6 +244,57 @@
           "description": "block in `$Аоео0`",
           "file": "game/scripts/frame2.js",
           "lines": "3725–3735",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "full_sound_is_heard",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the full-sound visibility test",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "positioned_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the ear volumes and transform writes",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3682",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "voice_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the voice transform",
+          "file": "game/scripts/frame2.js",
+          "lines": "6860–6868",
+          "note": ""
+        },
+        {
+          "description": "the source custom-volume multiply",
+          "file": "game/scripts/flash.js",
+          "lines": "95–113",
           "note": ""
         }
       ],

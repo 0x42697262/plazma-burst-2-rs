@@ -117,18 +117,21 @@ fn break_open(
 ) -> Option<()> {
     let found = vehicle_mut(world, index)?;
     found.dead = true;
-    crate::positioned_sound::place_sound(
+    let placement = crate::positioned_sound::place_sound(
         state,
         events,
         found.position_horizontal,
         found.position_vertical,
         crate::positioned_sound::Listing::Listed,
     )?;
-    events.push(Event::PlayVehicleSound(
-        VehicleSound::BoxDie,
-        found.position_horizontal,
-        found.position_vertical,
-    ));
+    if let Some(transform) = placement.played() {
+        events.push(Event::PlayVehicleSound(
+            VehicleSound::BoxDie,
+            found.position_horizontal,
+            found.position_vertical,
+            transform,
+        ));
+    }
     found.rotation = 0.0;
     events.push(Event::VehicleRotation(index, 0.0));
     found.current_frame = BROKEN_FRAME;

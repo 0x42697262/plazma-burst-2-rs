@@ -223,14 +223,19 @@
       ]
     },
     {
-      "item": "TriggerEvent::GunSound",
+      "item": "TriggerEvent::VoiceError",
       "kind": "variant",
-      "original": [],
+      "original": [
+        {
+          "description": "the dialog sound catch",
+          "file": "game/scripts/frame2.js",
+          "lines": "43708–43713",
+          "note": ""
+        }
+      ],
       "flash": [],
       "incomplete": [],
-      "notes": [
-        "`guns[index].sou` becomes `null` (`None`) or\n`DefineSoundSource(name)` (actions.js:3494, 3504): the sound this\ngun plays when it fires, which the simulation reads only as\n[`crate::integration::Gun::has_sound`]."
-      ]
+      "notes": []
     },
     {
       "item": "TriggerEvent::SendResurrect",

@@ -1,13 +1,19 @@
 #![expect(clippy::float_cmp, reason = "Audio constants and samples are exact")]
+#![expect(clippy::expect_used, reason = "Tests may expect a voice to exist")]
 
-use crate::desktop::audio::backend::{ChannelMix, OUTPUT_CHANNELS, OUTPUT_SAMPLE_RATE, StereoGain};
+use crate::desktop::audio::backend::{ChannelMix, OUTPUT_CHANNELS, SharedMix, StereoGain};
 use crate::desktop::audio::library;
-use crate::desktop::audio::{LowHealthState, MixView, SLOT_COUNT};
+use crate::desktop::audio::{SLOT_COUNT, source_transform, voice_transform};
 use pb2_game::contact::{Sound, VoiceList};
 use pb2_game::gravitator_sound::SoundTransform;
-use rodio::ChannelCount;
 use rodio::buffer::SamplesBuffer;
-use std::sync::{Arc, Mutex};
+use rodio::{ChannelCount, SampleRate};
+use std::num::NonZero;
+use std::sync::Arc;
+
+fn sample_rate() -> SampleRate {
+    SampleRate::new(44_100).unwrap_or(NonZero::<u32>::MIN)
+}
 
 fn buffer(channels: u16, samples: Vec<f32>) -> SamplesBuffer {
     let channels = if channels == 1 {
@@ -15,7 +21,7 @@ fn buffer(channels: u16, samples: Vec<f32>) -> SamplesBuffer {
     } else {
         OUTPUT_CHANNELS
     };
-    SamplesBuffer::new(channels, OUTPUT_SAMPLE_RATE, samples)
+    SamplesBuffer::new(channels, sample_rate(), samples)
 }
 
 #[test]
@@ -51,6 +57,17 @@ fn every_voice_line_has_a_local_asset() {
 }
 
 #[test]
+fn looping_override_sounds_use_their_ogg_files() {
+    let root = crate::desktop::settings::default_assets();
+    for name in ["am_base", "am_wind", "gravitator2"] {
+        assert_eq!(
+            library::sound_path(&root, name),
+            root.join("audio_overrides").join(format!("{name}.ogg"))
+        );
+    }
+}
+
+#[test]
 fn custom_volumes_match_the_sound_list() {
     assert_eq!(library::custom_volume("shnade_offline"), 0.5);
     assert_eq!(library::custom_volume("wea_moonhawk_railgun"), 8.0);
@@ -69,23 +86,17 @@ fn sound_events_name_their_assets() {
 #[test]
 fn voice_lines_keep_their_order_and_volume() {
     assert_eq!(library::VOICES.len(), 22);
-    let Some(marine) = library::voice("marine") else {
-        return;
-    };
+    let marine = library::voice("marine").expect("the marine voice");
     assert_eq!(
         marine.lines(VoiceList::Death).first(),
         Some(&("hero_death1", 1.0))
     );
-    let Some(proxy) = library::voice("proxy") else {
-        return;
-    };
+    let proxy = library::voice("proxy").expect("the proxy voice");
     assert_eq!(
         proxy.lines(VoiceList::Hurt).get(9),
         Some(&("helm_proxy_hurt11", 1.0))
     );
-    let Some(hexagon) = library::voice("hexagon") else {
-        return;
-    };
+    let hexagon = library::voice("hexagon").expect("the hexagon voice");
     assert_eq!(
         hexagon.lines(VoiceList::Hurt).get(3),
         Some(&("hexagon_pain4", 1.35))
@@ -94,7 +105,7 @@ fn voice_lines_keep_their_order_and_volume() {
 
 #[test]
 fn mono_is_duplicated_to_both_ears() {
-    let mix = Arc::new(Mutex::new(ChannelMix {
+    let mix = Arc::new(SharedMix::new(ChannelMix {
         volume: 0.5,
         left: 0.25,
         right: 0.75,
@@ -109,7 +120,7 @@ fn mono_is_duplicated_to_both_ears() {
 
 #[test]
 fn stereo_keeps_its_channels_apart() {
-    let mix = Arc::new(Mutex::new(ChannelMix {
+    let mix = Arc::new(SharedMix::new(ChannelMix {
         volume: 1.0,
         left: 0.25,
         right: 0.75,
@@ -118,25 +129,6 @@ fn stereo_keeps_its_channels_apart() {
     assert_eq!(source.next(), Some(0.25));
     assert_eq!(source.next(), Some(-0.75));
     assert_eq!(source.next(), None);
-}
-
-#[test]
-fn positioned_volume_uses_the_two_ear_distances() {
-    let view = MixView {
-        horizontal: 0.0,
-        vertical: 0.0,
-        scale: 1.0,
-        distance: 600.0,
-        master_volume: 0.5,
-        effects_volume: 0.5,
-    };
-    let centered = view.positioned(400.0, 200.0, 0.5);
-    assert_eq!(centered.left_to_left, centered.right_to_right);
-    assert!(centered.left_to_left > 0.8);
-    let left = view.positioned(100.0, 200.0, 0.5);
-    assert_eq!(left.left_to_left, 1.0);
-    assert!(left.left_to_left > left.right_to_right);
-    assert_eq!(left.volume, 0.5);
 }
 
 #[test]
@@ -149,23 +141,17 @@ fn full_sounds_use_the_plain_stereo_mix() {
 }
 
 #[test]
-fn low_health_beep_repeats_only_while_critical() {
-    let critical = LowHealthState {
-        is_gaming: true,
-        system_non_stop: true,
-        hpwarning: true,
-        is_dead: false,
-        health: 25.0,
-        maximum_health: 100.0,
-        hp_warn_max: 0.5,
-        is_spectator: false,
-        global_regen_speed: 1.0,
-        global_regen_delay: 0.0,
-    };
-    assert!(critical.should_repeat());
-    let healthy = LowHealthState {
-        health: 75.0,
-        ..critical
-    };
-    assert!(!healthy.should_repeat());
+fn voice_lines_apply_their_custom_volume_twice() {
+    let transform = voice_transform(SoundTransform::new(0.5), 0.81);
+    assert_eq!(transform.volume, 0.5 * 0.81 * 1.5 * 0.81);
+}
+
+#[test]
+fn trigger_defined_sources_keep_their_transform_volume() {
+    let transform = SoundTransform::new(0.5);
+    assert_eq!(
+        source_transform("hit_dmg3", transform, true).volume,
+        0.5 * 7.0
+    );
+    assert_eq!(source_transform("hit_dmg3", transform, false).volume, 0.5);
 }

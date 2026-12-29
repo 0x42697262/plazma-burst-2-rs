@@ -14,6 +14,7 @@ use crate::script_value::{ScriptValue, read, read_optional};
 use crate::site::Site;
 use crate::spatial::NEAR_BOX_COLUMN_LINE;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdolls};
+use alloc::string::String;
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_pow};
 
@@ -141,6 +142,9 @@ pub struct Gun {
     pub floatframe: f64,
     /// The gun has a firing sound: its `sou` is not `null` or `undefined`.
     pub has_sound: bool,
+    /// The current `sou` after a trigger changed it; `None` uses the gun
+    /// class's source.
+    pub sound: Option<String>,
     /// The `CanShoot` script of the gun's class, `None` where the class
     /// defines none.
     pub can_shoot: Option<crate::gun_script::CanShootScript>,
@@ -169,6 +173,17 @@ pub struct Gun {
     /// the gun's class and a trigger and read by the constructor and by
     /// the vehicles that aim it.
     pub len2: f64,
+}
+
+impl Gun {
+    /// The current firing sound's name, or `None` when the gun is silent.
+    #[must_use]
+    pub fn sound_name<'name>(&'name self, class_sound: &'name str) -> Option<&'name str> {
+        if !self.has_sound {
+            return None;
+        }
+        self.sound.as_deref().or(Some(class_sound))
+    }
 }
 
 /// Fields of a gun read and written by the gun loop of

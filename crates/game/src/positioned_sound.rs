@@ -35,6 +35,7 @@
 use crate::atom::World;
 use crate::contact::{Event, Events, Sound, State, VoiceList};
 use crate::explosion::dist3_dm;
+use crate::gravitator_sound::SoundTransform;
 use crate::script_value::ScriptValue;
 use crate::site::Site;
 
@@ -92,6 +93,27 @@ pub enum SoundThrow {
     Volumes,
 }
 
+/// Whether a positioned sound was heard and, when it was, the transform
+/// the original wrote before playing it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SoundPlacement {
+    /// Sound is off or the game is hidden: the original does nothing.
+    Silent,
+    /// The original stops the ring slot and plays the sound with this mix.
+    Played(SoundTransform),
+}
+
+impl SoundPlacement {
+    /// The transform when the sound plays, or `None` when it is silent.
+    #[must_use]
+    pub fn played(self) -> Option<SoundTransform> {
+        match self {
+            Self::Silent => None,
+            Self::Played(transform) => Some(transform),
+        }
+    }
+}
+
 /// The listing of the sound a trigger names, `DefineSoundSource(name)`:
 /// `None` for a name that is no text.
 #[must_use]
@@ -108,17 +130,22 @@ pub fn listing_of(name: Option<&str>) -> Listing {
 /// [`Event::SoundThrew`]) and the exception recorded; else the caller
 /// sends the sound's own event. With sound off or the game hidden it does
 /// nothing.
+///
+/// # Incomplete
+/// The source play, the door's channel bookkeeping and the ring advance
+/// belong to the desktop audio adapter; this function stops after the
+/// transform is computed.
 pub fn place_sound(
     state: &mut State,
     events: &mut Events,
     horizontal: f64,
     vertical: f64,
     listing: Listing,
-) -> Option<()> {
+) -> Option<SoundPlacement> {
     if !state.sound_mix.nonmute || !state.main_timeline.game_visible {
-        return Some(());
+        return Some(SoundPlacement::Silent);
     }
-    place_ears(state, horizontal, vertical);
+    let (right, left) = place_ears(state, horizontal, vertical);
     if state.sound_mix.stranded_callback {
         events.push(Event::SoundOnStrandedChannel(horizontal, vertical));
         return crate::thrown::throw(state, VOLUME_LINE);
@@ -143,10 +170,10 @@ pub fn place_sound(
         }
     }
     let Some(line) = gain_throw_line(state, horizontal, vertical) else {
-        return Some(());
+        return Some(SoundPlacement::Played(mix_transform(state, right, left)));
     };
     if !state.sound_mix.sound_plays {
-        return Some(());
+        return Some(SoundPlacement::Played(mix_transform(state, right, left)));
     }
     state.sound_mix.stranded_callback = true;
     events.push(Event::SoundThrew(horizontal, vertical, SoundThrow::Volumes));
@@ -163,8 +190,12 @@ pub(crate) fn play_sound(
     horizontal: f64,
     vertical: f64,
 ) -> Option<()> {
-    place_sound(state, events, horizontal, vertical, Listing::Listed)?;
-    events.play_sound(sound, horizontal, vertical);
+    let Some(transform) =
+        place_sound(state, events, horizontal, vertical, Listing::Listed)?.played()
+    else {
+        return Some(());
+    };
+    events.play_sound(sound, horizontal, vertical, transform);
     Some(())
 }
 
@@ -174,14 +205,54 @@ pub(crate) fn play_sound(
 /// stranded callback ([`Event::FullSoundOnStrandedChannel`]); else
 /// [`Event::PlaySoundFull`]. Its ear volumes are 1.
 pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> Option<()> {
-    let is_heard =
-        state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible);
-    if is_heard && state.sound_mix.stranded_callback {
+    if !full_sound_is_heard(state) {
+        return Some(());
+    }
+    if state.sound_mix.stranded_callback {
         events.push(Event::FullSoundOnStrandedChannel);
         return crate::thrown::throw(state, FULL_VOLUME_LINE);
     }
-    events.push(Event::PlaySoundFull(sound));
+    events.push(Event::PlaySoundFull(sound, state.sound_mix.master_volume));
     Some(())
+}
+
+/// Whether `play_sound_full` is heard at the current page state.
+#[must_use]
+pub fn full_sound_is_heard(state: &State) -> bool {
+    state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible)
+}
+
+/// The transform `play_sound` builds at a place, before the sound source's
+/// own custom volume is applied.
+#[must_use]
+pub fn positioned_transform(state: &State, horizontal: f64, vertical: f64) -> SoundTransform {
+    let (right, left) = ears(state, horizontal, vertical);
+    mix_transform(state, right, left)
+}
+
+/// The transform `say` builds at a place, before the source's custom volume
+/// is applied twice.
+#[must_use]
+pub fn voice_transform(state: &State, horizontal: f64, vertical: f64) -> SoundTransform {
+    let (right, left) = ears(state, horizontal, vertical);
+    SoundTransform {
+        left_to_left: left,
+        left_to_right: 0.0,
+        right_to_right: right,
+        right_to_left: 0.0,
+        volume: state.sound_mix.fx_volume,
+    }
+}
+
+/// Build the plain stereo transform from the two ear volumes.
+fn mix_transform(state: &State, right: f64, left: f64) -> SoundTransform {
+    SoundTransform {
+        left_to_left: left,
+        left_to_right: 0.0,
+        right_to_right: right,
+        right_to_left: 0.0,
+        volume: state.sound_mix.master_volume,
+    }
 }
 
 /// Whether the main timeline shows its `gaming` label,
@@ -194,10 +265,11 @@ fn is_gaming(state: &State) -> bool {
 /// The globals `smod` and `smod2`, the right and the left ear's volume of
 /// a sound at `horizontal`, `vertical`: the distance of the face from the
 /// screen over the distance of the sound from each ear.
-fn place_ears(state: &mut State, horizontal: f64, vertical: f64) {
+fn place_ears(state: &mut State, horizontal: f64, vertical: f64) -> (f64, f64) {
     let (right, left) = ears(state, horizontal, vertical);
     state.sound_mix.smod = Some(right);
     state.sound_mix.smod2 = Some(left);
+    (right, left)
 }
 
 /// The right and the left ear's volume of a sound at `horizontal`,
@@ -281,12 +353,13 @@ pub(crate) fn say(
     }
     speaker.last_say_sound = ScriptValue::Number(time);
     let at = (speaker.position_horizontal, speaker.position_vertical);
+    place_ears(state, at.0, at.1);
+    let transform = voice_transform(state, at.0, at.1);
     let event = match speech {
-        Speech::Quiet => Event::Say(index, list, line, at, time),
-        Speech::Always => Event::SayAlways(index, list, line, at, time),
+        Speech::Quiet => Event::Say(index, list, line, at, time, transform),
+        Speech::Always => Event::SayAlways(index, list, line, at, time, transform),
     };
     events.push(event);
-    place_ears(state, at.0, at.1);
     let Some(throw_line) = gain_throw_line(state, at.0, at.1) else {
         return Some(());
     };
