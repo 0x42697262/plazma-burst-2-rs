@@ -138,7 +138,7 @@ pub fn door_logic(
                                                     world,
                                                     level,
                                                     events,
-                                                    clock: crate::trigger::Clock(clock),
+                                                    clock: crate::trigger::Clock(clock, None),
                                                 },
                                                 &target,
                                             )?;

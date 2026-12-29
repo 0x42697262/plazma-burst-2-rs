@@ -67,6 +67,30 @@ const CUSTOM_SIGN: char = '-';
 /// ten weapon slots and the gun in hand.
 const PROPERTY_COUNT: usize = 13;
 
+/// `multiplayer.queue_event(RELIABLE_EXEC_TRIGGER, trigger, region, "")`:
+/// a region the local player used runs its trigger for the others; the
+/// message waits for the next state ([`send_state`]), where a connection
+/// exists (the player-hosted one or the match's) and the local player is
+/// no spectator (a spectator may send only a few other messages). The
+/// original throws on a message of another type, which this never is.
+pub(crate) fn queue_exec_trigger(state: &mut State, trigger: f64, region: f64) {
+    let multiplayer = &mut state.multiplayer;
+    let has_connection =
+        multiplayer.pending_connection.is_some() || multiplayer.lobby_connection.is_some();
+    if !has_connection {
+        return;
+    }
+    if state.mp_spectator {
+        return;
+    }
+    multiplayer.queued_events.push(Vec::from([
+        SendPart::Number(MessageType::ExecTrigger.number()),
+        SendPart::Text(encode_number(trigger, false)),
+        SendPart::Text(encode_number(region, false)),
+        SendPart::Text(String::new()),
+    ]));
+}
+
 /// The state of the local player sent on connection `index` before a
 /// packet, when it is the connection the game talks to, the state is
 /// not paused, the local player plays (not a spectator, alive in the
@@ -74,12 +98,12 @@ const PROPERTY_COUNT: usize = 13;
 ///
 /// # Errors
 /// [`NetworkStop`] where the original throws (a fallen body with a
-/// missing atom) or the translation ends: the server's state, a queued
-/// message, a bot the client sends and a custom fractional skin part.
+/// missing atom) or the translation ends: the server's state, a bot the
+/// client sends and a custom fractional skin part.
 ///
 /// # Incomplete
-/// Not translated, so this stops where the original runs them: the
-/// queued messages, a bot's voice stopping and the server's state.
+/// Not translated, so this stops where the original runs them: a bot's
+/// voice stopping and the server's state.
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -296,11 +320,16 @@ pub fn send_state(
         message.extend(changed);
         crate::multiplayer::connection::send(state, index, true, &message, None, clock)?;
     }
-    if !state.multiplayer.queued_events.is_empty() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::SendStateQueued,
-        ));
+    let queued = core::mem::take(&mut state.multiplayer.queued_events);
+    let mut sent: Vec<&Vec<SendPart>> = Vec::new();
+    for message in &queued {
+        if queued.len() > 1 {
+            if sent.contains(&message) {
+                continue;
+            }
+            sent.push(message);
+        }
+        crate::multiplayer::connection::send(state, index, true, message, None, clock)?;
     }
     if state.main_timeline.level_start.network_report_allowed && !state.network_report.is_empty() {
         let message = report_message(&state.network_report, speed_scale);

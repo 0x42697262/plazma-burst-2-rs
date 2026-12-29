@@ -14,6 +14,21 @@
       ]
     },
     {
+      "item": "Clock",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`getTimer()` and `performance.now()` of the runner",
+          "file": "game/scripts/actions.js",
+          "lines": "133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ActionTimes",
       "kind": "struct",
       "original": [],

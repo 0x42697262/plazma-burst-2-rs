@@ -1015,6 +1015,14 @@ damaging water; under half health the low health beep plays from near
 tick 210 and each end of its sound runs `handle_hp_beep`, which plays it
 again. `replay_low_health_beep_network` replays its intervals.
 
+target/mp-use1: the test map `use_region` (a folder
+`target/lobby-maps-use` linking `maps/test/use_region.xml`,
+`text:use_region` in the create steps, `PB2_LOBBY_LOG=1`,
+`PB2_LOBBY_TICKS=200`, `PB2_SAMPLE_RANGE=0-199`): both players stand in
+a region that runs its trigger as they enter it, so each client queues
+`RELIABLE_EXEC_TRIGGER` for its next state, and Observer gets Second's
+relayed. `replay_use_region_network` replays its intervals.
+
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
 checkout its code lives in and has no option for it, so lobby.ts runs it

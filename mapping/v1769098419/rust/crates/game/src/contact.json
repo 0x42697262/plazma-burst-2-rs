@@ -1383,16 +1383,6 @@
       ]
     },
     {
-      "item": "Event::SendExecTrigger",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the\nregion index (frame2.js:33788–33797)."
-      ]
-    },
-    {
       "item": "Event::RegionTimerMissing",
       "kind": "variant",
       "original": [],

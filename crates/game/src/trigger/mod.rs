@@ -112,8 +112,14 @@ pub struct Game<'call> {
     pub clock: Clock<'call>,
 }
 
-/// The game's clock, `getTimer()`, in milliseconds.
-pub struct Clock<'call>(pub &'call dyn Fn() -> f64);
+/// The game's clock, `getTimer()`, in milliseconds, and the runner's
+/// `performance.now()`: read from the page's recorded reads of the frame
+/// ([`State::performance_reads`]) where `None`, from the caller where a
+/// message of the network runs the trigger between frames.
+pub struct Clock<'call>(
+    pub &'call dyn Fn() -> f64,
+    pub Option<&'call dyn Fn() -> f64>,
+);
 
 /// `action_times`, the milliseconds each action type took, summed by
 /// type: the array the runner adds to after each action whose
@@ -298,14 +304,17 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     Some(true)
 }
 
-/// `action_times ? performance.now() : 0`. A read the caller supplied
-/// no value for stops at `line`.
-fn profile_clock(state: &mut State, line: Site) -> Result<f64, Stop> {
-    if state.action_times.0.is_some() {
-        state.performance_now().ok_or(Stop::Untranslated(line))
-    } else {
-        Ok(0.0)
+/// `action_times ? performance.now() : 0`, read from the caller's clock
+/// where it gives one. A read the frame's recorded reads supply no value
+/// for stops at `line`.
+fn profile_clock(state: &mut State, clock: &Clock, line: Site) -> Result<f64, Stop> {
+    if state.action_times.0.is_none() {
+        return Ok(0.0);
     }
+    if let Some(read) = clock.1 {
+        return Ok(read());
+    }
+    state.performance_now().ok_or(Stop::Untranslated(line))
 }
 
 /// `action_times[type]=(action_times[type]||0)+took`. A type that is
@@ -447,13 +456,13 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
                 targets.1.to_text().unwrap_or_default(),
             )));
         }
-        let started = profile_clock(game.state, Site::Step8)?;
+        let started = profile_clock(game.state, &game.clock, Site::Step8)?;
         run_action(game, runner, action, kind, &targets)?;
         let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(Site::Step9))?;
         entry.trigger = runner.trigger.clone();
         entry.position = runner.position;
         if game.state.action_times.0.is_some() {
-            let ended = profile_clock(game.state, Site::Step10)?;
+            let ended = profile_clock(game.state, &game.clock, Site::Step10)?;
             if ended > started {
                 add_action_time(&mut game.state.action_times, kind, ended - started)?;
             }

@@ -430,9 +430,6 @@ pub enum Event {
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
-    /// Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the
-    /// region index.
-    SendExecTrigger(UseTarget, f64),
     /// `spawn_level_logic_error_if_needed` with the message "Region
     /// <uid> starts non-existing timer" for this region index, which
     /// only logs and shows the text.
@@ -837,9 +834,6 @@ impl Events {
     }
     pub(crate) fn hunt_out_of_range(&mut self, hunt: f64) {
         self.0.push(Event::HuntOutOfRange(hunt));
-    }
-    pub(crate) fn send_exec_trigger(&mut self, target: UseTarget, region: f64) {
-        self.0.push(Event::SendExecTrigger(target, region));
     }
     pub(crate) fn region_timer_missing(&mut self, region: f64) {
         self.0.push(Event::RegionTimerMissing(region));

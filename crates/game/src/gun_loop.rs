@@ -247,7 +247,7 @@ fn reload(
                                 world,
                                 level,
                                 events,
-                                clock: crate::trigger::Clock(clock),
+                                clock: crate::trigger::Clock(clock, None),
                             },
                             &onreload,
                         )?;

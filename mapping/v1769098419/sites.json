@@ -6471,6 +6471,12 @@
       "rust": "crates/game/src/multiplayer/relayed.rs",
       "description": "In `handle_message`: a damage report's atom of -1 or undefined, whose arrays' properties of that name the original writes"
     },
+    "RelayedExecTrigger": {
+      "script": "multiplayer",
+      "line": 4654,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `exec_trigger`: the relayed trigger's fields, its name and its runner"
+    },
     "RelayedHit": {
       "script": "multiplayer",
       "line": 4314,
@@ -6974,12 +6980,6 @@
       "line": 486,
       "rust": "crates/game/src/multiplayer/outgoing.rs",
       "description": "In `send_state`: the flags of a slot whose gun is missing throw"
-    },
-    "SendStateQueued": {
-      "script": "multiplayer",
-      "line": 627,
-      "rust": "crates/game/src/multiplayer/outgoing.rs",
-      "description": "In `send_state`: queued messages, not translated"
     },
     "ServerMessage": {
       "script": "multiplayer",

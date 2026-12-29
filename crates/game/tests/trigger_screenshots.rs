@@ -56,7 +56,7 @@ fn screenshot(state: &mut State, region: &str) -> Events {
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );

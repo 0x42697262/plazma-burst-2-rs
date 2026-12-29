@@ -11,7 +11,7 @@
 use crate::whole_frame::values::ReplayResult;
 use pb2_game::contact::State;
 use pb2_game::multiplayer::connection::{Connection, Message, PingSample, ReplyCallback, Socket};
-use pb2_game::multiplayer::{MessageLogEntry, MessageType, NetworkValue};
+use pb2_game::multiplayer::{MessageLogEntry, MessageType, NetworkValue, SendPart};
 use serde_json::{Map, Value, json};
 use std::fmt::Write as _;
 
@@ -81,6 +81,42 @@ fn message(value: &Value) -> ReplayResult<Message> {
 /// A message as recorded.
 fn message_json(message: &Message) -> Value {
     json!({"uid": number_json(message.uid), "data": message.data, "time": number_json(message.time)})
+}
+
+/// The flag of a queued message, the first argument of its send: the
+/// message is reliable.
+const RELIABLE: f64 = 1.0;
+
+/// A queued message as recorded: `[reliable, parts]`, the parts numbers
+/// or texts.
+fn queued_event(value: &Value) -> ReplayResult<Vec<SendPart>> {
+    let entry = array(get(value, "array")?)?;
+    let [flag, parts] = entry.as_slice() else {
+        return Err(format!("network: a queued message is not two values: {value}").into());
+    };
+    if number(flag)?.to_bits() != RELIABLE.to_bits() {
+        return Err(format!("network: a queued message is not reliable: {value}").into());
+    }
+    array(get(parts, "array")?)?
+        .iter()
+        .map(|part| match part {
+            Value::String(text) => Ok(SendPart::Text(text.clone())),
+            _ => Ok(SendPart::Number(number(part)?)),
+        })
+        .collect()
+}
+
+/// A queued message as the sample writes it.
+fn queued_event_json(parts: &[SendPart]) -> Value {
+    let parts: Vec<Value> = parts
+        .iter()
+        .map(|part| match part {
+            SendPart::Number(value) => number_json(*value),
+            SendPart::Text(text) => json!(text),
+            SendPart::CallbackSlot => json!(null),
+        })
+        .collect();
+    json!({"array": [number_json(RELIABLE), {"array": parts}]})
 }
 
 /// A recorded list.
@@ -240,10 +276,10 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
         None => return Err("network: sent properties are not a list".into()),
     };
     let queued = get(get(&value, "queued_events")?, "array")?;
-    if !array(queued)?.is_empty() {
-        return Err("network: queued events at the load".into());
-    }
-    multiplayer.queued_events = Vec::new();
+    multiplayer.queued_events = array(queued)?
+        .iter()
+        .map(queued_event)
+        .collect::<ReplayResult<_>>()?;
     multiplayer.bot_owners_after = number(get(&value, "bot_owners_after")?)?;
     multiplayer.sync_clock_base = number(get(&value, "sync_clock_base")?)?;
     multiplayer.sync_paused = boolean(get(&value, "sync_paused")?)?;
@@ -442,7 +478,10 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
             "sent_properties",
             sent_properties_json(&multiplayer.sent_properties, &keep("sent_properties")),
         ),
-        ("queued_events", json!({"array": []})),
+        (
+            "queued_events",
+            json!({"array": multiplayer.queued_events.iter().map(|parts| queued_event_json(parts)).collect::<Vec<_>>()}),
+        ),
         (
             "bot_owners_after",
             number_json(multiplayer.bot_owners_after),

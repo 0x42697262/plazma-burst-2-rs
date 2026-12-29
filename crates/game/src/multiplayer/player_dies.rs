@@ -328,13 +328,14 @@ fn die_remotely(
         state.trigger_player_killer = killer;
         let shared = core::cell::RefCell::new(clock);
         let read = || shared.borrow_mut().timer();
+        let performance = || shared.borrow_mut().performance_now();
         let ran = crate::trigger::exec_trigger(
             &mut crate::trigger::Game {
                 state,
                 world,
                 level,
                 events,
-                clock: crate::trigger::Clock(&read),
+                clock: crate::trigger::Clock(&read, Some(&performance)),
             },
             &ondeath,
         );

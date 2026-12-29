@@ -80,6 +80,7 @@ pub fn start_new_round(
     let clock = core::cell::RefCell::new(clock);
     let date_now = || clock.borrow_mut().date_now();
     let timer = || clock.borrow_mut().timer();
+    let performance = || clock.borrow_mut().performance_now();
     let stop = |state: &mut State| match crate::thrown::catch(state) {
         Some(exception) => NetworkStop::new(StopKind::Throws, exception.site),
         None => NetworkStop::new(StopKind::Callee, Site::StartNewRound),
@@ -144,7 +145,8 @@ pub fn start_new_round(
         state.whitness_alpha = 1.0;
         state.whitness_visible = true;
     }
-    run_start_triggers(state, world, level, events, &timer).ok_or_else(|| stop(state))?;
+    run_start_triggers(state, world, level, events, (&timer, &performance))
+        .ok_or_else(|| stop(state))?;
     crate::respawn::search::gc_time();
     Ok(())
 }
@@ -797,14 +799,15 @@ fn release_ledges(state: &State, world: &mut World) -> Option<()> {
 }
 
 /// Each trigger marked to run at the start runs
-/// ([`crate::trigger::exec_trigger`]). The loop variable is a local.
-/// `None` where a trigger record is missing or the runner stops.
+/// ([`crate::trigger::exec_trigger`]), on `getTimer()` and
+/// `performance.now()` of the message's task. The loop variable is a
+/// local. `None` where a trigger record is missing or the runner stops.
 fn run_start_triggers(
     state: &mut State,
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
-    timer: &dyn Fn() -> f64,
+    (timer, performance): (&dyn Fn() -> f64, &dyn Fn() -> f64),
 ) -> Option<()> {
     let mut index = 0.0;
     while index < level.triggerstotal {
@@ -815,7 +818,7 @@ fn run_start_triggers(
                     world,
                     level,
                     events,
-                    clock: crate::trigger::Clock(timer),
+                    clock: crate::trigger::Clock(timer, Some(performance)),
                 },
                 &crate::region::UseTarget::Index(index),
             )?;

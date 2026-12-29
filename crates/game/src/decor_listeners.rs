@@ -232,7 +232,7 @@ fn explode_ship(
                 world,
                 level,
                 events,
-                clock: crate::trigger::Clock(clock),
+                clock: crate::trigger::Clock(clock, None),
             },
             &UseTarget::Index(index),
         )

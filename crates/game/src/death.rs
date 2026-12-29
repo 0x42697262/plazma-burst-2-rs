@@ -456,7 +456,7 @@ fn run_death_trigger(
                     world,
                     level,
                     events,
-                    clock: crate::trigger::Clock(clock),
+                    clock: crate::trigger::Clock(clock, None),
                 },
                 &mover.ondeath,
             )?;

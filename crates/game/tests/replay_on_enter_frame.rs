@@ -515,7 +515,7 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
             world: &mut game.world,
             level: &mut game.level,
             events: &mut events,
-            clock: pb2_game::trigger::Clock(&|| clock_value),
+            clock: pb2_game::trigger::Clock(&|| clock_value, None),
         },
         &target,
     );
@@ -1839,6 +1839,21 @@ fn replay_low_health_beep_network() -> ReplayResult<()> {
         "replay_low_health_beep_network",
         Stops::Fail,
     )
+}
+
+/// The capture of a match on the test map `use_region` (served by
+/// `PB2_LOBBY_MAPS`): both players stand in a region whose trigger runs
+/// as they enter it; each client queues the trigger's message for the
+/// others with its next state, and the server relays the second client's.
+const USE_REGION_ROOT: &str = "target/mp-use1";
+
+/// [`replay_match_network`] on `target/mp-use1`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-use1; run with --ignored"]
+fn replay_use_region_network() -> ReplayResult<()> {
+    replay_network(USE_REGION_ROOT, "replay_use_region_network", Stops::Fail)
 }
 
 /// The time between every two recorded ticks of the match capture

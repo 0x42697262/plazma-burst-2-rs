@@ -928,3 +928,98 @@ pub(crate) fn barrel(
     )
     .ok_or_else(|| thrown_or(state, callee))
 }
+
+/// The message log's keys of a relayed trigger: its name and the power
+/// of the projectile that ran it.
+const TRIGGER_DETAILS: (&str, &str) = ("trigger_name", "projectile_power");
+
+/// The name the log gives a trigger the map does not have, before its
+/// index.
+const MISSING_TRIGGER: &str = "non-existing trigger ";
+
+/// `RELIABLE_EXEC_TRIGGER` relayed from another player: where it names
+/// no region (an empty part) or a region that exists, the sender becomes
+/// the trigger's starter, the power sent its projectile power, the log
+/// takes the trigger's name and the power, and the trigger runs where it
+/// exists ([`crate::trigger::exec_trigger`]).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a part read past the end),
+/// where the trigger's runner stops, or where the trigger's name is a
+/// method of its map element, which the log cannot hold.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn exec_trigger(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    sender: f64,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let mut reader = Parts { parts, offset: 1 };
+    let trigger = reader.next_number()?;
+    let Some(region_part) = reader.next_text() else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedExecTrigger));
+    };
+    let region = if region_part.is_empty() {
+        -1.0
+    } else {
+        decode_field(Some(region_part))?
+    };
+    let power = reader.next_number()? / POWER_SCALE;
+    let is_named = region == -1.0;
+    let is_region = slot(region).is_some_and(|found| world.regions.get(found).is_some());
+    if !is_named && !is_region {
+        return Ok(());
+    }
+    state.trigger_player_initiator = sender;
+    state.trigger_projectile_power = power;
+    let exists = slot(trigger)
+        .and_then(|found| world.triggers.get(found))
+        .is_some_and(Option::is_some);
+    let name = if exists {
+        let record = slot(trigger).and_then(|found| level.triggers.get(found));
+        match record.map(|found| &found.uid) {
+            Some(crate::map_load::level::MapText::Text(text)) => SkinValue::Text(text.clone()),
+            Some(crate::map_load::level::MapText::Undefined) => SkinValue::Undefined,
+            Some(crate::map_load::level::MapText::Method) | None => {
+                return Err(NetworkStop::new(
+                    StopKind::Untranslated,
+                    Site::RelayedExecTrigger,
+                ));
+            }
+        }
+    } else {
+        let mut text = String::from(MISSING_TRIGGER);
+        text.push_str(&crate::number_text::number_to_string(trigger));
+        SkinValue::Text(text)
+    };
+    let (name_key, power_key) = TRIGGER_DETAILS;
+    crate::multiplayer::log_detail(state, name_key, name);
+    crate::multiplayer::log_detail(state, power_key, SkinValue::Number(power));
+    if !exists {
+        return Ok(());
+    }
+    let shared = core::cell::RefCell::new(clock);
+    let read = || shared.borrow_mut().timer();
+    let performance = || shared.borrow_mut().performance_now();
+    let ran = crate::trigger::exec_trigger(
+        &mut crate::trigger::Game {
+            state,
+            world,
+            level,
+            events,
+            clock: crate::trigger::Clock(&read, Some(&performance)),
+        },
+        &crate::region::UseTarget::Index(trigger),
+    );
+    if ran.is_none() {
+        if let Some((_, site)) = crate::trigger::stop_of(events) {
+            return Err(NetworkStop::new(StopKind::Untranslated, site));
+        }
+        let callee = NetworkStop::new(StopKind::Callee, Site::RelayedExecTrigger);
+        return Err(thrown_or(state, callee));
+    }
+    Ok(())
+}

@@ -234,7 +234,7 @@ fn run_start_triggers(
                     world,
                     level,
                     events: &mut fired,
-                    clock: crate::trigger::Clock(clock),
+                    clock: crate::trigger::Clock(clock, None),
                 },
                 &crate::region::UseTarget::Index(index),
             );

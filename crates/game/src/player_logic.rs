@@ -782,7 +782,10 @@ fn use_region(
                 && !state.mp_spectator
                 && trigger(world, &place.use_target)?.is_callable()
             {
-                events.send_exec_trigger(place.use_target.clone(), state.i2);
+                let UseTarget::Index(target) = place.use_target else {
+                    return None;
+                };
+                crate::multiplayer::outgoing::queue_exec_trigger(state, target, state.i2);
             }
             start_target(state, world, level, events, clock, frame, &place)?;
             if is_button {
@@ -841,7 +844,7 @@ fn start_target(
             world,
             level,
             events,
-            clock: crate::trigger::Clock(clock),
+            clock: crate::trigger::Clock(clock, None),
         },
         &target,
     )?;
