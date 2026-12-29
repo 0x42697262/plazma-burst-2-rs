@@ -1003,7 +1003,9 @@ this way (`text:floor` in the create steps); the checkout's own
 ### Screenshots for the desktop app's drawing
 
 `PB2_SCREENSHOT=1 node tools/oracle/whole.ts "$PWD/target/screens/<map>" 20 full 24 entry <map>`
-plays a test map (or a campaign level, `c24a`) for 61 dispatches and writes
+plays a test map (or a campaign level, `c24a`) for 61 dispatches
+(`PB2_SCREENSHOT_DISPATCHES=<n>`: n; where the `game` layer still moves then,
+the tests draw it between its two samples at the moment `render.json` holds) and writes
 `original.png` (the window at 800 by 600, the stage at scale 1 from row 100),
 `elapsed.txt` and `layer.json`: the `game` layer's `x`, `y` and `scaleX`
 after the frame with its two interpolation samples, read without running

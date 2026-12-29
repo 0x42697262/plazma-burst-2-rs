@@ -447,12 +447,20 @@ fn stage_and_screenshot_of(
     Ok((frame, original))
 }
 
-/// The `game` layer's place the oracle recorded beside its screenshot
-/// (`layer.json`, whole.ts), where both its interpolation samples hold
-/// it, so that the morph does not move it; `None` without the file. The
+/// The longest morph of an interpolated clip, `MAX_INTERPOLATION_MORPH`.
+const MAX_MORPH: f64 = 2.0;
+
+/// How far past the last tick's end the drawing's moment may be.
+const RENDER_LOOK_AHEAD: f64 = 64.0;
+
+/// The `game` layer's place the oracle drew its screenshot at
+/// (`layer.json`, whole.ts); `None` without the file. Where both its
+/// interpolation samples hold the place it keeps, that place; where the
+/// layer moves, the place between its two samples at the drawing's
+/// moment (`render.json`: `min(lastTickEnd + 64, Date.now()) +
+/// renderLead`), as `SetEnabledInterpolatedPosition` morphs it. The
 /// screenshot's own place is drawn, so that the comparison measures the
-/// drawing alone: the window's camera follows its own random draws, not
-/// the oracle's.
+/// drawing alone.
 fn recorded_layer(root: &Path) -> Result<Option<(f64, f64)>, String> {
     let Ok(text) = std::fs::read_to_string(root.join("layer.json")) else {
         return Ok(None);
@@ -469,15 +477,42 @@ fn recorded_layer(root: &Path) -> Result<Option<(f64, f64)>, String> {
         .get("samples")
         .and_then(serde_json::Value::as_array)
         .ok_or("layer.json: no samples")?;
+    let mut held = Vec::new();
     for sample in samples {
-        let held = (read(sample.get(1))?, read(sample.get(2))?);
-        if held != place {
-            return Err(format!(
-                "layer.json: the layer moves, {held:?} and {place:?}"
-            ));
-        }
+        held.push((
+            read(sample.get(0))?,
+            read(sample.get(1))?,
+            read(sample.get(2))?,
+        ));
     }
-    Ok(Some(place))
+    if held
+        .iter()
+        .all(|(_, horizontal, vertical)| (*horizontal, *vertical) == place)
+    {
+        return Ok(Some(place));
+    }
+    let (Some(last), Some(previous)) = (held.first(), held.get(1)) else {
+        return Err(format!(
+            "layer.json: the layer moves from {place:?} with one sample"
+        ));
+    };
+    let moment: Vec<f64> = serde_json::from_str(
+        &std::fs::read_to_string(root.join("render.json")).map_err(|error| error.to_string())?,
+    )
+    .map_err(|error| error.to_string())?;
+    let [last_tick_end, render_lead, now] = moment.as_slice() else {
+        return Err(String::from("render.json: not three numbers"));
+    };
+    let time = (last_tick_end + RENDER_LOOK_AHEAD).min(*now) + render_lead;
+    let mut morph = (time - last.0) / (last.0 - previous.0);
+    if morph > MAX_MORPH {
+        morph = MAX_MORPH;
+    }
+    let morph_inv = 1.0 - morph;
+    Ok(Some((
+        last.1 * morph + previous.1 * morph_inv,
+        last.2 * morph + previous.2 * morph_inv,
+    )))
 }
 
 /// [`stage_and_screenshot`], its largest and mean difference over the
@@ -1044,6 +1079,49 @@ fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> 
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!(
         "character_crouch: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// What the stage does not draw yet in the crouching map's earlier
+/// screenshot: the labels, the cursor's text under the player and the
+/// light markers at the lower corners of the two low boxes.
+const CROUCH_UNDER_NOT_DRAWN: [Area; 8] = [
+    (100, 224, 170, 240),
+    (215, 224, 285, 240),
+    (365, 208, 440, 224),
+    (665, 156, 740, 174),
+    (410, 326, 470, 352),
+    (145, 218, 175, 250),
+    (195, 218, 225, 250),
+    (275, 218, 305, 250),
+];
+
+/// The crouching map at the end of its 21st dispatch
+/// (`PB2_SCREENSHOT_DISPATCHES=21`, `target/screens/character_crouch_under`),
+/// played on the oracle's random values: the patroller walks crouched
+/// under the long low box, a teammate stays crouched under the short one
+/// (`hup`), and two teammates fall crouched, beside the player, match
+/// the oracle's screenshot outside what the stage does not draw yet,
+/// within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "character_crouch",
+        "screens/character_crouch_under",
+        Frames::Recorded,
+    )?;
+    let mut excluded = NOT_DRAWN.to_vec();
+    excluded.extend(CROUCH_UNDER_NOT_DRAWN);
+    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    eprintln!(
+        "character_crouch_under: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
     assert!(
         largest <= DECORATIONS_TOLERANCE,
