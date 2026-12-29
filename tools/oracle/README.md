@@ -683,17 +683,11 @@ bit, with `PB2_PAGE_SLOT_ORDER=7,0`. Without it 8 ticks after a Q press
 differ: Q goes back through the weapon slots chosen last, a list the page
 keeps from its first level on and no sample holds; this page's first
 level saw the key 7 and no Q, and with the list `[7, 0]` those ticks match.
-Since the redraw's places of a character's clips are checked
-(`whole_frame/display.rs` `place_parts`), 11 ticks fail (521, 523, 831,
-931, 932, 994, 1011, 1764, 2558, 2612, 2693; 3,015 pass, the 7 after Q
-as before): in each, every placed clip of one character (`gui`, the
-limbs, toe, body and head) is off by the same vector, the character's
-motion in one tick (tick 521, `mens[4]`: 20.80 and 16.22), while every
-rotation, the clip's own place at the tick's end and all else match.
-The redraw of `update_appearance` measured from another `x` and `y` of
-the character than the original's at that moment; the write that comes
-before it in one and after it in the other is not found yet.
-`replay_on_enter_frame`'s 936 samples match.
+The redraw's places of a character's clips are checked
+(`whole_frame/display.rs` `place_parts`), and a climb onto a ledge
+moves them by the offset of its place (`ShiftCharacterClips`,
+frame2.js:40361–40384), which the check applies in its order: without
+it 11 ticks differed by that offset.
 The page's own state found missing on the way: the cursor clip's position,
 which the stage's first frame listener and every drawing set from the
 mouse (the tooltip reads it), and the region buttons' animation, which

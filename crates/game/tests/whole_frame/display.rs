@@ -191,9 +191,48 @@ pub(crate) fn apply_display(
             Event::RedrawClipScales(character) => {
                 take_part_scales(characters, wanted, *character);
             }
+            Event::ShiftCharacterClips(character, horizontal, vertical) => {
+                shift_parts(characters, *character, (*horizontal, *vertical));
+            }
             _ => {}
         }
     }
+}
+
+/// A climb onto a ledge moves a character's `gui`, body, head, toe, arm
+/// and leg clips by the offset its place moved by, in the original's
+/// order.
+fn shift_parts(characters: &mut [Value], character: f64, (horizontal, vertical): (f64, f64)) {
+    let Some(fields) = pb2_game::atom::slot(character)
+        .and_then(|slot| characters.get_mut(slot))
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    for name in ["gui", "body", "head", "toe", "arm1", "arm2", "leg1", "leg2"] {
+        let Some(clip) = fields.get_mut(name).and_then(Value::as_object_mut) else {
+            continue;
+        };
+        for (key, offset) in [
+            ("position_horizontal", horizontal),
+            ("position_vertical", vertical),
+        ] {
+            let moved = clip
+                .get(key)
+                .and_then(number_of_hex)
+                .map(|found| found + offset);
+            if let Some(moved) = moved {
+                clip.insert(key.to_owned(), hex(moved));
+            }
+        }
+    }
+}
+
+/// The number a sample's hexadecimal bits give.
+fn number_of_hex(value: &Value) -> Option<f64> {
+    u64::from_str_radix(value.as_str()?, 16)
+        .ok()
+        .map(f64::from_bits)
 }
 
 /// The parts' scales `redraw_psi` sets after a redraw, which the event
