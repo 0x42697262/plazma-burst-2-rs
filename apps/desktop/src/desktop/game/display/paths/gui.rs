@@ -10,15 +10,16 @@
 //! whole pixels of the render scale (`HUD.changes_width`), and only
 //! while the clip is visible ([`GuiState::set_share`]); the game sends
 //! the share and the fading of a dead character's bar
-//! ([`GuiState::update`]).
+//! ([`GuiState::update`]). Each time the bar keeps a share, and at each
+//! frame change of the clip ([`GuiState::set_frame`]), the page redraws
+//! the fill: its colors are taken then, at frame 2 (a damage over time)
+//! alternating by `fps_now` at that moment ([`GuiState::redraw`]).
 //!
 //! # Incomplete
 //! Above full health (a share above 1) or at a share that is not a
 //! number, the page adds three dots of one pixel in black or red, a
 //! path of three rectangles, which is not convex: they are not drawn.
-//! Frame 2 (a damage over time) alternates its green colors by
-//! `fps_now` when the page redraws the bar; the drawing takes them from
-//! `fps_now` when it is drawn. The labels (`txt1`, `txt2`) are not drawn.
+//! The labels (`txt1`, `txt2`) are not drawn.
 use crate::desktop::game::display::paths::{
     LinearGradient, Paint, Target, clip_polygon, fill_polygon, stroke_hairline,
 };
@@ -116,23 +117,17 @@ pub(crate) fn outline() -> Option<(Pixmap, (f64, f64))> {
     Some((canvas, (left - OUTLINE, top - OUTLINE)))
 }
 
-/// The fill of a bar keeping `share` at clip frame `frame`, drawn into
+/// The fill of a bar keeping `share`, redrawn in `colors`, drawn into
 /// `canvas` under `context` (`gui.h.redraw`): the context clipped to the
-/// trapezoid, the gradient of the frame's colors filling
-/// `rect(-w, y, w*2*share, h)`. `fps_now` picks frame 2's colors.
+/// trapezoid, the gradient of the colors filling
+/// `rect(-w, y, w*2*share, h)`.
 pub(crate) fn draw_bar(
     canvas: &mut Pixmap,
     context: Context,
-    (share, frame, fps_now): (f64, f64, f64),
+    (share, colors): (f64, [[u8; 3]; 2]),
 ) -> Option<()> {
     let Some(clip) = clip_polygon(canvas, context.matrix, &single(&corners())?) else {
         return Some(());
-    };
-    let is_damaged = frame == DAMAGE_FRAME;
-    let colors = if is_damaged {
-        damage_colors(fps_now)
-    } else {
-        COLORS
     };
     let (left, top) = ((-HALF_WIDTH).to_f32()?, TOP.to_f32()?);
     let width = (HALF_WIDTH * 2.0 * share).to_f32()?;
@@ -163,6 +158,16 @@ pub(crate) fn draw_bar(
 /// graphics' bounds.
 pub(crate) fn bar_rectangle(share: f64) -> (f64, f64, f64, f64) {
     (-HALF_WIDTH, TOP, HALF_WIDTH * 2.0 * share, HEIGHT)
+}
+
+/// The fill's colors at clip frame `frame` and `fps_now`.
+fn fill_colors(frame: f64, fps_now: f64) -> [[u8; 3]; 2] {
+    let is_damaged = frame == DAMAGE_FRAME;
+    if is_damaged {
+        damage_colors(fps_now)
+    } else {
+        COLORS
+    }
 }
 
 /// Frame 2's colors at `fps_now`.
@@ -215,6 +220,8 @@ pub(crate) struct GuiState {
     pub(crate) frame: f64,
     /// The share the bar keeps, `gui.props` behind `gui.h.scaleX`.
     pub(crate) share: f64,
+    /// The colors of the fill's last redraw.
+    pub(crate) colors: [[u8; 3]; 2],
 }
 
 impl Default for GuiState {
@@ -226,22 +233,39 @@ impl Default for GuiState {
             alpha: 1.0,
             frame: 1.0,
             share: 1.0,
+            colors: COLORS,
         }
     }
 }
 
 impl GuiState {
-    /// The setter of `gui.h.scaleX` at `render_scale`.
-    pub(crate) fn set_share(&mut self, new: f64, render_scale: f64) {
+    /// The setter of `gui.h.scaleX` at `render_scale`, redrawing at
+    /// `fps_now` when it keeps the share.
+    pub(crate) fn set_share(&mut self, new: f64, (render_scale, fps_now): (f64, f64)) {
         if self.visible && changes_width(self.share, new, (HALF_WIDTH * 2.0, render_scale)) {
             self.share = new;
+            self.redraw(fps_now);
         }
+    }
+
+    /// `gotoAndStop(frame)` and the clip's `_onFrameChanged`: the fill is
+    /// redrawn at `fps_now`.
+    pub(crate) fn set_frame(&mut self, frame: f64, fps_now: f64) {
+        self.frame = frame;
+        self.redraw(fps_now);
+    }
+
+    /// `gui.h.redraw`'s colors: frame 2's pair of the moment `fps_now`,
+    /// else the character's.
+    pub(crate) fn redraw(&mut self, fps_now: f64) {
+        self.colors = fill_colors(self.frame, fps_now);
     }
 
     /// The game's update of the bar while it is visible: the share of
     /// health (1.1 above full) while `real_hea` is above 0; else the bar
-    /// empties and fades by 0.1 times `gspeed`, then hides.
-    pub(crate) fn update(&mut self, health: (f64, f64, f64), gspeed: f64, render_scale: f64) {
+    /// empties and fades by 0.1 times `gspeed`, then hides. `clock` is the
+    /// render scale and `fps_now`.
+    pub(crate) fn update(&mut self, health: (f64, f64, f64), gspeed: f64, clock: (f64, f64)) {
         let (real_hea, hea, hmax) = health;
         if !self.visible {
             return;
@@ -252,9 +276,9 @@ impl GuiState {
             } else {
                 hea / hmax
             };
-            self.set_share(share, render_scale);
+            self.set_share(share, clock);
         } else if self.alpha > 0.0 {
-            self.set_share(0.0, render_scale);
+            self.set_share(0.0, clock);
             self.alpha -= FADE_STEP * gspeed;
         } else {
             self.visible = false;

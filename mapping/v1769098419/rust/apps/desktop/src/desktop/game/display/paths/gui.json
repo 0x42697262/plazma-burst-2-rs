@@ -63,6 +63,36 @@
       "notes": []
     },
     {
+      "item": "GuiState::set_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "gui._onFrameChanged",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "404–409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GuiState::redraw",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the colors of gui.h's redraw",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "345–357",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "GuiState::update",
       "kind": "fn",
       "original": [

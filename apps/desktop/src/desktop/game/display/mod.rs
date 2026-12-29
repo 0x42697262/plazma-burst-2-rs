@@ -246,10 +246,8 @@ pub(crate) enum Operation {
 pub(crate) struct BarFill {
     /// The share of the bar's width it keeps.
     pub(crate) share: f64,
-    /// The `gui` clip's frame.
-    pub(crate) frame: f64,
-    /// `fps_now`, which picks frame 2's colors.
-    pub(crate) fps_now: f64,
+    /// The colors of its last redraw, red, green and blue at 0 and 1.
+    pub(crate) colors: [[u8; 3]; 2],
 }
 
 /// The prerender callback a far background gives its sprite, run before
@@ -507,7 +505,7 @@ pub(crate) fn render_recording(
                         let _ = crate::desktop::game::display::paths::gui::draw_bar(
                             surface.canvas,
                             inside,
-                            (fill.share, fill.frame, fill.fps_now),
+                            (fill.share, fill.colors),
                         );
                     }
                 }

@@ -199,10 +199,21 @@ struct CharacterClip {
 pub(crate) struct CharacterLook {
     /// Each character's clip, by its index.
     characters: BTreeMap<usize, CharacterClip>,
+    /// `fps_now` while the events being followed were made: a health
+    /// bar's redraw takes its colors from it.
+    fps_now: f64,
 }
 
 impl CharacterLook {
-    /// Follow the events of the page in order.
+    /// Follow the events of the page in order, made while `fps_now`
+    /// held `fps_now`.
+    pub(crate) fn follow_at(&mut self, events: &Events, fps_now: f64) {
+        self.fps_now = fps_now;
+        self.follow(events);
+    }
+
+    /// Follow the events of the page in order, at the `fps_now` of the
+    /// events followed last.
     pub(crate) fn follow(&mut self, events: &Events) {
         for event in &events.0 {
             self.follow_event(event);
@@ -264,14 +275,19 @@ impl CharacterLook {
                 }
             }
             Event::GuiFrame(index, frame) => {
+                let fps_now = self.fps_now;
                 if let Some(clip) = self.clip_mut(*index) {
-                    clip.gui.frame = *frame;
+                    clip.gui.set_frame(*frame, fps_now);
                 }
             }
             Event::UpdateHealthBar(index, real_hea, hea, hmax, gspeed) => {
+                let fps_now = self.fps_now;
                 if let Some(clip) = self.clip_mut(*index) {
-                    clip.gui
-                        .update((*real_hea, *hea, *hmax), *gspeed, RENDER_RESOLUTION);
+                    clip.gui.update(
+                        (*real_hea, *hea, *hmax),
+                        *gspeed,
+                        (RENDER_RESOLUTION, fps_now),
+                    );
                 }
             }
             Event::RemoveCharacterClip(index) => {
@@ -392,8 +408,7 @@ impl CharacterLook {
             children: vec![Clip {
                 graphics: Some(vec![Operation::Bar(BarFill {
                     share: kept.gui.share,
-                    frame: kept.gui.frame,
-                    fps_now: game.state.fps_now,
+                    colors: kept.gui.colors,
                 })]),
                 ..Clip::default()
             }],

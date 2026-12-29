@@ -75,6 +75,10 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     /// The game before the running frame handler, and the clock values it
     /// read.
     pub(crate) frame: Option<(Box<Game>, Vec<f64>)>,
+    /// `fps_now` when the running frame handler started: the frame's
+    /// simulation, which sends the health bars' events, runs before its
+    /// `get_fps` takes a new one.
+    frame_fps_now: f64,
     /// The moment the page last asked to draw, until the window draws it.
     pub(crate) drawn_at: Option<f64>,
     /// `Date.now()` when the page last asked to draw, which the drawing's
@@ -107,6 +111,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             clock,
             draws,
             frame: None,
+            frame_fps_now: 0.0,
             drawn_at: None,
             drawn_clock: 0.0,
             layers: Layers::default(),
@@ -140,6 +145,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
     }
 
     fn frame_handler_starts(&mut self, game: &Game) {
+        self.frame_fps_now = game.state.fps_now;
         self.frame = Some((Box::new(game.clone()), Vec::new()));
     }
 
@@ -151,7 +157,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.backgrounds.follow(&events);
         self.lights.follow(&events);
         self.decors.follow(&events);
-        self.characters.follow(&events);
+        self.characters.follow_at(&events, self.frame_fps_now);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,

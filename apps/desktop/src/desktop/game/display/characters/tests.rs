@@ -114,3 +114,28 @@ fn a_health_bar_keeps_whole_pixel_changes_and_fades() {
     )]));
     assert_eq!(gui(&look).map(|found| found.share), Some(0.0));
 }
+
+/// A bar's colors are taken when the page redraws it, at its frame
+/// change and when it keeps a new share: at frame 2 by `fps_now` of that
+/// moment (`#00FF09` below 125 of each 250, `#00C206` after), however
+/// `fps_now` moves until the next redraw.
+#[test]
+fn a_health_bar_takes_its_colors_at_its_redraw() {
+    let mut look = made();
+    let colors = |look: &CharacterLook| look.characters.get(&0).map(|kept| kept.gui.colors[0]);
+    assert_eq!(colors(&look), Some([0xFF, 0x00, 0x00]));
+    look.follow_at(&Events(vec![Event::GuiFrame(0.0, 2.0)]), 1100.0);
+    assert_eq!(colors(&look), Some([0x00, 0xFF, 0x09]));
+    look.follow_at(
+        &Events(vec![Event::UpdateHealthBar(0.0, 99.9, 99.9, 100.0, 1.0)]),
+        1200.0,
+    );
+    assert_eq!(colors(&look), Some([0x00, 0xFF, 0x09]));
+    look.follow_at(
+        &Events(vec![Event::UpdateHealthBar(0.0, 50.0, 50.0, 100.0, 1.0)]),
+        1200.0,
+    );
+    assert_eq!(colors(&look), Some([0x00, 0xC2, 0x06]));
+    look.follow_at(&Events(vec![Event::GuiFrame(0.0, 1.0)]), 1100.0);
+    assert_eq!(colors(&look), Some([0xFF, 0x00, 0x00]));
+}

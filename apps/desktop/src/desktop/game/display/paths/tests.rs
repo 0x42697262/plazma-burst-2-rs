@@ -86,7 +86,7 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
         };
         for share in SHARES {
             let mut bar = Pixmap::new(1600, 800).ok_or("no canvas")?;
-            draw_bar(&mut bar, context, (share, 1.0, 0.0)).ok_or("no bar")?;
+            draw_bar(&mut bar, context, (share, [[0xFF, 0, 0], [0x99, 0, 0]])).ok_or("no bar")?;
             let mut gui = Pixmap::new(1600, 800).ok_or("no canvas")?;
             let clip = Clip {
                 graphics: Some(vec![Operation::Image(DrawImage {
@@ -97,8 +97,7 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
                 children: vec![Clip {
                     graphics: Some(vec![Operation::Bar(BarFill {
                         share,
-                        frame: 1.0,
-                        fps_now: 0.0,
+                        colors: [[0xFF, 0, 0], [0x99, 0, 0]],
                     })]),
                     ..Clip::default()
                 }],
