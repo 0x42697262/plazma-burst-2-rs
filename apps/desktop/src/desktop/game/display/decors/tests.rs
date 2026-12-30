@@ -197,6 +197,58 @@ fn the_occlusion_test_widens_the_screen() {
     );
 }
 
+/// The occlusion radius is kept from the first test a drawing reached:
+/// a decoration whose bitmap moves out of reach still draws with the
+/// radius of its first test, until case 34 (`forget_occlusion`) or a
+/// frame change clears it; a test the drawing did not reach keeps
+/// nothing.
+#[test]
+fn the_occlusion_radius_is_kept_until_forgotten() {
+    let mut look = DecorLook::default();
+    let still = placement(0.0, 0.0, VariableValue::Number(0.0));
+    look.follow(&level(made(0.0, 1.0, "", &still)));
+    let mut game = Game::default();
+    game.state.screen_max_x = 800.0;
+    game.state.screen_max_y = 400.0;
+    let record = |bitmap_horizontal: f64| DecorRecord {
+        position_horizontal: 850.0,
+        position_vertical: 100.0,
+        rotation: VariableValue::Number(0.0),
+        scale_x: VariableValue::Number(1.0),
+        scale_y: VariableValue::Number(1.0),
+        bitmap_horizontal,
+        visible: true,
+        alpha: 1.0,
+        ..DecorRecord::default()
+    };
+    let test = |look: &DecorLook, game: &Game, reached: bool| {
+        let clips = look.clips(game, (&DecorParts::default(), &|_| None), 0.0);
+        let result = clips.game_layer.first().and_then(|clip| clip.occlusion);
+        if let (true, Some(found)) = (reached, result) {
+            look.record_occlusion(&[found]);
+        }
+        result
+    };
+    game.level.decors = vec![record(-60.0)];
+    assert_eq!(test(&look, &game, false), Some((0, true)));
+    game.level.decors = vec![record(0.0)];
+    assert_eq!(test(&look, &game, true), Some((0, false)));
+    game.level.decors = vec![record(-60.0)];
+    assert_eq!(test(&look, &game, true), Some((0, false)));
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::DecorShapes(
+        0.0,
+    ))]));
+    assert_eq!(test(&look, &game, true), Some((0, true)));
+    game.level.decors = vec![record(0.0)];
+    assert_eq!(test(&look, &game, true), Some((0, true)));
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::DecorFrame(
+        0.0,
+        String::from("stone"),
+        still,
+    ))]));
+    assert_eq!(test(&look, &game, true), Some((0, false)));
+}
+
 /// `ship_noir` adds a falkok ship at the top of `game` with its three
 /// rays; the ship flies with its counter, and once the game exploded it
 /// the explosion shows, the ship hides and its rays go.

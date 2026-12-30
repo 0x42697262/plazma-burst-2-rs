@@ -75,6 +75,10 @@ pub struct DecorRecord {
     pub has_text_field: bool,
     /// `txt.textColor`, the text field's `color`.
     pub text_color: String,
+    /// How many times the text field's `text` or `textColor` setter found
+    /// a new value and ran `UpdateGraphics`, which clears its graphics and
+    /// leaves its bounds unrounded until the next drawing. Display only.
+    pub field_updates: u32,
     /// `alpha`, 1 for a new clip.
     pub alpha: f64,
     /// `visible`, the clip's `_visible` behind the accessor, true for a new
@@ -171,6 +175,24 @@ pub(crate) fn make_text_field(record: &mut DecorRecord, frame: Option<usize>) {
         record.has_text_field = true;
         record.text = None;
         record.text_color = String::from(TEXT_FIELD_COLOR);
+    }
+}
+
+/// `txt.text = text` of `record`'s field: `UpdateGraphics` runs where the
+/// text differs (`_text !== v`).
+pub(crate) fn set_field_text(record: &mut DecorRecord, text: Option<String>) {
+    if record.text != text {
+        record.text = text;
+        record.field_updates = record.field_updates.wrapping_add(1);
+    }
+}
+
+/// `txt.textColor = color` of `record`'s field: `UpdateGraphics` runs
+/// where the color differs.
+pub(crate) fn set_field_color(record: &mut DecorRecord, color: String) {
+    if record.text_color != color {
+        record.text_color = color;
+        record.field_updates = record.field_updates.wrapping_add(1);
     }
 }
 
@@ -419,7 +441,7 @@ pub(crate) fn add_decor(
         if attributes.has("text") {
             let text = decoded_text(&concatenated(&attributes.get("text"), Site::AddDecor2)?);
             if let Some(record) = level.decors.get_mut(at) {
-                record.text = Some(text);
+                set_field_text(record, Some(text));
             }
         }
     }

@@ -21,7 +21,10 @@
 //! # Incomplete
 //! A deviation whose window reaches 255 (above 135, which
 //! `FilterResult::Builder::blur` draws through a smaller copy of the
-//! image) is drawn unblurred.
+//! image, `FilterResult::rescale`) is drawn unblurred. No filter of the
+//! page reaches it: every `DropShadowFilter` and `BlurFilter` it makes
+//! has a constant blur of 8 or less (the labels' 3, 4.5 and 6, the
+//! equipment's 8, the menus' 5, the blur filter's 0.55).
 use num_traits::ToPrimitive;
 
 /// A premultiplied picture: its width and height and its pixels, red,

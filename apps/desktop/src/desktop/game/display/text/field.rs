@@ -20,7 +20,7 @@
 //! cut to the canvas.
 //!
 //! # Incomplete
-//! Letter spacing, `htmlText` (its colored parts and stickers) and
+//! `htmlText` (its colored parts and stickers) and
 //! `applyCustomFlashFontAntialias` are not drawn; only drop shadows are
 //! filters, and colors are `#RRGGBB`.
 use crate::desktop::game::display::text::Font;
@@ -121,10 +121,13 @@ pub(crate) struct Field<'text> {
     pub(crate) size: f64,
     /// `align`.
     pub(crate) align: Align,
-    /// `color`.
-    pub(crate) color: [u8; 3],
+    /// `color`, red, green, blue and alpha.
+    pub(crate) color: [u8; 4],
     /// `filters`, in order.
     pub(crate) shadows: &'text [Shadow],
+    /// `letterSpacing` in pixels, which `writeText` sets on the context
+    /// where it is not 0.
+    pub(crate) letter_spacing: f64,
 }
 
 /// The precached canvas of `field` drawn with `font` and where the clip
@@ -140,7 +143,8 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
             outline += shadow.extension();
         }
     }
-    let measured = font.measure(field.text, size);
+    let spacing = field.letter_spacing.to_f32()?;
+    let measured = font.measure(field.text, (size, spacing));
     let width = f64::from(measured.width);
     let align_shift = match field.align {
         Align::Left => 0.0,
@@ -198,7 +202,7 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
     );
     font.fill_text(
         &mut layer,
-        (field.text, size),
+        (field.text, size, spacing),
         (
             (
                 translate.0 + left_margin.to_f32()?,
@@ -240,12 +244,37 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
     Some((canvas, (left - outline, top - outline)))
 }
 
-/// The color of a CSS `#RRGGBB` text, `None` for any other.
-pub(crate) fn hex_color(text: &str) -> Option<[u8; 3]> {
+/// The opaque black a fill style keeps where a text does not parse:
+/// the precached canvas's context is new (its size was set), and
+/// `writeText` sets `fillStyle` inside its own `save`.
+const DEFAULT_FILL: [u8; 4] = [0, 0, 0, 0xFF];
+
+/// The color of a CSS hex color as the pinned browser parses it
+/// (`ParseHexColor`): `#` and 3, 4, 6 or 8 hexadecimal digits of either
+/// case, red, green, blue and alpha (a short form's digit doubled,
+/// `d·17`), the alpha opaque where it is not given; `None` for any other
+/// text. Every color the page gives a text field is such a text: the
+/// `#RRGGBB` of the name colors, case 232 and the defaults, and the
+/// `#RRGGBBAA` of the HUD's constants (`#EEF9FF7F`, `#ffffff66`).
+pub(crate) fn hex_color(text: &str) -> Option<[u8; 4]> {
     let digits = text.strip_prefix('#')?;
-    if digits.len() != 6 {
-        return None;
+    let nibble = |at: usize| -> Option<u8> {
+        let character = digits.get(at..=at)?;
+        u8::from_str_radix(character, 16).ok()
+    };
+    let byte = |at: usize| Some(nibble(at)? * 16 + nibble(at + 1)?);
+    let short = |at: usize| Some(nibble(at)? * 17);
+    match digits.len() {
+        3 => Some([short(0)?, short(1)?, short(2)?, u8::MAX]),
+        4 => Some([short(0)?, short(1)?, short(2)?, short(3)?]),
+        6 => Some([byte(0)?, byte(2)?, byte(4)?, u8::MAX]),
+        8 => Some([byte(0)?, byte(2)?, byte(4)?, byte(6)?]),
+        _ => None,
     }
-    let channel = |at: usize| u8::from_str_radix(digits.get(at..at + 2)?, 16).ok();
-    Some([channel(0)?, channel(2)?, channel(4)?])
+}
+
+/// `ctx.fillStyle = text` in `writeText`: the color of a hex color
+/// ([`hex_color`]), else the fill style left as it was, opaque black.
+pub(crate) fn fill_color(text: &str) -> [u8; 4] {
+    hex_color(text).unwrap_or(DEFAULT_FILL)
 }

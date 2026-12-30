@@ -49,6 +49,8 @@ pub(crate) struct ShapedGlyph {
     pub(crate) glyph: u32,
     /// Its advance in `HarfBuzz`'s 16.16 positions.
     pub(crate) advance: i32,
+    /// The index in its word of the character it came from.
+    pub(crate) cluster: usize,
 }
 
 /// The shaped words of a text, in order.
@@ -138,11 +140,10 @@ fn words(text: &str) -> Vec<Vec<char>> {
 }
 
 /// The shaping of `text` in `font` at `size` pixels, hinted by
-/// `instance`.
+/// `instance`, with `letter_spacing` pixels of letter spacing.
 pub(crate) fn shape(
     font: &FontRef<'_>,
-    text: &str,
-    size: f32,
+    (text, size, letter_spacing): (&str, f32, f32),
     instance: Option<&skrifa::outline::HintingInstance>,
 ) -> Shaped {
     let charmap = font.charmap();
@@ -165,17 +166,22 @@ pub(crate) fn shape(
                 .map(|character| charmap.map(*character).unwrap_or(GlyphId::NOTDEF))
                 .collect();
             let mut glyphs: Vec<ShapedGlyph> =
-                crate::desktop::game::display::text::substitution::substitute(font, mapped)
-                    .into_iter()
-                    .map(|glyph| {
-                        let linear = metrics.advance_width(glyph).unwrap_or_default();
-                        let advance = scaler_advance(font, glyph, linear, instance);
-                        ShapedGlyph {
-                            glyph: glyph.to_u32(),
-                            advance: float_to_position((advance + 0.5).floor()),
-                        }
-                    })
-                    .collect();
+                crate::desktop::game::display::text::substitution::substitute(
+                    font,
+                    mapped,
+                    letter_spacing != 0.0,
+                )
+                .into_iter()
+                .map(|(glyph, cluster)| {
+                    let linear = metrics.advance_width(glyph).unwrap_or_default();
+                    let advance = scaler_advance(font, glyph, linear, instance);
+                    ShapedGlyph {
+                        glyph: glyph.to_u32(),
+                        advance: float_to_position((advance + 0.5).floor()),
+                        cluster,
+                    }
+                })
+                .collect();
             if let Some(scale) = scale {
                 for lookup in &lookups {
                     apply_pair_lookup(font, *lookup, &mut glyphs, scale);
@@ -184,10 +190,79 @@ pub(crate) fn shape(
             for glyph in &mut glyphs {
                 glyph.advance = round_position(glyph.advance);
             }
+            apply_letter_spacing(&mut glyphs, &word, letter_spacing);
             glyphs
         })
         .collect();
     Shaped { words }
+}
+
+/// `TextRunLayoutUnit(float)`: `value` in 65536ths of a pixel, the
+/// fraction cut off, clamped to the 32-bit range, NaN as 0.
+fn layout_unit(value: f32) -> i32 {
+    let scaled = value * POSITION_ONE;
+    if scaled.is_nan() {
+        return 0;
+    }
+    scaled
+        .clamp(
+            i32::MIN.to_f32().unwrap_or_default(),
+            i32::MAX.to_f32().unwrap_or_default(),
+        )
+        .trunc()
+        .to_i32()
+        .unwrap_or(i32::MAX)
+}
+
+/// `Character::TreatAsZeroWidthSpace`: form feed, carriage return, the
+/// object replacement character, the zero width joiners and every
+/// default ignorable code point (`DerivedCoreProperties`).
+fn is_zero_width_space(character: char) -> bool {
+    let code = u32::from(character);
+    let is_default_ignorable = matches!(
+        code,
+        0x00AD
+            | 0x034F
+            | 0x061C
+            | 0x115F..=0x1160
+            | 0x17B4..=0x17B5
+            | 0x180B..=0x180F
+            | 0x200B..=0x200F
+            | 0x202A..=0x202E
+            | 0x2060..=0x206F
+            | 0x3164
+            | 0xFE00..=0xFE0F
+            | 0xFEFF
+            | 0xFFA0
+            | 0xFFF0..=0xFFF8
+            | 0x1BCA0..=0x1BCA3
+            | 0x1D173..=0x1D17A
+            | 0xE0000..=0xE0FFF
+    );
+    matches!(code, 0x000C | 0x000D | 0xFFFC) || is_default_ignorable
+}
+
+/// `ShapeResult::ApplySpacing` of `letter_spacing` pixels to a word's
+/// `glyphs`: the last glyph of each cluster gets the spacing
+/// (`ComputeSpacing`) unless the cluster's character is a zero width
+/// space; nothing where the spacing is 0.
+fn apply_letter_spacing(glyphs: &mut [ShapedGlyph], word: &[char], letter_spacing: f32) {
+    let spacing = layout_unit(letter_spacing);
+    if spacing == 0 {
+        return;
+    }
+    let clusters: Vec<usize> = glyphs.iter().map(|glyph| glyph.cluster).collect();
+    for (index, glyph) in glyphs.iter_mut().enumerate() {
+        if clusters.get(index + 1) == Some(&glyph.cluster) {
+            continue;
+        }
+        let Some(character) = word.get(glyph.cluster) else {
+            continue;
+        };
+        if !is_zero_width_space(*character) {
+            glyph.advance = glyph.advance.saturating_add(spacing);
+        }
+    }
 }
 
 /// `generateMetrics`' advance of `glyph` whose linear advance is

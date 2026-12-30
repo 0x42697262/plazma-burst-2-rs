@@ -161,7 +161,7 @@ pub fn upload_screenshot(
             let shown = text.clone().unwrap_or_else(|| String::from("undefined"));
             let censored = crate::censor::censored(state, &shown, true);
             let record = slot(index).and_then(|at| level.decors.get_mut(at))?;
-            record.text = Some(censored);
+            crate::map_load::decor::set_field_text(record, Some(censored));
             kept.push(Some(text));
         } else {
             kept.push(None);
@@ -199,7 +199,7 @@ pub fn upload_screenshot(
     events.push(Event::Screenshot(ScreenshotEvent::RestoreLabels));
     for (at, text) in kept.into_iter().enumerate() {
         if let (Some(Some(text)), Some(record)) = (text, level.decors.get_mut(at)) {
-            record.text = Some(text);
+            crate::map_load::decor::set_field_text(record, Some(text));
         }
     }
     fold_spawn_texts(state, 1.0);
