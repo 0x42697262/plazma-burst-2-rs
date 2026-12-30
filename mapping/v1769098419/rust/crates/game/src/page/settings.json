@@ -63,21 +63,6 @@
       "notes": []
     },
     {
-      "item": "PageSettings::render_resolution",
-      "kind": "field",
-      "original": [
-        {
-          "description": "declaration",
-          "file": "game/scripts/frame2.js",
-          "lines": "2435",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
       "item": "PageSettings::is_new_save",
       "kind": "field",
       "original": [
@@ -130,6 +115,36 @@
           "description": "declaration",
           "file": "game/scripts/frame2.js",
           "lines": "2435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RenderResolution",
+      "kind": "field",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "2435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RenderResolution::text_quality_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`SpriteSheets.text_quality_scale`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "10–17",
           "note": ""
         }
       ],

@@ -1323,6 +1323,7 @@ name = "pb2_game"
 version = "0.1.0"
 dependencies = [
  "pb2_js_number",
+ "pb2_text",
  "serde_json",
 ]
 
@@ -1345,6 +1346,15 @@ name = "pb2_preview"
 version = "0.1.0"
 dependencies = [
  "pb2_asset_import",
+]
+
+[[package]]
+name = "pb2_text"
+version = "0.1.0"
+dependencies = [
+ "num-traits",
+ "pb2_js_number",
+ "skrifa",
 ]
 
 [[package]]

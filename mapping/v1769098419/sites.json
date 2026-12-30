@@ -4051,7 +4051,7 @@
       "script": "game_scene",
       "line": 1193,
       "rust": "crates/game/src/hud_buttons.rs",
-      "description": "In `add_button`: a caption no earlier button measured"
+      "description": "In `add_button`: a caption in a font the page does not load"
     },
     "MakeCoopTimerPlaceholder": {
       "script": "game_scene",

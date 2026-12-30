@@ -1438,6 +1438,8 @@ pub struct State {
     /// where it is declared. Of the clips that set it, only the team
     /// buttons are kept.
     pub schedule_mouse_move_event: bool,
+    /// The setting `RENDER_RESOLUTION`.
+    pub render_resolution: crate::page::settings::RenderResolution,
     /// The time each action type took, the profile the trigger runner
     /// fills.
     pub action_times: crate::trigger::ActionTimes,

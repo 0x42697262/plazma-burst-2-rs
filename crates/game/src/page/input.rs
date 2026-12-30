@@ -119,5 +119,5 @@ pub fn pointer_move(page: &mut Page, page_horizontal: f64, page_vertical: f64) {
 /// `resize` of the window ([`crate::page::pointer::Layout::resize`]).
 pub fn resize(page: &mut Page, inner_width: f64, inner_height: f64) {
     page.layout
-        .resize(&page.settings, inner_width, inner_height);
+        .resize(page.game.state.render_resolution, inner_width, inner_height);
 }

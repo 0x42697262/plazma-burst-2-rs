@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/lib.rs",
+  "items": [
+    {
+      "item": "Font::written_bounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`writeText`'s bounds",
+          "file": "game/scripts/flash.js",
+          "lines": "3194–3240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WEB_FONTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the page's `@font-face` rules",
+          "file": "game/index.html",
+          "lines": "3–14",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

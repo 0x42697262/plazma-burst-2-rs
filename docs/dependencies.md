@@ -3,14 +3,15 @@
 Every crate the workspace depends on, who uses it and why. Versions live once, in the
 workspace `Cargo.toml` (`[workspace.dependencies]`), except the desktop window's and the lint
 tool's, which only their crate uses. `cargo deny` checks licenses, advisories and duplicates.
-The translated game itself (`crates/game`) depends on `pb2_js_number` alone
-([style](style.md) §11).
+The translated game itself (`crates/game`) depends on `pb2_js_number` and `pb2_text`
+alone ([style](style.md) §11).
 
 ## Workspace crates
 
 | Crate | Used by | Purpose |
 |---|---|---|
 | `pb2_js_number` (`crates/js_number`) | `pb2_game` | JavaScript number semantics: `ToInt32`, rounding, the `Math` functions as V8 computes them |
+| `pb2_text` (`crates/text`) | `pb2_game` | The canvas's text measurement in the page's web fonts (`measureText`, a graphics' bounds after `writeText`), equal to the pinned browser's to the bit (`chrome_measures`); the app's drawing may use it later |
 | `pb2_game` (`crates/game`) | `apps/desktop` | The translated game |
 | `pb2_map_format` (`crates/map_format`) | its own binary `campaign_inventory` | Map XML reading and the campaign inventory |
 | `pb2_asset_import` (`crates/asset_import`) | `crates/preview`, `tools/asset_import` | Sprite sheets and media of `assets/` |
@@ -20,10 +21,10 @@ The translated game itself (`crates/game`) depends on `pb2_js_number` alone
 
 | Crate | Version | Used by | Purpose |
 |---|---|---|---|
-| `skrifa` | `=0.46.2` | `apps/desktop` (text) | Glyph outlines, hinting (`HintingInstance`) and hinted advances of the page's web fonts |
+| `skrifa` | `=0.46.2` | `apps/desktop` (text), `crates/text` | Glyph outlines, hinting (`HintingInstance`) and hinted advances of the page's web fonts |
 | `read-fonts` | `=0.43.3` | `apps/desktop` (text) | The font tables `skrifa` does not wrap: the positioning table's kerning (`GPOS`) and the substitution table (`GSUB`) |
 | `tiny-skia` | `0.11` | `apps/desktop` | Pixel buffers (`Pixmap`) and PNG reading and writing in the screenshot tests; the drawing itself is the port of Skia in `display/` |
-| `num-traits` | `0.2` | `apps/desktop` | Checked numeric conversions (`ToPrimitive`) in place of `as` casts |
+| `num-traits` | `0.2` | `apps/desktop`, `crates/text` | Checked numeric conversions (`ToPrimitive`) in place of `as` casts |
 | `serde_json` | `1` (`float_roundtrip`) | `apps/desktop`, `crates/asset_import`, `crates/map_format`, `tools/xtask`, the tests of `crates/game` | Settings, sprite sheet data, oracle samples and fixtures; `float_roundtrip` keeps every captured double exact |
 | `libm` | `0.2` | `crates/js_number` | `fma`, `scalbn` and the other C math functions the number semantics need, the same on every host and on WASI |
 | `png` | `0.17` | `crates/asset_import` | Decoding the game's images into `assets/` |
@@ -49,4 +50,6 @@ results come from these crates. The versions are the ones Chromium vendors at th
 (`third_party/rust/chromium_crates_io/Cargo.lock`: `skrifa` 0.46.2, `read-fonts` 0.43.3). Another
 version can move a hinted point or an advance by a pixel, and the text comparisons
 (`the_text_fields_match_the_browsers`, `the_cases_match_the_browsers`) would then fail. Move the
-pin only together with the pinned browser.
+pin only together with the pinned browser. `crates/text` measures with the same versions,
+so the game's measured texts (the HUD's team captions) equal the browser's
+(`the_measures_match_the_browsers`).

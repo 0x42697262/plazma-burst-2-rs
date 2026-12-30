@@ -16,7 +16,8 @@ const BUILD_FILE: &str = "tools/oracle/build.json";
 fn allowed(source: &str, target: &str, internal: bool) -> bool {
     match source {
         "pb2_js_number" => target == "libm",
-        "pb2_game" => target == "pb2_js_number",
+        "pb2_game" => matches!(target, "pb2_js_number" | "pb2_text"),
+        "pb2_text" => matches!(target, "skrifa" | "num-traits" | "pb2_js_number"),
         "pb2_map_format" => !internal,
         "pb2_preview" => !internal || target == "pb2_asset_import",
         "pb2_asset_import" => matches!(target, "png" | "serde_json"),
