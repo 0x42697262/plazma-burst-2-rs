@@ -10,11 +10,14 @@ use crate::site::Site;
 /// The rules of a level, before its map sets its own.
 pub(crate) fn reset_rules(
     state: &mut State,
+    world: &World,
     level: &mut Level,
     events: &mut Events,
+    clock: &mut dyn FnMut() -> f64,
 ) -> Result<(), StartError> {
     state.vc_fresh = true;
-    crate::main_timeline::game_scene::create_game_hud(state, events)?;
+    let mut read = || clock();
+    crate::main_timeline::game_scene::create_game_hud(state, world, events, &mut read)?;
     level.sky_frame = 1.0;
     events.push(Event::Screen(ScreenEvent::SkyColorReset));
     state.kinetic_module_enabled = !state.mp_mode;

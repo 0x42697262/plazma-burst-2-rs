@@ -753,6 +753,15 @@ pub enum Event {
     /// is unlimited: each one's index, `x`, `y` and `rotation` as a number;
     /// display only.
     DecorInterpolation(f64, alloc::vec::Vec<(f64, (f64, f64), f64)>),
+    /// `HUD.make_coop_timer` empties the HUD's button layer; display
+    /// only.
+    TeamButtonsCleared,
+    /// `HUD.make_coop_timer` made the co-op timer's clip; display only.
+    CoopTimerMade,
+    /// `HUD.make_coop_timer` made the team button at this place of
+    /// [`crate::frame_close::FrameClose::team_buttons`], with its listeners;
+    /// display only.
+    TeamButtonMade(usize),
     /// The co-op timer of a multiplayer HUD takes its place beside the
     /// quality button or the team buttons; display only.
     PlaceCoopTimer,
@@ -1423,6 +1432,12 @@ pub struct State {
     /// original read order, as the draws are: only the trigger runner's
     /// profile reads them.
     pub performance_reads: VecDeque<f64>,
+    /// `MovieClip.schedule_mouse_move_event`: a clip with mouse move or
+    /// over listeners got one or changed its visibility, so the page runs
+    /// the mouse's listeners at its next tick without a move; `false`
+    /// where it is declared. Of the clips that set it, only the team
+    /// buttons are kept.
+    pub schedule_mouse_move_event: bool,
     /// The time each action type took, the profile the trigger runner
     /// fills.
     pub action_times: crate::trigger::ActionTimes,

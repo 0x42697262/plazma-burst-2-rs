@@ -168,6 +168,99 @@ fn load_coop_timer(state: &mut pb2_game::contact::State, value: &Value) -> Repla
     Ok(())
 }
 
+/// The recorded key of the multiplayer HUD's team buttons, the widest
+/// caption they measured and whether they were last shown, one JSON text
+/// (tools/oracle/function-samples.ts `hud.team_buttons`). The buttons of
+/// the blue and red teams the second reduced mode keeps are not recorded.
+const TEAM_BUTTONS: &str = "hud.team_buttons";
+
+/// Load the team buttons, where the sample records them.
+fn load_team_buttons(state: &mut pb2_game::contact::State, value: &Value) -> ReplayResult<()> {
+    let Some(text) = value.as_str() else {
+        return Ok(());
+    };
+    let parsed: Value = serde_json::from_str(text)?;
+    let close = &mut state.frame_close;
+    close.widest_team_caption = whole_value(field(&parsed, "widest")?)?.to_number();
+    close.team_buttons_shown = match field(&parsed, "shown")? {
+        Value::Bool(shown) => Some(*shown),
+        _ => None,
+    };
+    close.team_buttons = match field(&parsed, "buttons")?.as_array() {
+        Some(buttons) => buttons
+            .iter()
+            .map(
+                |button| -> ReplayResult<pb2_game::frame_close::TeamButton> {
+                    let text = |key: &str| -> ReplayResult<String> {
+                        Ok(field(button, key)?.as_str().unwrap_or_default().to_owned())
+                    };
+                    let score = text("score")?;
+                    let score = if score.is_empty() {
+                        SkinValue::Number(0.0)
+                    } else {
+                        SkinValue::Text(score)
+                    };
+                    Ok(pb2_game::frame_close::TeamButton {
+                        team: whole_value(field(button, "team")?)?.to_number(),
+                        caption: text("caption")?,
+                        caption_width: whole_value(field(button, "width")?)?.to_number(),
+                        color: text("color")?,
+                        score,
+                        frame: whole_value(field(button, "frame")?)?.to_number(),
+                        visible: flag(field(button, "visible")?)?,
+                        removed: flag(field(button, "removed")?)?,
+                    })
+                },
+            )
+            .collect::<ReplayResult<_>>()?,
+        None => Vec::new(),
+    };
+    Ok(())
+}
+
+/// The team buttons after the frame, as the sample writes them: keys in
+/// the page's order.
+fn team_buttons_text(state: &pb2_game::contact::State) -> String {
+    let close = &state.frame_close;
+    let ordered = |parts: &[(&str, Value)]| -> String {
+        let fields: Vec<String> = parts
+            .iter()
+            .map(|(key, value)| format!("{}:{value}", json!(key)))
+            .collect();
+        format!("{{{}}}", fields.join(","))
+    };
+    let buttons: Vec<String> = close
+        .team_buttons
+        .iter()
+        .map(|button| {
+            ordered(&[
+                ("team", whole_json(&SkinValue::Number(button.team))),
+                ("caption", json!(button.caption)),
+                ("color", json!(button.color)),
+                (
+                    "width",
+                    whole_json(&SkinValue::Number(button.caption_width)),
+                ),
+                (
+                    "score",
+                    json!(pb2_game::hud_buttons::score_text(&button.score)),
+                ),
+                ("frame", whole_json(&SkinValue::Number(button.frame))),
+                ("visible", json!(button.visible)),
+                ("removed", json!(button.removed)),
+            ])
+        })
+        .collect();
+    let shown = close
+        .team_buttons_shown
+        .map_or(json!(["undefined"]), |shown| json!(shown));
+    format!(
+        "{{\"widest\":{},\"buttons\":[{}],\"shown\":{shown}}}",
+        whole_json(&SkinValue::Number(close.widest_team_caption)),
+        buttons.join(",")
+    )
+}
+
 /// The co-op timer after the frame, as the sample writes it: its keys in
 /// the order the page's `JSON.stringify` gives them.
 fn coop_timer_text(state: &pb2_game::contact::State) -> String {
@@ -277,6 +370,7 @@ pub(crate) fn load_multiplayer_global(
             state.multiplayer.match_details = whole_details(value)?;
         }
         COOP_TIMER => load_coop_timer(state, value)?,
+        TEAM_BUTTONS => load_team_buttons(state, value)?,
         VOICE_STOP_TIMES => {}
         PENDING_CONNECTION => {
             let pending = if value.is_null() || is_undefined(value) {
@@ -381,8 +475,11 @@ pub(crate) fn dump_multiplayer_global(
             Some(_) | None => before.clone(),
         },
         COOP_TIMER if before.is_string() => Value::String(coop_timer_text(state)),
+        TEAM_BUTTONS if before.is_string() => Value::String(team_buttons_text(state)),
         VOICE_STOP_TIMES if before.is_string() => voice_stop_times_text(&game.level, before)?,
-        COOP_TIMER | VOICE_STOP_TIMES | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
+        COOP_TIMER | TEAM_BUTTONS | VOICE_STOP_TIMES | PENDING_CONNECTION | PLACEHOLDERS => {
+            before.clone()
+        }
         LOBBY_CONNECTION_PING => match state.multiplayer.connection_ping() {
             Some(ping) if state.multiplayer.pending_connection.is_none() => {
                 crate::whole_frame::values::hex(ping)

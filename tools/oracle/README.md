@@ -1034,6 +1034,17 @@ last sent state, the closure local of its `stop_voice`
 (`characters.voice_stop_time`), and the replays read `@sync_owner`.
 `replay_bots_network` replays its intervals.
 
+target/mp-tdm2: a team deathmatch on the test map `duel` (the TEAM
+DEATHMATCH button 486,274 in the second client's create steps,
+`PB2_LOBBY_DUEL=a50,b75,a150,b175`, `PB2_LOBBY_TICKS=420`,
+`PB2_SAMPLE_RANGE=380-419`, a run of a few minutes): Second kills
+Observer near tick 185, and as Observer respawns the server raises the
+blue team's score (`team_scores.13`, tick 404), which remakes the HUD's
+co-op timer and team buttons (`HUD.make_coop_timer`). The samples record
+the buttons, the widest caption and whether they show
+(`hud.team_buttons`). `replay_team_deathmatch_network` replays its
+intervals.
+
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
 checkout its code lives in and has no option for it, so lobby.ts runs it

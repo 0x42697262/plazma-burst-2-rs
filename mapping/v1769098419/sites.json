@@ -4047,6 +4047,30 @@
       "rust": "crates/game/src/map_load/vehicle/kinds.rs",
       "description": "In `make_capsule` (`crates/game/src/map_load/vehicle/kinds.rs`)."
     },
+    "MakeCoopTimerMeasure": {
+      "script": "game_scene",
+      "line": 1193,
+      "rust": "crates/game/src/hud_buttons.rs",
+      "description": "In `add_button`: a caption no earlier button measured"
+    },
+    "MakeCoopTimerPlaceholder": {
+      "script": "game_scene",
+      "line": 1208,
+      "rust": "crates/game/src/hud_buttons.rs",
+      "description": "In `make_coop_timer`: a stand-in player's slot, whose team is not kept"
+    },
+    "MakeCoopTimerScores": {
+      "script": "game_scene",
+      "line": 1186,
+      "rust": "crates/game/src/hud_buttons.rs",
+      "description": "In `add_button`: the teams' scores read"
+    },
+    "MakeCoopTimerTimer": {
+      "script": "game_scene",
+      "line": 1082,
+      "rust": "crates/game/src/hud_buttons.rs",
+      "description": "In `make_coop_timer`: the co-op timer's update"
+    },
     "MakeCopy1": {
       "script": "triggers",
       "line": 825,
@@ -4796,12 +4820,6 @@
       "line": 7243,
       "rust": "crates/game/src/multiplayer/match_update.rs",
       "description": "In `set_received`: the walk of the path's keys and the write"
-    },
-    "MatchDetailsTeamScores": {
-      "script": "multiplayer",
-      "line": 7295,
-      "rust": "crates/game/src/multiplayer/match_update.rs",
-      "description": "In `set_received`: a team score remakes the multiplayer interface"
     },
     "MatchInfoPartialUpdate": {
       "script": "multiplayer",
@@ -6404,12 +6422,6 @@
       "line": 9091,
       "rust": "crates/game/src/map_load/gun.rs",
       "description": "In `rebuild_plain_object` (`crates/game/src/map_load/gun.rs`): where the original writes a value the types cannot hold."
-    },
-    "RebuildTeamButtons": {
-      "script": "game_scene",
-      "line": 1071,
-      "rust": "crates/game/src/main_timeline/game_scene.rs",
-      "description": "In `rebuild_team_buttons` (`crates/game/src/main_timeline/game_scene.rs`): where the translation ends."
     },
     "Reckon1": {
       "script": "triggers",

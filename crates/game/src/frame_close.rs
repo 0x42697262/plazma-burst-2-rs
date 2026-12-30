@@ -7,7 +7,32 @@ use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::site::Site;
 use alloc::string::String;
+use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_floor};
+
+/// A team button of a multiplayer HUD and its two text fields.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TeamButton {
+    /// The team, the map's key.
+    pub team: f64,
+    /// The caption field's text: the team's short name and `":"`.
+    pub caption: String,
+    /// The caption field's measured width: its graphics' bounds times
+    /// its scale, as the page's text drawing measured it.
+    pub caption_width: f64,
+    /// The colour the button was given.
+    pub color: String,
+    /// The value given to the score field's text: the team's score, or
+    /// 0 ([`crate::hud_buttons::score_text`] reads it).
+    pub score: SkinValue,
+    /// The button's frame: 3 for the local player's team, else 1.
+    pub frame: f64,
+    /// `visible`.
+    pub visible: bool,
+    /// `isRemoved`: the button left the display list, which also took
+    /// its listeners.
+    pub removed: bool,
+}
 
 /// Team buttons above which the HUD may hide them.
 const FEW_TEAM_BUTTONS: f64 = 2.0;
@@ -81,9 +106,17 @@ pub struct FrameClose {
     /// The local of `HUD.update_coop_timer` holding the co-op state it
     /// last saw: -1 where it is declared.
     pub coop_timer_state: SkinValue,
-    /// `team_buttons.size`, the team buttons of a multiplayer HUD: an
-    /// empty map where it is declared.
-    pub team_buttons: f64,
+    /// `team_buttons`, the team buttons of a multiplayer HUD in the order
+    /// the map keeps them: an empty map where it is declared.
+    pub team_buttons: Vec<TeamButton>,
+    /// The local `widest_team_caption` of the HUD's block: the widest
+    /// caption the last team buttons measured, 0 where it is declared.
+    pub widest_team_caption: f64,
+    /// `globalThis.blue_team_button` and `globalThis.red_team_button`,
+    /// the buttons of teams 13 and 12 in the second reduced mode: their
+    /// places in [`FrameClose::team_buttons`], `None` for `null` (and
+    /// `undefined` before the first are made).
+    pub team_button_refs: (Option<usize>, Option<usize>),
     /// `team_buttons_shown`, whether the team buttons were last shown:
     /// `undefined` (`None`) where it is declared.
     pub team_buttons_shown: Option<bool>,
@@ -106,7 +139,9 @@ impl Default for FrameClose {
             coop_timer: None,
             coop_timer_seconds: NOTHING_SEEN,
             coop_timer_state: SkinValue::Number(NOTHING_SEEN),
-            team_buttons: 0.0,
+            team_buttons: Vec::new(),
+            widest_team_caption: 0.0,
+            team_button_refs: (None, None),
             team_buttons_shown: None,
             key_ctrl: false,
             menu_shown: false,
@@ -159,7 +194,7 @@ pub fn manage_game_timer(state: &mut State, clock: &mut impl FnMut() -> f64) {
     clippy::collapsible_if,
     reason = "The original compares strictly, in nested tests"
 )]
-fn update_coop_timer(
+pub(crate) fn update_coop_timer(
     state: &mut State,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -264,9 +299,12 @@ fn timer_text(time: f64) -> String {
 }
 
 /// The team buttons hide while the local player plays, not in a menu,
-/// with more than two of them; they change only when that changes.
+/// with more than two of them; they change only when that changes. A
+/// button in the display list whose visibility changes holds a mouse
+/// over listener, so the page runs the mouse's listeners again at the
+/// next tick (`schedule_mouse_move_event`).
 #[expect(clippy::float_cmp, reason = "The original compares with `===`")]
-fn update_team_buttons(state: &mut State, events: &mut Events) {
+pub(crate) fn update_team_buttons(state: &mut State, events: &mut Events) {
     let close = &state.frame_close;
     let is_playing = !close.key_ctrl
         && state.system_non_stop
@@ -274,10 +312,23 @@ fn update_team_buttons(state: &mut State, events: &mut Events) {
         && state.mp_myid == state.death_cam
         && !close.menu_shown
         && !close.panel_shown;
-    let shown = !(close.team_buttons > FEW_TEAM_BUTTONS && is_playing);
+    let count = crate::atom::index_value(close.team_buttons.len()).unwrap_or(f64::INFINITY);
+    let shown = !(count > FEW_TEAM_BUTTONS && is_playing);
     if close.team_buttons_shown == Some(shown) {
         return;
     }
     state.frame_close.team_buttons_shown = Some(shown);
     events.push(Event::ShowTeamButtons(shown));
+    for index in 0..state.frame_close.team_buttons.len() {
+        let Some(button) = state.frame_close.team_buttons.get_mut(index) else {
+            continue;
+        };
+        if button.visible != shown {
+            let is_listening = !button.removed;
+            button.visible = shown;
+            if is_listening {
+                state.schedule_mouse_move_event = true;
+            }
+        }
+    }
 }

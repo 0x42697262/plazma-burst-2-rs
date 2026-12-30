@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/teams.rs",
+  "items": [
+    {
+      "item": "NAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the teams' names",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "263–284",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0рlHоl`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "307–319",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1101",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

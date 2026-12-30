@@ -153,11 +153,13 @@ impl Pointer {
 /// listeners run (the game's `mouseMoveHandler`). The limits compare as
 /// the original's `<` and `>` do: a NaN stays NaN.
 ///
-/// # Incomplete
-/// The flag a clip with mouse listeners sets when it is shown or hidden,
-/// which runs the listeners without a move, is not kept: this crate has
-/// no display list.
+/// A clip's mouse listeners added or shown or hidden
+/// ([`State::schedule_mouse_move_event`]) count as a move.
 pub fn apply_mouse_move(pointer: &mut Pointer, layout: &Layout, state: &mut State) {
+    if state.schedule_mouse_move_event {
+        state.schedule_mouse_move_event = false;
+        pointer.has_moved = true;
+    }
     if !pointer.has_moved {
         return;
     }

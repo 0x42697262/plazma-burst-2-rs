@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hud_buttons.rs",
+  "items": [
+    {
+      "item": "make_coop_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТНООH`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1057–1083",
+          "note": "game/scripts/screens/GameScene.js:1085–1096, game/scripts/screens/GameScene.js:1203–1235"
+        },
+        {
+          "description": "block in `$ТНООH`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1084–1096",
+          "note": ""
+        },
+        {
+          "description": "block in `$ТНООH`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1202–1234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$plО0H1()`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ТНООH`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1097–1201",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "same_key",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the Map's keys",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1099",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_score",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1186",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "score_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `text` getter of a text field",
+          "file": "game/scripts/flash.js",
+          "lines": "1979–1982",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

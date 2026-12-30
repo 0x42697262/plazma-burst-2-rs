@@ -26,6 +26,12 @@
           "file": "game/scripts/libs/flash.js",
           "lines": "7229–7264, 7276–7296",
           "note": ""
+        },
+        {
+          "description": "the HUD remade on a team score",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "7293–7295",
+          "note": ""
         }
       ],
       "flash": [],
