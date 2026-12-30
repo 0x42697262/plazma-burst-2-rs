@@ -184,6 +184,26 @@ pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> 
     Some(())
 }
 
+/// `play_sound_full(DefineSoundSource(name))` with its `custom_volume`
+/// set: as [`play_sound_full`], the sound the library names
+/// ([`Event::PlaySoundSourceFull`], `None` for no name), its transform a
+/// copy at that volume.
+pub fn play_sound_source_full(
+    state: &mut State,
+    events: &mut Events,
+    name: Option<alloc::string::String>,
+    custom_volume: f64,
+) -> Option<()> {
+    let is_heard =
+        state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible);
+    if is_heard && state.sound_mix.stranded_callback {
+        events.push(Event::FullSoundOnStrandedChannel);
+        return crate::thrown::throw(state, FULL_VOLUME_LINE);
+    }
+    events.push(Event::PlaySoundSourceFull(name, custom_volume));
+    Some(())
+}
+
 /// Whether the main timeline shows its `gaming` label,
 /// `"gaming"`.
 fn is_gaming(state: &State) -> bool {

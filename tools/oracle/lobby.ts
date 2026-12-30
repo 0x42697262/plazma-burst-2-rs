@@ -74,6 +74,17 @@ const secondNickname = process.env.PB2_LOBBY_SECOND_NICKNAME ?? "Second";
  */
 const duel = (process.env.PB2_LOBBY_DUEL ?? "").split(",").filter(Boolean)
   .map((shot) => ({ client: shot[0], tick: Number(shot.slice(1)) }));
+/**
+ * Whether the first page logs its input events and sounds' ends
+ * (`page-inputs.jsonl`): in a duel where it fires, or with
+ * `PB2_LOBBY_LOG=1`.
+ */
+const logsInputs = duel.some((shot) => shot.client === "a") || process.env.PB2_LOBBY_LOG === "1";
+/** `PB2_LOBBY_SECOND_CHAT="<tick>:<text>"`: the chat line the second client sends while ticks are recorded. */
+const secondChat = (() => {
+  const found = /^(\d+):(.+)$/.exec(process.env.PB2_LOBBY_SECOND_CHAT ?? "");
+  return found ? { tick: Number(found[1]), text: found[2] as string } : null;
+})();
 /** The ticks a duel's press lasts. */
 const duelPress = 4;
 const pressed = new Set<string>();
@@ -441,12 +452,38 @@ try {
           firstCounter = null;
         }
         const secondEvents = duel ? await duelEvents(page, secondPage, firstPending) : [];
+        secondEvents.push(...secondChatEvents());
         await advance(secondSession, budget, policy, controlFrames);
         await Promise.all(secondEvents);
       } finally {
         granting = false;
       }
     });
+    /**
+     * `PB2_LOBBY_SECOND_CHAT=<tick>:<text>`: at that recorded tick the
+     * second client presses Enter (which opens the chat), two ticks later
+     * presses the key of each character of the text (the game's key handler
+     * types into its chat) and two ticks after that presses Enter again,
+     * which sends it; the events run in the grant that follows.
+     */
+    const secondChatEvents = () => {
+      if (secondChat === null || ticksRecorded === 0) return [];
+      const enter = { windowsVirtualKeyCode: 13, code: "Enter", key: "Enter" };
+      const press = () => [
+        secondSession.send("Input.dispatchKeyEvent", { type: "keyDown", ...enter }),
+        secondSession.send("Input.dispatchKeyEvent", { type: "keyUp", ...enter }),
+      ];
+      if (ticksRecorded === secondChat.tick || ticksRecorded === secondChat.tick + 4) return press();
+      if (ticksRecorded !== secondChat.tick + 2) return [];
+      const typed: Promise<unknown>[] = [];
+      for (const character of secondChat.text) {
+        const code = character === "-" ? 189 : character.toUpperCase().charCodeAt(0);
+        const key = { windowsVirtualKeyCode: code, key: character, text: character };
+        typed.push(secondSession.send("Input.dispatchKeyEvent", { type: "keyDown", ...key }));
+        typed.push(secondSession.send("Input.dispatchKeyEvent", { type: "keyUp", ...key }));
+      }
+      return typed;
+    };
     /**
      * While ticks are recorded, each client aims at the other's body, and
      * presses the left button for `duelPress` ticks at each tick of the
@@ -505,7 +542,7 @@ try {
     const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
     for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);
     if (!(await page.evaluate(ready))) throw Error("The match did not start");
-    if (duel.some((shot) => shot.client === "a")) {
+    if (logsInputs) {
       await page.evaluate(installInputLog, INPUT_LOG);
       inputLogged = true;
     }
@@ -525,7 +562,7 @@ try {
       for (const input of taken) firstInputs.push({ counter: firstCounter, ...input });
     }
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
-    if (duel.some((shot) => shot.client === "a"))
+    if (logsInputs)
       await writeFile(output + "/page-inputs.jsonl", firstInputs.map((input) => JSON.stringify(input) + "\n").join(""), { flag: "wx" });
   }
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));

@@ -50,7 +50,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<S
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );
@@ -164,7 +164,7 @@ fn an_array_is_not_sent() {
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );
@@ -210,7 +210,7 @@ fn run_actions(actions: &[(f64, &str, &str)]) -> (State, Events, Option<bool>) {
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );

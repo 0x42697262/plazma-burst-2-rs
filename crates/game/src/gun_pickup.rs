@@ -102,7 +102,7 @@ pub fn pick_up_gun(
     let holder_slot = slot(holder)?;
     state.ok = true;
     if state.mp_mode {
-        if state.mp_gamestate != PLAYING_GAMESTATE {
+        if state.mp_gamestate() != PLAYING_GAMESTATE {
             if world.mens.get(holder_slot)?.isplayer || SECOND_GAMESTATE != 0.0 {
                 state.ok = false;
             }

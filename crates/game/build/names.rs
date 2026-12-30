@@ -8,13 +8,21 @@ use std::fmt::Write;
 
 /// Each generated constant: its Rust name, the readable name the names
 /// table gives the identifier, and its doc comment.
-const OBSERVABLE: [(&str, &str, &str); 1] = [(
-    "TAG_KEY",
-    "tag_key",
-    "The key the XML reader gives an element's tag name: the identifier the build gives the \
-     property `tag_key`. An attribute of the same name replaces the tag name, and the \
-     attribute list lists it under this key.",
-)];
+const OBSERVABLE: [(&str, &str, &str); 2] = [
+    (
+        "TAG_KEY",
+        "tag_key",
+        "The key the XML reader gives an element's tag name: the identifier the build gives the \
+         property `tag_key`. An attribute of the same name replaces the tag name, and the \
+         attribute list lists it under this key.",
+    ),
+    (
+        "HEALTH_KEY",
+        "hea",
+        "The key of a relayed barrel message's health in the multiplayer log: the identifier \
+         the build gives the property `hea`, which the handler uses as the detail's key.",
+    ),
+];
 
 /// The identifier whose entry in `names` reads `readable`.
 ///

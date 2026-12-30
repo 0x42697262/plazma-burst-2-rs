@@ -515,7 +515,7 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
             world: &mut game.world,
             level: &mut game.level,
             events: &mut events,
-            clock: pb2_game::trigger::Clock(&|| clock_value),
+            clock: pb2_game::trigger::Clock(&|| clock_value, None),
         },
         &target,
     );
@@ -1214,8 +1214,7 @@ fn run_page(
 
 /// The place and scale a projectile's glow `rot_glow` copies from its
 /// clip in its own `ENTER_FRAME` listener (the clip library's
-/// `AssembleProjectileMovieClip`), which the stage's dispatch runs before
-/// the game's frame handler: display the crate does not hold.
+/// `AssembleProjectileMovieClip`): display the crate does not hold.
 const GLOW_FOLLOWS: [&str; 4] = [
     "position_horizontal",
     "position_vertical",
@@ -1223,19 +1222,48 @@ const GLOW_FOLLOWS: [&str; 4] = [
     "scale_y",
 ];
 
-/// Each projectile clip's glow takes its clip's place and scale
-/// ([`GLOW_FOLLOWS`]), where both are recorded.
-fn follow_glows(actual: &mut Value) {
+/// The glows' listeners of the dispatch that ran the frame `left` ends:
+/// the stage's dispatch runs the clips holding `ENTER_FRAME` listeners
+/// in the order of their last draw (`getGlobalListenersByEventType`,
+/// `_last_draw_index` set as a clip is drawn), so a drawn glow, deeper
+/// than the main timeline, runs after the game's frame handler; and it
+/// runs only the clips listed when it started (`listeners_tot`), so a
+/// glow made during that dispatch (a
+/// projectile made by the frame) waits for the next one. Each glow of a
+/// projectile in its slot at the frame's entry (`entered`) and after it
+/// (`left`) takes that clip's place and scale after the frame, before the
+/// network's work of the interval moves anything; the next dispatch runs
+/// it again only after the next frame's entry.
+fn follow_glows(
+    actual: &mut Value,
+    entered: &serde_json::Map<String, Value>,
+    left: &serde_json::Map<String, Value>,
+) {
+    let listed = entered.get("puls").and_then(Value::as_array);
+    let after_frame = left.get("puls").and_then(Value::as_array);
     let Some(projectiles) = actual.get_mut("puls").and_then(Value::as_array_mut) else {
         return;
     };
-    for projectile in projectiles.iter_mut().filter_map(Value::as_object_mut) {
+    for (position, projectile) in projectiles.iter_mut().enumerate() {
+        let was_listed = listed
+            .and_then(|list| list.get(position))
+            .is_some_and(Value::is_object);
+        let Some(clip) = after_frame
+            .and_then(|list| list.get(position))
+            .and_then(Value::as_object)
+        else {
+            continue;
+        };
+        if !was_listed {
+            continue;
+        }
         let copied: Vec<(&str, Value)> = GLOW_FOLLOWS
             .iter()
-            .filter_map(|key| projectile.get(*key).map(|value| (*key, value.clone())))
+            .filter_map(|key| clip.get(*key).map(|value| (*key, value.clone())))
             .collect();
         let Some(glow) = projectile
-            .get_mut("rot_glow")
+            .as_object_mut()
+            .and_then(|fields| fields.get_mut("rot_glow"))
             .and_then(Value::as_object_mut)
         else {
             continue;
@@ -1608,7 +1636,11 @@ fn replay_between(
         }
     }
     let mut actual = Value::Object(actual_globals);
-    follow_glows(&mut actual);
+    follow_glows(
+        &mut actual,
+        object(field(field(before, "input")?, "globals")?)?,
+        left,
+    );
     whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::hud::apply_trail(&game.state, &mut actual);
@@ -1799,6 +1831,75 @@ fn replay_duel_rockets_network() -> ReplayResult<()> {
         "replay_duel_rockets_network",
         Stops::Reported,
     )
+}
+
+/// The capture of a co-operative match on the test map `round_barrels`
+/// (served by `PB2_LOBBY_MAPS`) whose owner, the second client, ends the
+/// round from the chat (`PB2_LOBBY_SECOND_CHAT`): the server's partial
+/// updates of the match's details move its co-op state, and at its second
+/// state the first client starts a new round, which makes the map's
+/// barrels (one of a model no class names shares the clip before it), and
+/// a timer's trigger then copies barrels to a region.
+const ROUND_ROOT: &str = "target/mp-round3";
+
+/// [`replay_match_network`] on `target/mp-round3`: the round's end and
+/// the new round.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-round3; run with --ignored"]
+fn replay_round_network() -> ReplayResult<()> {
+    replay_network(ROUND_ROOT, "replay_round_network", Stops::Fail)
+}
+
+/// The capture of a match on the test map `acid_floor` (served by
+/// `PB2_LOBBY_MAPS`), the first client's sounds' ends logged
+/// (`PB2_LOBBY_LOG`): it stands in a damaging water, its health falls
+/// under half and the low health beep plays; each time the beep's sound
+/// ends its listener `handle_hp_beep` plays it again.
+const LOW_HEALTH_ROOT: &str = "target/mp-beep1";
+
+/// [`replay_match_network`] on `target/mp-beep1`: the beep's ends between
+/// the ticks ([`run_sound_end`]).
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-beep1; run with --ignored"]
+fn replay_low_health_beep_network() -> ReplayResult<()> {
+    replay_network(
+        LOW_HEALTH_ROOT,
+        "replay_low_health_beep_network",
+        Stops::Fail,
+    )
+}
+
+/// The capture of a match on the test map `use_region` (served by
+/// `PB2_LOBBY_MAPS`): both players stand in a region whose trigger runs
+/// as they enter it; each client queues the trigger's message for the
+/// others with its next state, and the server relays the second client's.
+const USE_REGION_ROOT: &str = "target/mp-use1";
+
+/// [`replay_match_network`] on `target/mp-use1`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-use1; run with --ignored"]
+fn replay_use_region_network() -> ReplayResult<()> {
+    replay_network(USE_REGION_ROOT, "replay_use_region_network", Stops::Fail)
+}
+
+/// The capture of a match on the test map `match_bots` (served by
+/// `PB2_LOBBY_MAPS`): two bots stand near the players; each client sends
+/// the state of the bots it owns, and the server relays the other's.
+const BOTS_ROOT: &str = "target/mp-bots1";
+
+/// [`replay_match_network`] on `target/mp-bots1`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-bots1; run with --ignored"]
+fn replay_bots_network() -> ReplayResult<()> {
+    replay_network(BOTS_ROOT, "replay_bots_network", Stops::Fail)
 }
 
 /// The time between every two recorded ticks of the match capture

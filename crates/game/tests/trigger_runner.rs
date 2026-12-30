@@ -84,7 +84,7 @@ fn run(game: &mut (State, World, Level), index: f64) -> (Option<bool>, Events) {
             world,
             level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(index),
     );
@@ -287,7 +287,7 @@ fn run_at(game: &mut (State, World, Level), index: f64, time: f64) -> (Option<bo
             world,
             level,
             events: &mut events,
-            clock: Clock(&|| time),
+            clock: Clock(&|| time, None),
         },
         &UseTarget::Index(index),
     );

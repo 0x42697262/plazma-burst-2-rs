@@ -271,6 +271,21 @@
       "notes": []
     },
     {
+      "item": "EXPLOSION_CAUSE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "string `$АрНО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17565",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "send_barrel",
       "kind": "fn",
       "original": [

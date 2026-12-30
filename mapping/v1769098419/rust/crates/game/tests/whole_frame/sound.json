@@ -25,7 +25,14 @@
     {
       "item": "attach_door_sound",
       "kind": "fn",
-      "original": [],
+      "original": [
+        {
+          "description": "`play_sound` with an object",
+          "file": "game/scripts/frame2.js",
+          "lines": "3686–3716",
+          "note": "the audio player's channel, game/scripts/libs/audio.js:287–336"
+        }
+      ],
       "flash": [],
       "incomplete": [],
       "notes": [

@@ -14,6 +14,21 @@
       ]
     },
     {
+      "item": "Clock",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`getTimer()` and `performance.now()` of the runner",
+          "file": "game/scripts/actions.js",
+          "lines": "133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ActionTimes",
       "kind": "struct",
       "original": [],
@@ -154,6 +169,21 @@
       "notes": [
         "`$рМHо`."
       ]
+    },
+    {
+      "item": "RunnerClip",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "the runner's `var` local `mc`",
+          "file": "game/scripts/actions.js",
+          "lines": "2653",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "Runner::push",
@@ -318,6 +348,21 @@
       "notes": [
         "`$lcAОТ`: whether triggers may set a character's health; not in a\nmatch whose details force the players' health."
       ]
+    },
+    {
+      "item": "FORCE_PLAYER_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "string `$pеoоO`",
+          "file": "game/scripts/actions.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

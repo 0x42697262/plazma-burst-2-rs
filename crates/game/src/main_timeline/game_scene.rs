@@ -72,7 +72,7 @@ fn create_bars(state: &mut State) {
 /// [`StartError::Untranslated`] in multiplayer, at the first statement
 /// past the return.
 fn rebuild_team_buttons(state: &mut State) -> Result<(), StartError> {
-    state.frame_close.has_coop_timer = false;
+    state.frame_close.coop_timer = None;
     if !state.mp_mode {
         return Ok(());
     }

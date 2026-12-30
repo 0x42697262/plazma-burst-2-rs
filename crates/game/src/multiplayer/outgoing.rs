@@ -67,6 +67,30 @@ const CUSTOM_SIGN: char = '-';
 /// ten weapon slots and the gun in hand.
 const PROPERTY_COUNT: usize = 13;
 
+/// `multiplayer.queue_event(RELIABLE_EXEC_TRIGGER, trigger, region, "")`:
+/// a region the local player used runs its trigger for the others; the
+/// message waits for the next state ([`send_state`]), where a connection
+/// exists (the player-hosted one or the match's) and the local player is
+/// no spectator (a spectator may send only a few other messages). The
+/// original throws on a message of another type, which this never is.
+pub(crate) fn queue_exec_trigger(state: &mut State, trigger: f64, region: f64) {
+    let multiplayer = &mut state.multiplayer;
+    let has_connection =
+        multiplayer.pending_connection.is_some() || multiplayer.lobby_connection.is_some();
+    if !has_connection {
+        return;
+    }
+    if state.mp_spectator {
+        return;
+    }
+    multiplayer.queued_events.push(Vec::from([
+        SendPart::Number(MessageType::ExecTrigger.number()),
+        SendPart::Text(encode_number(trigger, false)),
+        SendPart::Text(encode_number(region, false)),
+        SendPart::Text(String::new()),
+    ]));
+}
+
 /// The state of the local player sent on connection `index` before a
 /// packet, when it is the connection the game talks to, the state is
 /// not paused, the local player plays (not a spectator, alive in the
@@ -74,12 +98,12 @@ const PROPERTY_COUNT: usize = 13;
 ///
 /// # Errors
 /// [`NetworkStop`] where the original throws (a fallen body with a
-/// missing atom) or the translation ends: the server's state, a queued
-/// message, a bot the client sends and a custom fractional skin part.
+/// missing atom) or the translation ends: the server's state and a
+/// custom fractional skin part.
 ///
 /// # Incomplete
-/// Not translated, so this stops where the original runs them: the
-/// queued messages, a bot's voice stopping and the server's state.
+/// Not translated, so this stops where the original runs it: the
+/// server's state.
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -296,11 +320,16 @@ pub fn send_state(
         message.extend(changed);
         crate::multiplayer::connection::send(state, index, true, &message, None, clock)?;
     }
-    if !state.multiplayer.queued_events.is_empty() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::SendStateQueued,
-        ));
+    let queued = core::mem::take(&mut state.multiplayer.queued_events);
+    let mut sent: Vec<&Vec<SendPart>> = Vec::new();
+    for message in &queued {
+        if queued.len() > 1 {
+            if sent.contains(&message) {
+                continue;
+            }
+            sent.push(message);
+        }
+        crate::multiplayer::connection::send(state, index, true, message, None, clock)?;
     }
     if state.main_timeline.level_start.network_report_allowed && !state.network_report.is_empty() {
         let message = report_message(&state.network_report, speed_scale);
@@ -332,10 +361,8 @@ pub fn send_state(
                 .get(slot(picked).unwrap_or_default())
                 .map_or(f64::NAN, |found| found.sync_owner);
             if !bot.isplayer && bot.io && owner == myid {
-                return Err(NetworkStop::new(
-                    StopKind::Untranslated,
-                    Site::SendStateBotVoice,
-                ));
+                let at = slot(picked).ok_or(stop(StopKind::Callee))?;
+                send_bot_state(state, world, level, at, clock)?;
             }
         } else {
             return Err(NetworkStop::new(StopKind::Throws, Site::SendStateBotVoice));
@@ -343,6 +370,70 @@ pub fn send_state(
         pick += 1.0;
     }
     crate::multiplayer::connection::send(state, index, false, &parts, None, clock)
+}
+
+/// The delays between two states of a bot, in milliseconds: alive, and
+/// dead.
+const BOT_STATE_DELAYS: (f64, f64) = (100.0, 3000.0);
+
+/// The scale of a bot's random timers in its state.
+const RANDOM_SCALE: f64 = 1000.0;
+
+/// The bot's `stop_voice`, which sends its state: where the delay since
+/// its last state passed (100 ms, 3 s while it has no health),
+/// `RELIABLE_AI_STATE_SYNC` with its number and, while it has health,
+/// its health rounded up, its place, its speed scaled for the network,
+/// its target, its hunt, its action and its random timers; else with 0.
+/// The time of the last state is the closure's own local, kept by the
+/// character ([`crate::map_load::character::CharacterRecord`]).
+///
+/// # Errors
+/// [`NetworkStop`] where the bot is missing or the send stops.
+fn send_bot_state(
+    state: &mut State,
+    world: &World,
+    level: &mut Level,
+    at: usize,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let missing = NetworkStop::new(StopKind::Callee, Site::SendStateBotVoice);
+    let bot = world.mens.get(at).ok_or(missing)?;
+    let (alive_delay, dead_delay) = BOT_STATE_DELAYS;
+    let mut delay = alive_delay;
+    if bot.hea <= 0.0 {
+        delay = dead_delay;
+    }
+    let time = clock.date_now();
+    let record = level.characters.get(at).ok_or(missing)?;
+    if time <= record.voice_stop_time + delay {
+        return Ok(());
+    }
+    let kind = SendPart::Number(MessageType::AiStateSync.number());
+    let encoded = crate::multiplayer::encoded;
+    let message = if bot.hea > 0.0 {
+        Vec::from([
+            kind,
+            encoded(bot.idd),
+            encoded(js_ceil(bot.hea)),
+            encoded(bot.position_horizontal),
+            encoded(bot.position_vertical),
+            encoded(bot.tox * NETWORK_SPEED_SCALE),
+            encoded(bot.toy * NETWORK_SPEED_SCALE),
+            encoded(bot.tarx),
+            encoded(bot.tary),
+            encoded(bot.hunt),
+            encoded(bot.botaction),
+            encoded(bot.rand * RANDOM_SCALE),
+            encoded(bot.rand2 * RANDOM_SCALE),
+            encoded(bot.rand3 * RANDOM_SCALE),
+            encoded(bot.randtim),
+        ])
+    } else {
+        Vec::from([kind, encoded(bot.idd), encoded(0.0)])
+    };
+    crate::multiplayer::event(state, &message, clock)?;
+    level.characters.get_mut(at).ok_or(missing)?.voice_stop_time = time;
+    Ok(())
 }
 
 /// The entries of the local player's projectiles, at most 16: each

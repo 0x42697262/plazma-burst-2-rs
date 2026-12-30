@@ -158,7 +158,122 @@ const accessorGlobals: Record<string, string> = {
    */
   "multiplayer.lobby_connection.ping": `(() => { if (typeof $ММ === "undefined") return undefined; const connection = $ММ.$eA0рc; return connection === null || connection === undefined ? connection : connection.ping; })()`,
   "multiplayer.network": networkSnapshot,
+  /**
+   * The match's details whole, as one JSON text in the network
+   * snapshot's encoding (numbers as the hex of their bits, objects as
+   * their own keys in order): the partial updates the server sends write
+   * any path of them (libs/flash.js:3292–3299, 7229–7296), such as
+   * `coop_state`, which the listed keys leave out.
+   */
+  "multiplayer.match_details.whole": `(() => {
+    if (typeof $ММ === "undefined") return undefined;
+    const details = $ММ[$OpНpp];
+    if (details === null || details === undefined) return details;
+    const view = new DataView(new ArrayBuffer(8));
+    const value = (item, depth = 0) => {
+      if (item === undefined) return ["undefined"];
+      if (item === null || typeof item === "string" || typeof item === "boolean") return item;
+      if (typeof item === "number") { view.setFloat64(0, item); return { bits: view.getBigUint64(0).toString(16).padStart(16, "0") }; }
+      if (typeof item === "function") return ["function"];
+      if (depth > 4) return ["deep"];
+      if (Array.isArray(item)) return { array: [...item.keys()].map(index => index in item ? value(item[index], depth + 1) : ["hole"]) };
+      return { object: Object.keys(item).map(key => [key, value(item[key], depth + 1)]) };
+    };
+    return JSON.stringify(value(details));
+  })()`,
 };
+
+/**
+ * Globals read with the closure variables of a function the page keeps:
+ * `hud.coop_timer`, the co-op timer of a multiplayer HUD
+ * (`globalThis.coop_timer`, `$1c0oоо`) and the two locals of
+ * `HUD.update_coop_timer` (screens/GameScene.js:923–1040), the seconds it
+ * last showed (`$1ТpоM`) and the co-op state it last saw (`$рAоAlp`),
+ * which no expression reaches: the debugger reads them from the
+ * function's scopes (`Runtime.getProperties`, `[[Scopes]]`). One JSON
+ * text, numbers as the hex of their bits: whether the clip exists and has
+ * a parent, its `visible`, its text field's text and colour, and the two
+ * locals.
+ */
+const closureGlobals: Record<string, { owner: string; names: string[]; build: (values: string) => string }> = {
+  "hud.coop_timer": {
+    owner: "HUD.$plО0H1",
+    names: ["$1ТpоM", "$рAоAlp"],
+    build: (values) => `(() => {
+      const clip = globalThis.$1c0oоо;
+      const field = clip ? clip.children[0] : null;
+      const locals = ${values};
+      return JSON.stringify({
+        exists: Boolean(clip), parent: Boolean(clip && clip.parent), visible: clip ? clip.visible : null,
+        text: field ? field.text : null, color: field ? field.textColor : null,
+        seconds: locals["$1ТpоM"], state: locals["$рAоAlp"],
+      });
+    })()`,
+  },
+};
+
+/**
+ * Globals read from the closure of a method each character holds:
+ * `characters.voice_stop_time`, the local `$оlо1е` of each character's
+ * `stop_voice` (`$Нc0eМ`, frame2.js:8152–8199), the `Date.now()` of the
+ * bot's last sent state. One JSON text: a list by character, the value
+ * (a number as the hex of its bits), or null where the character or its
+ * method is missing.
+ */
+const characterClosureGlobals: Record<string, { list: string; method: string; name: string }> = {
+  "characters.voice_stop_time": { list: "$0Ме1А", method: "$Нc0eМ", name: "$оlо1е" },
+};
+
+/** The closure variable `name` of `list[i][method]` for each element of `list`. */
+async function characterClosureValues(session: CDPSession, callFrameId: string, closure: { list: string; method: string; name: string }) {
+  const length = await session.send("Debugger.evaluateOnCallFrame", {
+    callFrameId, expression: `(typeof ${closure.list} === "undefined" ? 0 : ${closure.list}.length)`, throwOnSideEffect: true, returnByValue: true,
+  });
+  const count = Number(length.result.value) || 0;
+  const values: unknown[] = [];
+  for (let index = 0; index < count; index++) {
+    const owner = `(${closure.list}[${index}] ? ${closure.list}[${index}].${closure.method} : undefined)`;
+    const found = await closureValues(session, callFrameId, owner, [closure.name]);
+    values.push(closure.name in found ? found[closure.name] : null);
+  }
+  return JSON.stringify(values);
+}
+
+/** A closure variable as the snapshots encode it: a number as the hex of its bits. */
+function encodeRemote(remote: { type: string; value?: unknown; unserializableValue?: string }) {
+  if (remote.type === "undefined") return ["undefined"];
+  if (remote.type !== "number") return remote.value ?? null;
+  const number = remote.unserializableValue === undefined ? Number(remote.value) : Number(remote.unserializableValue);
+  const buffer = Buffer.alloc(8);
+  buffer.writeDoubleBE(remote.unserializableValue === "-0" ? -0 : number);
+  return { bits: buffer.toString("hex") };
+}
+
+/** The closure variables `names` of the function `owner` evaluates to, by name; missing ones are left out. */
+async function closureValues(session: CDPSession, callFrameId: string, owner: string, names: string[]) {
+  const group = "closure-globals";
+  const found: Record<string, unknown> = {};
+  try {
+    const fn = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId, expression: owner, throwOnSideEffect: true, objectGroup: group,
+    });
+    if (fn.exceptionDetails || !fn.result.objectId) return found;
+    const own = await session.send("Runtime.getProperties", { objectId: fn.result.objectId, ownProperties: false });
+    const scopes = own.internalProperties?.find((property) => property.name === "[[Scopes]]")?.value?.objectId;
+    if (!scopes) return found;
+    const list = await session.send("Runtime.getProperties", { objectId: scopes, ownProperties: true });
+    for (const scope of list.result) {
+      if (!scope.value?.objectId) continue;
+      const variables = await session.send("Runtime.getProperties", { objectId: scope.value.objectId, ownProperties: true });
+      for (const variable of variables.result)
+        if (names.includes(variable.name) && !(variable.name in found) && variable.value)
+          found[variable.name] = encodeRemote(variable.value);
+    }
+  } finally {
+    await session.send("Runtime.releaseObjectGroup", { objectGroup: group });
+  }
+  return found;
+}
 
 /**
  * A computed key named by a variable that no statement has assigned yet,
@@ -344,7 +459,14 @@ export async function watchFunctions(session: CDPSession, output: string, option
     if (current.slot === undefined || (!entry && !finished)) return;
     const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed.map(guardedKey),
       ...(plan.ownKeysOf ?? []).map(ownKeys)];
-    const globals = plan.globals.map(name => accessorGlobals[name] ??
+    const closures: Record<string, string> = {};
+    for (const name of plan.globals) {
+      const closure = closureGlobals[name];
+      if (closure) closures[name] = closure.build(JSON.stringify(await closureValues(session, frame.callFrameId, closure.owner, closure.names)));
+      const perCharacter = characterClosureGlobals[name];
+      if (perCharacter) closures[name] = JSON.stringify(await characterClosureValues(session, frame.callFrameId, perCharacter));
+    }
+    const globals = plan.globals.map(name => closures[name] ?? accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {
       callFrameId: frame.callFrameId, throwOnSideEffect: sideEffectCheck,

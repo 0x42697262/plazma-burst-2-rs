@@ -856,8 +856,37 @@ fn show_vehicle(actual: &mut Value, vehicle: f64, shown: bool) {
 /// `barrels[i].gotoAndPlay(frame)` or `gotoAndStop(frame)`: the clip's
 /// `currentFrame` becomes the frame within 1 and `totalFrames`.
 fn show_barrel_frame(actual: &mut Value, barrel: f64, frame: f64) {
-    let fields = pb2_game::atom::slot(barrel)
-        .and_then(|position| actual.get_mut("barrels")?.get_mut(position))
+    let Some(position) = pb2_game::atom::slot(barrel) else {
+        return;
+    };
+    for sharing in sharing_barrels(actual, position) {
+        show_barrel_slot_frame(actual, sharing, frame);
+    }
+}
+
+/// The elements of `barrels` that hold the object element `position`
+/// holds (`barrel_objects`, each element's first holder), the element
+/// alone where the sample records no identity.
+fn sharing_barrels(actual: &Value, position: usize) -> Vec<usize> {
+    let Some(firsts) = actual.get("barrel_objects").and_then(Value::as_array) else {
+        return vec![position];
+    };
+    let Some(first) = firsts.get(position).filter(|found| !found.is_null()) else {
+        return vec![position];
+    };
+    firsts
+        .iter()
+        .enumerate()
+        .filter(|(_, found)| *found == first)
+        .map(|(sharing, _)| sharing)
+        .collect()
+}
+
+/// [`show_barrel_frame`] on one element.
+fn show_barrel_slot_frame(actual: &mut Value, position: usize, frame: f64) {
+    let fields = actual
+        .get_mut("barrels")
+        .and_then(|barrels| barrels.get_mut(position))
         .and_then(Value::as_object_mut);
     let Some(fields) = fields else {
         return;

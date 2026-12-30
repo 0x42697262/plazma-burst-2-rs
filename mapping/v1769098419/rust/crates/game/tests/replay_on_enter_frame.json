@@ -91,6 +91,36 @@
       "notes": [
         "Every complete sample of the trigger runner `exec_trigger`\n(actions.js:47–6504) passes bit for bit: the captures of\n`target/campaign-trigger4` (`PB2_SCOPE=trigger`, c41a and c40a played\nwith no input for 60 ticks): the cases 0, 25, 26, 28 and 32 with the\ndraws of the copied character, and 42 with the chat line `dialog_say`\nshows. No sample is excluded; a skipped one is counted and printed with\nits reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there."
       ]
+    },
+    {
+      "item": "GLOW_FOLLOWS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the glow's listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1636–1642",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_glows",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the stage's dispatch of ENTER_FRAME by draw order",
+          "file": "game/scripts/flash.js",
+          "lines": "588–610",
+          "note": "game/scripts/flash.js:1314, game/scripts/flash.js:1566–1575"
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

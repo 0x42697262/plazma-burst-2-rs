@@ -1269,7 +1269,8 @@ fn world(values: &Value) -> ReplayResult<World> {
                 hea: number(field(barrel, "hea")?)?,
                 ..Barrel::default()
             })
-        })?,
+        })?
+        .into(),
         vehicles: list(field(values, "vehicles")?, |vehicle| {
             Ok(Vehicle {
                 hea: number(field(vehicle, "hea")?)?,
@@ -1422,7 +1423,12 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
     let barrels = list(field(values, "barrels")?, |barrel| {
         number(field(barrel, "hea")?)
     })?;
-    let actual_barrels: Vec<f64> = actual.barrels.iter().map(|barrel| barrel.hea).collect();
+    let actual_barrels: Vec<f64> = actual
+        .barrels
+        .iter()
+        .flatten()
+        .map(|barrel| barrel.hea)
+        .collect();
     assert_eq!(
         actual_barrels
             .iter()

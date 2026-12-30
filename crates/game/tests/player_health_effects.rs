@@ -222,7 +222,13 @@ fn a_dying_player_bleeds_and_writhes() {
     world.atoms.ay[0] = 100.0;
     world.atoms.ax[0] = -10.0;
     let mut state = state(&[0.9, 0.5, 0.25]);
-    state.mp_gamestate = 1.0;
+    state.mp_mode = true;
+    state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails {
+        fields: vec![(
+            String::from("coop_state"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(1.0),
+        )],
+    });
     state.game_mode = 3.0;
     state.game_scale = 1.0;
     state.screen_x = 800.0;

@@ -214,9 +214,11 @@ fn floored_replaced(game: &Game, target: &TargetValue, line: Site) -> Result<f64
 pub(crate) fn set_gun_cursor(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let index = pb2_js_number::js_floor(first.to_number());
+    *mc = crate::trigger::RunnerClip::gun(game.world, crate::atom::slot(index));
     let at = crate::atom::slot(index).filter(|at| game.world.guns.get(*at).is_some());
     let cursor = floored_replaced(game, second, Site::SetGunCursor)?;
     let gun = at

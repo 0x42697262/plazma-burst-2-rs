@@ -839,3 +839,306 @@ pub(crate) fn set_weapon_slot(
     }
     Ok(())
 }
+
+/// The message log's keys of a relayed barrel: the barrel, whether a
+/// player hurt it, and its place.
+const BARREL_DETAILS: (&str, &str, &str, &str) = ("barrel_id", "by_player", "xx", "yy");
+
+/// `RELIABLE_BARREL` relayed from another player: a barrel of the index
+/// sent that exists and is not broken is logged, moves its four atoms by
+/// the move from its place to the place sent, keeps the lower of its
+/// health and the health sent, takes the sender as the player that hurt
+/// it where a player did, and reacts to the damage
+/// ([`crate::barrel::hurt_barrel`], not sent again).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a field read past the end)
+/// or the barrel's reaction stops.
+pub(crate) fn barrel(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    sender: f64,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let mut reader = Parts { parts, offset: 1 };
+    let index = reader.next_number()?;
+    let health = reader.next_number()?;
+    let Some(cause) = reader.next_text() else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedBarrel));
+    };
+    let by_player = !cause.is_empty();
+    let horizontal = reader.next_number()?;
+    let vertical = reader.next_number()?;
+    let Some(at) = slot(index).filter(|found| world.barrels.get(*found).is_some()) else {
+        return Ok(());
+    };
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedBarrel);
+    let found = world.barrels.get(at).ok_or(callee)?;
+    if found.hea <= 0.0 {
+        return Ok(());
+    }
+    let (id_key, player_key, horizontal_key, vertical_key) = BARREL_DETAILS;
+    crate::multiplayer::log_detail(state, id_key, SkinValue::Number(index));
+    crate::multiplayer::log_detail(
+        state,
+        crate::original_names::HEALTH_KEY,
+        SkinValue::Number(health),
+    );
+    crate::multiplayer::log_detail(state, player_key, SkinValue::Boolean(by_player));
+    crate::multiplayer::log_detail(state, horizontal_key, SkinValue::Number(horizontal));
+    crate::multiplayer::log_detail(state, vertical_key, SkinValue::Number(vertical));
+    let found = world.barrels.get(at).ok_or(callee)?;
+    let moved_horizontal = horizontal - found.position_horizontal;
+    let moved_vertical = vertical - found.position_vertical;
+    let corners = [
+        found.b_left_top,
+        found.b_right_top,
+        found.b_right_bottom,
+        found.b_left_bottom,
+    ];
+    for corner in corners {
+        let atom = slot(corner).ok_or(NetworkStop::new(
+            StopKind::Untranslated,
+            Site::RelayedBarrel,
+        ))?;
+        let atoms = &mut world.atoms;
+        *atoms.ax.get_mut(atom).ok_or(callee)? += moved_horizontal;
+        *atoms.lax.get_mut(atom).ok_or(callee)? += moved_horizontal;
+        *atoms.ay.get_mut(atom).ok_or(callee)? += moved_vertical;
+        *atoms.lay.get_mut(atom).ok_or(callee)? += moved_vertical;
+    }
+    let found = world.barrels.get_mut(at).ok_or(callee)?;
+    let before = found.hea;
+    found.hea = crate::contact::js_min(before, health);
+    if by_player {
+        found.master = sender;
+    }
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    crate::barrel::hurt_barrel(
+        state,
+        world,
+        events,
+        index,
+        crate::barrel::BarrelSync::Quiet,
+        crate::barrel::BarrelBlow::Other,
+        &read,
+    )
+    .ok_or_else(|| thrown_or(state, callee))
+}
+
+/// The message log's keys of a relayed trigger: its name and the power
+/// of the projectile that ran it.
+const TRIGGER_DETAILS: (&str, &str) = ("trigger_name", "projectile_power");
+
+/// The name the log gives a trigger the map does not have, before its
+/// index.
+const MISSING_TRIGGER: &str = "non-existing trigger ";
+
+/// `RELIABLE_EXEC_TRIGGER` relayed from another player: where it names
+/// no region (an empty part) or a region that exists, the sender becomes
+/// the trigger's starter, the power sent its projectile power, the log
+/// takes the trigger's name and the power, and the trigger runs where it
+/// exists ([`crate::trigger::exec_trigger`]).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a part read past the end),
+/// where the trigger's runner stops, or where the trigger's name is a
+/// method of its map element, which the log cannot hold.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn exec_trigger(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    sender: f64,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let mut reader = Parts { parts, offset: 1 };
+    let trigger = reader.next_number()?;
+    let Some(region_part) = reader.next_text() else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::RelayedExecTrigger));
+    };
+    let region = if region_part.is_empty() {
+        -1.0
+    } else {
+        decode_field(Some(region_part))?
+    };
+    let power = reader.next_number()? / POWER_SCALE;
+    let is_named = region == -1.0;
+    let is_region = slot(region).is_some_and(|found| world.regions.get(found).is_some());
+    if !is_named && !is_region {
+        return Ok(());
+    }
+    state.trigger_player_initiator = sender;
+    state.trigger_projectile_power = power;
+    let exists = slot(trigger)
+        .and_then(|found| world.triggers.get(found))
+        .is_some_and(Option::is_some);
+    let name = if exists {
+        let record = slot(trigger).and_then(|found| level.triggers.get(found));
+        match record.map(|found| &found.uid) {
+            Some(crate::map_load::level::MapText::Text(text)) => SkinValue::Text(text.clone()),
+            Some(crate::map_load::level::MapText::Undefined) => SkinValue::Undefined,
+            Some(crate::map_load::level::MapText::Method) | None => {
+                return Err(NetworkStop::new(
+                    StopKind::Untranslated,
+                    Site::RelayedExecTrigger,
+                ));
+            }
+        }
+    } else {
+        let mut text = String::from(MISSING_TRIGGER);
+        text.push_str(&crate::number_text::number_to_string(trigger));
+        SkinValue::Text(text)
+    };
+    let (name_key, power_key) = TRIGGER_DETAILS;
+    crate::multiplayer::log_detail(state, name_key, name);
+    crate::multiplayer::log_detail(state, power_key, SkinValue::Number(power));
+    if !exists {
+        return Ok(());
+    }
+    let shared = core::cell::RefCell::new(clock);
+    let read = || shared.borrow_mut().timer();
+    let performance = || shared.borrow_mut().performance_now();
+    let ran = crate::trigger::exec_trigger(
+        &mut crate::trigger::Game {
+            state,
+            world,
+            level,
+            events,
+            clock: crate::trigger::Clock(&read, Some(&performance)),
+        },
+        &crate::region::UseTarget::Index(trigger),
+    );
+    if ran.is_none() {
+        if let Some((_, site)) = crate::trigger::stop_of(events) {
+            return Err(NetworkStop::new(StopKind::Untranslated, site));
+        }
+        let callee = NetworkStop::new(StopKind::Callee, Site::RelayedExecTrigger);
+        return Err(thrown_or(state, callee));
+    }
+    Ok(())
+}
+
+/// The message log's keys of a bot's state, after its health: place,
+/// speed, target, hunt, action and random timers.
+const BOT_STATE_DETAILS: [&str; 12] = [
+    "x",
+    "y",
+    "tox",
+    "toy",
+    "tarx",
+    "tary",
+    "hunt",
+    "botaction",
+    "rand",
+    "rand2",
+    "rand3",
+    "randtim",
+];
+
+/// The scale of a bot's random timers in its state.
+const BOT_RANDOM_SCALE: f64 = 1000.0;
+
+/// `RELIABLE_AI_STATE_SYNC` relayed from the bot's owner: a bot (no
+/// player) in the game keeps the lower of its health and the health
+/// sent; while the health sent is above 0 it takes the place, speed,
+/// target, hunt, action and random timers sent, and reacts where its
+/// health fell ([`crate::hurt::hurt`]). The log takes the health and,
+/// above 0, the values (the vertical speed logged as the horizontal, as
+/// the original logs it).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a part read past the end)
+/// or the reaction stops.
+pub(crate) fn bot_state(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedBotState);
+    let mut reader = Parts { parts, offset: 1 };
+    let index = reader.next_number()?;
+    let Some(at) = slot(index).filter(|found| world.mens.get(*found).is_some()) else {
+        return Ok(());
+    };
+    let bot = world.mens.get(at).ok_or(callee)?;
+    if !bot.io || bot.isplayer {
+        return Ok(());
+    }
+    let health = reader.next_number()?;
+    let before = bot.hea;
+    let bot = world.mens.get_mut(at).ok_or(callee)?;
+    bot.hea = crate::contact::js_min(health, bot.hea);
+    if health > 0.0 {
+        let mut values = [0.0; 12];
+        for value in &mut values {
+            *value = reader.next_number()?;
+        }
+        let [
+            horizontal,
+            vertical,
+            speed_horizontal,
+            speed_vertical,
+            target_horizontal,
+            target_vertical,
+            hunt,
+            action,
+            random_first,
+            random_second,
+            random_third,
+            random_timer,
+        ] = values;
+        let bot = world.mens.get_mut(at).ok_or(callee)?;
+        bot.position_horizontal = horizontal;
+        bot.position_vertical = vertical;
+        bot.tox = speed_horizontal / NETWORK_SPEED_SCALE;
+        bot.toy = speed_vertical / NETWORK_SPEED_SCALE;
+        bot.tarx = target_horizontal;
+        bot.tary = target_vertical;
+        bot.hunt = hunt;
+        bot.botaction = action;
+        bot.rand = random_first / BOT_RANDOM_SCALE;
+        bot.rand2 = random_second / BOT_RANDOM_SCALE;
+        bot.rand3 = random_third / BOT_RANDOM_SCALE;
+        bot.randtim = random_timer;
+        if bot.hea < before {
+            let shared = core::cell::RefCell::new(&mut *clock);
+            let read = || shared.borrow_mut().timer();
+            crate::hurt::hurt(state, world, events, index, 1.0, &read)
+                .ok_or_else(|| thrown_or(state, callee))?;
+        }
+    }
+    crate::multiplayer::log_detail(
+        state,
+        crate::original_names::HEALTH_KEY,
+        SkinValue::Number(health),
+    );
+    if health > 0.0 {
+        let bot = world.mens.get(at).ok_or(callee)?;
+        let logged = [
+            bot.position_horizontal,
+            bot.position_vertical,
+            bot.tox,
+            bot.tox,
+            bot.tarx,
+            bot.tary,
+            bot.hunt,
+            bot.botaction,
+            bot.rand,
+            bot.rand2,
+            bot.rand3,
+            bot.randtim,
+        ];
+        for (key, value) in BOT_STATE_DETAILS.iter().zip(logged) {
+            crate::multiplayer::log_detail(state, key, SkinValue::Number(value));
+        }
+    }
+    Ok(())
+}

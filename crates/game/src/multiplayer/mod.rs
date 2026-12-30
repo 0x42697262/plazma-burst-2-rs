@@ -7,12 +7,14 @@
 pub mod codec;
 pub mod connection;
 pub mod first_sync;
+pub mod match_update;
 pub mod outgoing;
 pub mod player_dies;
 pub mod relayed;
 pub mod reliable;
 pub mod remote_body;
 pub mod report;
+pub mod server_messages;
 pub mod sync;
 
 use crate::atom::World;
@@ -553,23 +555,78 @@ pub fn run_connections(
     Ok(())
 }
 
-/// The fields of `match_details` the frame reads.
+/// `match_details`, the details of the match joined: the object the
+/// server sent, its own keys in order, which the server's partial updates
+/// write at any path ([`crate::multiplayer::match_update`]).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MatchDetails {
-    /// `p2p`: the match is hosted by a player.
-    pub p2p: ScriptValue,
-    /// `players_max`: the match's player slots.
-    pub players_max: ScriptValue,
-    /// `netcode`: the version of the match's network rules; NaN for
-    /// `undefined`, which compares as it does.
-    pub netcode: f64,
-    /// `respawn_model`: `"v2"` for respawns the server queues; `None` for
-    /// `undefined`.
-    pub respawn_model: Option<String>,
-    /// `coop_state_rethink_after`: the `Date.now()` at which the server
-    /// next decides the co-op state, infinite for never; NaN while
-    /// `undefined`.
-    pub coop_state_rethink_after: f64,
+    /// The object's own keys and values, in order.
+    pub fields: Vec<(String, SkinValue)>,
+}
+
+/// The key of the match's network rules.
+const NETCODE: &str = "netcode";
+
+/// The key of whether the match is hosted by a player.
+const P2P: &str = "p2p";
+
+/// The key of the match's player slots.
+const PLAYERS_MAX: &str = "players_max";
+
+/// The key of the respawn model.
+const RESPAWN_MODEL: &str = "respawn_model";
+
+/// The key of the `Date.now()` at which the server next decides the
+/// co-op state.
+const COOP_STATE_RETHINK_AFTER: &str = "coop_state_rethink_after";
+
+impl MatchDetails {
+    /// `match_details[key]`: `undefined` for a key it does not have.
+    #[must_use]
+    pub fn get(&self, key: &str) -> &SkinValue {
+        self.fields
+            .iter()
+            .find(|(found, _)| found == key)
+            .map_or(&SkinValue::Undefined, |(_, value)| value)
+    }
+
+    /// `match_details[key]=value`: a new key goes last.
+    pub fn set(&mut self, key: &str, value: SkinValue) {
+        match self.fields.iter_mut().find(|(found, _)| found == key) {
+            Some((_, kept)) => *kept = value,
+            None => self.fields.push((String::from(key), value)),
+        }
+    }
+
+    /// `p2p`: the match is hosted by a player, as a condition reads it.
+    #[must_use]
+    pub fn is_p2p(&self) -> bool {
+        self.get(P2P).is_truthy()
+    }
+
+    /// `players_max`, the match's player slots, as a number.
+    #[must_use]
+    pub fn players_max(&self) -> f64 {
+        self.get(PLAYERS_MAX).to_number()
+    }
+
+    /// `netcode`, the version of the match's network rules, as a
+    /// comparison with a number reads it: NaN for `undefined`.
+    #[must_use]
+    pub fn netcode(&self) -> f64 {
+        self.get(NETCODE).to_number()
+    }
+
+    /// `respawn_model==="v2"`.
+    #[must_use]
+    pub fn is_respawn_model_v2(&self) -> bool {
+        matches!(self.get(RESPAWN_MODEL), SkinValue::Text(text) if text == RESPAWN_MODEL_V2)
+    }
+
+    /// `coop_state_rethink_after=value`.
+    pub fn set_coop_state_rethink_after(&mut self, value: f64) {
+        self.set(COOP_STATE_RETHINK_AFTER, SkinValue::Number(value));
+    }
 }
 
 /// The respawn model with a server queue.
@@ -581,7 +638,7 @@ impl Multiplayer {
     #[must_use]
     pub fn is_respawn_queued(&self) -> Option<bool> {
         let details = self.match_details.as_ref()?;
-        Some(details.respawn_model.as_deref() == Some(RESPAWN_MODEL_V2))
+        Some(details.is_respawn_model_v2())
     }
 
     /// `ping` of `pending_connection||connection`, the connection the
@@ -600,7 +657,7 @@ impl Multiplayer {
     /// details being `null`.
     #[must_use]
     pub fn netcode(&self) -> Option<f64> {
-        self.match_details.as_ref().map(|details| details.netcode)
+        self.match_details.as_ref().map(MatchDetails::netcode)
     }
 }
 

@@ -171,6 +171,10 @@ pub struct CharacterRecord {
     /// `sync_owner`: the player whose client sends this bot's
     /// position; -1 at creation.
     pub sync_owner: f64,
+    /// The local `voice_stop_time` of the character's `stop_voice`
+    /// closure: the `Date.now()` of the bot's last sent state, 0 where
+    /// the character is made.
+    pub voice_stop_time: f64,
     /// `mp_packets`.
     pub mp_packets: f64,
     /// `mp_aliveping`: the `getTimer()` of the last state of this player

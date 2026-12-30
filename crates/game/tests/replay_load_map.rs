@@ -1013,7 +1013,8 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
             world
                 .barrels
                 .iter()
-                .zip(&level.barrels)
+                .flatten()
+                .zip(level.barrels.iter().flatten())
                 .map(|(barrel, record)| {
                     build_object(vec![
                         ("mouseChildren", json!(false)),

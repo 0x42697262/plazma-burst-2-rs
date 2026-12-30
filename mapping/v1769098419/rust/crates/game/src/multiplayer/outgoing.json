@@ -3,13 +3,28 @@
   "file": "crates/game/src/multiplayer/outgoing.rs",
   "items": [
     {
+      "item": "queue_exec_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`queue_event` of `RELIABLE_EXEC_TRIGGER`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5115–5126",
+          "note": "game/scripts/libs/flash.js:1730–1753, game/scripts/frame2.js:33787–33797"
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "send_state",
       "kind": "fn",
       "original": [
         {
           "description": "`$ТеeАp`",
           "file": "game/scripts/libs/flash.js",
-          "lines": "421–566, 591–628, 648–652, 702–776, 778–789",
+          "lines": "421–566, 591–652, 702–789",
           "note": ""
         }
       ],
@@ -17,9 +32,39 @@
       "incomplete": [
         {
           "file": "game/scripts/libs/flash.js",
-          "lines": "629–647, 777, 790–868"
+          "lines": "790–868"
         }
       ],
+      "notes": []
+    },
+    {
+      "item": "send_bot_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`stop_voice` of a character, which sends a bot's state",
+          "file": "game/scripts/frame2.js",
+          "lines": "8152–8199",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "projectile_entries",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ТеeАp`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "557–590",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -45,21 +90,6 @@
           "description": "the skin snapshot",
           "file": "game/scripts/frame2.js",
           "lines": "7370–7410",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
-      "item": "projectile_entries",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "block in `$ТеeАp`",
-          "file": "game/scripts/libs/flash.js",
-          "lines": "557–590",
           "note": ""
         }
       ],

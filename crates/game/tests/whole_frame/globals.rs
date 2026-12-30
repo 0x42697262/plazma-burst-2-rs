@@ -243,6 +243,12 @@ fn scalar_slots<'game>(
         "vc_fresh" => vec![Slot::Flag(&mut state.vc_fresh)],
         "force_custom_map" => vec![Slot::Flag(&mut state.force_custom_map)],
         "mp_start_grenades_count" => vec![Slot::Number(&mut state.respawn.mp_start_grenades_count)],
+        "@start_atotal" => vec![Slot::Number(&mut level.lighting.start_atotal)],
+        "@start_chtotal" => vec![Slot::Number(&mut level.lighting.start_chtotal)],
+        "@mp_start_guns_total" => vec![Slot::Number(&mut level.lighting.mp_start_guns_total)],
+        "@MP_enc_restarts" => vec![Slot::Number(
+            &mut state.main_timeline.level_start.mp_enc_restarts,
+        )],
         "mp_start_grenades_port_count" => vec![Slot::Number(
             &mut state.respawn.mp_start_grenades_port_count,
         )],
@@ -274,7 +280,6 @@ fn scalar_slots<'game>(
         "i" => vec![Slot::Number(&mut state.loop_index)],
         "mp_ping2" => vec![Slot::Number(&mut state.mp_ping2)],
         "i2" => vec![Slot::Number(&mut state.i2)],
-        "mp_gamestate" => vec![Slot::Number(&mut state.mp_gamestate)],
         "u2" => vec![Slot::Number(&mut state.u2)],
         "dying_after" => vec![Slot::Number(&mut state.dying_after)],
         "spawn_text_for" => vec![Slot::Number(&mut state.spawn_text_for)],
@@ -616,6 +621,11 @@ fn dump_character_text(state: &State) -> Value {
     Value::Array(vec![text, hex(state.spawn_text_target)])
 }
 
+/// The global `mp_gamestate`, a getter over the match's details
+/// ([`pb2_game::contact::State::mp_gamestate`]): nothing to load, and read
+/// back after the frame.
+const MP_GAMESTATE: &str = "mp_gamestate";
+
 pub(crate) fn load_global(
     game: &mut Game,
     key: &str,
@@ -631,6 +641,9 @@ pub(crate) fn load_global(
     }
     if key == GLOBAL_THIS || key == ROOT {
         load_global_this(game, value, input)?;
+    }
+    if key == MP_GAMESTATE {
+        return Ok(true);
     }
     if key == CHARACTER_TEXT {
         load_character_text(&mut game.state, value)?;
@@ -901,6 +914,9 @@ pub(crate) fn dump_global(
             .collect();
         let changed = copies.iter().find(|copy| *copy != before);
         return Ok(changed.or(copies.first()).cloned());
+    }
+    if key == MP_GAMESTATE {
+        return Ok(Some(hex(game.state.mp_gamestate())));
     }
     if key == ACTION_TIMES {
         return Ok(Some(dump_action_times(&game.state.action_times)));

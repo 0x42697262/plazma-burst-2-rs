@@ -151,6 +151,7 @@ pub(crate) fn set_antigravity(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
     antigravity: Antigravity,
+    mc: &mut crate::trigger::RunnerClip,
 ) -> Result<(), Stop> {
     let line = match antigravity {
         Antigravity::Strength => Site::SetAntigravity1,
@@ -159,6 +160,7 @@ pub(crate) fn set_antigravity(
     let (first, second) = targets;
     let index = floored_variable(game, first, line)?;
     let value = variable_of(game, second, line)?.parse_float(&game.state.level_variables.arrays);
+    *mc = crate::trigger::RunnerClip::character(game.world, crate::atom::slot(index));
     let character = character_mut(game, index, line)?;
     match antigravity {
         Antigravity::Strength => character.antigravity = value,

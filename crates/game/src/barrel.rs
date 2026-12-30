@@ -110,7 +110,7 @@ pub fn hurt_barrel(
     p_alert(state, world, horizontal, vertical)?;
     if state.mp_mode {
         if sync == BarrelSync::Send {
-            send_barrel(state, world, events, barrel, blow)?;
+            send_barrel(state, world, events, (barrel, blow), clock)?;
         }
     }
     if world.barrels.get(index)?.hea <= 0.0 {
@@ -145,14 +145,21 @@ pub fn hurt_barrel(
     }
 }
 
-/// `RELIABLE_BARREL` unless an explosion of another player hurt it.
+/// The part of `RELIABLE_BARREL` that says an explosion hurt the barrel,
+/// `multiplayer.yes`.
+const EXPLOSION_CAUSE: &str = "1";
+
+/// `RELIABLE_BARREL` unless an explosion of another player hurt it: the
+/// barrel's index, its health rounded up and at least 0, whether an
+/// explosion hurt it (`"1"`, else empty) and its place, sent through the
+/// connection with the `Date.now()` of `clock`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn send_barrel(
-    state: &State,
+    state: &mut State,
     world: &World,
     events: &mut Events,
-    barrel: f64,
-    blow: BarrelBlow,
+    (barrel, blow): (f64, BarrelBlow),
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let found = world.barrels.get(slot(barrel)?)?;
     let is_sent = blow == BarrelBlow::Other
@@ -160,13 +167,37 @@ fn send_barrel(
         || found.master == -1.0
         || !world.mens.get(slot(found.master)?)?.isplayer;
     if is_sent {
+        let health = js_max(0.0, js_ceil(found.hea));
+        let (horizontal, vertical) = (found.position_horizontal, found.position_vertical);
+        let is_explosion = blow == BarrelBlow::Explosion;
         events.push(Event::SendBarrel(
             barrel,
-            js_max(0.0, js_ceil(found.hea)),
-            blow == BarrelBlow::Explosion,
-            found.position_horizontal,
-            found.position_vertical,
+            health,
+            is_explosion,
+            horizontal,
+            vertical,
         ));
+        let cause = if is_explosion {
+            EXPLOSION_CAUSE
+        } else {
+            ""
+        };
+        let mut date_now = || clock();
+        crate::multiplayer::event(
+            state,
+            &[
+                crate::multiplayer::SendPart::Number(
+                    crate::multiplayer::MessageType::Barrel.number(),
+                ),
+                crate::multiplayer::encoded(barrel),
+                crate::multiplayer::encoded(health),
+                crate::multiplayer::SendPart::Text(alloc::string::String::from(cause)),
+                crate::multiplayer::encoded(horizontal),
+                crate::multiplayer::encoded(vertical),
+            ],
+            &mut crate::multiplayer::SendClock(&mut date_now),
+        )
+        .ok()?;
     }
     Some(())
 }

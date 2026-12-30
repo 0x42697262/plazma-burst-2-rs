@@ -1050,6 +1050,7 @@ fn replay_update_death() -> ReplayResult<()> {
                 }
                 "i" | "mens" | "voice" | "error" => {}
                 _ if DISPLAY_GLOBALS.contains(&key.as_str()) || is_original(key) => {}
+                "mp_gamestate" => seed_mp_gamestate(&mut state, value)?,
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
@@ -1176,7 +1177,6 @@ fn replay_update_death() -> ReplayResult<()> {
 /// Number globals of the bot control block by snapshot name.
 fn bot_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
     vec![
-        ("mp_gamestate", &mut state.mp_gamestate),
         ("mp_myid", &mut state.mp_myid),
         ("i2", &mut state.i2),
         ("i3", &mut state.i3),
@@ -1439,6 +1439,7 @@ fn replay_control_bot() -> ReplayResult<()> {
                 "i" | "mc2" | "mens" | "guns" | "vehicles" | "sight_atoms" | "MP_custom_events" => {
                 }
                 _ if is_original(key) => {}
+                "mp_gamestate" => seed_mp_gamestate(&mut state, value)?,
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
@@ -1615,6 +1616,7 @@ fn replay_character_callee(
                 "mp_myid" => state.mp_myid = number(value)?,
                 "easy_mode" => state.easy_mode = flag(value)?,
                 "no_psi" => state.no_psi = flag(value)?,
+                "mp_gamestate" => seed_mp_gamestate(&mut state, value)?,
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
@@ -1737,6 +1739,7 @@ fn replay_p_alert() -> ReplayResult<()> {
                 "alert_tes" => state.alert_tes = number_or_undefined(value)?,
                 "playerstotal" => state.playerstotal = number(value)?,
                 "screen_x" => state.screen_x = number(value)?,
+                "mp_gamestate" => seed_mp_gamestate(&mut state, value)?,
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
@@ -1791,7 +1794,6 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("horizontal_contact", &mut state.horizontal_contact),
         ("xx", &mut state.xx),
         ("cinetic_target", &mut state.cinetic_target),
-        ("mp_gamestate", &mut state.mp_gamestate),
         ("owner_base_guns", &mut state.owner_base_guns),
         ("kinetic_range", &mut state.kinetic_range),
         ("yy", &mut state.yy),
@@ -3715,7 +3717,8 @@ fn replay_world_sample(
             let mut barrel = pb2_game::atom::Barrel::default();
             load_known(label, recorded, barrel_slots(&mut barrel))?;
             Ok(barrel)
-        })?;
+        })?
+        .into();
     }
     if let Some(vehicles) = objects.get("vehicles") {
         world.vehicles = list(vehicles, |recorded| {
@@ -3770,6 +3773,7 @@ fn replay_world_sample(
                 || CALLEE_UNCHANGED.contains(&key.as_str())
                 || BULLET_LOGIC_UNCHANGED.contains(&key.as_str())
                 || (!is_whole && is_original(key)) => {}
+            ("mp_gamestate", _) => seed_mp_gamestate(&mut state, value)?,
             _ => return Err(format!("{label}: unknown global {key}").into()),
         }
     }
@@ -3998,9 +4002,13 @@ fn replay_world_sample(
                     }
                     None => before.clone(),
                 },
-                "barrels" => {
-                    produce_list(label, before, expected, &mut world.barrels, barrel_slots)?
-                }
+                "barrels" => produce_list(
+                    label,
+                    before,
+                    expected,
+                    world.barrels.as_unshared_mut().ok_or("shared barrels")?,
+                    barrel_slots,
+                )?,
                 "vehicles" => produce_list(
                     label,
                     before,
@@ -4224,4 +4232,23 @@ fn world_gun_before(input: &Value, gun: usize) -> ReplayResult<&Value> {
         .as_array()
         .and_then(|guns| guns.get(gun))
         .ok_or_else(|| "mc2 names no recorded gun".into())
+}
+
+/// The global `mp_gamestate`, a getter over the match's details
+/// ([`pb2_game::contact::State::mp_gamestate`]): a recorded state other
+/// than 0 is the match details' `coop_state`, which the getter reads in a
+/// match.
+fn seed_mp_gamestate(state: &mut State, value: &Value) -> ReplayResult<()> {
+    let recorded = number(value)?;
+    if recorded != 0.0 {
+        state
+            .multiplayer
+            .match_details
+            .get_or_insert_with(pb2_game::multiplayer::MatchDetails::default)
+            .set(
+                "coop_state",
+                pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(recorded),
+            );
+    }
+    Ok(())
 }

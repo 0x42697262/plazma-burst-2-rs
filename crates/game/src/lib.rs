@@ -37,6 +37,8 @@ pub mod barrel;
 #[cfg(feature = "physics")]
 pub mod barrel_loop;
 
+pub mod barrel_slots;
+
 #[cfg(feature = "physics")]
 pub mod bone;
 
@@ -294,6 +296,8 @@ pub mod region;
 
 #[cfg(feature = "physics")]
 pub mod respawn;
+
+pub mod round;
 
 #[cfg(feature = "physics")]
 pub mod screen_edges;

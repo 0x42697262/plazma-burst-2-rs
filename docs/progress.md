@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 59054 of 93111 (63.4%) |
-| Functions checked against the original | 102 of 3694 |
+| Original lines translated (all game scripts) | 59853 of 93111 (64.3%) |
+| Functions checked against the original | 104 of 3694 |
 
 ## Milestones
 
@@ -99,15 +99,15 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 34422 | 44717 | 77.0% |
+| frame2.js | 34854 | 44717 | 77.9% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6295 | 6506 | 96.8% |
-| libs/flash.js | 2327 | 7555 | 30.8% |
+| libs/flash.js | 2583 | 7555 | 34.2% |
 | flash.js | 1621 | 4274 | 37.9% |
+| screens/GameScene.js | 1043 | 1235 | 84.5% |
 | frame18.js | 1037 | 1794 | 57.8% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
 | main.js | 951 | 1661 | 57.3% |
-| screens/GameScene.js | 932 | 1235 | 75.5% |
 | spritesheets.js | 826 | 2729 | 30.3% |
 | connection.js | 809 | 1269 | 63.8% |
 | quicksave.js | 511 | 518 | 98.6% |
@@ -168,6 +168,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `pick_up_gun` | `$cTоpeо` frame2.js:15018–15125 | replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot) |
 | `create_barrel` | `$oМТHТ` frame2.js:15127–15157 | replay_load_map (barrel and c24a: 10 barrels, through load_map) |
 | `hurt_my_player` | `$1ОHоОА` frame2.js:15581–15708 | replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events |
+| `?` | `$MрHMрI` frame2.js:15839–16271 | replay_round_network (198 intervals of target/mp-round3, 0 differences; its ticks 199 of 199) |
 | `hurt_nopain` | `$IHcоТ` frame2.js:16273–16655 | replay_hurt_nopain (12 snapshots) |
 | `make_dying` | `$Нес1p` frame2.js:16656–16694 | replay_make_dying (2 snapshots) |
 | `hurt` | `$оo1pO` frame2.js:16730–16952 | replay_hurt (3 snapshots) |
@@ -217,4 +218,5 @@ Scripts with the most translated lines first; the rest are not started.
 | `dialog_say` | `$оеIТМ` frame2.js:43718–43767 | replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise) |
 | `?` | `constructor` libs/xml.js:10–140 | replay_map_xml (every element of the 36 test maps and c24a, key by key) |
 | `?` | `$сOAМpO` libs/xml.js:171–178 | replay_map_xml (c24a, packed) |
+| `?` | `$plО0H1` screens/GameScene.js:925–1039 | replay_on_enter_frame (target/mp-round3: 199 ticks of a co-operative match on a local private lobby server) |
 | `?` | `$оTрсрp` spritesheets.js:808–832 | replay_on_enter_frame (3 whole-frame samples of the gravitator test map, target/frame-whole-gravitator2: a decoration case 34 turns into antigravity joins the set and one it turns into stone leaves it, with the hum's mix bitwise); the loader's join on a hand-built load (a_gravitator_decoration_joins_its_set, apps/desktop) |

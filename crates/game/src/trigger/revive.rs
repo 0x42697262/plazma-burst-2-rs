@@ -44,7 +44,7 @@ const PART_FLOOR: f64 = 30.0;
 pub(crate) fn set_health_and_maximum(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealthAndMaximum1)?;
     let health = parse_number(game.level, action, Side::Second, Site::SetHealthAndMaximum2)?;
-    if !may_set_health(game.state, Site::SetHealthAndMaximum3)? {
+    if !may_set_health(game.state) {
         return Ok(());
     }
     let index = first.to_number();
@@ -129,12 +129,10 @@ fn tell_resurrection(game: &mut Game, at: usize) -> Result<(), Stop> {
     Ok(())
 }
 
-/// The places of one of cases 464, 465 and 498: the health check, the
-/// write of the health, the gun change, the shown test, `hurt_nopain`,
+/// The places of one of cases 464, 465 and 498: the write of the health, the gun change, the shown test, `hurt_nopain`,
 /// the spawn and the report of a character below 0.
 #[derive(Debug, Clone, Copy)]
 struct ReviveLines {
-    check: Site,
     health: Site,
     gun: Site,
     shown: Site,
@@ -160,7 +158,6 @@ pub(crate) enum ReviveSource {
 const fn revive_lines(source: ReviveSource) -> ReviveLines {
     match source {
         ReviveSource::TargetIndex => ReviveLines {
-            check: Site::ReviveLines1,
             health: Site::ReviveLines2,
             gun: Site::ReviveLines3,
             shown: Site::ReviveLines4,
@@ -169,7 +166,6 @@ const fn revive_lines(source: ReviveSource) -> ReviveLines {
             report: Site::ReviveLines7,
         },
         ReviveSource::VariableIndex => ReviveLines {
-            check: Site::ReviveLines8,
             health: Site::ReviveLines9,
             gun: Site::ReviveLines10,
             shown: Site::ReviveLines11,
@@ -178,7 +174,6 @@ const fn revive_lines(source: ReviveSource) -> ReviveLines {
             report: Site::ReviveLines14,
         },
         ReviveSource::VariableIndexTargetHealth => ReviveLines {
-            check: Site::ReviveLines15,
             health: Site::ReviveLines16,
             gun: Site::ReviveLines17,
             shown: Site::ReviveLines18,
@@ -222,16 +217,14 @@ pub(crate) fn revive_by(
         }
         ReviveSource::VariableIndexTargetHealth => {
             let health = second.parse_float();
-            if !may_set_health(game.state, lines.check)? {
+            if !may_set_health(game.state) {
                 return Ok(());
             }
             let index = index_of(game, Site::ReviveBy2)?;
             (index, Some(health), first.clone())
         }
     };
-    if source != ReviveSource::VariableIndexTargetHealth
-        && !may_set_health(game.state, lines.check)?
-    {
+    if source != ReviveSource::VariableIndexTargetHealth && !may_set_health(game.state) {
         return Ok(());
     }
     game.state.i3 = index;

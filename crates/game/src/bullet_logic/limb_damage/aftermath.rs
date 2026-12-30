@@ -78,7 +78,7 @@ pub(crate) fn after_hit(
             clock,
         )?;
     }
-    if state.mp_gamestate == MATCH_RUNNING {
+    if state.mp_gamestate() == MATCH_RUNNING {
         if state.mp_mode && !world.mens.get(character)?.isplayer && hit.owner == state.mp_myid {
             report_health(events, hit.character);
         }

@@ -370,6 +370,21 @@
         "[`LoadError::Thrown`] where the model is none of the three barrels\nand `mc` is still `undefined` or `null` (`no_mouse`, frame2.js:3787);\n[`LoadError::Unrepresentable`] where a slot, an atom or a constraint\ncannot be made.",
         "A model that is none of the three barrels keeps the previous `mc`, a\ndoor, switch, barrel or vehicle clip, which then gets the barrel's\nproperties and becomes `barrels[barrelstotal]` too (11339–11349): one\nobject in two arrays, which the per-kind vectors of [`World`] and\n[`Level`] cannot hold. That case stops with\n[`LoadError::Untranslated`] at 11339."
       ]
+    },
+    {
+      "item": "add_barrel_on_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11328–11349",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

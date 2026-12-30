@@ -989,6 +989,51 @@ with the other sounds' ends in `page-inputs.jsonl`).
 target/mp-duel11, the same duel captured before the log took the
 sounds' ends.
 
+`PB2_LOBBY_LOG=1` writes `page-inputs.jsonl` (with the sounds' ends)
+without a duel. `PB2_LOBBY_SECOND_CHAT="<tick>:<text>"` makes the second
+client chat: Enter at that tick, one key per character two ticks later,
+Enter two ticks after that.
+
+target/mp-round3: the test map `round_barrels` (a folder
+`target/lobby-maps-round` linking `maps/test/round_barrels.xml`,
+`text:round_barrels` and the co-op button 363,274 in the second client's
+create steps, `PB2_LOBBY_LOG=1`, `PB2_LOBBY_SECOND_CHAT="30:-endround"`,
+`PB2_LOBBY_TICKS=330`, `PB2_SCOPE=whole`, `PB2_SAMPLE_RANGE=130-329`).
+The owner's `-endround` moves the server's co-op state to 1, then 2 near
+tick 213: the client starts a new round, which makes the start barrels
+(two elements of `barrels` share one clip), and the map's timer runs
+case 461 twice. The samples record the match details whole
+(`multiplayer.match_details.whole`), the barrels' identity
+(`barrel_objects`) and the co-op timer with the locals of its update
+(`hud.coop_timer`). `replay_round_network` replays its intervals.
+
+target/mp-beep1: the test map `acid_floor` (a folder
+`target/lobby-maps-acid` linking `maps/test/acid_floor.xml`,
+`text:acid_floor` in the create steps, `PB2_LOBBY_LOG=1`,
+`PB2_LOBBY_TICKS=330`, `PB2_SAMPLE_RANGE=130-329`): Observer stands in a
+damaging water; under half health the low health beep plays from near
+tick 210 and each end of its sound runs `handle_hp_beep`, which plays it
+again. `replay_low_health_beep_network` replays its intervals.
+
+target/mp-use1: the test map `use_region` (a folder
+`target/lobby-maps-use` linking `maps/test/use_region.xml`,
+`text:use_region` in the create steps, `PB2_LOBBY_LOG=1`,
+`PB2_LOBBY_TICKS=200`, `PB2_SAMPLE_RANGE=0-199`): both players stand in
+a region that runs its trigger as they enter it, so each client queues
+`RELIABLE_EXEC_TRIGGER` for its next state, and Observer gets Second's
+relayed. `replay_use_region_network` replays its intervals.
+
+target/mp-bots1: the test map `match_bots` (a folder
+`target/lobby-maps-bots` linking `maps/test/match_bots.xml`,
+`text:match_bots` in the create steps, `PB2_LOBBY_LOG=1`,
+`PB2_LOBBY_TICKS=200`, `PB2_SAMPLE_RANGE=0-199`): two bots near the
+players; each client sends the state of the bots it owns
+(`RELIABLE_AI_STATE_SYNC`, from each character's `stop_voice`) and gets
+the other's relayed. The samples record each character's time of its
+last sent state, the closure local of its `stop_voice`
+(`characters.voice_stop_time`), and the replays read `@sync_owner`.
+`replay_bots_network` replays its intervals.
+
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
 checkout its code lives in and has no option for it, so lobby.ts runs it

@@ -28,7 +28,7 @@ use pb2_game::contact::{Event, Events};
 use pb2_game::gravitator_sound::{LoopSound, LoopSoundAction};
 use pb2_game::hurt_feedback::{BeepChannel, BeepEnd, HpBeep};
 use pb2_game::trigger::events::TriggerEvent;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 /// The screen's center, horizontal and vertical, and each ear's offset
 /// from it, in pixels.
@@ -62,6 +62,7 @@ pub(crate) fn apply_sounds(
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
                 | Event::PlaySoundFull(_)
+                | Event::PlaySoundSourceFull(..)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
                 | Event::SayAlways(..)
@@ -167,18 +168,18 @@ pub(crate) fn apply_sounds(
                 if is_positioned_heard =>
             {
                 channel_mixes.push((channel, ChannelMix::Positioned));
+                stopped_doors.push((door, channel));
                 channel += 1.0;
                 if channel >= limit {
                     channel = 0.0;
                 }
-                stopped_doors.push(door);
                 (horizontal, vertical)
             }
             Event::LoopSound(LoopSound::Gravitator, LoopSoundAction::Mix(_)) if is_mixed_over => {
                 volumes = None;
                 continue;
             }
-            Event::PlaySoundFull(_) if is_full_heard => {
+            Event::PlaySoundFull(_) | Event::PlaySoundSourceFull(..) if is_full_heard => {
                 channel_mixes.push((channel, ChannelMix::Full));
                 channel += 1.0;
                 if channel >= limit {
@@ -244,8 +245,8 @@ pub(crate) fn apply_sounds(
         None => {}
     }
     mix_channels(fields, input, expected, &channel_mixes)?;
-    for door in stopped_doors {
-        attach_door_sound(fields, expected, door);
+    for (door, slot) in stopped_doors {
+        attach_door_sound(fields, door, slot);
     }
     for speaker in said {
         let wanted = expected
@@ -264,23 +265,39 @@ pub(crate) fn apply_sounds(
     Ok(())
 }
 
-/// The door's `attached_sound`, the channel `play_sound` keeps on the
-/// object it is given: sound only, so it takes its expected value.
-fn attach_door_sound(fields: &mut Map<String, Value>, expected: &Value, door: f64) {
-    let Some(position) = pb2_game::atom::slot(door) else {
+/// The door's `attached_sound` after `play_sound` played its sound on
+/// channel slot `slot`: the new channel the audio player's `play` made,
+/// playing (`isPlaying` true), with its methods `stop`, `addEventListener`
+/// and `removeEventListenersByEventType`, and as its `soundTransform` the
+/// transform it played with, `vol3d[slot]` itself, as the frame's sounds
+/// leave it. The channel it replaces is stopped, which only its other
+/// holders show. A sound that throws or is not heard leaves it.
+fn attach_door_sound(fields: &mut Map<String, Value>, door: f64, slot: f64) {
+    let (Some(position), Some(channel)) = (pb2_game::atom::slot(door), pb2_game::atom::slot(slot))
+    else {
         return;
     };
-    let wanted = expected
-        .get("doors")
-        .and_then(|doors| doors.get(position))
-        .and_then(|recorded| recorded.get(ATTACHED_SOUND))
+    let transform = fields
+        .get("vol3d")
+        .and_then(|list| list.get(channel))
         .cloned();
+    let Some(transform) = transform else {
+        return;
+    };
+    let method = json!(["function"]);
+    let sound = json!({
+        "stop": method,
+        "removeEventListenersByEventType": method,
+        "addEventListener": method,
+        "isPlaying": true,
+        "sound_transform": transform,
+    });
     let produced = fields
         .get_mut("doors")
         .and_then(|doors| doors.get_mut(position))
         .and_then(Value::as_object_mut);
-    if let (Some(produced), Some(wanted)) = (produced, wanted) {
-        produced.insert(ATTACHED_SOUND.to_owned(), wanted);
+    if let Some(produced) = produced {
+        produced.insert(ATTACHED_SOUND.to_owned(), sound);
     }
 }
 

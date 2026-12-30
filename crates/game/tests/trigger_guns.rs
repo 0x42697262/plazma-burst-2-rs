@@ -49,7 +49,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<S
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );
@@ -168,7 +168,7 @@ fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );

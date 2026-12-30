@@ -544,7 +544,12 @@ fn the_close_shows_the_team_buttons_once() {
             Event::ShowTeamButtons(true)
         ]
     );
-    state.frame_close.has_coop_timer = true;
+    state.frame_close.coop_timer = Some(pb2_game::frame_close::CoopTimer {
+        has_parent: true,
+        visible: false,
+        text: String::new(),
+        color: String::new(),
+    });
     assert_eq!(
         close_frame(&mut state, &world, &mut level, &mut events, &mut || 43.0),
         None

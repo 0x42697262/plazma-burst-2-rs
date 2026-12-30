@@ -53,7 +53,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<S
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );
@@ -133,7 +133,7 @@ fn run_started(actions: &[(f64, &str, &str)], health: f64) -> (State, World, Eve
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );

@@ -144,7 +144,7 @@ pub(crate) fn pose_dying(
     if character(state, world)?.isplayer {
         let mover = character_mut(state, world)?;
         mover.hea -= PLAYER_BLEED * speed;
-        if state.mp_gamestate != MATCH_RUNNING {
+        if state.mp_gamestate() != MATCH_RUNNING {
             if state.game_mode == SECOND_REDUCED_MODE {
                 if mover.hea < KEPT_HEALTH {
                     mover.hea = KEPT_HEALTH;

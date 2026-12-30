@@ -184,7 +184,7 @@ fn hit_door(
                     world,
                     level,
                     events,
-                    clock: crate::trigger::Clock(clock),
+                    clock: crate::trigger::Clock(clock, None),
                 },
                 &UseTarget::Index(onshot),
             )?;

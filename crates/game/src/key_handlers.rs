@@ -537,7 +537,7 @@ fn run_bound_trigger(
             world,
             level,
             events,
-            clock: crate::trigger::Clock(clock),
+            clock: crate::trigger::Clock(clock, None),
         },
         &crate::region::UseTarget::Index(trigger),
     )?;

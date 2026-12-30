@@ -114,7 +114,7 @@ fn is_connecting(state: &mut State) -> Option<bool> {
     let is_hosted = multiplayer
         .match_details
         .as_ref()
-        .is_some_and(|details| details.p2p.is_truthy())
+        .is_some_and(crate::multiplayer::MatchDetails::is_p2p)
         && multiplayer.pending_connection.is_none();
     if is_hosted {
         return Some(true);
@@ -227,5 +227,5 @@ fn players_max(state: &mut State) -> Option<f64> {
     let Some(details) = &state.multiplayer.match_details else {
         return crate::thrown::throw(state, Site::ScoreboardSlots);
     };
-    Some(details.players_max.to_number())
+    Some(details.players_max())
 }

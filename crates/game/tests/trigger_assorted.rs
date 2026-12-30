@@ -61,7 +61,7 @@ fn the_starter_name_is_stored() {
             world: &mut world,
             level: &mut level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );
@@ -126,7 +126,7 @@ fn the_killer_name_is_stored() {
                 world: &mut world,
                 level: &mut level,
                 events: &mut events,
-                clock: Clock(&|| 0.0),
+                clock: Clock(&|| 0.0, None),
             },
             &UseTarget::Index(0.0),
         );

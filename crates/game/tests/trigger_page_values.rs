@@ -67,7 +67,7 @@ fn run(state: &mut State, world: &mut World, level: &mut Level) -> (Option<bool>
             world,
             level,
             events: &mut events,
-            clock: Clock(&|| 0.0),
+            clock: Clock(&|| 0.0, None),
         },
         &UseTarget::Index(0.0),
     );

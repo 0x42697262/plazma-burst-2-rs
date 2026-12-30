@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/round.rs",
+  "items": [
+    {
+      "item": "start_new_round",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15839–15852",
+          "note": ""
+        },
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16070–16072",
+          "note": ""
+        },
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16257–16261",
+          "note": ""
+        },
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16270–16271",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remove_barrels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15853–15862",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_start_barrels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15863–15880",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "light_lamps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15882–15898",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_bots",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15910–15983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_local_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15985–16069",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_doors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16074–16091",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_triggers_and_timers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16093–16105",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16108–16200",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "give_if_free",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16171–16180",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "give_gun_in_hand",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16204–16216",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_projectiles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16222–16245",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "release_ledges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16247–16254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_start_triggers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрHMрI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16264–16268",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

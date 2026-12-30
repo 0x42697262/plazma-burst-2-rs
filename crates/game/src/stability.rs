@@ -97,7 +97,7 @@ pub fn update_stability(state: &mut State, world: &mut World, player_index: f64)
     if character(state, world)?.key_fall {
         let is_allowed = !state.mp_mode
             || state.game_mode != GAME_MODE_TWO
-            || state.mp_gamestate != MATCH_STATE_TWO;
+            || state.mp_gamestate() != MATCH_STATE_TWO;
         if is_allowed {
             throw_down(state, world)?;
         }

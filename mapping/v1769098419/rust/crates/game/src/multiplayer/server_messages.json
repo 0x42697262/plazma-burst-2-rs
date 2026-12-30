@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/server_messages.rs",
+  "items": [
+    {
+      "item": "service_message",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2042–2058",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3300–3313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

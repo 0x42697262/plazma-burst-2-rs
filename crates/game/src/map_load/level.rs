@@ -685,7 +685,7 @@ pub struct Level {
     /// Timers by timer index; `None` for a hole.
     pub timers: Vec<Option<TimerRecord>>,
     /// Barrel records by barrel index.
-    pub barrels: Vec<BarrelRecord>,
+    pub barrels: crate::barrel_slots::Slots<BarrelRecord>,
     /// `mp_startbarrels`.
     pub mp_startbarrels: Vec<StartBarrel>,
     /// Vehicle records by vehicle index.

@@ -105,8 +105,10 @@ fn multiplayer_takes_the_special_kind() {
         mp_mode: true,
         multiplayer: pb2_game::multiplayer::Multiplayer {
             match_details: Some(pb2_game::multiplayer::MatchDetails {
-                netcode: 2.0,
-                ..pb2_game::multiplayer::MatchDetails::default()
+                fields: vec![(
+                    String::from("netcode"),
+                    pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(2.0),
+                )],
             }),
             ..pb2_game::multiplayer::Multiplayer::default()
         },
@@ -144,8 +146,10 @@ fn netcode_three_takes_the_pressed_kind() {
         mp_mode: true,
         multiplayer: pb2_game::multiplayer::Multiplayer {
             match_details: Some(pb2_game::multiplayer::MatchDetails {
-                netcode: 3.0,
-                ..pb2_game::multiplayer::MatchDetails::default()
+                fields: vec![(
+                    String::from("netcode"),
+                    pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(3.0),
+                )],
             }),
             ..pb2_game::multiplayer::Multiplayer::default()
         },

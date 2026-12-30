@@ -98,7 +98,13 @@ fn the_fall_key_is_ignored_in_the_second_mode_and_match_state() {
     state.key_fall = true;
     state.mp_mode = true;
     state.game_mode = 2.0;
-    state.mp_gamestate = 2.0;
+    state.mp_mode = true;
+    state.multiplayer.match_details = Some(pb2_game::multiplayer::MatchDetails {
+        fields: vec![(
+            String::from("coop_state"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(2.0),
+        )],
+    });
     assert_eq!(update_stability(&mut state, &mut held, 0.0), Some(()));
     assert!(held.mens[0].key_fall);
     assert_eq!(held.mens[0].stability, 1.0);

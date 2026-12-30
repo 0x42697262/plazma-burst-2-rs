@@ -1383,16 +1383,6 @@
       ]
     },
     {
-      "item": "Event::SendExecTrigger",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the\nregion index (frame2.js:33788–33797)."
-      ]
-    },
-    {
       "item": "Event::RegionTimerMissing",
       "kind": "variant",
       "original": [],
@@ -4691,6 +4681,21 @@
       "notes": [
         "Index of the grenade projectile that made the shield, `parentish`\n(frame2.js:28897)."
       ]
+    },
+    {
+      "item": "State::mp_gamestate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the getter of `$cАpОр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4053–4062",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "collision",

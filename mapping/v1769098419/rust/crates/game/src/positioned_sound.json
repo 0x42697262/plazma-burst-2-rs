@@ -230,6 +230,21 @@
       "notes": []
     },
     {
+      "item": "play_sound_source_full",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`play_sound_full`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3765",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "is_gaming",
       "kind": "fn",
       "original": [],

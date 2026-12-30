@@ -57,7 +57,7 @@ pub fn update_timers(
                                 world,
                                 level,
                                 events,
-                                clock: crate::trigger::Clock(clock),
+                                clock: crate::trigger::Clock(clock, None),
                             },
                             &target,
                         )?;

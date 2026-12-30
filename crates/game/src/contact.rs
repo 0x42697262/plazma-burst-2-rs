@@ -430,9 +430,6 @@ pub enum Event {
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
-    /// Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the
-    /// region index.
-    SendExecTrigger(UseTarget, f64),
     /// `spawn_level_logic_error_if_needed` with the message "Region
     /// <uid> starts non-existing timer" for this region index, which
     /// only logs and shows the text.
@@ -465,6 +462,9 @@ pub enum Event {
     SayAlways(f64, VoiceList, f64, (f64, f64), f64),
     /// `play_sound_full`: a sound heard everywhere.
     PlaySoundFull(Sound),
+    /// `play_sound_full` of the sound source the library names (`None`
+    /// for no name), at its `custom_volume`.
+    PlaySoundSourceFull(Option<alloc::string::String>, f64),
     /// Network message `RELIABLE_PROJECTILE_CREATE` from
     /// `sync_projectile_create`: the projectile's network kind, its
     /// network id, the position and the angle times 1000.
@@ -753,6 +753,12 @@ pub enum Event {
     /// is unlimited: each one's index, `x`, `y` and `rotation` as a number;
     /// display only.
     DecorInterpolation(f64, alloc::vec::Vec<(f64, (f64, f64), f64)>),
+    /// The co-op timer of a multiplayer HUD takes its place beside the
+    /// quality button or the team buttons; display only.
+    PlaceCoopTimer,
+    /// `game.removeChild(barrels[index])` at a new round of a match: the
+    /// barrel's clip and its parts leave the display; display only.
+    RemoveBarrelClip(f64),
     /// `fade_clip_copies(gspeed)`: the clip copies fade and are removed at
     /// no opacity; display only.
     FadeClipCopies(f64),
@@ -828,9 +834,6 @@ impl Events {
     }
     pub(crate) fn hunt_out_of_range(&mut self, hunt: f64) {
         self.0.push(Event::HuntOutOfRange(hunt));
-    }
-    pub(crate) fn send_exec_trigger(&mut self, target: UseTarget, region: f64) {
-        self.0.push(Event::SendExecTrigger(target, region));
     }
     pub(crate) fn region_timer_missing(&mut self, region: f64) {
         self.0.push(Event::RegionTimerMissing(region));
@@ -1528,8 +1531,6 @@ pub struct State {
     pub unlimited_screen_refresh_rate: bool,
     /// Atom-atom collision setting.
     pub ragdoll_collide: bool,
-    /// Multiplayer match state.
-    pub mp_gamestate: f64,
     /// First owner index of players.
     pub owner_base_players: f64,
     /// Size of each owner index block.
@@ -2395,7 +2396,33 @@ pub struct Shnade {
     pub parentish: f64,
 }
 
+/// The key of the match details' co-op state.
+const MATCH_COOP_STATE: &str = "coop_state";
+
+/// The co-op state while a round is played, `match_playing`.
+const MATCH_PLAYING: f64 = 0.0;
+
 impl State {
+    /// The global `mp_gamestate`, a getter: the match's co-op state in a
+    /// match with details (NaN where that is no number, which no strict
+    /// comparison with a number matches), else `match_playing`, 0. Its
+    /// setter does nothing.
+    #[must_use]
+    pub fn mp_gamestate(&self) -> f64 {
+        match &self.multiplayer.match_details {
+            Some(details) if self.mp_mode => match details.get(MATCH_COOP_STATE) {
+                crate::map_load::first_pass::skin_properties::SkinValue::Number(state) => *state,
+                crate::map_load::first_pass::skin_properties::SkinValue::Undefined
+                | crate::map_load::first_pass::skin_properties::SkinValue::Null
+                | crate::map_load::first_pass::skin_properties::SkinValue::Boolean(_)
+                | crate::map_load::first_pass::skin_properties::SkinValue::Text(_)
+                | crate::map_load::first_pass::skin_properties::SkinValue::Array(_)
+                | crate::map_load::first_pass::skin_properties::SkinValue::Object(_) => f64::NAN,
+            },
+            Some(_) | None => MATCH_PLAYING,
+        }
+    }
+
     pub(crate) fn random(&mut self) -> Option<f64> {
         self.draws.pop_front()
     }

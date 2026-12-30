@@ -76,6 +76,81 @@
       "notes": [
         "Make a barrel's atoms and constraints and count it. `place` holds the\nclip's `x`, `y`, `tox` and `toy`; `model` is `mdl` (frame2.js:11340),\n`master` is -1 (11345) and `rotation` and `visible` are a new clip's\n(game/scripts/flash.js:666, 692). The atoms `b_left1`, `b_left2`,\n`b_right1`, `b_right2`, `b_g0` to `b_g9` and the broken barrel's\nconstraints are `undefined` until it breaks (17583–17620)."
       ]
+    },
+    {
+      "item": "put_new_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`new bar_orange()` added to `game`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15866–15872",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_new_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`new bar_orange()` added to `game`",
+          "file": "game/scripts/actions.js",
+          "lines": "5074–5085",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_barrel_from_object",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`create_barrel(mc)`",
+          "file": "game/scripts/actions.js",
+          "lines": "5093",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_barrel_from_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`create_barrel(mc)` of a clip again",
+          "file": "game/scripts/frame2.js",
+          "lines": "15872–15879",
+          "note": "game/scripts/actions.js:5086–5093"
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`create_barrel`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15127–15160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

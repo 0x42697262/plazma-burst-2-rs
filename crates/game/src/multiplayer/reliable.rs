@@ -146,12 +146,22 @@ pub fn handle_message(
                 state, world, level, events, &parts, is_tracked, clock,
             )
         }
+        Some(MessageType::ServiceMessage) => {
+            crate::multiplayer::server_messages::service_message(state, events, &parts)
+        }
+        Some(MessageType::PlaySound) => {
+            crate::multiplayer::server_messages::play_sound(state, events, &parts)
+        }
+        Some(MessageType::MatchInfoPartialUpdate) => {
+            crate::multiplayer::match_update::match_info_partial_update(
+                state, world, level, events, &parts, clock,
+            )
+        }
         Some(MessageType::PlayerDies) => crate::multiplayer::player_dies::player_dies(
             state, world, level, events, &parts, is_tracked, clock,
         ),
         Some(
             MessageType::Authenticate
-            | MessageType::ServiceMessage
             | MessageType::PlayerScoreUpdate
             | MessageType::GetMatchList
             | MessageType::CreateMatch
@@ -164,8 +174,6 @@ pub fn handle_message(
             | MessageType::P2pRequireHostersConnectionInfo
             | MessageType::P2pClientsConnectionInfoReply
             | MessageType::MapChunk
-            | MessageType::MatchInfoPartialUpdate
-            | MessageType::PlaySound
             | MessageType::MatchJoinResponse
             | MessageType::ClientReadyForFirstSync
             | MessageType::YouAreStillDead
@@ -275,7 +283,7 @@ fn relayed(
                 Site::RelayedMatchDetails,
             ));
         };
-        details.p2p.is_truthy()
+        details.is_p2p()
     };
     if is_hosted_match {
         return Err(NetworkStop::new(
@@ -345,6 +353,15 @@ fn relayed(
             Some(MessageType::ProjectileRemove) => {
                 crate::multiplayer::relayed::projectile_remove(state, world, sender_idd, parts)
             }
+            Some(MessageType::Barrel) => {
+                crate::multiplayer::relayed::barrel(state, world, events, sender, parts, clock)
+            }
+            Some(MessageType::ExecTrigger) => crate::multiplayer::relayed::exec_trigger(
+                state, world, level, events, sender, parts, clock,
+            ),
+            Some(MessageType::AiStateSync) => {
+                crate::multiplayer::relayed::bot_state(state, world, events, parts, clock)
+            }
             Some(MessageType::DamagePlayersViaExplosion) => {
                 crate::multiplayer::relayed::damage_via_explosion(
                     state, world, events, sender, parts, clock,
@@ -401,7 +418,7 @@ fn respawn_other(
     clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
     let callee = NetworkStop::new(StopKind::Callee, Site::RelayedRespawn);
-    events.push(crate::contact::Event::InterpolateTriggerClips(sender));
+    events.push(crate::contact::Event::CopyCharacterClip(sender));
     if kind == MessageType::Respawn.number() {
         let (effect_kind, first, second) = crate::respawn::respawn_at::RESPAWN_EFFECT;
         crate::effect::effect(

@@ -90,6 +90,9 @@ pub struct Barrel {
     pub rotation: f64,
     /// The clip is shown.
     pub visible: bool,
+    /// The clip is a child of the game layer `game`: from its making
+    /// until a new round of a match removes it.
+    pub in_game: bool,
     /// Who hurt it last, `master`: a player index or -1.
     pub master: f64,
     /// Size factor, `dist`.
@@ -401,8 +404,8 @@ pub struct World {
     pub atoms: Atoms,
     /// Characters by player index.
     pub mens: Vec<Player>,
-    /// Barrels by barrel index.
-    pub barrels: Vec<Barrel>,
+    /// Barrels by barrel index, which two elements can share.
+    pub barrels: crate::barrel_slots::Slots<Barrel>,
     /// The lens flares.
     pub flares: crate::flare::Flares,
     /// Vehicles by vehicle index.
