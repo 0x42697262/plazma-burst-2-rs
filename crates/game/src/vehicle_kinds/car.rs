@@ -152,7 +152,10 @@ fn wreck(
         events,
         car.position_horizontal,
         car.position_vertical,
-        crate::positioned_sound::Listing::Listed,
+        (
+            crate::positioned_sound::Listing::Listed,
+            Some(VehicleSound::SteelHard.library_name()),
+        ),
     )?;
     events.push(Event::PlayVehicleSound(
         VehicleSound::SteelHard,

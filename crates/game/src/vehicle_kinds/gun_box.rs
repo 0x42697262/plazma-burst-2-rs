@@ -122,7 +122,10 @@ fn break_open(
         events,
         found.position_horizontal,
         found.position_vertical,
-        crate::positioned_sound::Listing::Listed,
+        (
+            crate::positioned_sound::Listing::Listed,
+            Some(VehicleSound::BoxDie.library_name()),
+        ),
     )?;
     events.push(Event::PlayVehicleSound(
         VehicleSound::BoxDie,

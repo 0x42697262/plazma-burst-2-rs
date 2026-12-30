@@ -646,6 +646,21 @@
       ]
     },
     {
+      "item": "LOOP_SOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "43114",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "restart_gravitator",
       "kind": "fn",
       "original": [

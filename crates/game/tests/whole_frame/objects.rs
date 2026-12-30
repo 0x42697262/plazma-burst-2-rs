@@ -1288,7 +1288,7 @@ fn load_models(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
 /// game changes, as `wanted`). `None` for a voice of the table.
 fn held_voice_json(held: VoiceHeld, wanted: Option<&Value>) -> Option<Value> {
     match held {
-        VoiceHeld::Table => None,
+        VoiceHeld::Table(_) => None,
         VoiceHeld::Undefined => Some(json!(["undefined"])),
         VoiceHeld::Inherited(InheritedVoice::Method) => Some(json!(["function"])),
         VoiceHeld::Inherited(InheritedVoice::Prototype) => Some(
@@ -1312,7 +1312,13 @@ fn recorded_voice_held(voice: &Value) -> VoiceHeld {
     if voice.is_object() && voice.get("hurt").is_none() {
         return VoiceHeld::Inherited(InheritedVoice::Prototype);
     }
-    VoiceHeld::Table
+    let name = voice.get("_name").and_then(Value::as_str);
+    VoiceHeld::Table(name.and_then(|found| {
+        pb2_game::map_load::voices::VOICES
+            .iter()
+            .find(|entry| entry.name == found)
+            .map(|entry| entry.name)
+    }))
 }
 
 /// The number of lines of each list of a character's voice

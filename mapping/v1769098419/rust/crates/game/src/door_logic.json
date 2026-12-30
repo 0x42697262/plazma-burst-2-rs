@@ -13,6 +13,21 @@
       ]
     },
     {
+      "item": "DOOR_STOP_SOUND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "28217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "STOP_MARGIN",
       "kind": "const",
       "original": [

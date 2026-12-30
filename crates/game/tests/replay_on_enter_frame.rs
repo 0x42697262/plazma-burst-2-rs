@@ -1524,6 +1524,13 @@ fn replay_between(
     set_sent_requests(frames, tick);
     let mut game = Game::default();
     whole_frame::load(&mut game, left)?;
+    if let Some(library) = entry.get(whole_frame::sound::SOUND_LIBRARY) {
+        whole_frame::sound::load_sound_library(
+            &mut game.state,
+            whole_frame::sound::SOUND_LIBRARY,
+            library,
+        )?;
+    }
     let tick_index = usize::try_from(tick)?;
     let traced_tick = field(trace, "ticks")?
         .as_array()
@@ -1875,14 +1882,14 @@ fn replay_round_network() -> ReplayResult<()> {
 /// (`PB2_LOBBY_LOG`): it stands in a damaging water, its health falls
 /// under half and the low health beep plays; each time the beep's sound
 /// ends its listener `handle_hp_beep` plays it again.
-const LOW_HEALTH_ROOT: &str = "target/mp-beep1";
+const LOW_HEALTH_ROOT: &str = "target/mp-beep2";
 
-/// [`replay_match_network`] on `target/mp-beep1`: the beep's ends between
+/// [`replay_match_network`] on `target/mp-beep2`: the beep's ends between
 /// the ticks ([`run_sound_end`]).
 ///
 /// Ignored by default: it reads the local capture. Run with `--ignored`.
 #[test]
-#[ignore = "reads the local match capture target/mp-beep1; run with --ignored"]
+#[ignore = "reads the local match capture target/mp-beep2; run with --ignored"]
 fn replay_low_health_beep_network() -> ReplayResult<()> {
     replay_network(
         LOW_HEALTH_ROOT,

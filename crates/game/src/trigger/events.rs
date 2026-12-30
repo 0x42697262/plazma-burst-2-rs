@@ -85,6 +85,10 @@ pub enum TriggerEvent {
     /// `dialog_talk(name)`: the voice line of this sound name, with
     /// `nonmute`.
     Voice(String),
+    /// `dialog_talk`'s `catch`: `ReportCaughtError(error)` and
+    /// `trace(error)`, which write only the error list the error screen
+    /// reads.
+    TalkError,
     /// `restart_button(regions[index], state)`: the button clip of
     /// this region index restarts its animation in this state, at
     /// frame 1 for state 1 and 31 otherwise; only the button

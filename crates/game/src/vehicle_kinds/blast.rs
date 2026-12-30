@@ -67,7 +67,10 @@ pub fn explosion_sound(
                 events,
                 horizontal,
                 vertical,
-                crate::positioned_sound::Listing::Listed,
+                (
+                    crate::positioned_sound::Listing::Listed,
+                    Some(VehicleSound::Explode1.library_name()),
+                ),
             )?;
             events.push(Event::PlayVehicleSound(
                 VehicleSound::Explode1,
@@ -80,7 +83,10 @@ pub fn explosion_sound(
                 events,
                 horizontal,
                 vertical,
-                crate::positioned_sound::Listing::Listed,
+                (
+                    crate::positioned_sound::Listing::Listed,
+                    Some(VehicleSound::Explode2.library_name()),
+                ),
             )?;
             events.push(Event::PlayVehicleSound(
                 VehicleSound::Explode2,
@@ -94,7 +100,10 @@ pub fn explosion_sound(
             events,
             horizontal,
             vertical,
-            crate::positioned_sound::Listing::Listed,
+            (
+                crate::positioned_sound::Listing::Listed,
+                Some(VehicleSound::ExplodeUnderwater.library_name()),
+            ),
         )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::ExplodeUnderwater,

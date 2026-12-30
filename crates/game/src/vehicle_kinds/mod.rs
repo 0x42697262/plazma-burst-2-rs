@@ -67,6 +67,25 @@ pub enum VehicleSound {
     ExplodeUnderwater,
 }
 
+impl VehicleSound {
+    /// The library's id of the sound.
+    #[must_use]
+    pub const fn library_name(self) -> &'static str {
+        match self {
+            Self::SteelHard => "steel_hard",
+            Self::WalkerDie => "walker_die",
+            Self::WalkerPhase1 => "walker_phase1",
+            Self::WalkerPhase2 => "walker_phase2",
+            Self::BoxDie => "box_die",
+            Self::DroneDie => "drone_die",
+            Self::CorvettDie => "corvett_die",
+            Self::Explode1 => "explode1",
+            Self::Explode2 => "explode2",
+            Self::ExplodeUnderwater => "explode_underwater",
+        }
+    }
+}
+
 /// A text color of [`crate::contact::Event::VehicleNameColor`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NameColor {

@@ -298,7 +298,10 @@ fn step_forward(
             events,
             position.0,
             position.1,
-            crate::positioned_sound::Listing::Listed,
+            (
+                crate::positioned_sound::Listing::Listed,
+                Some(VehicleSound::WalkerPhase1.library_name()),
+            ),
         )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase1,
@@ -313,7 +316,10 @@ fn step_forward(
             events,
             position.0,
             position.1,
-            crate::positioned_sound::Listing::Listed,
+            (
+                crate::positioned_sound::Listing::Listed,
+                Some(VehicleSound::WalkerPhase1.library_name()),
+            ),
         )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase1,
@@ -329,7 +335,10 @@ fn step_forward(
             events,
             position.0,
             position.1,
-            crate::positioned_sound::Listing::Listed,
+            (
+                crate::positioned_sound::Listing::Listed,
+                Some(VehicleSound::WalkerPhase2.library_name()),
+            ),
         )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase2,
@@ -344,7 +353,10 @@ fn step_forward(
             events,
             position.0,
             position.1,
-            crate::positioned_sound::Listing::Listed,
+            (
+                crate::positioned_sound::Listing::Listed,
+                Some(VehicleSound::WalkerPhase2.library_name()),
+            ),
         )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase2,

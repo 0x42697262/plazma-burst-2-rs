@@ -1007,13 +1007,21 @@ case 461 twice. The samples record the match details whole
 (`barrel_objects`) and the co-op timer with the locals of its update
 (`hud.coop_timer`). `replay_round_network` replays its intervals.
 
-target/mp-beep1: the test map `acid_floor` (a folder
+target/mp-beep2: the test map `acid_floor` (a folder
 `target/lobby-maps-acid` linking `maps/test/acid_floor.xml`,
 `text:acid_floor` in the create steps, `PB2_LOBBY_LOG=1`,
 `PB2_LOBBY_TICKS=330`, `PB2_SAMPLE_RANGE=130-329`): Observer stands in a
 damaging water; under half health the low health beep plays from near
 tick 210 and each end of its sound runs `handle_hp_beep`, which plays it
-again. `replay_low_health_beep_network` replays its intervals.
+again. `replay_low_health_beep_network` replays its intervals. It
+replaces target/mp-beep1, captured before the samples recorded the sound
+library's loading.
+
+Every whole-frame sample records the sound library's loading
+(`sounds.library`: whether the sound list is read and the sounds whose
+data is not decoded yet), which the replays give the game as an input
+(`SoundLibrary`); an interval between two ticks takes the next tick's,
+the decodings of the interval given at its start.
 
 target/mp-use1: the test map `use_region` (a folder
 `target/lobby-maps-use` linking `maps/test/use_region.xml`,

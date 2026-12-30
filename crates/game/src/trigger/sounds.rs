@@ -27,7 +27,7 @@ pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), St
         game.events,
         horizontal,
         vertical,
-        listing_of(name.as_deref()),
+        (listing_of(name.as_deref()), name.as_deref()),
     )
     .ok_or(Stop::Thrown(Site::PlayNamedSound4))?;
     game.events.push(Event::Trigger(TriggerEvent::NamedSound(

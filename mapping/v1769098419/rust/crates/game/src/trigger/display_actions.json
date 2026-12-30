@@ -3,6 +3,21 @@
   "file": "crates/game/src/trigger/display_actions.rs",
   "items": [
     {
+      "item": "switch_ambience",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5283–5305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "tint_sky",
       "kind": "fn",
       "original": [
@@ -93,13 +108,13 @@
       "notes": []
     },
     {
-      "item": "switch_ambience",
-      "kind": "fn",
+      "item": "AMBIENCE_SOUNDS",
+      "kind": "const",
       "original": [
         {
-          "description": "`$pАTIТ`",
+          "description": "",
           "file": "game/scripts/actions.js",
-          "lines": "5283–5305",
+          "lines": "5289–5292",
           "note": ""
         }
       ],

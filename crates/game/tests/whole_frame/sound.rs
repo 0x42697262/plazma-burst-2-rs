@@ -658,3 +658,60 @@ fn follow_door_channels(
         }
     }
 }
+
+/// The recorded key of the sound library's loading, one JSON text of
+/// whether the sound list is read and the sounds still without data
+/// (tools/oracle/function-samples.ts `sounds.library`).
+pub(crate) const SOUND_LIBRARY: &str = "sounds.library";
+
+/// Load the sound library's loading, an input, where the sample records
+/// it; `false` for any other key.
+pub(crate) fn load_sound_library(
+    state: &mut pb2_game::contact::State,
+    key: &str,
+    value: &Value,
+) -> ReplayResult<bool> {
+    if key != SOUND_LIBRARY {
+        return Ok(false);
+    }
+    let Some(text) = value.as_str() else {
+        return Ok(true);
+    };
+    let parsed: Value = serde_json::from_str(text)?;
+    let structure_loaded = parsed
+        .get("structure_loaded")
+        .and_then(Value::as_bool)
+        .ok_or("sounds.library: structure_loaded")?;
+    let pending = parsed
+        .get("pending")
+        .and_then(Value::as_array)
+        .ok_or("sounds.library: pending")?
+        .iter()
+        .map(|name| {
+            name.as_str()
+                .map(str::to_owned)
+                .ok_or("sounds.library: a name")
+        })
+        .collect::<Result<_, _>>()?;
+    state.sound_library = pb2_game::sound_library::SoundLibrary {
+        structure_loaded,
+        pending,
+    };
+    Ok(true)
+}
+
+/// The sound library's loading after the frame, as the sample writes it
+/// (the frame does not change it); the recorded value where it is no
+/// text.
+pub(crate) fn sound_library_text(state: &pb2_game::contact::State, before: &Value) -> Value {
+    if !before.is_string() {
+        return before.clone();
+    }
+    let library = &state.sound_library;
+    let pending: Vec<&String> = library.pending.iter().collect();
+    Value::String(format!(
+        "{{\"structure_loaded\":{},\"pending\":{}}}",
+        library.structure_loaded,
+        json!(pending)
+    ))
+}

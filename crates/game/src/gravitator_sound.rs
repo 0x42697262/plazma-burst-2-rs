@@ -125,9 +125,6 @@ pub struct SoundMix {
     /// Sound is on, `nonmute`: `true` unless a channel could not be
     /// made.
     pub nonmute: bool,
-    /// A sound's `play` returns a channel: the page's sound system, an
-    /// input.
-    pub sound_plays: bool,
     /// The transform of the slot `last_channel`, `vol3d[last_channel]`,
     /// holds the update callback of a sound whose volume was not finite,
     /// with that volume: every later change of the transform throws, so
@@ -193,7 +190,6 @@ impl Default for SoundMix {
         let (fx_volume, music_volume) = VOLUMES;
         Self {
             nonmute: true,
-            sound_plays: true,
             stranded_callback: false,
             grav_working: true,
             mus_working: true,
@@ -411,8 +407,33 @@ pub(crate) fn follow_gravitator_frame(level: &mut Level, at: usize) {
     }
 }
 
-/// A stopped gravitator hum plays again.
+/// The library's sounds of the looping channels.
+struct LoopSounds {
+    /// The gravitator hum.
+    gravitator: &'static str,
+    /// The music.
+    music: &'static str,
+    /// The wind.
+    wind: &'static str,
+    /// The base ambience.
+    base: &'static str,
+    /// The menu song.
+    main_song: &'static str,
+}
+
+/// The sounds of the looping channels, the classes of their sources.
+const LOOP_SOUNDS: LoopSounds = LoopSounds {
+    gravitator: "gravitator2",
+    music: "gameplay_song",
+    wind: "am_wind",
+    base: "am_base",
+    main_song: "main_song",
+};
+
+/// A stopped gravitator hum plays again, where its sound plays
+/// ([`crate::sound_library::SoundLibrary::plays`]).
 fn restart_gravitator(state: &mut State, events: &mut Events) {
+    let plays = state.sound_library.plays(LOOP_SOUNDS.gravitator);
     let mix = &mut state.sound_mix;
     if mix.has_gravitator_channel {
         events.push(Event::LoopSound(
@@ -424,7 +445,7 @@ fn restart_gravitator(state: &mut State, events: &mut Events) {
         LoopSound::Gravitator,
         LoopSoundAction::Play(mix.gravitator_transform),
     ));
-    mix.has_gravitator_channel = mix.sound_plays;
+    mix.has_gravitator_channel = plays;
     if mix.has_gravitator_channel {
         mix.grav_working = true;
     }
@@ -537,6 +558,7 @@ fn mix_ambience(state: &mut State, current: f64) {
 /// plays at the music volume.
 fn mix_menu(state: &mut State, events: &mut Events, clock: &mut impl FnMut() -> f64) {
     let allowed = menu_song_allowed(state);
+    let main_song_plays = state.sound_library.plays(LOOP_SOUNDS.main_song);
     let mix = &mut state.sound_mix;
     for transform in [
         &mut mix.mus_transform,
@@ -554,7 +576,7 @@ fn mix_menu(state: &mut State, events: &mut Events, clock: &mut impl FnMut() -> 
             LoopSound::MainSong,
             LoopSoundAction::Play(mix.main_song_transform),
         ));
-        if mix.sound_plays {
+        if main_song_plays {
             mix.main_song_started = Some(clock());
         }
     }
@@ -593,6 +615,11 @@ fn apply_mixes(state: &State, events: &mut Events) {
 /// start and the name prompt.
 fn restart_loops(state: &mut State, events: &mut Events) {
     let allowed = menu_song_allowed(state);
+    let library = &state.sound_library;
+    let music_plays = library.plays(LOOP_SOUNDS.music);
+    let wind_plays = library.plays(LOOP_SOUNDS.wind);
+    let base_plays = library.plays(LOOP_SOUNDS.base);
+    let main_song_plays = library.plays(LOOP_SOUNDS.main_song);
     let mix = &mut state.sound_mix;
     if !mix.mus_working {
         if mix.has_music_channel {
@@ -602,7 +629,7 @@ fn restart_loops(state: &mut State, events: &mut Events) {
             LoopSound::Music,
             LoopSoundAction::Play(mix.mus_transform),
         ));
-        if mix.sound_plays {
+        if music_plays {
             mix.has_music_channel = true;
             mix.mus_working = true;
         }
@@ -616,7 +643,7 @@ fn restart_loops(state: &mut State, events: &mut Events) {
             LoopSound::AmbientWind,
             LoopSoundAction::Play(mix.am_wind_transform),
         ));
-        if mix.sound_plays {
+        if wind_plays {
             mix.am_wind_working = true;
         }
     }
@@ -629,7 +656,7 @@ fn restart_loops(state: &mut State, events: &mut Events) {
             LoopSound::AmbientBase,
             LoopSoundAction::Play(mix.am_base_transform),
         ));
-        if mix.sound_plays {
+        if base_plays {
             mix.am_base_working = true;
         }
     }
@@ -639,7 +666,7 @@ fn restart_loops(state: &mut State, events: &mut Events) {
             LoopSound::MainSong,
             LoopSoundAction::Play(mix.main_song_transform),
         ));
-        if mix.sound_plays {
+        if main_song_plays {
             mix.main_song_working = true;
         }
     }

@@ -173,6 +173,21 @@
       ]
     },
     {
+      "item": "VehicleSound::library_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the classes of the sound sources",
+          "file": "game/scripts/sounds.js",
+          "lines": "4–434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "NameColor::Player",
       "kind": "variant",
       "original": [],

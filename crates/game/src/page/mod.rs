@@ -234,7 +234,8 @@ pub trait PageHost {
     /// of the page.
     fn timer_now(&mut self) -> f64;
     /// Top up the game's queue of `Math.random()` values and its
-    /// `performance.now()` reads, before game code runs.
+    /// `performance.now()` reads, and give the loading of the sound
+    /// library ([`State::sound_library`]), before game code runs.
     fn supply(&mut self, state: &mut State);
     /// The game's frame handler is about to run on `game`.
     fn frame_handler_starts(&mut self, game: &Game);

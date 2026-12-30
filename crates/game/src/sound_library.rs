@@ -388,6 +388,69 @@ pub const LIBRARY_SOUNDS: [&str; 380] = [
     "hp_warn",
 ];
 
+/// The loading of the library's sounds, an input of the page as its
+/// clock is: whether the sound list has been read
+/// (`library_sounds_structure_loaded`) and which sounds' data the audio
+/// player has not decoded yet (`data` still `null`: the fetch or the
+/// decoding pending, or failed). The audio player's `play` of a sound
+/// without data returns `null` (`_play`), as it does before the list is
+/// read. The default is the list read and every sound decoded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SoundLibrary {
+    /// `library_sounds_structure_loaded`.
+    pub structure_loaded: bool,
+    /// The sounds of the library whose `data` is `null`.
+    pub pending: alloc::collections::BTreeSet<alloc::string::String>,
+}
+
+impl Default for SoundLibrary {
+    fn default() -> Self {
+        Self {
+            structure_loaded: true,
+            pending: alloc::collections::BTreeSet::new(),
+        }
+    }
+}
+
+impl SoundLibrary {
+    /// A `play` of the library's sound `name` returns a channel: the list
+    /// is read and the sound's data decoded. A name the library does not
+    /// list returns none (before the list is read; after it the original
+    /// throws, which its callers handle).
+    #[must_use]
+    pub fn plays(&self, name: &str) -> bool {
+        self.structure_loaded && is_library_sound(name) && !self.pending.contains(name)
+    }
+}
+
+/// The talker's channel `talkerch`, which `dialog_talk` stops and
+/// replaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum TalkerChannel {
+    /// `undefined`, where it is declared.
+    Undefined,
+    /// The `new SoundChannel()` the page's start gives it: its `stop`
+    /// does nothing.
+    #[default]
+    Silent,
+    /// A channel a sound's `play` gave (its `stop` disposes of it, and
+    /// does nothing again).
+    Playing,
+    /// `null`: a `play` that gave none.
+    Null,
+}
+
+impl TalkerChannel {
+    /// The channel a `play` of the library's sound `name` gives.
+    #[must_use]
+    pub fn played(library: &SoundLibrary, name: &str) -> Self {
+        if library.plays(name) {
+            return Self::Playing;
+        }
+        Self::Null
+    }
+}
+
 /// Whether `library_sounds[name]` is a sound of the library. Any other
 /// key reads `undefined` or a member of `Object.prototype`, which is no
 /// sound.

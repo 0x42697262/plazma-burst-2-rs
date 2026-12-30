@@ -11,6 +11,7 @@ use crate::desktop::game::display::sky::SkyLook;
 use crate::desktop::game::draws::Draws;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::page::{Game, PageHost};
+use pb2_game::sound_library::SoundLibrary;
 
 /// The `game` clip's last two samples: its position and the tick's time.
 #[derive(Debug, Clone, Default)]
@@ -102,6 +103,32 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) frames: u32,
     /// The game asked to be saved.
     pub(crate) wants_save: bool,
+    /// The loading of the sound library this window's assets give.
+    sounds: SoundLibrary,
+}
+
+/// The extensions of a sound file of `assets/sounds`.
+const SOUND_EXTENSIONS: [&str; 2] = ["mp3", "ogg"];
+
+/// The loading of the sound library the window's assets give: the list is
+/// read (it is the library's own), and a sound's data is there where
+/// `assets/sounds` holds its file, which the window reads at once; a
+/// sound without a file never decodes.
+fn asset_sounds() -> SoundLibrary {
+    let folder = crate::desktop::settings::default_assets().join("sounds");
+    let pending = pb2_game::sound_library::LIBRARY_SOUNDS
+        .iter()
+        .filter(|name| {
+            !SOUND_EXTENSIONS
+                .iter()
+                .any(|extension| folder.join(format!("{name}.{extension}")).is_file())
+        })
+        .map(|name| (*name).to_owned())
+        .collect();
+    SoundLibrary {
+        structure_loaded: true,
+        pending,
+    }
 }
 
 impl<Clock: FnMut() -> f64> Host<Clock> {
@@ -123,6 +150,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             effects: 0,
             frames: 0,
             wants_save: false,
+            sounds: asset_sounds(),
         }
     }
 }
@@ -142,6 +170,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn supply(&mut self, state: &mut State) {
         self.draws.fill(state);
+        state.sound_library.clone_from(&self.sounds);
     }
 
     fn frame_handler_starts(&mut self, game: &Game) {
