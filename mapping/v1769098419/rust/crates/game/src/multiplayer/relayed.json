@@ -237,6 +237,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "bot_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "relayed `RELIABLE_AI_STATE_SYNC`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4730–4785",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

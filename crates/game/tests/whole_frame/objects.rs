@@ -955,6 +955,10 @@ fn with_field(recorded: &Value, key: &str, value: Value) -> ReplayResult<Value> 
     Ok(Value::Object(fields))
 }
 
+/// The recorded key of a character's `sync_owner`, which the sample
+/// reader names from the names table.
+const SYNC_OWNER: &str = "@sync_owner";
+
 /// The properties of a character that [`CharacterRecord`] holds: its
 /// login `login_name` and name `nick`, recorded as `login` and
 /// `nickname`, and where the map put it, `startx` and `starty`.
@@ -975,7 +979,12 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
         None => Vec::new(),
     };
     let trigger_flag = element.get(TRIGGER_FLAG).map(flag).transpose()?;
+    let sync_owner = match element.get(SYNC_OWNER) {
+        Some(recorded) => number(recorded)?,
+        None => CharacterRecord::default().sync_owner,
+    };
     let mut record = CharacterRecord {
+        sync_owner,
         login_name: recorded_text("login")?,
         nickname: recorded_text("nickname")?,
         trigger_flag,
@@ -1092,6 +1101,7 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
                 ("deaths", record.deaths),
                 ("exp_potential", record.exp_potential),
                 ("mp_aliveping", record.mp_aliveping),
+                (SYNC_OWNER, record.sync_owner),
             ] {
                 if fields.contains_key(key) {
                     fields.insert(key.to_owned(), hex(value));

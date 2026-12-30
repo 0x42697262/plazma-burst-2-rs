@@ -277,6 +277,7 @@ pub(crate) fn load_multiplayer_global(
             state.multiplayer.match_details = whole_details(value)?;
         }
         COOP_TIMER => load_coop_timer(state, value)?,
+        VOICE_STOP_TIMES => {}
         PENDING_CONNECTION => {
             let pending = if value.is_null() || is_undefined(value) {
                 None
@@ -380,7 +381,8 @@ pub(crate) fn dump_multiplayer_global(
             Some(_) | None => before.clone(),
         },
         COOP_TIMER if before.is_string() => Value::String(coop_timer_text(state)),
-        COOP_TIMER | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
+        VOICE_STOP_TIMES if before.is_string() => voice_stop_times_text(&game.level, before)?,
+        COOP_TIMER | VOICE_STOP_TIMES | PENDING_CONNECTION | PLACEHOLDERS => before.clone(),
         LOBBY_CONNECTION_PING => match state.multiplayer.connection_ping() {
             Some(ping) if state.multiplayer.pending_connection.is_none() => {
                 crate::whole_frame::values::hex(ping)
@@ -453,6 +455,66 @@ pub(crate) fn dump_multiplayer_global(
 /// A capture that records the match's details by their listed keys only
 /// lacks `coop_state`, which the getter `mp_gamestate` reads: the recorded
 /// `mp_gamestate` gives it.
+/// The recorded key of each character's `stop_voice` closure time, one
+/// JSON text of a list by character (tools/oracle/function-samples.ts
+/// `characters.voice_stop_time`).
+const VOICE_STOP_TIMES: &str = "characters.voice_stop_time";
+
+/// Each character's time of its last sent state, where the sample
+/// records it: after the characters' records are loaded (`mens`).
+pub(crate) fn load_voice_stop_times(
+    level: &mut pb2_game::map_load::level::Level,
+    input: &serde_json::Map<String, Value>,
+) -> ReplayResult<()> {
+    let Some(text) = input.get(VOICE_STOP_TIMES).and_then(Value::as_str) else {
+        return Ok(());
+    };
+    let parsed: Value = serde_json::from_str(text)?;
+    for (position, recorded) in parsed
+        .as_array()
+        .ok_or("voice stop times")?
+        .iter()
+        .enumerate()
+    {
+        if recorded.is_null() {
+            continue;
+        }
+        let record = level
+            .characters
+            .get_mut(position)
+            .ok_or("a voice stop time of a character with no record")?;
+        record.voice_stop_time = whole_value(recorded)?.to_number();
+    }
+    Ok(())
+}
+
+/// Each character's time of its last sent state after the frame, as the
+/// sample writes it: null where the recorded list has null.
+fn voice_stop_times_text(
+    level: &pb2_game::map_load::level::Level,
+    before: &Value,
+) -> ReplayResult<Value> {
+    let recorded: Value = serde_json::from_str(before.as_str().ok_or("voice stop times")?)?;
+    let mut values = Vec::new();
+    for (position, value) in recorded
+        .as_array()
+        .ok_or("voice stop times")?
+        .iter()
+        .enumerate()
+    {
+        if value.is_null() {
+            values.push(Value::Null);
+            continue;
+        }
+        let record = level
+            .characters
+            .get(position)
+            .ok_or("a voice stop time of a character with no record")?;
+        values.push(whole_json(&SkinValue::Number(record.voice_stop_time)));
+    }
+    Ok(Value::String(Value::Array(values).to_string()))
+}
+
 pub(crate) fn seed_coop_state(
     state: &mut pb2_game::contact::State,
     input: &serde_json::Map<String, Value>,

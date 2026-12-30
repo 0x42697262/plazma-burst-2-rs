@@ -359,6 +359,9 @@ fn relayed(
             Some(MessageType::ExecTrigger) => crate::multiplayer::relayed::exec_trigger(
                 state, world, level, events, sender, parts, clock,
             ),
+            Some(MessageType::AiStateSync) => {
+                crate::multiplayer::relayed::bot_state(state, world, events, parts, clock)
+            }
             Some(MessageType::DamagePlayersViaExplosion) => {
                 crate::multiplayer::relayed::damage_via_explosion(
                     state, world, events, sender, parts, clock,

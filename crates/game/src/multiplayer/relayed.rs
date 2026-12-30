@@ -1023,3 +1023,122 @@ pub(crate) fn exec_trigger(
     }
     Ok(())
 }
+
+/// The message log's keys of a bot's state, after its health: place,
+/// speed, target, hunt, action and random timers.
+const BOT_STATE_DETAILS: [&str; 12] = [
+    "x",
+    "y",
+    "tox",
+    "toy",
+    "tarx",
+    "tary",
+    "hunt",
+    "botaction",
+    "rand",
+    "rand2",
+    "rand3",
+    "randtim",
+];
+
+/// The scale of a bot's random timers in its state.
+const BOT_RANDOM_SCALE: f64 = 1000.0;
+
+/// `RELIABLE_AI_STATE_SYNC` relayed from the bot's owner: a bot (no
+/// player) in the game keeps the lower of its health and the health
+/// sent; while the health sent is above 0 it takes the place, speed,
+/// target, hunt, action and random timers sent, and reacts where its
+/// health fell ([`crate::hurt::hurt`]). The log takes the health and,
+/// above 0, the values (the vertical speed logged as the horizontal, as
+/// the original logs it).
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a part read past the end)
+/// or the reaction stops.
+pub(crate) fn bot_state(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedBotState);
+    let mut reader = Parts { parts, offset: 1 };
+    let index = reader.next_number()?;
+    let Some(at) = slot(index).filter(|found| world.mens.get(*found).is_some()) else {
+        return Ok(());
+    };
+    let bot = world.mens.get(at).ok_or(callee)?;
+    if !bot.io || bot.isplayer {
+        return Ok(());
+    }
+    let health = reader.next_number()?;
+    let before = bot.hea;
+    let bot = world.mens.get_mut(at).ok_or(callee)?;
+    bot.hea = crate::contact::js_min(health, bot.hea);
+    if health > 0.0 {
+        let mut values = [0.0; 12];
+        for value in &mut values {
+            *value = reader.next_number()?;
+        }
+        let [
+            horizontal,
+            vertical,
+            speed_horizontal,
+            speed_vertical,
+            target_horizontal,
+            target_vertical,
+            hunt,
+            action,
+            random_first,
+            random_second,
+            random_third,
+            random_timer,
+        ] = values;
+        let bot = world.mens.get_mut(at).ok_or(callee)?;
+        bot.position_horizontal = horizontal;
+        bot.position_vertical = vertical;
+        bot.tox = speed_horizontal / NETWORK_SPEED_SCALE;
+        bot.toy = speed_vertical / NETWORK_SPEED_SCALE;
+        bot.tarx = target_horizontal;
+        bot.tary = target_vertical;
+        bot.hunt = hunt;
+        bot.botaction = action;
+        bot.rand = random_first / BOT_RANDOM_SCALE;
+        bot.rand2 = random_second / BOT_RANDOM_SCALE;
+        bot.rand3 = random_third / BOT_RANDOM_SCALE;
+        bot.randtim = random_timer;
+        if bot.hea < before {
+            let shared = core::cell::RefCell::new(&mut *clock);
+            let read = || shared.borrow_mut().timer();
+            crate::hurt::hurt(state, world, events, index, 1.0, &read)
+                .ok_or_else(|| thrown_or(state, callee))?;
+        }
+    }
+    crate::multiplayer::log_detail(
+        state,
+        crate::original_names::HEALTH_KEY,
+        SkinValue::Number(health),
+    );
+    if health > 0.0 {
+        let bot = world.mens.get(at).ok_or(callee)?;
+        let logged = [
+            bot.position_horizontal,
+            bot.position_vertical,
+            bot.tox,
+            bot.tox,
+            bot.tarx,
+            bot.tary,
+            bot.hunt,
+            bot.botaction,
+            bot.rand,
+            bot.rand2,
+            bot.rand3,
+            bot.randtim,
+        ];
+        for (key, value) in BOT_STATE_DETAILS.iter().zip(logged) {
+            crate::multiplayer::log_detail(state, key, SkinValue::Number(value));
+        }
+    }
+    Ok(())
+}

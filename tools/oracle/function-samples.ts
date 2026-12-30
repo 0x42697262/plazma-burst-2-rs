@@ -212,6 +212,33 @@ const closureGlobals: Record<string, { owner: string; names: string[]; build: (v
   },
 };
 
+/**
+ * Globals read from the closure of a method each character holds:
+ * `characters.voice_stop_time`, the local `$оlо1е` of each character's
+ * `stop_voice` (`$Нc0eМ`, frame2.js:8152–8199), the `Date.now()` of the
+ * bot's last sent state. One JSON text: a list by character, the value
+ * (a number as the hex of its bits), or null where the character or its
+ * method is missing.
+ */
+const characterClosureGlobals: Record<string, { list: string; method: string; name: string }> = {
+  "characters.voice_stop_time": { list: "$0Ме1А", method: "$Нc0eМ", name: "$оlо1е" },
+};
+
+/** The closure variable `name` of `list[i][method]` for each element of `list`. */
+async function characterClosureValues(session: CDPSession, callFrameId: string, closure: { list: string; method: string; name: string }) {
+  const length = await session.send("Debugger.evaluateOnCallFrame", {
+    callFrameId, expression: `(typeof ${closure.list} === "undefined" ? 0 : ${closure.list}.length)`, throwOnSideEffect: true, returnByValue: true,
+  });
+  const count = Number(length.result.value) || 0;
+  const values: unknown[] = [];
+  for (let index = 0; index < count; index++) {
+    const owner = `(${closure.list}[${index}] ? ${closure.list}[${index}].${closure.method} : undefined)`;
+    const found = await closureValues(session, callFrameId, owner, [closure.name]);
+    values.push(closure.name in found ? found[closure.name] : null);
+  }
+  return JSON.stringify(values);
+}
+
 /** A closure variable as the snapshots encode it: a number as the hex of its bits. */
 function encodeRemote(remote: { type: string; value?: unknown; unserializableValue?: string }) {
   if (remote.type === "undefined") return ["undefined"];
@@ -436,6 +463,8 @@ export async function watchFunctions(session: CDPSession, output: string, option
     for (const name of plan.globals) {
       const closure = closureGlobals[name];
       if (closure) closures[name] = closure.build(JSON.stringify(await closureValues(session, frame.callFrameId, closure.owner, closure.names)));
+      const perCharacter = characterClosureGlobals[name];
+      if (perCharacter) closures[name] = JSON.stringify(await characterClosureValues(session, frame.callFrameId, perCharacter));
     }
     const globals = plan.globals.map(name => closures[name] ?? accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);

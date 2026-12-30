@@ -1023,6 +1023,17 @@ a region that runs its trigger as they enter it, so each client queues
 `RELIABLE_EXEC_TRIGGER` for its next state, and Observer gets Second's
 relayed. `replay_use_region_network` replays its intervals.
 
+target/mp-bots1: the test map `match_bots` (a folder
+`target/lobby-maps-bots` linking `maps/test/match_bots.xml`,
+`text:match_bots` in the create steps, `PB2_LOBBY_LOG=1`,
+`PB2_LOBBY_TICKS=200`, `PB2_SAMPLE_RANGE=0-199`): two bots near the
+players; each client sends the state of the bots it owns
+(`RELIABLE_AI_STATE_SYNC`, from each character's `stop_voice`) and gets
+the other's relayed. The samples record each character's time of its
+last sent state, the closure local of its `stop_voice`
+(`characters.voice_stop_time`), and the replays read `@sync_owner`.
+`replay_bots_network` replays its intervals.
+
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
 checkout its code lives in and has no option for it, so lobby.ts runs it

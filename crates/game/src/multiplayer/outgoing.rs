@@ -98,12 +98,12 @@ pub(crate) fn queue_exec_trigger(state: &mut State, trigger: f64, region: f64) {
 ///
 /// # Errors
 /// [`NetworkStop`] where the original throws (a fallen body with a
-/// missing atom) or the translation ends: the server's state, a bot the
-/// client sends and a custom fractional skin part.
+/// missing atom) or the translation ends: the server's state and a
+/// custom fractional skin part.
 ///
 /// # Incomplete
-/// Not translated, so this stops where the original runs them: a bot's
-/// voice stopping and the server's state.
+/// Not translated, so this stops where the original runs it: the
+/// server's state.
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -361,10 +361,8 @@ pub fn send_state(
                 .get(slot(picked).unwrap_or_default())
                 .map_or(f64::NAN, |found| found.sync_owner);
             if !bot.isplayer && bot.io && owner == myid {
-                return Err(NetworkStop::new(
-                    StopKind::Untranslated,
-                    Site::SendStateBotVoice,
-                ));
+                let at = slot(picked).ok_or(stop(StopKind::Callee))?;
+                send_bot_state(state, world, level, at, clock)?;
             }
         } else {
             return Err(NetworkStop::new(StopKind::Throws, Site::SendStateBotVoice));
@@ -372,6 +370,70 @@ pub fn send_state(
         pick += 1.0;
     }
     crate::multiplayer::connection::send(state, index, false, &parts, None, clock)
+}
+
+/// The delays between two states of a bot, in milliseconds: alive, and
+/// dead.
+const BOT_STATE_DELAYS: (f64, f64) = (100.0, 3000.0);
+
+/// The scale of a bot's random timers in its state.
+const RANDOM_SCALE: f64 = 1000.0;
+
+/// The bot's `stop_voice`, which sends its state: where the delay since
+/// its last state passed (100 ms, 3 s while it has no health),
+/// `RELIABLE_AI_STATE_SYNC` with its number and, while it has health,
+/// its health rounded up, its place, its speed scaled for the network,
+/// its target, its hunt, its action and its random timers; else with 0.
+/// The time of the last state is the closure's own local, kept by the
+/// character ([`crate::map_load::character::CharacterRecord`]).
+///
+/// # Errors
+/// [`NetworkStop`] where the bot is missing or the send stops.
+fn send_bot_state(
+    state: &mut State,
+    world: &World,
+    level: &mut Level,
+    at: usize,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let missing = NetworkStop::new(StopKind::Callee, Site::SendStateBotVoice);
+    let bot = world.mens.get(at).ok_or(missing)?;
+    let (alive_delay, dead_delay) = BOT_STATE_DELAYS;
+    let mut delay = alive_delay;
+    if bot.hea <= 0.0 {
+        delay = dead_delay;
+    }
+    let time = clock.date_now();
+    let record = level.characters.get(at).ok_or(missing)?;
+    if time <= record.voice_stop_time + delay {
+        return Ok(());
+    }
+    let kind = SendPart::Number(MessageType::AiStateSync.number());
+    let encoded = crate::multiplayer::encoded;
+    let message = if bot.hea > 0.0 {
+        Vec::from([
+            kind,
+            encoded(bot.idd),
+            encoded(js_ceil(bot.hea)),
+            encoded(bot.position_horizontal),
+            encoded(bot.position_vertical),
+            encoded(bot.tox * NETWORK_SPEED_SCALE),
+            encoded(bot.toy * NETWORK_SPEED_SCALE),
+            encoded(bot.tarx),
+            encoded(bot.tary),
+            encoded(bot.hunt),
+            encoded(bot.botaction),
+            encoded(bot.rand * RANDOM_SCALE),
+            encoded(bot.rand2 * RANDOM_SCALE),
+            encoded(bot.rand3 * RANDOM_SCALE),
+            encoded(bot.randtim),
+        ])
+    } else {
+        Vec::from([kind, encoded(bot.idd), encoded(0.0)])
+    };
+    crate::multiplayer::event(state, &message, clock)?;
+    level.characters.get_mut(at).ok_or(missing)?.voice_stop_time = time;
+    Ok(())
 }
 
 /// The entries of the local player's projectiles, at most 16: each

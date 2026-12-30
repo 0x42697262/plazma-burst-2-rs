@@ -1224,12 +1224,26 @@ const GLOW_FOLLOWS: [&str; 4] = [
 ];
 
 /// Each projectile clip's glow takes its clip's place and scale
-/// ([`GLOW_FOLLOWS`]), where both are recorded.
-fn follow_glows(actual: &mut Value) {
+/// ([`GLOW_FOLLOWS`]), where both are recorded, except the glow of a
+/// projectile made since the last frame's entry (none in its slot of
+/// `entered`, the globals at that entry): the next dispatch does not run
+/// its listener yet (target/mp-bots1: each new projectile's glow is
+/// still at 0 at the next entry, ticks 9, 19, 26, 33 and 40).
+fn follow_glows(actual: &mut Value, entered: &serde_json::Map<String, Value>) {
+    let earlier = entered.get("puls").and_then(Value::as_array);
     let Some(projectiles) = actual.get_mut("puls").and_then(Value::as_array_mut) else {
         return;
     };
-    for projectile in projectiles.iter_mut().filter_map(Value::as_object_mut) {
+    for (position, projectile) in projectiles.iter_mut().enumerate() {
+        let is_new = earlier
+            .and_then(|list| list.get(position))
+            .is_none_or(Value::is_null);
+        if is_new {
+            continue;
+        }
+        let Some(projectile) = projectile.as_object_mut() else {
+            continue;
+        };
         let copied: Vec<(&str, Value)> = GLOW_FOLLOWS
             .iter()
             .filter_map(|key| projectile.get(*key).map(|value| (*key, value.clone())))
@@ -1608,7 +1622,10 @@ fn replay_between(
         }
     }
     let mut actual = Value::Object(actual_globals);
-    follow_glows(&mut actual);
+    follow_glows(
+        &mut actual,
+        object(field(field(before, "input")?, "globals")?)?,
+    );
     whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::hud::apply_trail(&game.state, &mut actual);
@@ -1854,6 +1871,20 @@ const USE_REGION_ROOT: &str = "target/mp-use1";
 #[ignore = "reads the local match capture target/mp-use1; run with --ignored"]
 fn replay_use_region_network() -> ReplayResult<()> {
     replay_network(USE_REGION_ROOT, "replay_use_region_network", Stops::Fail)
+}
+
+/// The capture of a match on the test map `match_bots` (served by
+/// `PB2_LOBBY_MAPS`): two bots stand near the players; each client sends
+/// the state of the bots it owns, and the server relays the other's.
+const BOTS_ROOT: &str = "target/mp-bots1";
+
+/// [`replay_match_network`] on `target/mp-bots1`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-bots1; run with --ignored"]
+fn replay_bots_network() -> ReplayResult<()> {
+    replay_network(BOTS_ROOT, "replay_bots_network", Stops::Fail)
 }
 
 /// The time between every two recorded ticks of the match capture

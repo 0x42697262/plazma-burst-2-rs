@@ -161,6 +161,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     crate::whole_frame::sound::load_beep_channel(&mut game.state, input)?;
     crate::whole_frame::barrels::load_start_barrels(&mut game.level, input)?;
     crate::whole_frame::multiplayer::seed_coop_state(&mut game.state, input)?;
+    crate::whole_frame::multiplayer::load_voice_stop_times(&mut game.level, input)?;
     game.world.atom_hash.keys_hold_doubles = holds_doubles(input.get("atom_hash_keys"));
     Ok(kept)
 }

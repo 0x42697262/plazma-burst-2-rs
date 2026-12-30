@@ -6459,6 +6459,12 @@
       "rust": "crates/game/src/multiplayer/relayed.rs",
       "description": "In `barrel`: the relayed barrel's fields and its reaction"
     },
+    "RelayedBotState": {
+      "script": "multiplayer",
+      "line": 4732,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "In `bot_state`: the relayed bot's fields and its reaction"
+    },
     "RelayedDamage": {
       "script": "multiplayer",
       "line": 4386,
@@ -6973,7 +6979,7 @@
       "script": "multiplayer",
       "line": 768,
       "rust": "crates/game/src/multiplayer/outgoing.rs",
-      "description": "In `send_state`: a bot the client sends (its `stop_voice`), not translated; a pick of no character throws"
+      "description": "In `send_state`: a bot the client sends (`stop_voice`); a pick of no character throws"
     },
     "SendStateFlags": {
       "script": "multiplayer",
