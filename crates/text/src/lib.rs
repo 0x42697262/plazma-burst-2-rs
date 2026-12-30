@@ -8,11 +8,20 @@
 //!
 //! The skrifa and read-fonts versions are pinned to the ones the pinned
 //! browser vendors.
+//!
+//! # Incomplete
+//! Only the alphabetic baseline and left to right text are measured, and
+//! glyphs without offsets; at 4 pixels or less the browser would take
+//! precise glyph bounds only with its experimental feature
+//! `CanvasTextMetricsPreciseBounds`, off in the pinned build, so the ink
+//! bounds of the runs are used at every size.
 mod outline;
+pub mod rect;
 mod shaping;
 mod substitution;
 
 use crate::outline::{glyph_bounds, hinting};
+use crate::rect::{GlyphBoundsAccumulator, RectF};
 use crate::shaping::{Shaped, shape};
 use num_traits::ToPrimitive;
 use pb2_js_number::{js_max, js_min};
@@ -20,17 +29,14 @@ use skrifa::FontRef;
 use skrifa::outline::HintingInstance;
 use std::collections::BTreeMap;
 
-/// A rectangle `(left, top, right, bottom)` in single precision.
-pub type Bounds = (f32, f32, f32, f32);
-
 /// What `measureText` gives of a text: its width and the ink box of its
 /// glyphs relative to its origin.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured {
     /// `width`.
     pub width: f32,
-    /// The union of the glyphs' rectangles.
-    pub ink: Bounds,
+    /// The union of the glyphs' rectangles (`glyph_bounds`).
+    pub ink: RectF,
 }
 
 /// `textAlign`, which moves the anchor the bounding box is measured from.
@@ -73,23 +79,8 @@ pub struct InkBox {
     pub descent: f64,
 }
 
-/// `gfx::RectF::Union`: an empty rectangle kept is replaced by the one
-/// added, even an empty one; an empty one added is left out.
-fn union(kept: Bounds, added: Bounds) -> Bounds {
-    let is_empty = |rectangle: Bounds| rectangle.0 >= rectangle.2 || rectangle.1 >= rectangle.3;
-    if is_empty(kept) {
-        return added;
-    }
-    if is_empty(added) {
-        return kept;
-    }
-    (
-        kept.0.min(added.0),
-        kept.1.min(added.1),
-        kept.2.max(added.2),
-        kept.3.max(added.3),
-    )
-}
+/// `baseline_y` of the canvas's default `textBaseline`, `alphabetic`.
+const ALPHABETIC_BASELINE: f32 = 0.0;
 
 /// A 16.16 position as a float.
 fn position_of(position: i64) -> f32 {
@@ -142,68 +133,72 @@ impl Font {
             .unwrap_or_default()
     }
 
-    /// The rectangle of `glyph` at `size`, `None` without ink.
-    fn rectangle(&mut self, glyph: u32, size: f32) -> Option<(i32, i32, i32, i32)> {
+    /// The rectangle of `glyph` at `size`, its mask's bounds as Skia's
+    /// `getBounds` gives them (`SkRectToRectF`); `None` without ink.
+    fn rectangle(&mut self, glyph: u32, size: f32) -> Option<RectF> {
         self.ensure_instance(size);
         let font = FontRef::new(&self.data).ok()?;
         let instance = self.instances.get(&size.to_bits())?.as_ref()?;
-        glyph_bounds(&font, glyph, instance)
+        let (left, top, right, bottom) = glyph_bounds(&font, glyph, instance)?;
+        Some(RectF::from_sides(
+            left.to_f32()?,
+            top.to_f32()?,
+            right.to_f32()?,
+            bottom.to_f32()?,
+        ))
     }
 
-    /// `measureText` of `text` at `size`: each word's ink is the union of
-    /// its glyphs' rectangles each moved by the advances before it (a
-    /// glyph without ink the empty rectangle there), the words' inks moved
-    /// by the widths before them (`MeasureRuns`), both from the empty
-    /// rectangle at the origin.
+    /// `TextMetrics::MeasureRuns` of `text` at `size`: each word (an item
+    /// of the plain text node, one run) has the ink bounds of its glyphs
+    /// (`ShapeResult::ComputeInkBounds`: each glyph's rectangle at its
+    /// origin in the run, accumulated by [`GlyphBoundsAccumulator`]),
+    /// moved by the widths before it and united into the text's
+    /// (`gfx::RectF::Union`); the width is the words' widths added.
     #[must_use]
     pub fn measure(&mut self, text: &str, size: f32) -> Measured {
         let shaped = self.shape(text, size);
-        let mut ink: Bounds = (0.0, 0.0, 0.0, 0.0);
+        let mut glyph_bounds = RectF::default();
         let mut start = 0.0_f32;
         for word in &shaped.words {
-            let mut word_ink: Bounds = (0.0, 0.0, 0.0, 0.0);
+            let mut accumulated = GlyphBoundsAccumulator::default();
             let mut origin = 0_i64;
             for glyph in word {
-                let shift = position_of(origin);
-                let rectangle = match self.rectangle(glyph.glyph, size) {
-                    Some((left, top, right, bottom)) => (
-                        left.to_f32().unwrap_or_default() + shift,
-                        top.to_f32().unwrap_or_default(),
-                        right.to_f32().unwrap_or_default() + shift,
-                        bottom.to_f32().unwrap_or_default(),
-                    ),
-                    None => (shift, 0.0, shift, 0.0),
-                };
-                word_ink = union(word_ink, rectangle);
+                let rectangle = self.rectangle(glyph.glyph, size).unwrap_or_default();
+                accumulated.unite(rectangle, position_of(origin));
                 origin += i64::from(glyph.advance);
             }
-            let (left, top, right, bottom) = word_ink;
-            ink = union(ink, (left + start, top, right + start, bottom));
+            let mut ink_bounds = RectF::default();
+            ink_bounds.union(accumulated.build_bounds());
+            ink_bounds.offset(start, 0.0);
+            glyph_bounds.union(ink_bounds);
             start += Shaped::word_width(word);
         }
         Measured {
-            width: shaped.width(),
-            ink,
+            width: start,
+            ink: glyph_bounds,
         }
     }
 
     /// The `actualBoundingBox` fields of `measureText` of `text` at `size`
-    /// aligned by `align`: the ink box less the anchor.
+    /// aligned by `align` (`TextMetrics::Update`, alphabetic baseline):
+    /// the anchor `text_align_dx` is 0, half the width or the width, kept
+    /// in single precision, and each field is computed in single precision
+    /// from the glyph bounds.
     #[must_use]
     pub fn ink_box(&mut self, text: &str, size: f32, align: Align) -> InkBox {
         let measured = self.measure(text, size);
-        let width = f64::from(measured.width);
+        let real_width = f64::from(measured.width);
         let anchor = match align {
-            Align::Left => 0.0,
-            Align::Center => width / 2.0,
-            Align::Right => width,
+            Align::Left => 0.0_f32,
+            Align::Center => (real_width / 2.0).to_f32().unwrap_or_default(),
+            Align::Right => real_width.to_f32().unwrap_or_default(),
         };
-        let (left, top, right, bottom) = measured.ink;
+        let bounds = measured.ink;
         InkBox {
-            left: -f64::from(left) + anchor,
-            right: f64::from(right) - anchor,
-            ascent: -f64::from(top),
-            descent: f64::from(bottom),
+            left: f64::from(-bounds.x() + anchor),
+            right: f64::from(bounds.right() - anchor),
+            ascent: f64::from(-bounds.y() - ALPHABETIC_BASELINE),
+            descent: f64::from(bounds.bottom() + ALPHABETIC_BASELINE),
         }
     }
 

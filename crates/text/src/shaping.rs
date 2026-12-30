@@ -66,13 +66,6 @@ impl Shaped {
             .map(|glyph| position_to_float(glyph.advance))
             .sum()
     }
-
-    /// The width of the whole text, each word's width added in turn.
-    pub(crate) fn width(&self) -> f32 {
-        self.words
-            .iter()
-            .fold(0.0, |total, word| total + Self::word_width(word))
-    }
 }
 
 /// `HarfBuzzPositionToFloat`.

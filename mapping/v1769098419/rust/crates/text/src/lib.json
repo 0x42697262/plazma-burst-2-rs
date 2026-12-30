@@ -31,6 +31,26 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "Font::measure",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/core/html/canvas/text_metrics.cc:172–224 (`MeasureRuns`: each item's `InkBounds()` moved by `xpos` and united into `glyph_bounds`, `xpos` grown by each run's width; the precise bounds at 4 px or less need the runtime feature `CanvasTextMetricsPreciseBounds`, whose status is `experimental` in third_party/blink/renderer/platform/runtime_enabled_features.json5:1100–1101, off by default), third_party/blink/renderer/platform/fonts/plain_text_node.cc:402–450 (each item's ink bounds are its shape result's `ComputeInkBounds()`, no spacing applied)."
+      ]
+    },
+    {
+      "item": "Font::ink_box",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/core/html/canvas/text_metrics.cc:95–141 (`TextMetrics::Update`: `text_align_dx_` a float of 0, `real_width / 2` or `real_width`; `actualBoundingBoxLeft = -glyph_bounds.x() + text_align_dx_`, `Right = glyph_bounds.right() - text_align_dx_`, `Ascent = -glyph_bounds.y() - baseline_y`, `Descent = glyph_bounds.bottom() + baseline_y`, in single precision)."
+      ]
     }
   ]
 }
