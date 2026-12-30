@@ -13,14 +13,19 @@
       ]
     },
     {
-      "item": "FrameClose::coop_timer",
-      "kind": "field",
-      "original": [],
+      "item": "TeamButton",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "a button of `$0р0pТо`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1112–1182",
+          "note": ""
+        }
+      ],
       "flash": [],
       "incomplete": [],
-      "notes": [
-        "`globalThis.$1c0oоо`, the co-op timer of a multiplayer HUD, exists\nand has a parent: `null` until `HUD.$ТНООH` makes it in\nmultiplayer (GameScene.js:1058–1067)."
-      ]
+      "notes": []
     },
     {
       "item": "FEW_TEAM_BUTTONS",
@@ -60,6 +65,16 @@
       "incomplete": [],
       "notes": [
         "`gtlt` (`$MMТНp`): when `manage_game_timer` last ran."
+      ]
+    },
+    {
+      "item": "FrameClose::coop_timer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$1c0oоо`, the co-op timer of a multiplayer HUD, exists\nand has a parent: `null` until `HUD.$ТНООH` makes it in\nmultiplayer (GameScene.js:1058–1067)."
       ]
     },
     {

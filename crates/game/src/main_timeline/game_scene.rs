@@ -7,7 +7,6 @@
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
-use crate::site::Site;
 
 /// The `game` clip's `x`, `y`, `scaleX` and `scaleY` after
 /// `removeAllChildrenGraphicsAndResetTransform`.
@@ -17,17 +16,27 @@ fn reset_game_clip(state: &mut State) {
     state.game_vertical = 0.0;
 }
 
-/// Make the level's HUD.
+/// Make the level's HUD; `clock` is `Date.now()`, which the co-op timer
+/// reads.
 ///
 /// # Errors
-/// [`StartError::Untranslated`] in multiplayer, where
-/// `HUD.make_coop_timer` makes the co-op timer and the team buttons,
-/// which are not translated.
-pub fn create_game_hud(state: &mut State, events: &mut Events) -> Result<(), StartError> {
+/// As [`crate::hud_buttons::make_coop_timer`], which makes the co-op
+/// timer and the team buttons.
+pub fn create_game_hud(
+    state: &mut State,
+    world: &crate::atom::World,
+    events: &mut Events,
+    clock: &mut impl FnMut() -> f64,
+) -> Result<(), StartError> {
     events.push(Event::Screen(ScreenEvent::CreateGameHud));
     reset_game_clip(state);
     create_bars(state);
-    rebuild_team_buttons(state)?;
+    crate::hud_buttons::make_coop_timer(state, world, events, clock).map_err(
+        |stop| match stop {
+            crate::hud_buttons::HudStop::Thrown(site) => StartError::Thrown(site),
+            crate::hud_buttons::HudStop::Untranslated(site) => StartError::Untranslated(site),
+        },
+    )?;
     crate::esc_menu::create_menu_panel(state);
     state.main_timeline.sticker_panel = Some(false);
     create_hint_bar(state);
@@ -62,21 +71,6 @@ fn create_bars(state: &mut State) {
         ..crate::hud::Hud::default()
     };
     state.hud = fresh;
-}
-
-/// `HUD.make_coop_timer()`: the multiplayer button box loses its
-/// children and the co-op timer is gone; in single player it returns
-/// there.
-///
-/// # Errors
-/// [`StartError::Untranslated`] in multiplayer, at the first statement
-/// past the return.
-fn rebuild_team_buttons(state: &mut State) -> Result<(), StartError> {
-    state.frame_close.coop_timer = None;
-    if !state.mp_mode {
-        return Ok(());
-    }
-    Err(StartError::Untranslated(Site::RebuildTeamButtons))
 }
 
 /// The hint bar `hint_bar` is a new clip: shown and opaque, its text

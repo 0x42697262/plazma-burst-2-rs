@@ -83,7 +83,7 @@ pub fn start_game(
     events: &mut Events,
     clock: &mut dyn FnMut() -> f64,
 ) -> Result<(), StartError> {
-    prepare_level(state, world, level, events)?;
+    prepare_level(state, world, level, events, clock)?;
     let input: LoadInput = state.main_timeline.load_input.clone();
     let mut map_events = Vec::new();
     let loaded =
@@ -106,8 +106,9 @@ pub fn prepare_level(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &mut dyn FnMut() -> f64,
 ) -> Result<(), StartError> {
-    reset::reset_rules(state, level, events)?;
+    reset::reset_rules(state, world, level, events, clock)?;
     reset::reset_switches(state, level);
     reset::reset_names(state, level, events);
     reset::empty_lists(state, world, level)?;

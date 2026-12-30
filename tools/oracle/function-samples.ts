@@ -195,7 +195,7 @@ const accessorGlobals: Record<string, string> = {
  * a parent, its `visible`, its text field's text and colour, and the two
  * locals.
  */
-const closureGlobals: Record<string, { owner: string; names: string[]; build: (values: string) => string }> = {
+const closureGlobals: Record<string, { owner: string; names: string[]; serialize?: Record<string, string>; build: (values: string) => string }> = {
   "hud.coop_timer": {
     owner: "HUD.$plО0H1",
     names: ["$1ТpоM", "$рAоAlp"],
@@ -208,6 +208,43 @@ const closureGlobals: Record<string, { owner: string; names: string[]; build: (v
         text: field ? field.text : null, color: field ? field.textColor : null,
         seconds: locals["$1ТpоM"], state: locals["$рAоAlp"],
       });
+    })()`,
+  },
+  // `hud.team_buttons`: the locals of the multiplayer HUD's block
+  // (screens/GameScene.js:3–16, 1040–1043) that `HUD.make_coop_timer`
+  // (`HUD.$ТНООH`) closes over: the widest team caption it measured
+  // (`$ee0оMе`), whether the team buttons were last shown (`$оOlOlT`)
+  // and the buttons (`$0р0pТо`, a Map by team), each as its team, its
+  // caption's text, colour and measured width (`$Il0MТp`'s graphics bounds times
+  // its scale, as 1219–1220 reads it), its score's text (`$OelMcН`) and
+  // its frame, its visibility and whether it left the display list.
+  "hud.team_buttons": {
+    owner: "HUD.$ТНООH",
+    names: ["$ee0оMе", "$0р0pТо", "$оOlOlT"],
+    serialize: {
+      "$0р0pТо": `function () {
+        const hex = (number) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, number); let text = ""; for (let index = 0; index < 8; index++) text += view.getUint8(index).toString(16).padStart(2, "0"); return { bits: text }; };
+        const buttons = [];
+        for (const [team, button] of this) {
+          const caption = button.$Il0MТp;
+          const bounds = caption.graphics ? caption.graphics.bounds : null;
+          buttons.push({
+            team: hex(Number(team)),
+            caption: caption.text,
+            color: caption.textColor,
+            width: bounds ? hex((bounds.x2 - bounds.x1) * caption.scaleX) : null,
+            score: String(button.$OelMcН.text),
+            frame: hex(button.currentFrame),
+            visible: button._visible,
+            removed: Boolean(button.isRemoved),
+          });
+        }
+        return buttons;
+      }`,
+    },
+    build: (values) => `(() => {
+      const locals = ${values};
+      return JSON.stringify({ widest: locals["$ee0оMе"], buttons: locals["$0р0pТо"] ?? null, shown: locals["$оOlOlT"] ?? ["undefined"] });
     })()`,
   },
 };
@@ -250,7 +287,7 @@ function encodeRemote(remote: { type: string; value?: unknown; unserializableVal
 }
 
 /** The closure variables `names` of the function `owner` evaluates to, by name; missing ones are left out. */
-async function closureValues(session: CDPSession, callFrameId: string, owner: string, names: string[]) {
+async function closureValues(session: CDPSession, callFrameId: string, owner: string, names: string[], serialize: Record<string, string> = {}) {
   const group = "closure-globals";
   const found: Record<string, unknown> = {};
   try {
@@ -266,8 +303,15 @@ async function closureValues(session: CDPSession, callFrameId: string, owner: st
       if (!scope.value?.objectId) continue;
       const variables = await session.send("Runtime.getProperties", { objectId: scope.value.objectId, ownProperties: true });
       for (const variable of variables.result)
-        if (names.includes(variable.name) && !(variable.name in found) && variable.value)
-          found[variable.name] = encodeRemote(variable.value);
+        if (names.includes(variable.name) && !(variable.name in found) && variable.value) {
+          const serializer = serialize[variable.name];
+          if (serializer && variable.value.objectId) {
+            const result = await session.send("Runtime.callFunctionOn", {
+              objectId: variable.value.objectId, functionDeclaration: serializer, returnByValue: true,
+            });
+            found[variable.name] = result.exceptionDetails ? null : result.result.value;
+          } else found[variable.name] = encodeRemote(variable.value);
+        }
     }
   } finally {
     await session.send("Runtime.releaseObjectGroup", { objectGroup: group });
@@ -462,7 +506,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
     const closures: Record<string, string> = {};
     for (const name of plan.globals) {
       const closure = closureGlobals[name];
-      if (closure) closures[name] = closure.build(JSON.stringify(await closureValues(session, frame.callFrameId, closure.owner, closure.names)));
+      if (closure) closures[name] = closure.build(JSON.stringify(await closureValues(session, frame.callFrameId, closure.owner, closure.names, closure.serialize)));
       const perCharacter = characterClosureGlobals[name];
       if (perCharacter) closures[name] = JSON.stringify(await characterClosureValues(session, frame.callFrameId, perCharacter));
     }

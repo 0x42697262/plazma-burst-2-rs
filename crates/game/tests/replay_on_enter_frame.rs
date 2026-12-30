@@ -1180,6 +1180,7 @@ fn run_page(
     page.game.state = std::mem::take(&mut game.state);
     page.game.world = std::mem::take(&mut game.world);
     page.game.level = std::mem::take(&mut game.level);
+    keep_pointer_place(&mut page, inputs, counter);
     page.pointer.has_moved = false;
     page.pointer.stage_mouse = (
         left.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
@@ -1273,6 +1274,23 @@ fn follow_glows(
                 glow.insert(key.to_owned(), value);
             }
         }
+    }
+}
+
+/// The page position the page kept from its last pointer move before
+/// dispatch count `counter`, in the window's layout of that event: what
+/// a move without a new event (a clip's scheduled mouse listeners)
+/// computes the stage mouse from.
+fn keep_pointer_place(page: &mut pb2_game::page::Page, inputs: &[PageInput], counter: u64) {
+    let last = inputs
+        .iter()
+        .rev()
+        .find(|input| input.kind == "pointermove" && input.counter < counter);
+    if let Some(input) = last {
+        let (width, height) = input.window;
+        pb2_game::page::input::resize(page, width, height);
+        let (horizontal, vertical) = input.page_place;
+        page.pointer.page_position = (horizontal, vertical);
     }
 }
 
@@ -1900,6 +1918,25 @@ const BOTS_ROOT: &str = "target/mp-bots1";
 #[ignore = "reads the local match capture target/mp-bots1; run with --ignored"]
 fn replay_bots_network() -> ReplayResult<()> {
     replay_network(BOTS_ROOT, "replay_bots_network", Stops::Fail)
+}
+
+/// The capture of a team deathmatch on the test map `duel` (served by
+/// `PB2_LOBBY_MAPS`, `PB2_LOBBY_DUEL=a50,b75,a150,b175`): the HUD holds
+/// the blue and red team buttons; a kill changes the teams' scores, which
+/// remakes them.
+const TEAM_DEATHMATCH_ROOT: &str = "target/mp-tdm2";
+
+/// [`replay_match_network`] on `target/mp-tdm2`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-tdm2; run with --ignored"]
+fn replay_team_deathmatch_network() -> ReplayResult<()> {
+    replay_network(
+        TEAM_DEATHMATCH_ROOT,
+        "replay_team_deathmatch_network",
+        Stops::Fail,
+    )
 }
 
 /// The time between every two recorded ticks of the match capture

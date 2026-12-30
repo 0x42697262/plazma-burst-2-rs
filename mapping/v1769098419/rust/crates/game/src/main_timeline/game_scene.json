@@ -120,24 +120,6 @@
       "notes": []
     },
     {
-      "item": "rebuild_team_buttons",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "block in `HUD.$ТНООH`",
-          "file": "game/scripts/screens/GameScene.js",
-          "lines": "1057–1070",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`HUD.$ТНООH()`: the multiplayer button box loses its children and the\nco-op timer is gone; in single player it returns there.",
-        "[`StartError::Untranslated`] in multiplayer, at the first statement\npast the return (GameScene.js:1071)."
-      ]
-    },
-    {
       "item": "create_hint_bar",
       "kind": "fn",
       "original": [

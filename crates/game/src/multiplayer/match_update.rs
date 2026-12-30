@@ -47,7 +47,8 @@ const NOBODY: f64 = -1.0;
 /// written on a value that is no object, a new key on an object of more
 /// than 100 keys (the plain details have no method to report it); where a
 /// callee stops; and where the translation ends (a path through a text,
-/// a number or a boolean, a named key of an array, a team score).
+/// a number or a boolean, a named key of an array) or where the remade HUD stops
+/// ([`crate::hud_buttons::make_coop_timer`]).
 pub(crate) fn match_info_partial_update(
     state: &mut State,
     world: &mut World,
@@ -114,10 +115,17 @@ fn set_received(
         }
     }
     if *first == TEAM_SCORES {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::MatchDetailsTeamScores,
-        ));
+        let mut date_now = || clock.date_now();
+        crate::hud_buttons::make_coop_timer(state, world, events, &mut date_now).map_err(
+            |stop| match stop {
+                crate::hud_buttons::HudStop::Thrown(site) => {
+                    NetworkStop::new(StopKind::Throws, site)
+                }
+                crate::hud_buttons::HudStop::Untranslated(site) => {
+                    NetworkStop::new(StopKind::Untranslated, site)
+                }
+            },
+        )?;
     }
     Ok(())
 }

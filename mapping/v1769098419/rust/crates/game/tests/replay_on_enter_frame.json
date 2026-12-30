@@ -116,6 +116,33 @@
           "file": "game/scripts/flash.js",
           "lines": "588–610",
           "note": "game/scripts/flash.js:1314, game/scripts/flash.js:1566–1575"
+        },
+        {
+          "description": "a clip's draw index",
+          "file": "game/scripts/flash.js",
+          "lines": "1314",
+          "note": ""
+        },
+        {
+          "description": "the clips listed when the dispatch starts",
+          "file": "game/scripts/flash.js",
+          "lines": "1566–1575",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_pointer_place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the page position the body's pointermove handler kept",
+          "file": "game/scripts/main.js",
+          "lines": "1297–1329",
+          "note": ""
         }
       ],
       "flash": [],

@@ -189,6 +189,9 @@ pub mod hit_sound;
 pub mod hud;
 
 #[cfg(feature = "physics")]
+pub mod hud_buttons;
+
+#[cfg(feature = "physics")]
 pub mod hurt;
 
 #[cfg(feature = "physics")]

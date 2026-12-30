@@ -1305,7 +1305,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `substr` | `substr` | substr | — | — | automatic | — |
 | `substring` | `substring` | substring | — | — | automatic | — |
 | `target` | `target` | target | — | — | automatic | — |
-| `text` | `text` | text | — | — | automatic | — |
+| `text` | `text` | text | — | — | automatic | crates/game/src/hud_buttons.rs::score_text |
 | `textColor` | `text_color` | textColor | — | — | automatic | — |
 | `time` | `tim` | tim | — | — | automatic | crates/game/src/respawn/queue.rs::recent_point_time |
 | `timer` | `timer` | timer | — | — | automatic | crates/game/src/page/main_loop.rs::start |

@@ -3157,7 +3157,7 @@ game/scripts/screens/GameScene.js	674	40	690	onFrameChanged
 game/scripts/screens/GameScene.js	867	11	921	$сОplp			crates/game/src/main_timeline/stop_game.rs::dispose_game_screen				
 game/scripts/screens/GameScene.js	925	12	1039	$plО0H1			crates/game/src/frame_close.rs::update_coop_timer		replay_on_enter_frame (target/mp-round3: 199 ticks of a co-operative match on a local private lobby server)		
 game/scripts/screens/GameScene.js	1044	12	1055	$AM0е01							
-game/scripts/screens/GameScene.js	1057	11	1234	$ТНООH							
+game/scripts/screens/GameScene.js	1057	11	1234	$ТНООH			crates/game/src/hud_buttons.rs::make_coop_timer				
 game/scripts/screens/GameScene.js	1098	12	1201	$HO0eоМ							
 game/scripts/screens/GameScene.js	1120	7	1158	action							
 game/scripts/screens/GameScene.js	1146	105	1156								

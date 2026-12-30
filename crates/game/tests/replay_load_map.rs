@@ -2299,6 +2299,7 @@ fn replay_level_start() -> ReplayResult<()> {
             &mut world,
             &mut level,
             &mut events,
+            &mut || 0.0,
         )
         .map_err(|error| format!("{name}: {error:?}"))?;
         for (key, value) in &modeled(&state, &world, &level) {
