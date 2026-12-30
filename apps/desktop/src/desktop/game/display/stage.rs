@@ -22,7 +22,8 @@ use crate::desktop::game::display::characters::{
 };
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::decors::{
-    DECOR_PART, DecorLook, DecorParts, EXPLOSION_PART, GLOW_PART, RAYS_PART, RAYS2_PART,
+    DECOR_PART, DecorLook, DecorParts, DecorTextImage, DecorTextKey, EXPLOSION_PART, GLOW_PART,
+    RAYS_PART, RAYS2_PART,
 };
 use crate::desktop::game::display::filter_cache::FilterCache;
 use crate::desktop::game::display::lights::LightMapLook;
@@ -72,6 +73,17 @@ const LABEL_FONT: &str = "EuropeExtNonBold.otf";
 
 /// The labels' font size: 10 units at `text_quality_scale` 3.
 const LABEL_SIZE: f64 = 30.0;
+
+/// The fonts of the decorations' text frames 41, 42 and 43: `px
+/// EuropeExt`, `px DejaVuSansMono` and `px Roboto`.
+const DECOR_TEXT_FONTS: [(usize, &str); 3] = [
+    (41, "EuropeExtNonBold.otf"),
+    (42, "DejaVuSansMono.ttf"),
+    (43, "Roboto.ttf"),
+];
+
+/// The decorations' text size: 11 units at `text_quality_scale` 3.
+const DECOR_TEXT_SIZE: f64 = 33.0;
 
 /// The labels' shadows: `DropShadowFilter(0, 0, 2*1.5, '#0000007f')` and
 /// `DropShadowFilter(1*1.5, 1*1.5, 0, '#000000')`.
@@ -159,6 +171,11 @@ pub(crate) struct Stage {
     label_font: Option<crate::desktop::game::display::text::Font>,
     /// The labels' precached canvases as their clips draw them.
     labels: BTreeMap<LabelKey, DrawImage>,
+    /// The fonts of the decorations' text frames, by frame; `None` where
+    /// one does not load.
+    decor_fonts: BTreeMap<usize, Option<crate::desktop::game::display::text::Font>>,
+    /// The decorations' text fields' precached canvases.
+    decor_texts: BTreeMap<DecorTextKey, DecorTextImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -217,6 +234,16 @@ impl Stage {
                 .ok()
                 .and_then(crate::desktop::game::display::text::Font::from_bytes),
             labels: BTreeMap::new(),
+            decor_fonts: DECOR_TEXT_FONTS
+                .iter()
+                .map(|(frame, file)| {
+                    let font = std::fs::read(root.join("fonts").join(file))
+                        .ok()
+                        .and_then(crate::desktop::game::display::text::Font::from_bytes);
+                    (*frame, font)
+                })
+                .collect(),
+            decor_texts: BTreeMap::new(),
         })
     }
 
@@ -429,6 +456,51 @@ impl Stage {
         }
     }
 
+    /// Precache each text field the decorations draw once: the field of
+    /// the text frame, centered, without filters.
+    fn update_decor_texts(&mut self, keys: Vec<DecorTextKey>) {
+        use crate::desktop::game::display::text::field::{Align, Field, precache};
+        for key in keys {
+            if self.decor_texts.contains_key(&key) {
+                continue;
+            }
+            let (frame, text, color) = &key;
+            let Some(Some(font)) = self.decor_fonts.get_mut(frame) else {
+                continue;
+            };
+            let field = Field {
+                text,
+                is_truthy: !text.is_empty(),
+                size: DECOR_TEXT_SIZE,
+                align: Align::Center,
+                color: *color,
+                shadows: &[],
+            };
+            let Some(size) = DECOR_TEXT_SIZE.to_f32() else {
+                continue;
+            };
+            let measured = font.measure(text, size);
+            let Some((canvas, (left, top))) = precache(font, &field) else {
+                continue;
+            };
+            let bounds = text_bounds(measured);
+            let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+            self.textures.push(Some(canvas));
+            let texture = self.textures.len() - 1;
+            self.decor_texts.insert(
+                key,
+                DecorTextImage {
+                    image: DrawImage {
+                        texture,
+                        source: (0.0, 0.0, size.0, size.1),
+                        destination: (left, top, size.0, size.1),
+                    },
+                    bounds,
+                },
+            );
+        }
+    }
+
     /// The box edge sprite's canvas as its clip draws it.
     fn edges_image(&self) -> Option<DrawImage> {
         self.precached_image(EDGES_TEXTURE, self.edges_origin)
@@ -475,6 +547,7 @@ impl Stage {
             rays2: self.sheets.loaded(RAYS2_PART),
             glow: self.sheets.loaded(GLOW_PART),
             explosion: self.sheets.loaded(EXPLOSION_PART),
+            texts: Some(&self.decor_texts),
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
@@ -532,6 +605,7 @@ impl Stage {
             let _ = self.sheets.part(part, &mut self.textures);
         }
         self.update_labels(view.characters.labels(view.game));
+        self.update_decor_texts(view.decors.texts(view.game));
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {
             matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),
@@ -565,6 +639,22 @@ impl Stage {
         );
         flow
     }
+}
+
+/// The bounds a centered `writeText` at the origin widens a graphics'
+/// `(0, 0, 0, 0)` bounds by: the ink box `measured` gives, moved by half
+/// the width (`actualBoundingBox*` of a centered text).
+fn text_bounds(measured: crate::desktop::game::display::text::Measured) -> (f64, f64, f64, f64) {
+    let width = f64::from(measured.width);
+    let Some((left, top, right, bottom)) = measured.ink else {
+        return (0.0, 0.0, 0.0, 0.0);
+    };
+    (
+        0.0_f64.min(f64::from(left) - width / 2.0),
+        0.0_f64.min(f64::from(top)),
+        0.0_f64.max(f64::from(right) - width / 2.0),
+        0.0_f64.max(f64::from(bottom)),
+    )
 }
 
 /// The key of a background's image.

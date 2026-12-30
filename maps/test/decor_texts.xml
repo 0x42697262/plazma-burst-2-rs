@@ -1,0 +1,12 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<decor uid="#decor*1" model="text" x="-260" y="-40" text="Welcome to Sector 7" />
+<decor uid="#decor*2" model="text2" x="-250" y="-90" text="ffi Mono 123 @&amp;" />
+<decor uid="#decor*3" model="text3" x="230" y="-30" text="Roboto ffi AV To Te" />
+<decor uid="#decor*4" model="text" x="250" y="-100" r="20" sx="1.5" sy="1.5" text="Turned" />
+<decor uid="#decor*5" model="text3" x="-120" y="-130" />
+<decor uid="#decor*6" model="text2" x="120" y="-140" text="tinted" />
+<trigger uid="#trigger*1" x="0" y="-320" enabled="true" maxcalls="1" actions_1_type="231" actions_1_targetA="#decor*5" actions_1_targetB="Set by a trigger" actions_2_type="232" actions_2_targetA="#decor*6" actions_2_targetB="#ff8040" actions_3_type="232" actions_3_targetA="#decor*1" actions_3_targetB="#80c0ff" />
+<timer uid="#timer*1" x="0" y="-300" enabled="true" maxcalls="1" target="#trigger*1" delay="0" />

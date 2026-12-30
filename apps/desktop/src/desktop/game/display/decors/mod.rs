@@ -39,16 +39,27 @@
 //! samples `SetMCInterpolationData` keeps and is drawn between them while
 //! the refresh rate is unlimited and the game runs.
 //!
+//! The text frames (`text`, `text2`, `text3`) make a text field `txt` as
+//! a child each time the clip goes to one of them: 11 units in
+//! `EuropeExt`, `DejaVuSansMono` or `Roboto` at `text_quality_scale` 3,
+//! centered, scaled to a third. It draws once its text is set (by the
+//! loader or case 231), in its color (white, or what case 232 gives); the
+//! tint case 232 also gives the clip's children changes nothing on it, as
+//! a graphics draws only its images through its color transform, not its
+//! text. A frame change removes it. Its bounds as `measureText` gives them,
+//! times a third, widen the occlusion test.
+//!
 //! # Incomplete
-//! The text fields of the text frames and a custom image's bitmap are not
-//! drawn.
+//! A custom image's bitmap is not drawn. The occlusion test's radius of
+//! the text field is the one of its text now; the page keeps the one of
+//! the first test after the field was made.
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
-use crate::desktop::game::display::{Blending, Clip, Operation, bounds};
+use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::main_timeline::events::ScreenEvent;
-use pb2_game::map_load::decor::{DecorPlacement, DecorRecord, frame_of};
+use pb2_game::map_load::decor::{DecorPlacement, DecorRecord, TEXT_FRAMES, frame_of};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::page::Game;
@@ -59,6 +70,27 @@ use std::collections::BTreeMap;
 
 /// The part a decoration clip shows.
 pub(crate) const DECOR_PART: &str = "decor copy";
+
+/// The text field's scale, `1 / SpriteSheets.text_quality_scale`.
+const TEXT_SCALE: f64 = 1.0 / 3.0;
+
+/// A decoration's text field clip and its share of the occlusion radius,
+/// `None` while it has no graphics.
+type TextChild = (Clip, Option<f64>);
+
+/// What a text frame's field draws: the frame (which picks the font),
+/// the text and the color.
+pub(crate) type DecorTextKey = (usize, String, [u8; 3]);
+
+/// A text field's precached canvas as the field draws it, and its
+/// graphics' bounds as `writeText` widened them, `(x1, y1, x2, y2)`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct DecorTextImage {
+    /// The canvas.
+    pub(crate) image: DrawImage,
+    /// The bounds before `UpdateBitmapIfNeeded` floors and ceils them.
+    pub(crate) bounds: (f64, f64, f64, f64),
+}
 
 /// The part of the rays, `ag_rays`.
 pub(crate) const RAYS_PART: &str = "rays";
@@ -306,6 +338,8 @@ pub(crate) struct DecorLook {
     sprites: Vec<Option<Sprite>>,
     /// Each decoration's tint.
     tints: BTreeMap<usize, ColorTransform>,
+    /// The text frame of each decoration whose text field is its child.
+    text_fields: BTreeMap<usize, usize>,
     /// Each decoration's color matrix filter (case 408).
     filters: BTreeMap<usize, ColorFilter>,
     /// `last_occlusion_result` of each decoration, true until a drawing
@@ -544,6 +578,10 @@ impl DecorLook {
             self.remove_sprites(key);
         }
         self.remove_sprites(at);
+        match frame.filter(|number| TEXT_FRAMES.contains(number)) {
+            Some(text_frame) => self.text_fields.insert(at, text_frame),
+            None => self.text_fields.remove(&at),
+        };
         let mut steps = Vec::new();
         for (kind, offset, turned, glow_rotation) in frame_sprites(frame) {
             let sprite = self.sprites.len();
@@ -768,6 +806,14 @@ impl DecorLook {
         parts
     }
 
+    /// What the decorations' text fields draw in `game`.
+    pub(crate) fn texts(&self, game: &Game) -> Vec<DecorTextKey> {
+        self.text_fields
+            .iter()
+            .filter_map(|(at, frame)| text_key(game.level.decors.get(*at)?, *frame))
+            .collect()
+    }
+
     /// `last_occlusion_result` of decoration `at`.
     fn last_occlusion_result(&self, at: usize) -> bool {
         self.occlusion.borrow().get(&at).copied().unwrap_or(true)
@@ -820,9 +866,22 @@ impl DecorLook {
                     .and_then(|part| part.frame_graphics(ship.explosion_frame, 1.0)),
                 ..Clip::default()
             });
+            let text = self.text_fields.get(&at).map(|frame| {
+                let image =
+                    text_key(record, *frame).and_then(|key| parts.texts?.get(&key).copied());
+                (
+                    Clip {
+                        scale_x: TEXT_SCALE,
+                        scale_y: TEXT_SCALE,
+                        graphics: image.map(|found| vec![Operation::Image(found.image)]),
+                        ..Clip::default()
+                    },
+                    image.map(|found| corner_radius(found.bounds, (0.0, 0.0)) * TEXT_SCALE),
+                )
+            });
             let mut clip = decor_clip(
                 at,
-                (record, explosion),
+                (record, explosion, text),
                 (state, parts.decor),
                 self.tints.get(&at),
             );
@@ -843,7 +902,12 @@ impl DecorLook {
                 visible: ship.visible,
                 ..DecorRecord::default()
             };
-            Some(decor_clip(key, (&record, None), (state, parts.decor), None))
+            Some(decor_clip(
+                key,
+                (&record, None, None),
+                (state, parts.decor),
+                None,
+            ))
         };
         let game_layer = self
             .game_layer
@@ -905,6 +969,17 @@ pub(crate) struct DecorParts<'parts> {
     pub(crate) glow: Option<&'parts Part>,
     /// `Symbol 72`.
     pub(crate) explosion: Option<&'parts Part>,
+    /// The text fields' precached canvases.
+    pub(crate) texts: Option<&'parts BTreeMap<DecorTextKey, DecorTextImage>>,
+}
+
+/// What the text field of a decoration at text frame `frame` draws: its
+/// text once set, in its color; `None` while its text is not set (the
+/// field has no graphics) or its color is not `#RRGGBB`.
+fn text_key(record: &DecorRecord, frame: usize) -> Option<DecorTextKey> {
+    let text = record.text.clone()?;
+    let color = crate::desktop::game::display::text::field::hex_color(&record.text_color)?;
+    Some((frame, text, color))
 }
 
 /// The sprite a step places.
@@ -1110,26 +1185,29 @@ fn sprite_clip(sprite: &Sprite, parts: &DecorParts<'_>) -> Clip {
 }
 
 /// The clip of decoration `at`, from its record: its frame of `part`,
-/// its tint, its occlusion test.
+/// its tint, its occlusion test; its children the explosion and the text
+/// field (with its share of the occlusion radius).
 fn decor_clip(
     at: usize,
-    (record, explosion): (&DecorRecord, Option<Clip>),
+    (record, explosion, text): (&DecorRecord, Option<Clip>, Option<TextChild>),
     (state, part): (&State, Option<&Part>),
     tint: Option<&ColorTransform>,
 ) -> Clip {
     let arrays = &state.level_variables.arrays;
     let frame = frame_of(&record.label).and_then(|frame| u32::try_from(frame).ok());
     let graphics = frame.and_then(|frame| part?.frame_graphics(f64::from(frame), 1.0));
-    let children: Vec<Clip> = explosion.into_iter().collect();
+    let mut children: Vec<Clip> = explosion.into_iter().collect();
     let child_operations: Vec<&[Operation]> = children
         .iter()
         .map(|child| child.graphics.as_deref().unwrap_or_default())
         .collect();
+    let text_radius = text.as_ref().and_then(|(_, radius)| *radius);
     let is_on_screen = occlusion_test(
         record,
         (graphics.as_deref().unwrap_or_default(), &child_operations),
-        state,
+        (state, text_radius),
     );
+    children.extend(text.map(|(clip, _)| clip));
     Clip {
         horizontal: record.position_horizontal,
         vertical: record.position_vertical,
@@ -1177,13 +1255,14 @@ fn js_max(first: f64, second: f64) -> f64 {
 
 /// `SpriteSheets.occlusion_test(mc)` of a decoration whose graphics draw
 /// `operations`: its custom image bitmap (a 30 by 30 bitmap while no
-/// image is set) and its graphics give the radius, times its larger
+/// image is set), its children, its text field's `text_radius` (where it
+/// has graphics) and its graphics give the radius, times its larger
 /// scale, doubled where it is turned; the clip's place within the screen
 /// widened by it.
 fn occlusion_test(
     record: &DecorRecord,
     (operations, children): (&[Operation], &[&[Operation]]),
-    state: &State,
+    (state, text_radius): (&State, Option<f64>),
 ) -> bool {
     let arrays = &state.level_variables.arrays;
     let bitmap = (0.0, 0.0, DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE);
@@ -1193,6 +1272,9 @@ fn occlusion_test(
     );
     for child in children {
         radius = js_max(radius, corner_radius(bounds(child), (0.0, 0.0)));
+    }
+    if let Some(text) = text_radius {
+        radius = js_max(radius, text);
     }
     radius = js_max(radius, corner_radius(bounds(operations), (0.0, 0.0)));
     radius *= js_max(
