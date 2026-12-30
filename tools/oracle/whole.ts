@@ -277,7 +277,10 @@ try {
     await session.send("Debugger.setPauseOnExceptions", { state: "all" });
   }
   if (map && process.env.PB2_SCREENSHOT) {
-    const dispatches = 61;
+    // PB2_SCREENSHOT_DISPATCHES: the dispatch whose end the screenshot
+    // shows, 61 by default.
+    const dispatches = Number(process.env.PB2_SCREENSHOT_DISPATCHES ?? 61);
+    if (!Number.isInteger(dispatches) || dispatches < 1) throw Error("PB2_SCREENSHOT_DISPATCHES is not a positive whole number");
     const elapsed = [];
     // The Math.random values the page drew from the click that plays the
     // map to each dispatch's end, each with the line that drew it: the

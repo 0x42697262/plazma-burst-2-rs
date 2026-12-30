@@ -58,8 +58,12 @@ const SHARED_BACKGROUND_TEXTURES: (usize, usize) = (EDGES_TEXTURE + 1, EDGES_TEX
 /// background sprites'.
 const LIGHT_TEXTURE: usize = EDGES_TEXTURE + 3;
 
+/// The texture of the characters' health bar frame, after the light
+/// map's.
+const GUI_OUTLINE_TEXTURE: usize = LIGHT_TEXTURE + 1;
+
 /// The textures the stage makes before the backgrounds' images.
-const FIXED_TEXTURES: usize = LIGHT_TEXTURE + 1;
+const FIXED_TEXTURES: usize = GUI_OUTLINE_TEXTURE + 1;
 
 /// The extensions a library bitmap's file has, tried in order.
 const IMAGE_EXTENSIONS: [&str; 2] = ["png", "jpg"];
@@ -125,6 +129,9 @@ pub(crate) struct Stage {
     sheets: SpriteSheets,
     /// The images drawn through filters.
     filtered: FilterCache,
+    /// Where the health bar's frame is drawn in its clip, `None` where it
+    /// could not be made.
+    gui_origin: Option<(f64, f64)>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -158,9 +165,15 @@ impl Stage {
             frame.width = 0.0;
             frame.height = 0.0;
         }
+        let mut textures = vec![None; FIXED_TEXTURES];
+        let outline = crate::desktop::game::display::paths::gui::outline();
+        let gui_origin = outline.as_ref().map(|(_, origin)| *origin);
+        if let Some(slot) = textures.get_mut(GUI_OUTLINE_TEXTURE) {
+            *slot = outline.map(|(canvas, _)| canvas);
+        }
         Some(Self {
             root: root.to_path_buf(),
-            textures: vec![None; FIXED_TEXTURES],
+            textures,
             sky,
             canvas,
             images: BTreeMap::new(),
@@ -172,6 +185,7 @@ impl Stage {
             light_version: None,
             sheets: SpriteSheets::new(root),
             filtered: FilterCache::default(),
+            gui_origin,
         })
     }
 
@@ -394,7 +408,10 @@ impl Stage {
             glow: self.sheets.loaded(GLOW_PART),
             explosion: self.sheets.loaded(EXPLOSION_PART),
         };
-        let mut character_parts = CharacterParts::default();
+        let mut character_parts = CharacterParts {
+            gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
+            ..CharacterParts::default()
+        };
         for (slot, name) in character_parts.parts.iter_mut().zip(CHARACTER_PARTS) {
             *slot = self.sheets.loaded(name);
         }

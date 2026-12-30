@@ -1048,7 +1048,9 @@ this way (`text:floor` in the create steps); the checkout's own
 ### Screenshots for the desktop app's drawing
 
 `PB2_SCREENSHOT=1 node tools/oracle/whole.ts "$PWD/target/screens/<map>" 20 full 24 entry <map>`
-plays a test map (or a campaign level, `c24a`) for 61 dispatches and writes
+plays a test map (or a campaign level, `c24a`) for 61 dispatches
+(`PB2_SCREENSHOT_DISPATCHES=<n>`: n; where the `game` layer still moves then,
+the tests draw it between its two samples at the moment `render.json` holds) and writes
 `original.png` (the window at 800 by 600, the stage at scale 1 from row 100),
 `elapsed.txt` and `layer.json`: the `game` layer's `x`, `y` and `scaleX`
 after the frame with its two interpolation samples, read without running
@@ -1085,7 +1087,11 @@ tests) the way the page shows its canvas and writes Chrome's window of it
 to 1 (`the_sheet_drawables_match_the_browsers`,
 `the_fractional_draws_match_the_browsers`, which found that Chrome's bilinear
 filter weighs a fraction in sixteenths, rounded down), and the app's window
-of its canvas matches Chrome's to 1. `node tools/oracle/color-matrix.ts
+of its canvas matches Chrome's to 1. `node tools/oracle/path-draw.ts
+target/screens/paths` draws a character's health bar as the page does (the
+frame's precached canvas, the clipped gradient fill under five transforms at
+three shares); the app's path drawing matches it to 1
+(`the_health_bars_match_the_browsers`). `node tools/oracle/color-matrix.ts
 target/screens/color-matrix.json` writes what the page's SVG color matrix
 filter makes of opaque and translucent pixels under seven matrices
 (`the_color_matrices_match_the_browsers`). The capture also writes

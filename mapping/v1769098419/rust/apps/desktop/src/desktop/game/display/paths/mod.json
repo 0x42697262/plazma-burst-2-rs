@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/paths/mod.rs",
+  "items": [
+    {
+      "item": "LinearGradient",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Graphics' createLinearGradient",
+          "file": "game/scripts/flash.js",
+          "lines": "3343–3360",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clip_polygon",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Graphics' startMask and stopMask",
+          "file": "game/scripts/flash.js",
+          "lines": "3312–3340",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fill_polygon",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Graphics' beginFill and endFill",
+          "file": "game/scripts/flash.js",
+          "lines": "2926–2993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stroke_hairline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Graphics' setStokeStyle and stroke",
+          "file": "game/scripts/flash.js",
+          "lines": "2892–2923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

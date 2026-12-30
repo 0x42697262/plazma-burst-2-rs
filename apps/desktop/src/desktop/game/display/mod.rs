@@ -19,6 +19,7 @@ pub(crate) mod color;
 pub(crate) mod decors;
 pub(crate) mod filter_cache;
 pub(crate) mod lights;
+pub(crate) mod paths;
 pub(crate) mod precache;
 pub(crate) mod sampling;
 pub(crate) mod sheet;
@@ -235,6 +236,18 @@ pub(crate) enum Operation {
     Fill(RectangleFill),
     /// A bitmap fill drawn as it is.
     Bitmap(BitmapFill),
+    /// The fill of a character's health bar.
+    Bar(BarFill),
+}
+
+/// The fill of a character's health bar
+/// ([`crate::desktop::game::display::paths::gui::draw_bar`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct BarFill {
+    /// The share of the bar's width it keeps.
+    pub(crate) share: f64,
+    /// The colors of its last redraw, red, green and blue at 0 and 1.
+    pub(crate) colors: [[u8; 3]; 2],
 }
 
 /// The prerender callback a far background gives its sprite, run before
@@ -333,6 +346,9 @@ pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
                 Operation::Image(image) => rectangle_corners(image.destination),
                 Operation::Fill(fill) => rectangle_corners(fill.rectangle),
                 Operation::Bitmap(fill) => fill.corners,
+                Operation::Bar(fill) => rectangle_corners(
+                    crate::desktop::game::display::paths::gui::bar_rectangle(fill.share),
+                ),
             };
             corners.iter().fold(
                 (left, top, right, bottom),
@@ -484,6 +500,13 @@ pub(crate) fn render_recording(
                     Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
                     Operation::Bitmap(fill) => {
                         fill_bitmap(surface.canvas, inside, fill, surface.textures);
+                    }
+                    Operation::Bar(fill) => {
+                        let _ = crate::desktop::game::display::paths::gui::draw_bar(
+                            surface.canvas,
+                            inside,
+                            (fill.share, fill.colors),
+                        );
                     }
                 }
             }

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/paths/gui.rs",
+  "items": [
+    {
+      "item": "outline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the gui clip's precached frame",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "382–392",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_bar",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "gui.h's redraw",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "339–378",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "changes_width",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.changes_width",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "107–110",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GuiState::set_share",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "gui.h's scaleX setter",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "323–334",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GuiState::set_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "gui._onFrameChanged",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "405–410",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GuiState::redraw",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the colors of gui.h's redraw",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "345–357",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GuiState::update",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the bar's block in player_logic",
+          "file": "game/scripts/frame2.js",
+          "lines": "37500–37521",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}
