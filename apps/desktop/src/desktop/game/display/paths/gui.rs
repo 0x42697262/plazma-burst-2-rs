@@ -20,10 +20,8 @@
 //! path of three rectangles, which is not convex.
 //!
 //! The name label `txt1` is a child of the clip that the characters'
-//! clips draw ([`crate::desktop::game::display::characters`]).
-//!
-//! # Incomplete
-//! The info label `txt2` is not drawn.
+//! clips draw ([`crate::desktop::game::display::characters`]); the info
+//! label `txt2` never gets a text and draws nothing (see there).
 use crate::desktop::game::display::paths::{
     LinearGradient, Paint, Target, clip_polygon, fill_contours, fill_polygon, stroke_hairline,
 };

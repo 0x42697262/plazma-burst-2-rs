@@ -34,8 +34,15 @@
 //! ([`crate::desktop::game::display::text::field`]) is drawn at a third
 //! of its size, 7.25 units above the bar's origin.
 //!
+//! The second label `txt2`, the info text, is never given a text, in a
+//! level or in a match: its two setters read the clip's `info`, which only
+//! the request of a player's info sets, after the `return` that ends that
+//! function at its start; every other place sets it `undefined` or hides
+//! the label. Its field keeps the empty text, whose bounds are a point,
+//! and draws nothing.
+//!
 //! # Incomplete
-//! The second label `txt2` (the info text), the toe's blood clip, the
+//! The toe's blood clip, the
 //! broken limbs' frames, colors and hidden parts
 //! ([`Event::LimbDisplay`]), custom skins and the skin animation are not
 //! drawn. The skin's palette index and the scales `redraw_psi` sets are
