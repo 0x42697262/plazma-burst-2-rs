@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/text/field.rs",
+  "items": [
+    {
+      "item": "Shadow",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "DropShadowFilter",
+          "file": "game/scripts/flash.js",
+          "lines": "492–512",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Shadow::extension",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "DropShadowFilter.getBoundsExtension",
+          "file": "game/scripts/flash.js",
+          "lines": "507–510",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "precache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.UpdateGraphics of a text",
+          "file": "game/scripts/flash.js",
+          "lines": "2179–2210",
+          "note": ""
+        },
+        {
+          "description": "Graphics.drawOnto",
+          "file": "game/scripts/flash.js",
+          "lines": "2676–2712",
+          "note": ""
+        },
+        {
+          "description": "Graphics.UpdateBitmapIfNeeded",
+          "file": "game/scripts/flash.js",
+          "lines": "2751–2830",
+          "note": ""
+        },
+        {
+          "description": "Graphics.writeText and _writeText",
+          "file": "game/scripts/flash.js",
+          "lines": "3182–3265",
+          "note": ""
+        },
+        {
+          "description": "Graphics.setFilter and _setFilter",
+          "file": "game/scripts/flash.js",
+          "lines": "3266–3290",
+          "note": ""
+        },
+        {
+          "description": "MovieClip.getMergedCSSFilter",
+          "file": "game/scripts/flash.js",
+          "lines": "892–916",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

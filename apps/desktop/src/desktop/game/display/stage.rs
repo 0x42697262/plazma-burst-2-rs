@@ -17,7 +17,9 @@
 //! The sky takes the color transform and visibility the frame handler's
 //! events give it ([`SkyLook`]).
 use crate::desktop::game::display::backgrounds::BackgroundPlaces;
-use crate::desktop::game::display::characters::{CHARACTER_PARTS, CharacterLook, CharacterParts};
+use crate::desktop::game::display::characters::{
+    CHARACTER_PARTS, CharacterLook, CharacterParts, LabelKey,
+};
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::decors::{
     DECOR_PART, DecorLook, DecorParts, EXPLOSION_PART, GLOW_PART, RAYS_PART, RAYS2_PART,
@@ -64,6 +66,27 @@ const GUI_OUTLINE_TEXTURE: usize = LIGHT_TEXTURE + 1;
 
 /// The textures the stage makes before the backgrounds' images.
 const FIXED_TEXTURES: usize = GUI_OUTLINE_TEXTURE + 1;
+
+/// The font of the characters' labels, `px EuropeExt`.
+const LABEL_FONT: &str = "EuropeExtNonBold.otf";
+
+/// The labels' font size: 10 units at `text_quality_scale` 3.
+const LABEL_SIZE: f64 = 30.0;
+
+/// The labels' shadows: `DropShadowFilter(0, 0, 2*1.5, '#0000007f')` and
+/// `DropShadowFilter(1*1.5, 1*1.5, 0, '#000000')`.
+const LABEL_SHADOWS: [crate::desktop::game::display::text::field::Shadow; 2] = [
+    crate::desktop::game::display::text::field::Shadow {
+        offset: (0.0, 0.0),
+        blur: 3.0,
+        color: [0, 0, 0, 0x7F],
+    },
+    crate::desktop::game::display::text::field::Shadow {
+        offset: (1.5, 1.5),
+        blur: 0.0,
+        color: [0, 0, 0, 0xFF],
+    },
+];
 
 /// The extensions a library bitmap's file has, tried in order.
 const IMAGE_EXTENSIONS: [&str; 2] = ["png", "jpg"];
@@ -132,6 +155,10 @@ pub(crate) struct Stage {
     /// Where the health bar's frame is drawn in its clip, `None` where it
     /// could not be made.
     gui_origin: Option<(f64, f64)>,
+    /// The labels' font, `None` where it does not load.
+    label_font: Option<crate::desktop::game::display::text::Font>,
+    /// The labels' precached canvases as their clips draw them.
+    labels: BTreeMap<LabelKey, DrawImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -186,6 +213,10 @@ impl Stage {
             sheets: SpriteSheets::new(root),
             filtered: FilterCache::default(),
             gui_origin,
+            label_font: std::fs::read(root.join("fonts").join(LABEL_FONT))
+                .ok()
+                .and_then(crate::desktop::game::display::text::Font::from_bytes),
+            labels: BTreeMap::new(),
         })
     }
 
@@ -361,6 +392,43 @@ impl Stage {
         self.light_version = Some(version);
     }
 
+    /// Precache each label the characters draw once: the text field of
+    /// `HUD.CreateGUI`'s `txt1`, centered, with its two shadows.
+    fn update_labels(&mut self, keys: Vec<LabelKey>) {
+        use crate::desktop::game::display::text::field::{Align, Field, precache};
+        for key in keys {
+            if self.labels.contains_key(&key) {
+                continue;
+            }
+            let Some(font) = self.label_font.as_mut() else {
+                return;
+            };
+            let (text, color) = &key;
+            let field = Field {
+                text: &text.text,
+                is_truthy: text.is_truthy,
+                size: LABEL_SIZE,
+                align: Align::Center,
+                color: *color,
+                shadows: &LABEL_SHADOWS,
+            };
+            let Some((canvas, (left, top))) = precache(font, &field) else {
+                continue;
+            };
+            let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+            self.textures.push(Some(canvas));
+            let texture = self.textures.len() - 1;
+            self.labels.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                },
+            );
+        }
+    }
+
     /// The box edge sprite's canvas as its clip draws it.
     fn edges_image(&self) -> Option<DrawImage> {
         self.precached_image(EDGES_TEXTURE, self.edges_origin)
@@ -410,6 +478,7 @@ impl Stage {
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
+            labels: Some(&self.labels),
             ..CharacterParts::default()
         };
         for (slot, name) in character_parts.parts.iter_mut().zip(CHARACTER_PARTS) {
@@ -462,6 +531,7 @@ impl Stage {
         for part in view.characters.parts() {
             let _ = self.sheets.part(part, &mut self.textures);
         }
+        self.update_labels(view.characters.labels(view.game));
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {
             matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),

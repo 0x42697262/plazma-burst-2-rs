@@ -13,8 +13,12 @@
 //!
 //! Measured with `tools/oracle/fraction-draw.ts` (squares turned by 30
 //! and by 3.6 degrees, one mirrored): `the_transformed_draws_match_the_browsers`.
+pub(crate) mod curves;
 pub(crate) mod walk;
 
+use crate::desktop::game::display::sampling::coverage::curves::{
+    Curve, chop_cubic_at_y_extrema, chop_quadratic_at_y_extrema,
+};
 use crate::desktop::game::display::sampling::coverage::walk::{EdgeList, walk_edges};
 use num_traits::ToPrimitive;
 
@@ -80,6 +84,9 @@ pub(crate) struct Edge {
     dy: i32,
     /// `fWinding`, 1 or -1.
     winding: i8,
+    /// The steps of a curve edge (`fEdgeType`, `fCurveCount` and the
+    /// forward differences).
+    curve: Curve,
 }
 
 /// `Sk64_pin_to_s32`.
@@ -93,7 +100,7 @@ fn saturating_add(first: i32, second: i32) -> i32 {
 }
 
 /// `SkFixedMul`.
-fn fixed_multiply(first: i32, second: i32) -> i32 {
+pub(crate) fn fixed_multiply(first: i32, second: i32) -> i32 {
     i32::try_from((i64::from(first) * i64::from(second)) >> 16).unwrap_or(0)
 }
 
@@ -132,7 +139,7 @@ fn quick_inverse(value: i32) -> i32 {
 }
 
 /// `SkFDot6Div`.
-fn dot6_divide(dividend: i32, divisor: i32) -> i32 {
+pub(crate) fn dot6_divide(dividend: i32, divisor: i32) -> i32 {
     if i16::try_from(dividend).is_ok() {
         dividend.wrapping_shl(16) / divisor
     } else {
@@ -141,7 +148,7 @@ fn dot6_divide(dividend: i32, divisor: i32) -> i32 {
 }
 
 /// `quick_div`.
-fn quick_divide(dividend: i32, divisor: i32) -> i32 {
+pub(crate) fn quick_divide(dividend: i32, divisor: i32) -> i32 {
     let (absolute_dividend, absolute_divisor) = (dividend.abs(), divisor.abs());
     if ((1 << QUICK_DIVISOR_BITS)..INVERSE_TABLE_SIZE).contains(&absolute_divisor)
         && absolute_dividend < QUICK_DIVIDEND_LIMIT
@@ -153,7 +160,7 @@ fn quick_divide(dividend: i32, divisor: i32) -> i32 {
 
 /// `fDY` of `setLine`: `abs(1/fDX)`, the largest value for a vertical
 /// or flat edge.
-fn inverse_slope((width, height): (i32, i32), slope: i32, absolute_slope: i32) -> i32 {
+pub(crate) fn inverse_slope((width, height): (i32, i32), slope: i32, absolute_slope: i32) -> i32 {
     if width == 0 || slope == 0 {
         return MAX_S32;
     }
@@ -164,7 +171,7 @@ fn inverse_slope((width, height): (i32, i32), slope: i32, absolute_slope: i32) -
 }
 
 /// `SnapY`: a 16.16 value to the nearest quarter.
-fn snap_y(value: i32) -> i32 {
+pub(crate) fn snap_y(value: i32) -> i32 {
     let unsigned = u32::from_ne_bytes(value.to_ne_bytes());
     let snapped = (unsigned.wrapping_add((1_u32 << 16) >> (ACCURACY + 1)) >> (16 - ACCURACY))
         << (16 - ACCURACY);
@@ -205,6 +212,7 @@ impl Edge {
             lower_y: second.1,
             dy,
             winding,
+            curve: Curve::Line,
         })
     }
 
@@ -231,6 +239,7 @@ impl Edge {
             lower_y: MAX_S32,
             dy: MAX_S32,
             winding: 1,
+            curve: Curve::Line,
         }
     }
 }
@@ -240,7 +249,7 @@ impl Edge {
 /// (`fCanCullToTheRight`).
 fn combine_vertical(edge: &Edge, last: &mut Edge, shape: Shape) -> Combine {
     let nearly = |first: i32, second: i32| (first - second).abs() < 0x100;
-    if last.dx != 0 || edge.current_x != last.current_x {
+    if !last.is_line() || last.dx != 0 || edge.current_x != last.current_x {
         return Combine::No;
     }
     if edge.winding == last.winding {
@@ -995,6 +1004,9 @@ fn trapezoid_row(target: &mut Alphas, row: i32, mut shape: Trapezoid, full: u8) 
 
 /// `is_smooth_enough` of two line edges.
 fn smooth_pair(this: &Edge, next: &Edge) -> bool {
+    if let Some(is_smooth) = this.curve_is_smooth() {
+        return is_smooth;
+    }
     (i64::from(next.dx) - i64::from(this.dx)).abs() <= i64::from(FIXED_ONE)
         && next.lower_y - next.upper_y >= FIXED_ONE
 }
@@ -1047,6 +1059,9 @@ fn walk_convex(
     loop {
         while read(edges, left).lower_y <= scan_y || read(edges, right).lower_y <= scan_y {
             while read(edges, left).lower_y <= scan_y {
+                if edges.get_mut(left).is_some_and(Edge::update_curve) {
+                    continue;
+                }
                 if floor_to_int(read(edges, current).upper_y) >= stop_y {
                     return;
                 }
@@ -1054,6 +1069,9 @@ fn walk_convex(
                 current += 1;
             }
             while read(edges, right).lower_y <= scan_y {
+                if edges.get_mut(right).is_some_and(Edge::update_curve) {
+                    continue;
+                }
                 if floor_to_int(read(edges, current).upper_y) >= stop_y {
                     return;
                 }
@@ -1406,6 +1424,116 @@ pub(crate) fn path_coverage(
             )
         },
     );
+    let point_count = contours.iter().map(|contour| contour.len()).sum::<usize>();
+    fill_outline(
+        (bounds, point_count),
+        (clip, rectangle),
+        (blitting, shape),
+        |edges, is_contained, clip_rectangle| {
+            for corners in contours {
+                let count = corners.len();
+                for index in 0..count {
+                    let (Some(start), Some(end)) =
+                        (corners.get(index), corners.get((index + 1) % count))
+                    else {
+                        continue;
+                    };
+                    if is_contained {
+                        add_line(edges, (*start, *end), shape);
+                    } else {
+                        let parts = clip_line((*start, *end), clip_rectangle, shape);
+                        for pair in parts.windows(2) {
+                            if let [first, second] = pair {
+                                add_line(edges, (*first, *second), shape);
+                            }
+                        }
+                    }
+                }
+            }
+            Some(())
+        },
+    )
+}
+
+/// One edge of a path as its edge iterator gives it (`SkPathEdgeIter`):
+/// the closing line of each contour is one more line.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Segment {
+    /// A line.
+    Line([(f32, f32); 2]),
+    /// A quadratic curve.
+    Quadratic([(f32, f32); 3]),
+    /// A cubic curve.
+    Cubic([(f32, f32); 4]),
+}
+
+/// The alphas the canvas gives the path of `segments`, of `point_count`
+/// points and bounds `bounds` (all its points, control points included),
+/// filled by the nonzero winding rule within `clip`; a curve is cut where
+/// its `y` turns and stepped as the analytic antialiasing steps it.
+///
+/// # Incomplete
+/// A path with curves that is not within the clip is not drawn (`None`):
+/// the curve clipper (`SkEdgeClipper`) is not translated. Glyph masks lie
+/// within their clip.
+pub(crate) fn segments_coverage(
+    segments: &[Segment],
+    (point_count, bounds): (usize, (f32, f32, f32, f32)),
+    clip: PixelBounds,
+    shape: Shape,
+) -> Option<Alphas> {
+    fill_outline(
+        (bounds, point_count),
+        (clip, None),
+        (Blitting::Chosen, shape),
+        |edges, is_contained, clip_rectangle| {
+            for segment in segments {
+                match segment {
+                    Segment::Line([start, end]) => {
+                        if is_contained {
+                            add_line(edges, (*start, *end), shape);
+                        } else {
+                            let parts = clip_line((*start, *end), clip_rectangle, shape);
+                            for pair in parts.windows(2) {
+                                if let [first, second] = pair {
+                                    add_line(edges, (*first, *second), shape);
+                                }
+                            }
+                        }
+                    }
+                    Segment::Quadratic(points) => {
+                        if !is_contained {
+                            return None;
+                        }
+                        for part in chop_quadratic_at_y_extrema(*points) {
+                            edges.extend(Edge::quadratic(part));
+                        }
+                    }
+                    Segment::Cubic(points) => {
+                        if !is_contained {
+                            return None;
+                        }
+                        for part in chop_cubic_at_y_extrema(*points) {
+                            edges.extend(Edge::cubic(part));
+                        }
+                    }
+                }
+            }
+            Some(())
+        },
+    )
+}
+
+/// The alphas of an outline of `bounds` and `point_count` points whose
+/// edges `add_edges` builds (given whether the outline is within the
+/// clip, and the clip's rectangle), within `clip`; `rectangle` where it
+/// is one upright rectangle (`AAAFillPath` after the edge builder).
+fn fill_outline(
+    (bounds, point_count): ((f32, f32, f32, f32), usize),
+    (clip, rectangle): (PixelBounds, Option<UprightRectangle>),
+    (blitting, shape): (Blitting, Shape),
+    add_edges: impl FnOnce(&mut Vec<Edge>, bool, (f32, f32, f32, f32)) -> Option<()>,
+) -> Option<Alphas> {
     let outline = (
         bounds.0.floor().to_i32()?,
         bounds.1.floor().to_i32()?,
@@ -1470,25 +1598,7 @@ pub(crate) fn path_coverage(
         clip.2.to_f32()?,
         clip.3.to_f32()?,
     );
-    for corners in contours {
-        let count = corners.len();
-        for index in 0..count {
-            let (Some(start), Some(end)) = (corners.get(index), corners.get((index + 1) % count))
-            else {
-                continue;
-            };
-            if is_contained {
-                add_line(&mut edges, (*start, *end), shape);
-            } else {
-                let parts = clip_line((*start, *end), clip_rectangle, shape);
-                for pair in parts.windows(2) {
-                    if let [first, second] = pair {
-                        add_line(&mut edges, (*first, *second), shape);
-                    }
-                }
-            }
-        }
-    }
+    add_edges(&mut edges, is_contained, clip_rectangle)?;
     let minimum_edges = match shape {
         Shape::Convex => 2,
         Shape::Concave => 1,
@@ -1525,7 +1635,6 @@ pub(crate) fn path_coverage(
         ),
         Shape::Concave => {
             edges.pop();
-            let point_count = contours.iter().map(|contour| contour.len()).sum::<usize>();
             let skips_intersections = point_count > usize::try_from((stop_y - start_y) * 2).ok()?;
             let mut list = EdgeList::new(edges);
             walk_edges(

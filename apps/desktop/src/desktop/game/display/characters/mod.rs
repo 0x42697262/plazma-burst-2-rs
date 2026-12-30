@@ -27,14 +27,22 @@
 //! ([`Event::GuiVisible`], [`Event::ShowGui`], [`Event::GuiFrame`],
 //! [`Event::UpdateHealthBar`]).
 //!
+//! The label `txt1` follows the spawn's nick ([`SpawnStep::Nick`]), the
+//! name color ([`Event::UpdateTeamColor`]), the triggers' texts
+//! ([`TriggerEvent::NickLabel`], [`TriggerEvent::CharacterLabel`]) and
+//! visibility ([`TriggerEvent::NickLabelShown`]); its precached canvas
+//! ([`crate::desktop::game::display::text::field`]) is drawn at a third
+//! of its size, 7.25 units above the bar's origin.
+//!
 //! # Incomplete
-//! The labels of `gui`, the toe's blood clip, the
+//! The second label `txt2` (the info text), the toe's blood clip, the
 //! broken limbs' frames, colors and hidden parts
 //! ([`Event::LimbDisplay`]), custom skins and the skin animation are not
 //! drawn. The skin's palette index and the scales `redraw_psi` sets are
 //! read from the game when the clip is drawn, not when the page set them;
 //! a palette index outside `clrs` (the filters `[undefined]`) is drawn
-//! unfiltered.
+//! unfiltered. The spawn's nick is read from the game when the clip is
+//! drawn, not when the spawn set it.
 use crate::desktop::game::display::paths::gui::GuiState;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::stage::RENDER_RESOLUTION;
@@ -46,8 +54,65 @@ use pb2_game::map_load::events::MapEvent;
 use pb2_game::page::Game;
 use pb2_game::part_clip::PartSlot;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::filters::{ColorFilter, FilterMatrix};
 use std::collections::BTreeMap;
+
+/// The label's `y` in the `gui` clip: `-17.25 + 10`.
+const LABEL_TOP: f64 = -7.25;
+
+/// The label's scale, `1 / SpriteSheets.text_quality_scale`.
+const LABEL_SCALE: f64 = 1.0 / 3.0;
+
+/// The color a new text field draws in, `#ffffff`.
+const WHITE: [u8; 3] = [0xFF, 0xFF, 0xFF];
+
+/// The text of a label and its color, which its precached canvas is
+/// drawn from.
+pub(crate) type LabelKey = (LabelText, [u8; 3]);
+
+/// The text a label holds: as `measureText` reads it, and whether it is
+/// truthy.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct LabelText {
+    /// The text.
+    pub(crate) text: String,
+    /// Whether the field's `_text` is truthy.
+    pub(crate) is_truthy: bool,
+}
+
+/// What a label's `text` was last set to.
+#[derive(Debug, Clone, PartialEq, Default)]
+enum LabelSource {
+    /// Nothing: the field draws nothing.
+    #[default]
+    Unset,
+    /// The character's nick, at the spawn.
+    Nick,
+    /// A trigger's value.
+    Value(pb2_game::level_variables::VariableValue),
+}
+
+/// The label `gui.txt1`.
+#[derive(Debug, Clone, PartialEq)]
+struct Label {
+    /// Its text.
+    source: LabelSource,
+    /// Its `textColor`.
+    color: [u8; 3],
+    /// Its `visible`.
+    visible: bool,
+}
+
+impl Default for Label {
+    fn default() -> Self {
+        Self {
+            source: LabelSource::Unset,
+            color: WHITE,
+            visible: true,
+        }
+    }
+}
 
 /// The sprite sheet parts a character's clips show, in the order of
 /// [`CharacterParts`].
@@ -72,6 +137,8 @@ pub(crate) struct CharacterParts<'parts> {
     /// The health bar's precached frame as the `gui` clip draws it,
     /// `None` where it could not be made.
     pub(crate) gui_outline: Option<DrawImage>,
+    /// The labels' precached canvases as their clips draw them.
+    pub(crate) labels: Option<&'parts BTreeMap<LabelKey, DrawImage>>,
 }
 
 /// The part clips whose frames a character's clip keeps: the thirteen
@@ -192,6 +259,8 @@ struct CharacterClip {
     scaled_after_redraw: bool,
     /// The health bar clip `gui`.
     gui: GuiState,
+    /// Its label `txt1`.
+    label: Label,
 }
 
 /// The characters' clips, as the page's events make them.
@@ -231,6 +300,35 @@ impl CharacterLook {
             Event::PartFrame(index, slot, frame) => {
                 if let Some(clip) = self.clip_mut(*index) {
                     set_frame(clip, *slot, *frame);
+                }
+            }
+            Event::SpawnDisplay(index, SpawnStep::Nick) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.label.source = LabelSource::Nick;
+                }
+            }
+            Event::UpdateTeamColor(index, color) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.label.color =
+                        crate::desktop::game::display::text::field::hex_color(color.text())
+                            .unwrap_or(WHITE);
+                }
+            }
+            Event::Trigger(TriggerEvent::NickLabel(index, text)) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.label.source = LabelSource::Value(
+                        pb2_game::level_variables::VariableValue::Text(text.clone()),
+                    );
+                }
+            }
+            Event::Trigger(TriggerEvent::CharacterLabel(index, value)) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.label.source = LabelSource::Value(value.clone());
+                }
+            }
+            Event::Trigger(TriggerEvent::NickLabelShown(index, shown)) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    clip.label.visible = *shown;
                 }
             }
             Event::SpawnDisplay(index, SpawnStep::Skin(skin)) => {
@@ -405,13 +503,30 @@ impl CharacterLook {
             graphics: parts
                 .gui_outline
                 .map(|outline| vec![Operation::Image(outline)]),
-            children: vec![Clip {
-                graphics: Some(vec![Operation::Bar(BarFill {
-                    share: kept.gui.share,
-                    colors: kept.gui.colors,
-                })]),
-                ..Clip::default()
-            }],
+            children: vec![
+                Clip {
+                    graphics: Some(vec![Operation::Bar(BarFill {
+                        share: kept.gui.share,
+                        colors: kept.gui.colors,
+                    })]),
+                    ..Clip::default()
+                },
+                Clip {
+                    vertical: LABEL_TOP,
+                    scale_x: LABEL_SCALE,
+                    scale_y: LABEL_SCALE,
+                    visible: kept.label.visible,
+                    graphics: label_key(game, at, &kept.label).map(|key| {
+                        parts
+                            .labels
+                            .and_then(|labels| labels.get(&key))
+                            .map(|image| Operation::Image(*image))
+                            .into_iter()
+                            .collect()
+                    }),
+                    ..Clip::default()
+                },
+            ],
             ..Clip::default()
         };
         let children = vec![
@@ -472,6 +587,14 @@ impl CharacterLook {
         })
     }
 
+    /// The labels the characters' clips draw in `game`.
+    pub(crate) fn labels(&self, game: &Game) -> Vec<LabelKey> {
+        self.characters
+            .iter()
+            .filter_map(|(at, kept)| label_key(game, *at, &kept.label))
+            .collect()
+    }
+
     /// The sprite sheet parts the characters' clips draw.
     pub(crate) fn parts(&self) -> Vec<&'static str> {
         if self.characters.is_empty() {
@@ -479,6 +602,38 @@ impl CharacterLook {
         }
         CHARACTER_PARTS.to_vec()
     }
+}
+
+/// The text and color of character `at`'s label, `None` where its text
+/// was never set: the nick is the character's in `game` now, a trigger's
+/// value its `String(value)`.
+fn label_key(game: &Game, at: usize, label: &Label) -> Option<LabelKey> {
+    use pb2_game::level_variables::VariableValue;
+    let text = match &label.source {
+        LabelSource::Unset => return None,
+        LabelSource::Nick => {
+            let nick = game.level.characters.get(at)?.nickname.clone();
+            LabelText {
+                is_truthy: !nick.is_empty(),
+                text: nick,
+            }
+        }
+        LabelSource::Value(value) => {
+            let is_truthy = match value {
+                VariableValue::Undefined => false,
+                VariableValue::Number(number) => *number != 0.0 && !number.is_nan(),
+                VariableValue::Text(found) => !found.is_empty(),
+                VariableValue::Array(_)
+                | VariableValue::Object(_)
+                | VariableValue::Inherited(_) => true,
+            };
+            LabelText {
+                text: value.to_text(&game.state.level_variables.arrays),
+                is_truthy,
+            }
+        }
+    };
+    Some((text, label.color))
 }
 
 /// `gui`, `body`, `head`, `toe`, `arm1`, `arm2`, `leg1` and `leg2` moved

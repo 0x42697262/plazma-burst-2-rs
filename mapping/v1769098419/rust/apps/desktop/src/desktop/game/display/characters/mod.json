@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/characters/mod.rs",
+  "items": [
+    {
+      "item": "LABEL_TOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's y",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's scale",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

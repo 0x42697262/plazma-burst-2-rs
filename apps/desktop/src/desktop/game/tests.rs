@@ -395,9 +395,9 @@ fn stage_and_screenshot_of(
         _ => Draws::from_seed(SEED.0, SEED.1),
     };
     let mut host = Host::new(|| time.get(), draws);
-    let mut page = load(
+    let mut page = crate::desktop::game::start::load_named(
         map(path)?,
-        SaveData::new(),
+        (SaveData::new(), ORACLE_NICKNAME),
         (
             f64::from(SCREENSHOT_WINDOW.0),
             f64::from(SCREENSHOT_WINDOW.1),
@@ -446,6 +446,10 @@ fn stage_and_screenshot_of(
     }
     Ok((frame, original))
 }
+
+/// The name the oracle types in the name prompt before it plays a map
+/// (`tools/oracle/whole.ts`).
+const ORACLE_NICKNAME: &str = "Observer";
 
 /// The longest morph of an interpolated clip, `MAX_INTERPOLATION_MORPH`.
 const MAX_MORPH: f64 = 2.0;
@@ -579,8 +583,9 @@ type Area = (u32, u32, u32, u32);
 
 /// What the screenshot shows above the stage and the walls that the
 /// stage does not draw yet: the HUD's bar and tab, the counters, the
-/// player's label (`gui.txt1`), the cursor, and the achievement's line.
-/// The player's body and health bar are drawn.
+/// cursor, and the achievement's line; and the player's label
+/// (`gui.txt1`), which the characters' tests compare on its own
+/// ([`LABELS_TOLERANCE`]). The player's body and health bar are drawn.
 const NOT_DRAWN: [Area; 5] = [
     (0, 0, 800, 160),
     (365, 185, 440, 204),
@@ -983,8 +988,57 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
     Ok(())
 }
 
-/// The labels of the characters map's two teammates in view, which the
-/// stage does not draw yet; their health bars are drawn.
+/// The player's label, in [`NOT_DRAWN`].
+const PLAYER_LABEL: Area = (365, 185, 440, 204);
+
+/// The largest difference of a channel between the app's labels and the
+/// oracle's on the window: the glyph masks, their measures and the
+/// shadows' blur match the browser's canvases within the PNG round trip
+/// (`the_text_fields_match_the_browsers`, within 1 without
+/// shadows); the canvas drawn at two
+/// thirds of its size over the scene and shrunk to the window rounds
+/// twice more, and the shadows are within 3 of the browser's. Measured
+/// 6 on the characters map, 7 on the character states map, 8 on the
+/// crouching map (glyph edge pixels over the background).
+const LABELS_TOLERANCE: u8 = 8;
+
+/// The largest difference of a channel between `app` and `original`
+/// inside `areas` outside `excluded` (what the stage does not draw yet
+/// over a label), printed as `name`'s, asserted within
+/// [`LABELS_TOLERANCE`].
+fn assert_labels(
+    app: &tiny_skia::Pixmap,
+    original: &tiny_skia::Pixmap,
+    (name, areas, excluded): (&str, &[Area], &[Area]),
+) {
+    let mut largest = 0_u8;
+    for (left, top, right, bottom) in areas {
+        for row in *top..*bottom {
+            for column in *left..*right {
+                let is_excluded = excluded.iter().any(|(left, top, right, bottom)| {
+                    (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
+                });
+                if is_excluded {
+                    continue;
+                }
+                let (Some(one), Some(other)) =
+                    (app.pixel(column, row), original.pixel(column, row))
+                else {
+                    continue;
+                };
+                largest = largest
+                    .max(one.red().abs_diff(other.red()))
+                    .max(one.green().abs_diff(other.green()))
+                    .max(one.blue().abs_diff(other.blue()));
+            }
+        }
+    }
+    eprintln!("{name}: labels' largest difference {largest}");
+    assert!(largest <= LABELS_TOLERANCE, "{name}: labels {largest}");
+}
+
+/// The labels of the characters map's two teammates in view, compared
+/// on their own ([`assert_labels`]); their health bars are drawn.
 const CHARACTERS_GUI: [Area; 2] = [(535, 185, 610, 205), (665, 185, 740, 205)];
 
 /// The characters map: the player and two teammates of characters 0 and
@@ -1003,6 +1057,9 @@ fn the_characters_match_the_oracle_screenshot() -> Result<(), String> {
         stage_and_screenshot("characters", "screens/characters", Frames::Recorded)?;
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(CHARACTERS_GUI);
+    let mut labels = CHARACTERS_GUI.to_vec();
+    labels.push(PLAYER_LABEL);
+    assert_labels(&app, &original, ("characters", &labels, &[]));
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!(
         "characters: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
@@ -1016,8 +1073,8 @@ fn the_characters_match_the_oracle_screenshot() -> Result<(), String> {
 
 /// The labels of the character states map's teammates in view: the
 /// escort's beside the player's, and the one walking; the one standing on
-/// the small box has its label under the HUD's rows. Their health bars
-/// are drawn.
+/// the small box has its label under the HUD's rows. Compared on their
+/// own ([`assert_labels`]); their health bars are drawn.
 const STATES_GUI: [Area; 2] = [(330, 185, 440, 204), (645, 185, 715, 204)];
 
 /// The character states map, played on the oracle's random values
@@ -1038,6 +1095,7 @@ fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
     )?;
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(STATES_GUI);
+    assert_labels(&app, &original, ("character_states", &STATES_GUI, &[]));
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!(
         "character_states: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
@@ -1049,9 +1107,10 @@ fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The labels of the crouching map's characters in view, and the light
-/// markers at the lower corners of its two low boxes, which the stage
-/// does not draw yet; the health bars are drawn.
+/// The labels of the crouching map's characters in view (compared on
+/// their own, [`assert_labels`]), and the light markers at the lower
+/// corners of its two low boxes, which the stage does not draw yet; the
+/// health bars are drawn.
 const CROUCH_NOT_DRAWN: [Area; 4] = [
     (260, 175, 470, 207),
     (142, 198, 178, 228),
@@ -1076,6 +1135,15 @@ fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> 
     )?;
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(CROUCH_NOT_DRAWN);
+    assert_labels(
+        &app,
+        &original,
+        (
+            "character_crouch",
+            &CROUCH_NOT_DRAWN[..1],
+            &CROUCH_NOT_DRAWN[1..],
+        ),
+    );
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!(
         "character_crouch: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
@@ -1088,8 +1156,9 @@ fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> 
 }
 
 /// What the stage does not draw yet in the crouching map's earlier
-/// screenshot: the labels, the cursor's text under the player and the
-/// light markers at the lower corners of the two low boxes.
+/// screenshot: the labels (the first four, compared on their own,
+/// [`assert_labels`]), the cursor's text under the player and the light
+/// markers at the lower corners of the two low boxes.
 const CROUCH_UNDER_NOT_DRAWN: [Area; 8] = [
     (100, 224, 170, 240),
     (215, 224, 285, 240),
@@ -1119,6 +1188,15 @@ fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<
     )?;
     let mut excluded = NOT_DRAWN.to_vec();
     excluded.extend(CROUCH_UNDER_NOT_DRAWN);
+    assert_labels(
+        &app,
+        &original,
+        (
+            "character_crouch_under",
+            &CROUCH_UNDER_NOT_DRAWN[..4],
+            &CROUCH_UNDER_NOT_DRAWN[4..],
+        ),
+    );
     let (largest, mean, above) = difference_outside(&app, &original, &excluded);
     eprintln!(
         "character_crouch_under: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"

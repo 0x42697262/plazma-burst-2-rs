@@ -40,6 +40,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 pb2_game = { path = "crates/game", default-features = false }
 tiny-skia = "0.11"
 num-traits = "0.2"
+# The font scaler of the pinned Chrome (its Fontations backend loads every
+# web font on Linux): the versions its `third_party/rust` vendors.
+skrifa = { version = "=0.46.2", default-features = false, features = ["std"] }
+read-fonts = { version = "=0.43.3", default-features = false, features = ["std"] }
 
 # Line tables keep backtraces with file and line and drop the variable and
 # type debug information, most of the build folder; incremental artifacts
