@@ -13,9 +13,11 @@
 //!
 //! Measured with `tools/oracle/fraction-draw.ts` (squares turned by 30
 //! and by 3.6 degrees, one mirrored): `the_transformed_draws_match_the_browsers`.
+pub(crate) mod clipper;
 pub(crate) mod curves;
 pub(crate) mod walk;
 
+use crate::desktop::game::display::sampling::coverage::clipper::clip_segment;
 use crate::desktop::game::display::sampling::coverage::curves::{
     Curve, chop_cubic_at_y_extrema, chop_quadratic_at_y_extrema,
 };
@@ -333,6 +335,11 @@ fn add_line(edges: &mut Vec<Edge>, (start, end): ((f32, f32), (f32, f32)), shape
             edges.pop();
         }
     }
+}
+
+/// Whether both coordinates are finite (`SkIsFinite`).
+fn is_finite_point(point: (f32, f32)) -> bool {
+    point.0.is_finite() && point.1.is_finite()
 }
 
 /// `sect_with_horizontal`.
@@ -1473,10 +1480,10 @@ pub(crate) enum Segment {
 /// path is one upright rectangle (`isRect`); a curve is cut where
 /// its `y` turns and stepped as the analytic antialiasing steps it.
 ///
-/// # Incomplete
-/// A path with curves that is not within the clip is not drawn (`None`):
-/// the curve clipper (`SkEdgeClipper`) is not translated. Glyph masks lie
-/// within their clip.
+/// A path not within the clip has its segments clipped first
+/// ([`clip_segment`], `SkEdgeBuilder::build` with a clip), the curves
+/// then taken as they come; a clipped part with a coordinate that is not
+/// finite leaves the path undrawn (`None`).
 pub(crate) fn segments_coverage(
     segments: &[Segment],
     (point_count, bounds): (usize, (f32, f32, f32, f32)),
@@ -1490,30 +1497,38 @@ pub(crate) fn segments_coverage(
         |edges, is_contained, clip_rectangle| {
             for segment in segments {
                 match segment {
-                    Segment::Line([start, end]) => {
-                        if is_contained {
-                            add_line(edges, (*start, *end), shape);
-                        } else {
-                            let parts = clip_line((*start, *end), clip_rectangle, shape);
-                            for pair in parts.windows(2) {
-                                if let [first, second] = pair {
-                                    add_line(edges, (*first, *second), shape);
+                    _ if !is_contained => {
+                        for part in clip_segment(segment, clip_rectangle, shape) {
+                            let is_finite = match &part {
+                                Segment::Line(points) => {
+                                    points.iter().copied().all(is_finite_point)
                                 }
+                                Segment::Quadratic(points) => {
+                                    points.iter().copied().all(is_finite_point)
+                                }
+                                Segment::Cubic(points) => {
+                                    points.iter().copied().all(is_finite_point)
+                                }
+                            };
+                            if !is_finite {
+                                return None;
+                            }
+                            match part {
+                                Segment::Line([start, end]) => add_line(edges, (start, end), shape),
+                                Segment::Quadratic(points) => {
+                                    edges.extend(Edge::quadratic(points));
+                                }
+                                Segment::Cubic(points) => edges.extend(Edge::cubic(points)),
                             }
                         }
                     }
+                    Segment::Line([start, end]) => add_line(edges, (*start, *end), shape),
                     Segment::Quadratic(points) => {
-                        if !is_contained {
-                            return None;
-                        }
                         for part in chop_quadratic_at_y_extrema(*points) {
                             edges.extend(Edge::quadratic(part));
                         }
                     }
                     Segment::Cubic(points) => {
-                        if !is_contained {
-                            return None;
-                        }
                         for part in chop_cubic_at_y_extrema(*points) {
                             edges.extend(Edge::cubic(part));
                         }
@@ -1650,3 +1665,6 @@ fn fill_outline(
     alphas.flush_runs();
     Some(alphas)
 }
+
+#[cfg(test)]
+mod tests;

@@ -426,10 +426,13 @@ impl Edge {
 
     /// `is_smooth_enough` of a curve edge: its first differences large
     /// against its second and its current rise at least a pixel; `None`
-    /// for a line.
+    /// for a line, and for a curve with no step left, which the original
+    /// takes as a line (it asks the sign of `fCurveCount`, not the type).
     pub(crate) fn curve_is_smooth(&self) -> Option<bool> {
         match self.curve {
             Curve::Line => None,
+            Curve::Cubic(state) if state.count >= 0 => None,
+            Curve::Quadratic(state) if state.count <= 0 => None,
             Curve::Cubic(state) => {
                 let shift = state.shift;
                 Some(
@@ -479,7 +482,7 @@ fn valid_unit_divide(mut numerator: f32, mut denominator: f32) -> Option<f32> {
 /// `SkFindUnitQuadRoots`: the roots of `square t² + linear t + constant`
 /// in (0, 1), ascending.
 #[expect(clippy::float_cmp, reason = "Skia compares the roots exactly")]
-fn unit_quadratic_roots(square: f32, linear: f32, constant: f32) -> Vec<f32> {
+pub(crate) fn unit_quadratic_roots(square: f32, linear: f32, constant: f32) -> Vec<f32> {
     if square == 0.0 {
         return valid_unit_divide(-constant, linear).into_iter().collect();
     }
@@ -514,7 +517,7 @@ fn unit_quadratic_roots(square: f32, linear: f32, constant: f32) -> Vec<f32> {
 }
 
 /// `unchecked_mix`: `(b - a) * t + a`.
-fn mix(first: (f32, f32), second: (f32, f32), share: f32) -> (f32, f32) {
+pub(crate) fn mix(first: (f32, f32), second: (f32, f32), share: f32) -> (f32, f32) {
     (
         (second.0 - first.0) * share + first.0,
         (second.1 - first.1) * share + first.1,
@@ -523,7 +526,7 @@ fn mix(first: (f32, f32), second: (f32, f32), share: f32) -> (f32, f32) {
 
 /// `SkChopCubicAt` at one `t`: seven points.
 #[expect(clippy::float_cmp, reason = "Skia compares the share exactly")]
-fn chop_cubic_at(points: [(f32, f32); 4], share: f32) -> [(f32, f32); 7] {
+pub(crate) fn chop_cubic_at(points: [(f32, f32); 4], share: f32) -> [(f32, f32); 7] {
     let [p0, p1, p2, p3] = points;
     if share == 1.0 {
         return [p0, p1, p2, p3, p3, p3, p3];
