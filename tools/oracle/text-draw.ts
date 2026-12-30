@@ -22,7 +22,9 @@
  *   as `DropShadowFilter.toString` writes them, flash.js:505), drawn the
  *   same way, with its `measureText` in `cases.json`: the small blurs
  *   (deviations under 2), the two TrueType fonts and the sizes the
- *   decorations' text frames (spritesheets.js:1031–1060) and the HUD use.
+ *   decorations' text frames (spritesheets.js:1031–1060) and the HUD use,
+ *   and the hex colors with alpha the HUD gives its texts, short forms,
+ *   black and a text that is no color.
  *
  * The fonts are the game's `fonts/`, loaded as web fonts (`FontFace`), as
  * the page's `@font-face` rules load them.
@@ -84,6 +86,12 @@ export const CASES: Case[] = [
   { ...ROBOTO_FONT, size: 33, text: "Sphinx @ 0&Q quartz", color: "#ffffff", shadows: [] },
   { ...ROBOTO_FONT, size: 33, text: "AV To Te ffi", color: "#ffff22", shadows: [] },
   { ...ROBOTO_FONT, size: 30, text: "Observer", color: "#aaffaa", shadows: [[1.5, 1.5, 0, BLACK]] },
+  { ...LABEL_FONT, size: 27, text: "Press Esc to close", color: "#EEF9FF7F", shadows: [] },
+  { ...LABEL_FONT, size: 24, text: "Respawn", color: "#ffffff66", shadows: [[0, 0, 3, "#0000007f"]] },
+  { ...MONO_FONT, size: 21, text: "short #fa0", color: "#fa0", shadows: [] },
+  { ...MONO_FONT, size: 21, text: "short #0f08", color: "#0f08", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Black", color: "#000000", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Not a color", color: "#12345", shadows: [] },
 ];
 
 const [output] = process.argv.slice(2);

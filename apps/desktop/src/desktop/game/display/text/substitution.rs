@@ -9,11 +9,20 @@
 //! at each glyph its subtables are tried in order and the first that
 //! applies moves past what it wrote.
 //!
+//! The lookup flags' skipping of marks, ligatures and base glyphs is not
+//! needed by the page's fonts: every lookup these features reach in the
+//! scripts tried here has the flags 0 (`Roboto`: lookup 0 of `liga`;
+//! `DejaVuSansMono`: the chained context lookup 1 of `ccmp` and the
+//! single lookup 9 it calls; `EuropeExt` has no substitution table), and
+//! none of the three fonts has a reverse chained lookup (type 8). Their
+//! lookups that ignore marks (flags `0x9`) belong to the Arabic script's
+//! features alone.
+//!
 //! # Incomplete
-//! The lookup flags' skipping of marks, ligatures and base glyphs (`GDEF`
-//! classes, mark filtering sets) is not applied: every glyph takes part in
-//! a match. Reverse chained substitutions (type 8, for right to left
-//! scripts) are not applied.
+//! A text is shaped as one left to right run of the script tried here:
+//! a run of a right to left script (Hebrew, Arabic, with its joining
+//! forms and the lookups that skip marks) is not itemized, reordered or
+//! shaped as `HarfBuzz` shapes it.
 use skrifa::raw::tables::gsub::{SubstitutionLookup, SubstitutionSubtables};
 use skrifa::raw::tables::layout::{
     ChainedSequenceContext, ClassDef, CoverageTable, LangSys, SequenceContext, SequenceLookupRecord,

@@ -47,7 +47,7 @@ fn an_empty_field_draws_nothing() -> Result<(), String> {
         is_truthy: false,
         size: 30.0,
         align: Align::Left,
-        color: [255, 255, 255],
+        color: [255, 255, 255, 255],
         shadows: &[],
     };
     assert!(precache(&mut font, &field).is_none());
@@ -66,7 +66,7 @@ fn the_alignment_moves_the_canvas() -> Result<(), String> {
         is_truthy: true,
         size: 30.0,
         align,
-        color: [255, 255, 255],
+        color: [255, 255, 255, 255],
         shadows: &[],
     };
     let (left_canvas, left_place) = precache(&mut font, &field(Align::Left)).ok_or("left")?;
@@ -85,12 +85,12 @@ fn the_alignment_moves_the_canvas() -> Result<(), String> {
 const TEXTS: [&str; 5] = ["Observer", "Proxy", "AV To Te", "Wyvern Lily", "Ok"];
 
 /// Their colors.
-const COLORS: [[u8; 3]; 5] = [
-    [0xAA, 0xFF, 0xAA],
-    [0xFF, 0xFF, 0x22],
-    [0xFF, 0x88, 0x88],
-    [0xFF, 0xFF, 0xFF],
-    [0xAA, 0xFF, 0xAA],
+const COLORS: [[u8; 4]; 5] = [
+    [0xAA, 0xFF, 0xAA, 0xFF],
+    [0xFF, 0xFF, 0x22, 0xFF],
+    [0xFF, 0x88, 0x88, 0xFF],
+    [0xFF, 0xFF, 0xFF, 0xFF],
+    [0xAA, 0xFF, 0xAA, 0xFF],
 ];
 
 /// The label's shadows.
@@ -288,8 +288,8 @@ struct Case {
     size: f64,
     /// The text.
     text: String,
-    /// `#RRGGBB`.
-    color: [u8; 3],
+    /// The fill color.
+    color: [u8; 4],
     /// The drop shadows.
     shadows: Vec<Shadow>,
     /// The browser's `measureText`, centered.
@@ -322,10 +322,9 @@ fn read_cases(folder: &Path) -> Result<Vec<Case>, String> {
             file: field("file")?.as_str().ok_or("file")?.to_owned(),
             size: field("size")?.as_f64().ok_or("size")?,
             text: field("text")?.as_str().ok_or("text")?.to_owned(),
-            color: crate::desktop::game::display::text::field::hex_color(
+            color: crate::desktop::game::display::text::field::fill_color(
                 field("color")?.as_str().ok_or("color")?,
-            )
-            .ok_or("color")?,
+            ),
             shadows,
             metrics: field("metrics")?
                 .as_array()
@@ -408,5 +407,139 @@ fn the_cases_match_the_browsers() -> Result<(), String> {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
+    Ok(())
+}
+
+/// The lookups `features` name in `script`'s default language system of
+/// `font`, with the lookups their chained context rules call.
+fn reachable_lookups(
+    font: &skrifa::FontRef<'_>,
+    script: skrifa::Tag,
+    features: &[skrifa::Tag],
+) -> Result<Vec<u16>, String> {
+    use skrifa::raw::TableProvider;
+    use skrifa::raw::tables::gsub::SubstitutionSubtables;
+    use skrifa::raw::tables::layout::ChainedSequenceContext;
+    let Ok(gsub) = font.gsub() else {
+        return Ok(Vec::new());
+    };
+    let scripts = gsub.script_list().map_err(|error| error.to_string())?;
+    let list = gsub.feature_list().map_err(|error| error.to_string())?;
+    let lookups = gsub.lookup_list().map_err(|error| error.to_string())?;
+    let Some(record) = scripts
+        .script_records()
+        .iter()
+        .find(|record| record.script_tag() == script)
+    else {
+        return Ok(Vec::new());
+    };
+    let found = record
+        .script(scripts.offset_data())
+        .map_err(|error| error.to_string())?;
+    let Some(Ok(language)) = found.default_lang_sys() else {
+        return Ok(Vec::new());
+    };
+    let mut reached: Vec<u16> = Vec::new();
+    for index in language.feature_indices() {
+        let feature_record = list
+            .feature_records()
+            .get(usize::from(index.get()))
+            .ok_or("feature")?;
+        if !features.contains(&feature_record.feature_tag()) {
+            continue;
+        }
+        let feature = feature_record
+            .feature(list.offset_data())
+            .map_err(|error| error.to_string())?;
+        reached.extend(
+            feature
+                .lookup_list_indices()
+                .iter()
+                .map(skrifa::raw::types::BigEndian::get),
+        );
+    }
+    let mut at = 0;
+    while let Some(index) = reached.get(at).copied() {
+        at += 1;
+        let lookup = lookups
+            .lookups()
+            .get(usize::from(index))
+            .map_err(|error| error.to_string())?;
+        let Ok(SubstitutionSubtables::ChainContextual(subtables)) = lookup.subtables() else {
+            continue;
+        };
+        for subtable in subtables.iter().filter_map(Result::ok) {
+            let mut records = Vec::new();
+            match subtable {
+                ChainedSequenceContext::Format1(format) => {
+                    for set in format.chained_seq_rule_sets().iter().flatten().flatten() {
+                        for rule in set.chained_seq_rules().iter().flatten() {
+                            records.extend_from_slice(rule.seq_lookup_records());
+                        }
+                    }
+                }
+                ChainedSequenceContext::Format2(format) => {
+                    for set in format
+                        .chained_class_seq_rule_sets()
+                        .iter()
+                        .flatten()
+                        .flatten()
+                    {
+                        for rule in set.chained_class_seq_rules().iter().flatten() {
+                            records.extend_from_slice(rule.seq_lookup_records());
+                        }
+                    }
+                }
+                ChainedSequenceContext::Format3(format) => {
+                    records.extend_from_slice(format.seq_lookup_records());
+                }
+            }
+            for nested in records {
+                if !reached.contains(&nested.lookup_list_index()) {
+                    reached.push(nested.lookup_list_index());
+                }
+            }
+        }
+    }
+    Ok(reached)
+}
+
+/// Every substitution lookup the shaping's features reach in the page's
+/// three fonts, in the scripts `HarfBuzz` picks for Latin, Cyrillic and
+/// Greek text, has the lookup flags 0 (no glyph is skipped) and none is a
+/// reverse chained lookup; `EuropeExt` has no substitution table.
+#[test]
+fn the_fonts_lookups_skip_no_glyph() -> Result<(), String> {
+    use skrifa::raw::TableProvider;
+    let features = [
+        "rvrn", "ltra", "ltrm", "ccmp", "locl", "rlig", "calt", "clig", "liga", "rclt",
+    ]
+    .map(|tag| skrifa::Tag::new_checked(tag.as_bytes()).unwrap_or_default());
+    let scripts = ["latn", "DFLT", "dflt", "cyrl", "grek"]
+        .map(|tag| skrifa::Tag::new_checked(tag.as_bytes()).unwrap_or_default());
+    let mut reached_any = 0;
+    for file in ["EuropeExtNonBold.otf", "Roboto.ttf", "DejaVuSansMono.ttf"] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/fonts")
+            .join(file);
+        let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
+        let font = skrifa::FontRef::new(&bytes).map_err(|error| error.to_string())?;
+        if file == "EuropeExtNonBold.otf" {
+            assert!(font.gsub().is_err(), "EuropeExt has a substitution table");
+        }
+        for script in scripts {
+            for index in reachable_lookups(&font, script, &features)? {
+                let lookup = font
+                    .gsub()
+                    .and_then(|gsub| gsub.lookup_list())
+                    .and_then(|list| list.lookups().get(usize::from(index)))
+                    .map_err(|error| error.to_string())?;
+                assert_eq!(lookup.lookup_flag().to_bits(), 0, "{file} lookup {index}");
+                assert_ne!(lookup.lookup_type(), 8, "{file} lookup {index}");
+                reached_any += 1;
+            }
+        }
+    }
+    assert!(reached_any > 0);
     Ok(())
 }

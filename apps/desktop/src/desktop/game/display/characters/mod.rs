@@ -72,11 +72,11 @@ const LABEL_TOP: f64 = -7.25;
 const LABEL_SCALE: f64 = 1.0 / 3.0;
 
 /// The color a new text field draws in, `#ffffff`.
-const WHITE: [u8; 3] = [0xFF, 0xFF, 0xFF];
+const WHITE: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
 
 /// The text of a label and its color, which its precached canvas is
 /// drawn from.
-pub(crate) type LabelKey = (LabelText, [u8; 3]);
+pub(crate) type LabelKey = (LabelText, [u8; 4]);
 
 /// The text a label holds: as `measureText` reads it, and whether it is
 /// truthy.
@@ -106,7 +106,7 @@ struct Label {
     /// Its text.
     source: LabelSource,
     /// Its `textColor`.
-    color: [u8; 3],
+    color: [u8; 4],
     /// Its `visible`.
     visible: bool,
 }
@@ -317,8 +317,7 @@ impl CharacterLook {
             Event::UpdateTeamColor(index, color) => {
                 if let Some(clip) = self.clip_mut(*index) {
                     clip.label.color =
-                        crate::desktop::game::display::text::field::hex_color(color.text())
-                            .unwrap_or(WHITE);
+                        crate::desktop::game::display::text::field::fill_color(color.text());
                 }
             }
             Event::Trigger(TriggerEvent::NickLabel(index, text)) => {

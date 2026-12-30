@@ -5,7 +5,7 @@
 //! ([`glyphs`]) at its position rounded to a whole pixel, the pinned
 //! browser's text being without subpixel positioning, through the
 //! pre-blend table of the fill color ([`gamma`]), blended in the fill
-//! color by the legacy opaque blitter), through the canvas's `filter`
+//! color by the legacy blitter of its kind, black, opaque or not), through the canvas's `filter`
 //! where it is a chain of drop shadows ([`shadow`]); and the page's text
 //! field, a precached graphics of one `writeText` ([`field`]).
 pub(crate) mod field;
@@ -174,10 +174,14 @@ impl Font {
         layer: &mut Layer,
         (text, size): (&str, f32),
         (translate, origin): ((f32, f32), (f32, f32)),
-        color: [u8; 3],
+        color: [u8; 4],
     ) {
+        let [red, green, blue, alpha] = color;
+        if alpha == 0 {
+            return;
+        }
         let shaped = self.shape(text, size);
-        let table = crate::desktop::game::display::text::gamma::table_for(color);
+        let table = crate::desktop::game::display::text::gamma::table_for([red, green, blue]);
         let mut point = origin;
         for word in &shaped.words {
             let base = (translate.0 + point.0 + 0.5, translate.1 + point.1 + 0.5);
@@ -201,22 +205,71 @@ fn position_of(position: i64) -> f32 {
     position.to_f32().unwrap_or_default() / 65_536.0
 }
 
-/// `blit_mask_d32_a8_opaque` of `mask` through the pre-blend `table`
-/// with its corner moved to `place` in the opaque `color`: each channel
-/// `(s·a + s) >> 8` plus `(d·(255 - a) + d) >> 8`.
+/// `approx_scale`: `(a·b + a) >> 8`.
+fn approximate_scale(value: u8, by: u8) -> u8 {
+    let scaled = (u32::from(value) * u32::from(by) + u32::from(value)) >> 8;
+    u8::try_from(scaled).unwrap_or(u8::MAX)
+}
+
+/// `SkMulDiv255Round`.
+fn multiply_divide_255(first: u8, second: u8) -> u8 {
+    let product = u32::from(first) * u32::from(second) + 128;
+    u8::try_from((product + (product >> 8)) >> 8).unwrap_or(u8::MAX)
+}
+
+/// `blit_mask_d32_a8` of one pixel `under` at coverage `coverage` in
+/// `color` (red, green, blue and alpha, not premultiplied): black takes
+/// `blit_mask_d32_a8_black` (the alpha `aa`, plus the pixel times
+/// `255 - aa`), an opaque color `_opaque` (`s·aa + d·(255 - aa)`), any
+/// other `_general` (the premultiplied color times `aa`, plus the pixel
+/// times 255 less that alpha), each product `approx_scale`.
+fn blend_mask_pixel(color: [u8; 4], coverage: u8, under: [u8; 4]) -> [u8; 4] {
+    let [red, green, blue, alpha] = color;
+    let mut blended = [0_u8; 4];
+    if color == [0, 0, 0, u8::MAX] {
+        for (slot, bottom) in blended.iter_mut().zip(under) {
+            *slot = approximate_scale(bottom, u8::MAX - coverage);
+        }
+        blended[3] = blended[3].wrapping_add(coverage);
+        return blended;
+    }
+    if alpha == u8::MAX {
+        for (slot, (top, bottom)) in blended
+            .iter_mut()
+            .zip([red, green, blue, alpha].iter().zip(under))
+        {
+            *slot = approximate_scale(*top, coverage)
+                .wrapping_add(approximate_scale(bottom, u8::MAX - coverage));
+        }
+        return blended;
+    }
+    let premultiplied = [
+        multiply_divide_255(red, alpha),
+        multiply_divide_255(green, alpha),
+        multiply_divide_255(blue, alpha),
+        alpha,
+    ];
+    let left = premultiplied.map(|channel| approximate_scale(channel, coverage));
+    let keep = u8::MAX - left[3];
+    for (slot, (top, bottom)) in blended.iter_mut().zip(left.iter().zip(under)) {
+        *slot = top.wrapping_add(approximate_scale(bottom, keep));
+    }
+    blended
+}
+
+/// `blit_mask_d32_a8` of `mask` through the pre-blend `table` with its
+/// corner moved to `place` in `color` ([`blend_mask_pixel`]).
 fn blit_mask(
     layer: &mut Layer,
     mask: &GlyphMask,
     place: (i64, i64),
-    (color, table): ([u8; 3], &[u8; 256]),
+    (color, table): ([u8; 4], &[u8; 256]),
 ) {
     let (left, top) = (
         place.0 + i64::from(mask.corner.0),
         place.1 + i64::from(mask.corner.1),
     );
     let width = usize::try_from(mask.size.0).unwrap_or(0);
-    let source = [color[0], color[1], color[2], u8::MAX];
-    let scale = |value: u8, by: u32| (u32::from(value) * by + u32::from(value)) >> 8;
     for (index, coverage) in mask.alphas.iter().enumerate() {
         if *coverage == 0 || width == 0 {
             continue;
@@ -236,21 +289,14 @@ fn blit_mask(
         let Some(pixel) = layer.pixels.get_mut(row * layer.width + column) else {
             continue;
         };
-        let alpha = u32::from(
-            table
-                .get(usize::from(*coverage))
-                .copied()
-                .unwrap_or(*coverage),
-        );
+        let alpha = table
+            .get(usize::from(*coverage))
+            .copied()
+            .unwrap_or(*coverage);
         if alpha == 0 {
             continue;
         }
-        let mut blended = [0_u8; 4];
-        for (slot, (top_channel, bottom)) in blended.iter_mut().zip(source.iter().zip(*pixel)) {
-            let value = scale(*top_channel, alpha) + scale(bottom, 255 - alpha);
-            *slot = u8::try_from(value.min(255)).unwrap_or(u8::MAX);
-        }
-        *pixel = blended;
+        *pixel = blend_mask_pixel(color, alpha, *pixel);
     }
 }
 

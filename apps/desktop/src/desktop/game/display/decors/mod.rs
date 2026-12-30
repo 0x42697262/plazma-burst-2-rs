@@ -80,7 +80,7 @@ type TextChild = (Clip, Option<f64>);
 
 /// What a text frame's field draws: the frame (which picks the font),
 /// the text and the color.
-pub(crate) type DecorTextKey = (usize, String, [u8; 3]);
+pub(crate) type DecorTextKey = (usize, String, [u8; 4]);
 
 /// A text field's precached canvas as the field draws it, and its
 /// graphics' bounds as `writeText` widened them, `(x1, y1, x2, y2)`.
@@ -975,10 +975,10 @@ pub(crate) struct DecorParts<'parts> {
 
 /// What the text field of a decoration at text frame `frame` draws: its
 /// text once set, in its color; `None` while its text is not set (the
-/// field has no graphics) or its color is not `#RRGGBB`.
+/// field has no graphics).
 fn text_key(record: &DecorRecord, frame: usize) -> Option<DecorTextKey> {
     let text = record.text.clone()?;
-    let color = crate::desktop::game::display::text::field::hex_color(&record.text_color)?;
+    let color = crate::desktop::game::display::text::field::fill_color(&record.text_color);
     Some((frame, text, color))
 }
 
