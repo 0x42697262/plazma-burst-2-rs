@@ -198,6 +198,36 @@
       "notes": []
     },
     {
+      "item": "set_field_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.text setter",
+          "file": "game/scripts/flash.js",
+          "lines": "1967–1978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_field_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.textColor setter",
+          "file": "game/scripts/flash.js",
+          "lines": "1949–1961",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ON_MOVE_FRAMES",
       "kind": "const",
       "original": [

@@ -496,6 +496,12 @@ impl Stage {
                         destination: (left, top, size.0, size.1),
                     },
                     bounds,
+                    drawn_bounds: (
+                        bounds.0.floor(),
+                        bounds.1.floor(),
+                        bounds.2.ceil(),
+                        bounds.3.ceil(),
+                    ),
                 },
             );
         }

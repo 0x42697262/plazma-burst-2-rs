@@ -94,7 +94,7 @@ pub(crate) fn set_text(game: &mut Game, action: Action) -> Result<(), Stop> {
     let raw = second.to_text().ok_or(Stop::Untranslated(Site::SetText2))?;
     let replaced = replace_with_variables(&game.state.level_variables, &raw);
     let text = decoded_text(&replaced);
-    decor_mut(game, index, Site::SetText2)?.text = Some(text);
+    crate::map_load::decor::set_field_text(decor_mut(game, index, Site::SetText2)?, Some(text));
     Ok(())
 }
 
@@ -153,7 +153,7 @@ pub(crate) fn set_color(game: &mut Game, action: Action) -> Result<(), Stop> {
             for byte in [red, green, blue] {
                 shown.push_str(&hex_byte(f64::from(byte) * BRIGHTEN));
             }
-            record.text_color = shown;
+            crate::map_load::decor::set_field_color(record, shown);
         }
     }
     Ok(())

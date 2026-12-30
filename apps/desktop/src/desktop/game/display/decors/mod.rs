@@ -23,9 +23,10 @@
 //! no image is set), times its larger scale, doubled where it is turned;
 //! the clip draws where its place is within the screen widened by that
 //! radius. The result is kept as `last_occlusion_result`, which only a
-//! drawing that reaches the clip writes. The page keeps the radius until
-//! the clip's frame changes; it is computed again at each drawing here,
-//! from the same graphics.
+//! drawing that reaches the clip writes. The radius before the clip's
+//! scale and turn is kept from the first test a drawing reaches until
+//! `forget_occlusion` clears it: at the end of each frame change (after
+//! the frame logic) and when case 34 shows a frame or a custom image.
 //!
 //! Frame 15 (`ship_noir`) adds a falkok ship decoration at the top of
 //! `game` (frame 71, its rays in `graphics_3d_front`) that flies in along
@@ -50,9 +51,8 @@
 //! times a third, widen the occlusion test.
 //!
 //! # Incomplete
-//! A custom image's bitmap is not drawn. The occlusion test's radius of
-//! the text field is the one of its text now; the page keeps the one of
-//! the first test after the field was made.
+//! A custom image's bitmap is not drawn, and the occlusion test takes
+//! the bitmap as 30 by 30 whether or not it holds a custom image.
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
@@ -90,6 +90,8 @@ pub(crate) struct DecorTextImage {
     pub(crate) image: DrawImage,
     /// The bounds before `UpdateBitmapIfNeeded` floors and ceils them.
     pub(crate) bounds: (f64, f64, f64, f64),
+    /// The bounds once a drawing floored and ceiled them.
+    pub(crate) drawn_bounds: (f64, f64, f64, f64),
 }
 
 /// The part of the rays, `ag_rays`.
@@ -345,6 +347,19 @@ pub(crate) struct DecorLook {
     /// `last_occlusion_result` of each decoration, true until a drawing
     /// tests it.
     occlusion: RefCell<BTreeMap<usize, bool>>,
+    /// The occlusion radius of each clip (before its scale and turn) as
+    /// its first test after `forget_occlusion` found it.
+    radii: RefCell<BTreeMap<usize, f64>>,
+    /// The radius each clip's test of the last built display list found,
+    /// kept where the drawing reaches the test.
+    found_radii: RefCell<BTreeMap<usize, f64>>,
+    /// What each decoration's text field held, and its count of
+    /// `UpdateGraphics` runs, when a drawing last drew it: its graphics'
+    /// bounds stay floored and ceiled until the count moves.
+    drawn_texts: RefCell<BTreeMap<usize, (DecorTextKey, u32)>>,
+    /// What each decoration's text field holds in the last built display
+    /// list, and its count of `UpdateGraphics` runs.
+    found_texts: RefCell<BTreeMap<usize, (DecorTextKey, u32)>>,
     /// The falkok ship of each decoration at `ship_noir`.
     ships: BTreeMap<usize, Ship>,
     /// The interpolation samples of each decoration a trigger asked to
@@ -508,6 +523,11 @@ impl DecorLook {
                         data.clear();
                     }
                 }
+                Event::Trigger(TriggerEvent::DecorShapes(index)) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.forget_occlusion(at);
+                    }
+                }
                 Event::Trigger(TriggerEvent::DecorColorFilter(index, filter)) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.filters.insert(at, filter.clone());
@@ -610,6 +630,8 @@ impl DecorLook {
             self.make_ship(at);
         }
         self.run_on_move(at, placement);
+        self.drawn_texts.get_mut().remove(&at);
+        self.forget_occlusion(at);
     }
 
     /// Frame 15's ship: a new decoration clip at the top of `game` at
@@ -819,12 +841,29 @@ impl DecorLook {
         self.occlusion.borrow().get(&at).copied().unwrap_or(true)
     }
 
-    /// Keep the results of the occlusion tests a drawing reached.
+    /// Keep the results of the occlusion tests a drawing reached, and the
+    /// radius of each first test since its clip's radius was forgotten.
     pub(crate) fn record_occlusion(&self, results: &[(usize, bool)]) {
         let mut kept = self.occlusion.borrow_mut();
+        let found = self.found_radii.borrow();
+        let mut radii = self.radii.borrow_mut();
+        let texts = self.found_texts.borrow();
+        let mut drawn = self.drawn_texts.borrow_mut();
         for (at, result) in results {
             kept.insert(*at, *result);
+            if let (None, Some(radius)) = (radii.get(at), found.get(at)) {
+                radii.insert(*at, *radius);
+            }
+            if let (true, Some(text)) = (*result, texts.get(at)) {
+                drawn.insert(*at, text.clone());
+            }
         }
+    }
+
+    /// `SpriteSheets.forget_occlusion` of clip `at`: its kept radius is
+    /// cleared (its children's with it, which this radius holds).
+    fn forget_occlusion(&mut self, at: usize) {
+        self.radii.get_mut().remove(&at);
     }
 
     /// The clips of `game`'s decorations and the children of
@@ -867,8 +906,16 @@ impl DecorLook {
                 ..Clip::default()
             });
             let text = self.text_fields.get(&at).map(|frame| {
-                let image =
-                    text_key(record, *frame).and_then(|key| parts.texts?.get(&key).copied());
+                let key = text_key(record, *frame);
+                let image = key
+                    .as_ref()
+                    .and_then(|found| parts.texts?.get(found).copied());
+                let held = key.map(|found| (found, record.field_updates));
+                let is_drawn =
+                    held.is_some() && self.drawn_texts.borrow().get(&at) == held.as_ref();
+                if let Some(found) = held {
+                    self.found_texts.borrow_mut().insert(at, found);
+                }
                 (
                     Clip {
                         scale_x: TEXT_SCALE,
@@ -876,15 +923,24 @@ impl DecorLook {
                         graphics: image.map(|found| vec![Operation::Image(found.image)]),
                         ..Clip::default()
                     },
-                    image.map(|found| corner_radius(found.bounds, (0.0, 0.0)) * TEXT_SCALE),
+                    image.map(|found| {
+                        let bounds = if is_drawn {
+                            found.drawn_bounds
+                        } else {
+                            found.bounds
+                        };
+                        corner_radius(bounds, (0.0, 0.0)) * TEXT_SCALE
+                    }),
                 )
             });
-            let mut clip = decor_clip(
+            let kept = self.radii.borrow().get(&at).copied();
+            let (mut clip, radius) = decor_clip(
                 at,
                 (record, explosion, text),
                 (state, parts.decor),
-                self.tints.get(&at),
+                (self.tints.get(&at), kept),
             );
+            self.found_radii.borrow_mut().insert(at, radius);
             clip.color_filter = self.filters.get(&at).cloned();
             Some(clip)
         };
@@ -902,12 +958,15 @@ impl DecorLook {
                 visible: ship.visible,
                 ..DecorRecord::default()
             };
-            Some(decor_clip(
+            let kept = self.radii.borrow().get(&key).copied();
+            let (clip, radius) = decor_clip(
                 key,
                 (&record, None, None),
                 (state, parts.decor),
-                None,
-            ))
+                (None, kept),
+            );
+            self.found_radii.borrow_mut().insert(key, radius);
+            Some(clip)
         };
         let game_layer = self
             .game_layer
@@ -1185,14 +1244,15 @@ fn sprite_clip(sprite: &Sprite, parts: &DecorParts<'_>) -> Clip {
 }
 
 /// The clip of decoration `at`, from its record: its frame of `part`,
-/// its tint, its occlusion test; its children the explosion and the text
-/// field (with its share of the occlusion radius).
+/// its tint, its occlusion test (from the `kept` radius where there is
+/// one); its children the explosion and the text field (with its share
+/// of the occlusion radius). The radius the test used comes with it.
 fn decor_clip(
     at: usize,
     (record, explosion, text): (&DecorRecord, Option<Clip>, Option<TextChild>),
     (state, part): (&State, Option<&Part>),
-    tint: Option<&ColorTransform>,
-) -> Clip {
+    (tint, kept): (Option<&ColorTransform>, Option<f64>),
+) -> (Clip, f64) {
     let arrays = &state.level_variables.arrays;
     let frame = frame_of(&record.label).and_then(|frame| u32::try_from(frame).ok());
     let graphics = frame.and_then(|frame| part?.frame_graphics(f64::from(frame), 1.0));
@@ -1202,13 +1262,16 @@ fn decor_clip(
         .map(|child| child.graphics.as_deref().unwrap_or_default())
         .collect();
     let text_radius = text.as_ref().and_then(|(_, radius)| *radius);
-    let is_on_screen = occlusion_test(
-        record,
-        (graphics.as_deref().unwrap_or_default(), &child_operations),
-        (state, text_radius),
-    );
+    let radius = kept.unwrap_or_else(|| {
+        occlusion_radius(
+            record,
+            (graphics.as_deref().unwrap_or_default(), &child_operations),
+            text_radius,
+        )
+    });
+    let is_on_screen = occlusion_test(record, state, radius);
     children.extend(text.map(|(clip, _)| clip));
-    Clip {
+    let clip = Clip {
         horizontal: record.position_horizontal,
         vertical: record.position_vertical,
         rotation: record.rotation.to_number(arrays),
@@ -1221,7 +1284,8 @@ fn decor_clip(
         occlusion: Some((at, is_on_screen)),
         children,
         ..Clip::default()
-    }
+    };
+    (clip, radius)
 }
 
 /// The distance of `(horizontal, vertical)` from the origin.
@@ -1253,18 +1317,15 @@ fn js_max(first: f64, second: f64) -> f64 {
     }
 }
 
-/// `SpriteSheets.occlusion_test(mc)` of a decoration whose graphics draw
-/// `operations`: its custom image bitmap (a 30 by 30 bitmap while no
-/// image is set), its children, its text field's `text_radius` (where it
-/// has graphics) and its graphics give the radius, times its larger
-/// scale, doubled where it is turned; the clip's place within the screen
-/// widened by it.
-fn occlusion_test(
+/// The radius `SpriteSheets.occlusion_test(mc)` computes for a
+/// decoration whose graphics draw `operations`: its custom image bitmap
+/// (taken as 30 by 30), its children, its text field's `text_radius`
+/// (where it has graphics) and its graphics.
+fn occlusion_radius(
     record: &DecorRecord,
     (operations, children): (&[Operation], &[&[Operation]]),
-    (state, text_radius): (&State, Option<f64>),
-) -> bool {
-    let arrays = &state.level_variables.arrays;
+    text_radius: Option<f64>,
+) -> f64 {
     let bitmap = (0.0, 0.0, DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE);
     let mut radius = js_max(
         0.0,
@@ -1276,7 +1337,15 @@ fn occlusion_test(
     if let Some(text) = text_radius {
         radius = js_max(radius, text);
     }
-    radius = js_max(radius, corner_radius(bounds(operations), (0.0, 0.0)));
+    js_max(radius, corner_radius(bounds(operations), (0.0, 0.0)))
+}
+
+/// `SpriteSheets.occlusion_test(mc)` with the clip's `radius`: times its
+/// larger scale, doubled where it is turned; the clip's place within the
+/// screen widened by it.
+fn occlusion_test(record: &DecorRecord, state: &State, radius: f64) -> bool {
+    let arrays = &state.level_variables.arrays;
+    let mut radius = radius;
     radius *= js_max(
         record.scale_x.to_number(arrays),
         record.scale_y.to_number(arrays),
