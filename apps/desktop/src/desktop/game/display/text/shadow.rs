@@ -6,9 +6,10 @@
 //! raster backend for a deviation of 2 or more is three box blurs of one
 //! window (`ThreeBoxApproxPass`, the window `floor(σ·3·√(2π)/4 + 0.5)`),
 //! summed at once in 32-bit integers and divided by a scaled reciprocal;
-//! the color is applied by the 16-bit pipeline (`srcin` of the color over
+//! the color is applied by the float pipeline (`srcin` of the color over
 //! the blurred pixel); a shadow moved by a fraction of a pixel is sampled
-//! bilinearly by the float pipeline, transparent outside the layer; the
+//! bilinearly by the 16-bit pipeline (`bilerp_clamp_8888`, the image
+//! having a transparent border) and its color applied there; the
 //! input is laid over the shadow by the legacy sprite blitter
 //! (`blit_row_s32a_opaque`: the input plus the shadow times
 //! `256 - alpha` over 256, saturated).
@@ -310,20 +311,13 @@ fn blur(input: &Layer, sigma: f32) -> Layer {
     output
 }
 
-/// The 16-bit pipeline's `div255`: `(v + 255) / 256`.
-const fn divide_quickly(value: u32) -> u32 {
-    (value + 255) >> 8
-}
-
 /// The shadow's color (premultiplied, red, green, blue and alpha from 0
-/// to 1) kept where `pixel` is opaque by the 16-bit pipeline:
-/// `div255(color · alpha)`.
-fn source_in_quick(color: [f32; 4], pixel: [u8; 4]) -> [u8; 4] {
-    let alpha = u32::from(pixel[3]);
-    color.map(|channel| {
-        let lane = (channel * 255.0 + 0.5).trunc().to_u32().unwrap_or(0);
-        u8::try_from(divide_quickly(lane * alpha).min(255)).unwrap_or(u8::MAX)
-    })
+/// to 1) kept where `pixel` is opaque by the float pipeline (the image
+/// is drawn through a shader that keeps the pipeline in floats):
+/// `color · alpha`, the alpha read as `a · (1/255)`, stored rounded.
+fn source_in(color: [f32; 4], pixel: [u8; 4]) -> [u8; 4] {
+    let alpha = f32::from(pixel[3]) * (1.0 / 255.0);
+    color.map(|channel| to_byte(channel * alpha))
 }
 
 /// `to_unorm(v, 255)`: rounded to the nearest, ties to even.
@@ -333,34 +327,69 @@ fn to_byte(value: f32) -> u8 {
     rounded.to_u8().unwrap_or(u8::MAX)
 }
 
-/// The shadow of `blurred` moved by `offset` with a fractional part,
-/// sampled bilinearly by the float pipeline (transparent outside), and
-/// its color kept where it is opaque.
+/// `scaled_mult` (`_mm256_mulhrs_epi16`): `(a·b + 2^14) >> 15`.
+fn scaled_mult(first: i16, second: i16) -> i16 {
+    let product = (i32::from(first) * i32::from(second) + (1 << 14)) >> 15;
+    i16::try_from(product).unwrap_or(i16::MAX)
+}
+
+/// `constrained_add`: `b` plus `a`'s bits, wrapping.
+fn constrained_add(first: i16, second: u16) -> u16 {
+    second.wrapping_add(u16::from_ne_bytes(first.to_ne_bytes()))
+}
+
+/// The low 16 bits of a 32-bit value as a signed lane.
+fn low_lane(value: i32) -> i16 {
+    let [low, high, _, _] = value.to_le_bytes();
+    i16::from_le_bytes([low, high])
+}
+
+/// The 16-bit pipeline's `bilerp_clamp_8888` of `image`'s alpha at the
+/// sample point `point`, transparent outside: the point quantized to
+/// 16.16, the four texels lerped across in Q15, then down.
+fn bilinear_alpha(image: &Layer, point: (f32, f32)) -> u16 {
+    let quantize = |value: f32| {
+        (65_536.0 * value + 0.5)
+            .floor()
+            .to_i32()
+            .unwrap_or_default()
+            - 32_768
+    };
+    let (qx, qy) = (quantize(point.0), quantize(point.1));
+    let (sx, sy) = (i64::from(qx >> 16), i64::from(qy >> 16));
+    let (tx, ty) = (low_lane(qx ^ 0x8000), low_lane(qy ^ 0x8000));
+    let lerp_x = |left: u16, right: u16| {
+        let width = low_lane((i32::from(right) - i32::from(left)) << 7);
+        let middle = (right + left) << 7;
+        constrained_add(scaled_mult(tx, width), middle).wrapping_add(1) >> 1
+    };
+    let lerp_y = |top: u16, bottom: u16| {
+        let width = low_lane(i32::from(bottom) - i32::from(top));
+        let middle = bottom.wrapping_add(top);
+        constrained_add(scaled_mult(ty, width), middle).wrapping_add(0x80) >> 8
+    };
+    let alpha = |column: i64, row: i64| u16::from(image.at(column, row)[3]);
+    let top = lerp_x(alpha(sx, sy), alpha(sx + 1, sy));
+    let bottom = lerp_x(alpha(sx, sy + 1), alpha(sx + 1, sy + 1));
+    lerp_y(top, bottom)
+}
+
+/// The shadow of `blurred` moved by `offset` with a fractional part, by
+/// the 16-bit pipeline: each pixel's center moved back by the offset and
+/// sampled bilinearly ([`bilinear_alpha`]), the color kept where the
+/// sample is opaque (`div255(color · alpha)`), laid over nothing.
 fn moved_bilinear(blurred: &Layer, offset: (f32, f32), color: [f32; 4]) -> Layer {
     let mut output = Layer::new(blurred.width, blurred.height);
-    let from_byte = |value: u8| f32::from(value) * (1.0 / 255.0);
+    let lanes = color.map(|channel| (channel * 255.0 + 0.5).trunc().to_u32().unwrap_or(0));
     for row in 0..blurred.height {
         for column in 0..blurred.width {
             let (Some(horizontal), Some(vertical)) = (column.to_f32(), row.to_f32()) else {
                 continue;
             };
             let center = (horizontal + 0.5 - offset.0, vertical + 0.5 - offset.1);
-            let weight_x = (center.0 + 0.5).fract();
-            let weight_y = (center.1 + 0.5).fract();
-            let (Some(left), Some(top)) = (
-                (center.0 - 0.5).floor().to_i64(),
-                (center.1 - 0.5).floor().to_i64(),
-            ) else {
-                continue;
-            };
-            let mut alpha = 0.0_f32;
-            for (dy, share_y) in [(0, 1.0 - weight_y), (1, weight_y)] {
-                for (dx, share_x) in [(0, 1.0 - weight_x), (1, weight_x)] {
-                    let texel = blurred.at(left + dx, top + dy);
-                    alpha += from_byte(texel[3]) * (share_x * share_y);
-                }
-            }
-            let shadow = color.map(|channel| to_byte(channel * alpha));
+            let alpha = u32::from(bilinear_alpha(blurred, center));
+            let shadow = lanes
+                .map(|lane| u8::try_from(((lane * alpha + 255) >> 8).min(255)).unwrap_or(u8::MAX));
             if let Some(slot) = output.pixels.get_mut(row * blurred.width + column) {
                 *slot = shadow;
             }
@@ -397,7 +426,7 @@ pub(crate) fn drop_shadow(input: &Layer, offset: (f32, f32), sigma: f32, color: 
                 };
                 let pixel = blurred.at(horizontal - dx, vertical - dy);
                 if let Some(slot) = shadow.pixels.get_mut(row * input.width + column) {
-                    *slot = source_in_quick(color, pixel);
+                    *slot = source_in(color, pixel);
                 }
             }
         }

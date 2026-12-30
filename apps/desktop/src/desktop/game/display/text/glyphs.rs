@@ -308,7 +308,7 @@ pub(crate) fn glyph_mask(
     let coverage = segments_coverage(
         &edges,
         (moved_points.len(), bounds),
-        (0, 0, size.0, size.1),
+        ((0, 0, size.0, size.1), upright_rectangle(&moved_verbs)),
         shape,
     );
     if let Some(coverage) = coverage {
@@ -325,6 +325,49 @@ pub(crate) fn glyph_mask(
         size,
         alphas,
     })
+}
+
+/// `(left, top, right, bottom)` where `verbs` are one contour of four
+/// lines along the axes (`isRect`): a move and three lines, the closing
+/// line implicit or back to the start.
+#[expect(clippy::float_cmp, reason = "Skia compares exactly")]
+fn upright_rectangle(verbs: &[Verb]) -> Option<(f32, f32, f32, f32)> {
+    let corners: Vec<(f32, f32)> = match verbs {
+        [
+            Verb::Move(first),
+            Verb::Line(second),
+            Verb::Line(third),
+            Verb::Line(fourth),
+            rest @ ..,
+        ] => {
+            let is_closed = match rest {
+                [] | [Verb::Close] => true,
+                [Verb::Line(back)] | [Verb::Line(back), Verb::Close] => back == first,
+                _ => false,
+            };
+            if !is_closed {
+                return None;
+            }
+            vec![*first, *second, *third, *fourth]
+        }
+        _ => return None,
+    };
+    let [first, second, third, fourth] = corners.as_slice() else {
+        return None;
+    };
+    let along_x =
+        first.1 == second.1 && second.0 == third.0 && third.1 == fourth.1 && fourth.0 == first.0;
+    let along_y =
+        first.0 == second.0 && second.1 == third.1 && third.0 == fourth.0 && fourth.1 == first.1;
+    if !along_x && !along_y {
+        return None;
+    }
+    Some((
+        first.0.min(third.0),
+        first.1.min(third.1),
+        first.0.max(third.0),
+        first.1.max(third.1),
+    ))
 }
 
 /// A turn between two directions (`DirChange`).

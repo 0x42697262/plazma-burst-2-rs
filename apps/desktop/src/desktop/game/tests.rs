@@ -992,15 +992,12 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
 const PLAYER_LABEL: Area = (365, 185, 440, 204);
 
 /// The largest difference of a channel between the app's labels and the
-/// oracle's on the window: the glyph masks, their measures and the
-/// shadows' blur match the browser's canvases within the PNG round trip
-/// (`the_text_fields_match_the_browsers`, within 1 without
-/// shadows); the canvas drawn at two
-/// thirds of its size over the scene and shrunk to the window rounds
-/// twice more, and the shadows are within 3 of the browser's. Measured
-/// 6 on the characters map, 7 on the character states map, 8 on the
-/// crouching map (glyph edge pixels over the background).
-const LABELS_TOLERANCE: u8 = 8;
+/// oracle's on the window: the labels' precached canvases equal the
+/// browser's (`the_text_fields_match_the_browsers`); the canvas drawn at
+/// two thirds of its size over the scene, whose sky decodes up to
+/// [`SKY_TOLERANCE`] apart, and shrunk to the window rounds again.
+/// Measured 3 on the character states map, 4 on the others.
+const LABELS_TOLERANCE: u8 = 4;
 
 /// The largest difference of a channel between `app` and `original`
 /// inside `areas` outside `excluded` (what the stage does not draw yet

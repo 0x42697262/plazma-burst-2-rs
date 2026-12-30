@@ -127,19 +127,9 @@ const OFFSET_ONLY: [Shadow; 2] = [
 ];
 
 /// The largest difference of a premultiplied channel between the app's
-/// text fields without filters, through the PNG round trip
-/// ([`round_trip`]), and the browser's: measured 0 but for one value of
-/// 1 ("Wyvern Lily").
-const TEXT_TOLERANCE: u8 = 1;
-
-/// The same through the label's shadows: measured 2 to 3, the app's
-/// shadow pixels 2 above the browser's in places.
-///
-/// # UNVERIFIED
-/// Which step of the filter (the blur's bounds, the color's quantizing,
-/// the moved shadow's sampling at the layer's edges) gives the 2 is not
-/// found yet.
-const SHADOW_TOLERANCE: u8 = 3;
+/// text fields, plain and shadowed, through the PNG round trip
+/// ([`round_trip`]), and the browser's: none.
+const TEXT_TOLERANCE: u8 = 0;
 
 /// `canvas` as the browser's `toDataURL` writes it and the test reads it
 /// back: each pixel divided by its alpha in the float pipeline
@@ -201,7 +191,7 @@ fn compare(app: &tiny_skia::Pixmap, browser: &tiny_skia::Pixmap) -> Option<(u8, 
 /// `measureText`, and their precached canvases, plain and with the
 /// label's shadows (both, and each alone), equal the browser's
 /// (`target/screens/text`, `tools/oracle/text-draw.ts`) within
-/// [`TEXT_TOLERANCE`] and [`SHADOW_TOLERANCE`]. Ignored: it
+/// [`TEXT_TOLERANCE`]. Ignored: it
 /// needs the browser's drawings.
 #[test]
 #[ignore = "needs the browser's drawings under target/"]
@@ -262,12 +252,7 @@ fn the_text_fields_match_the_browsers() -> Result<(), String> {
                 }
                 Some((largest, above)) => {
                     eprintln!("{kind} {index}: largest {largest}, above 1, 4, 16: {above:?}");
-                    let tolerance = if shadows.is_empty() {
-                        TEXT_TOLERANCE
-                    } else {
-                        SHADOW_TOLERANCE
-                    };
-                    if largest > tolerance {
+                    if largest > TEXT_TOLERANCE {
                         failures.push(format!("{kind} {index}: {largest}"));
                     }
                 }

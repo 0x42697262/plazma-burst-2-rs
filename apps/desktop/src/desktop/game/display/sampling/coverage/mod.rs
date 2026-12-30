@@ -1469,7 +1469,8 @@ pub(crate) enum Segment {
 
 /// The alphas the canvas gives the path of `segments`, of `point_count`
 /// points and bounds `bounds` (all its points, control points included),
-/// filled by the nonzero winding rule within `clip`; a curve is cut where
+/// filled by the nonzero winding rule within `clip`, `rectangle` where the
+/// path is one upright rectangle (`isRect`); a curve is cut where
 /// its `y` turns and stepped as the analytic antialiasing steps it.
 ///
 /// # Incomplete
@@ -1479,12 +1480,12 @@ pub(crate) enum Segment {
 pub(crate) fn segments_coverage(
     segments: &[Segment],
     (point_count, bounds): (usize, (f32, f32, f32, f32)),
-    clip: PixelBounds,
+    (clip, rectangle): (PixelBounds, Option<UprightRectangle>),
     shape: Shape,
 ) -> Option<Alphas> {
     fill_outline(
         (bounds, point_count),
-        (clip, None),
+        (clip, rectangle),
         (Blitting::Chosen, shape),
         |edges, is_contained, clip_rectangle| {
             for segment in segments {
