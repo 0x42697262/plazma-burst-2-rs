@@ -14,12 +14,7 @@ fn number(text: &str) -> Result<f64, String> {
 /// Every width and ink box equals the browser's, to the bit.
 #[test]
 fn the_measures_match_the_browsers() -> Result<(), String> {
-    let text = std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/chrome-measures.json"),
-    )
-    .map_err(|error| error.to_string())?;
-    let rows: Vec<Vec<String>> = parse_rows(&text)?;
+    let rows: Vec<Vec<String>> = parse_rows(include_str!("fixtures/chrome-measures.json"))?;
     let mut fonts = WebFonts::default();
     let mut differences = Vec::new();
     for row in &rows {
