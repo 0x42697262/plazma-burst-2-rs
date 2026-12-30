@@ -962,6 +962,29 @@ fn the_filtered_decorations_match_the_oracle_screenshot() -> Result<(), String> 
 /// does not draw yet: the gun itself lies under the stone.
 const DECOR_GUN_SIGHT: Area = (650, 280, 680, 288);
 
+/// The text decorations of the `decor_texts` map (the three text
+/// frames' fonts, one turned and enlarged, one given its text by case
+/// 231, two tinted by case 232, whose text color changes and whose tint
+/// of the field does not) match the oracle's screenshot
+/// (`target/screens/decor_texts`) outside what the stage does not draw
+/// yet, within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_decoration_texts_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("decor_texts", "screens/decor_texts", Frames::Recorded)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
+    eprintln!(
+        "decor_texts: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
 /// A decoration case 300 puts on a falling pistol every tick (the stone
 /// of the `decor_gun` map, drawn between its last two places at the
 /// screenshot's moment) matches the oracle's screenshot

@@ -165,6 +165,7 @@ export const maps = [
   "decor_motion",
   "decor_filters",
   "decor_gun",
+  "decor_texts",
   "characters",
   "character_states",
   "character_crouch",
