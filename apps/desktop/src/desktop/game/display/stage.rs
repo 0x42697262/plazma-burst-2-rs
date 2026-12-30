@@ -438,6 +438,7 @@ impl Stage {
                 align: Align::Center,
                 color: *color,
                 shadows: &LABEL_SHADOWS,
+                letter_spacing: 0.0,
             };
             let Some((canvas, (left, top))) = precache(font, &field) else {
                 continue;
@@ -475,11 +476,12 @@ impl Stage {
                 align: Align::Center,
                 color: *color,
                 shadows: &[],
+                letter_spacing: 0.0,
             };
             let Some(size) = DECOR_TEXT_SIZE.to_f32() else {
                 continue;
             };
-            let measured = font.measure(text, size);
+            let measured = font.measure(text, (size, 0.0));
             let Some((canvas, (left, top))) = precache(font, &field) else {
                 continue;
             };

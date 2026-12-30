@@ -86,13 +86,14 @@ impl Font {
         FontRef::new(&self.data).ok()
     }
 
-    /// The shaping of `text` at `size` pixels.
-    pub(crate) fn shape(&mut self, text: &str, size: f32) -> Shaped {
+    /// The shaping of `text` at `size` pixels with `letter_spacing`
+    /// pixels of letter spacing.
+    pub(crate) fn shape(&mut self, text: &str, (size, letter_spacing): (f32, f32)) -> Shaped {
         self.ensure_instance(size);
         let instance = self.instances.get(&size.to_bits()).and_then(Option::as_ref);
         FontRef::new(&self.data)
             .ok()
-            .map(|font| shape(&font, text, size, instance))
+            .map(|font| shape(&font, (text, size, letter_spacing), instance))
             .unwrap_or_default()
     }
 
@@ -129,11 +130,12 @@ impl Font {
         made
     }
 
-    /// `measureText` of `text` at `size`: each word's ink is the union of
-    /// its glyphs' rectangles each moved by the advances before it, the
-    /// words' inks moved by the widths before them (`MeasureRuns`).
-    pub(crate) fn measure(&mut self, text: &str, size: f32) -> Measured {
-        let shaped = self.shape(text, size);
+    /// `measureText` of `text` at `size` with `letter_spacing`: each
+    /// word's ink is the union of its glyphs' rectangles each moved by the
+    /// advances before it, the words' inks moved by the widths before them
+    /// (`MeasureRuns`).
+    pub(crate) fn measure(&mut self, text: &str, (size, letter_spacing): (f32, f32)) -> Measured {
+        let shaped = self.shape(text, (size, letter_spacing));
         let mut ink = None;
         let mut start = 0.0_f32;
         for word in &shaped.words {
@@ -165,14 +167,14 @@ impl Font {
         }
     }
 
-    /// `fillText(text, x, y)` at `size` in the opaque `color` onto
+    /// `fillText(text, x, y)` at `size` with `letter_spacing` in `color` onto
     /// `layer`, the text's origin at `origin` once the context's
     /// translation `translate` is added: each word drawn after the widths
     /// before it, each glyph's mask at `floor(position + 0.5)`.
     pub(crate) fn fill_text(
         &mut self,
         layer: &mut Layer,
-        (text, size): (&str, f32),
+        (text, size, letter_spacing): (&str, f32, f32),
         (translate, origin): ((f32, f32), (f32, f32)),
         color: [u8; 4],
     ) {
@@ -180,7 +182,7 @@ impl Font {
         if alpha == 0 {
             return;
         }
-        let shaped = self.shape(text, size);
+        let shaped = self.shape(text, (size, letter_spacing));
         let table = crate::desktop::game::display::text::gamma::table_for([red, green, blue]);
         let mut point = origin;
         for word in &shaped.words {

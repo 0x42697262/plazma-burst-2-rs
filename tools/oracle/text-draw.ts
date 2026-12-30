@@ -55,6 +55,8 @@ export type Case = {
   text: string;
   color: string;
   shadows: CaseShadow[];
+  /** `ctx.letterSpacing` in pixels where not 0 (`writeText`, flash.js:3205). */
+  letterSpacing?: number;
 };
 
 const LABEL_FONT = { family: "EuropeExt", file: "EuropeExtNonBold.otf" };
@@ -92,6 +94,12 @@ export const CASES: Case[] = [
   { ...MONO_FONT, size: 21, text: "short #0f08", color: "#0f08", shadows: [] },
   { ...LABEL_FONT, size: 30, text: "Black", color: "#000000", shadows: [] },
   { ...LABEL_FONT, size: 30, text: "Not a color", color: "#12345", shadows: [] },
+  { ...LABEL_FONT, size: 27, text: "Health", color: "#FF0000", shadows: [], letterSpacing: 3 },
+  { ...LABEL_FONT, size: 24, text: "100", color: "#FF0000", shadows: [], letterSpacing: 3 },
+  { ...LABEL_FONT, size: 27, text: "Energy AV To", color: "#99CAFF", shadows: [], letterSpacing: 3 },
+  { ...ROBOTO_FONT, size: 33, text: "ffi spaced", color: "#ffffff", shadows: [], letterSpacing: 3 },
+  { ...MONO_FONT, size: 21, text: "Menu", color: "#FFFFFF99", shadows: [], letterSpacing: 1 },
+  { ...LABEL_FONT, size: 24, text: "Wide", color: "#ffffff", shadows: [[0, 0, 3, "#0000007f"]], letterSpacing: 2.5 },
 ];
 
 const [output] = process.argv.slice(2);
@@ -181,6 +189,7 @@ try {
         const measuring = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
         measuring.font = font;
         measuring.textAlign = "center";
+        if (field.letterSpacing) measuring.letterSpacing = field.letterSpacing + "px";
         const measured = measuring.measureText(field.text);
         let extension = 0;
         for (const [x, y, blur] of field.shadows) extension += Math.max(Math.abs(x), Math.abs(y)) + blur;
@@ -202,6 +211,7 @@ try {
         context.font = font;
         context.textAlign = "center";
         context.fillStyle = field.color;
+        if (field.letterSpacing) context.letterSpacing = field.letterSpacing + "px";
         context.fillText(field.text, 0, 0);
         context.restore();
         context.restore();

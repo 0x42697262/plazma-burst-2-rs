@@ -2,7 +2,9 @@
 //! positions: the lookups of the font's substitution table that the
 //! default features of a horizontal, left to right text name (`rvrn`, in
 //! a stage of its own; then `ltra`, `ltrm`, `ccmp`, `locl`, `rlig`,
-//! `calt`, `clig`, `liga` and `rclt`, whose lookups make one stage),
+//! `calt`, `clig`, `liga` and `rclt`, whose lookups make one stage;
+//! with letter spacing Blink turns `liga`, `clig` and `calt` off,
+//! `FontFeatureRange::FromFontDescription`),
 //! taken from the default language system of the first script of
 //! [`SCRIPTS`] the font has, each stage's lookups applied in index order,
 //! each lookup over the whole word from its first glyph (`apply_forward`):
@@ -49,21 +51,48 @@ const SECOND_STAGE: [Tag; 9] = [
     Tag::new(b"rclt"),
 ];
 
+/// The features letter spacing turns off.
+const SPACED_OFF: [Tag; 3] = [Tag::new(b"liga"), Tag::new(b"clig"), Tag::new(b"calt")];
+
 /// How deep a contextual lookup may call others (`HB_MAX_NESTING_LEVEL`).
 const MAXIMUM_NESTING: u8 = 64;
 
-/// `glyphs` with the font's substitutions applied.
-pub(crate) fn substitute(font: &FontRef<'_>, glyphs: Vec<GlyphId>) -> Vec<GlyphId> {
-    let mut glyphs = glyphs;
-    for stage in [&FIRST_STAGE[..], &SECOND_STAGE[..]] {
+/// The glyphs of a word and the cluster of each: the index of the
+/// character it came from (`HarfBuzz`'s cluster values, a ligature taking
+/// the first of its components', a multiple substitution's glyphs sharing
+/// theirs).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Buffer {
+    /// The glyphs.
+    glyphs: Vec<GlyphId>,
+    /// Each glyph's cluster.
+    clusters: Vec<usize>,
+}
+
+/// `glyphs`, one a character in order, with the font's substitutions
+/// applied, each with its cluster; `is_spaced` where the text has letter
+/// spacing.
+pub(crate) fn substitute(
+    font: &FontRef<'_>,
+    glyphs: Vec<GlyphId>,
+    is_spaced: bool,
+) -> Vec<(GlyphId, usize)> {
+    let clusters = (0..glyphs.len()).collect();
+    let mut buffer = Buffer { glyphs, clusters };
+    let second: Vec<Tag> = SECOND_STAGE
+        .iter()
+        .copied()
+        .filter(|tag| !(is_spaced && SPACED_OFF.contains(tag)))
+        .collect();
+    for stage in [&FIRST_STAGE[..], &second[..]] {
         for lookup in stage_lookups(font, stage) {
             let mut at = 0;
-            while at < glyphs.len() {
-                at = apply_at(font, lookup, &mut glyphs, at, MAXIMUM_NESTING).unwrap_or(at + 1);
+            while at < buffer.glyphs.len() {
+                at = apply_at(font, lookup, &mut buffer, at, MAXIMUM_NESTING).unwrap_or(at + 1);
             }
         }
     }
-    glyphs
+    buffer.glyphs.into_iter().zip(buffer.clusters).collect()
 }
 
 /// The sorted indices of the lookups `features` name in the default
@@ -126,17 +155,17 @@ fn lookup_of<'font>(font: &FontRef<'font>, index: u16) -> Option<SubstitutionLoo
 fn apply_at(
     font: &FontRef<'_>,
     index: u16,
-    glyphs: &mut Vec<GlyphId>,
+    buffer: &mut Buffer,
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
     let lookup = lookup_of(font, index)?;
-    let glyph = *glyphs.get(at)?;
+    let glyph = *buffer.glyphs.get(at)?;
     match lookup.subtables().ok()? {
         SubstitutionSubtables::Single(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 if let Some(replaced) = single(&subtable, glyph) {
-                    *glyphs.get_mut(at)? = replaced;
+                    *buffer.glyphs.get_mut(at)? = replaced;
                     return Some(at + 1);
                 }
             }
@@ -155,7 +184,9 @@ fn apply_at(
                     .map(|id| GlyphId::from(id.get()))
                     .collect();
                 let count = written.len();
-                glyphs.splice(at..=at, written);
+                let cluster = *buffer.clusters.get(at)?;
+                buffer.glyphs.splice(at..=at, written);
+                buffer.clusters.splice(at..=at, vec![cluster; count]);
                 return Some(at + count);
             }
             None
@@ -168,7 +199,7 @@ fn apply_at(
                 };
                 let set = subtable.alternate_sets().get(usize::from(covered)).ok()?;
                 let first = set.alternate_glyph_ids().first()?;
-                *glyphs.get_mut(at)? = GlyphId::from(first.get());
+                *buffer.glyphs.get_mut(at)? = GlyphId::from(first.get());
                 return Some(at + 1);
             }
             None
@@ -183,11 +214,15 @@ fn apply_at(
                 for ligature in set.ligatures().iter().filter_map(Result::ok) {
                     let components = ligature.component_glyph_ids();
                     let matches = components.iter().enumerate().all(|(offset, component)| {
-                        glyphs.get(at + 1 + offset) == Some(&GlyphId::from(component.get()))
+                        buffer.glyphs.get(at + 1 + offset) == Some(&GlyphId::from(component.get()))
                     });
                     if matches {
                         let end = at + 1 + components.len();
-                        glyphs.splice(at..end, [GlyphId::from(ligature.ligature_glyph())]);
+                        let cluster = buffer.clusters.get(at..end)?.iter().copied().min()?;
+                        buffer
+                            .glyphs
+                            .splice(at..end, [GlyphId::from(ligature.ligature_glyph())]);
+                        buffer.clusters.splice(at..end, [cluster]);
                         return Some(at + 1);
                     }
                 }
@@ -197,7 +232,7 @@ fn apply_at(
         SubstitutionSubtables::Contextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = context_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(font, &rules, glyphs, at, nesting) {
+                if let Some(end) = apply_rules(font, &rules, buffer, at, nesting) {
                     return Some(end);
                 }
             }
@@ -206,7 +241,7 @@ fn apply_at(
         SubstitutionSubtables::ChainContextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = chain_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(font, &rules, glyphs, at, nesting) {
+                if let Some(end) = apply_rules(font, &rules, buffer, at, nesting) {
                     return Some(end);
                 }
             }
@@ -469,11 +504,13 @@ fn context_rules<'font>(subtable: &SequenceContext<'font>, glyph: GlyphId) -> Ve
 fn apply_rules(
     font: &FontRef<'_>,
     rules: &[Rule<'_>],
-    glyphs: &mut Vec<GlyphId>,
+    buffer: &mut Buffer,
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
-    let rule = rules.iter().find(|rule| matches_at(rule, glyphs, at))?;
+    let rule = rules
+        .iter()
+        .find(|rule| matches_at(rule, &buffer.glyphs, at))?;
     let mut positions: Vec<usize> = (0..=rule.input.len()).map(|offset| at + offset).collect();
     let mut end = at + positions.len();
     if nesting == 0 {
@@ -484,11 +521,11 @@ fn apply_rules(
         let Some(&position) = positions.get(index) else {
             continue;
         };
-        let before = glyphs.len();
+        let before = buffer.glyphs.len();
         if apply_at(
             font,
             record.lookup_list_index(),
-            glyphs,
+            buffer,
             position,
             nesting - 1,
         )
@@ -496,8 +533,10 @@ fn apply_rules(
         {
             continue;
         }
-        let (Ok(after), Ok(before)) = (isize::try_from(glyphs.len()), isize::try_from(before))
-        else {
+        let (Ok(after), Ok(before)) = (
+            isize::try_from(buffer.glyphs.len()),
+            isize::try_from(before),
+        ) else {
             continue;
         };
         let mut delta = after - before;

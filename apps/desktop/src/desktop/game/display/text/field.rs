@@ -20,7 +20,7 @@
 //! cut to the canvas.
 //!
 //! # Incomplete
-//! Letter spacing, `htmlText` (its colored parts and stickers) and
+//! `htmlText` (its colored parts and stickers) and
 //! `applyCustomFlashFontAntialias` are not drawn; only drop shadows are
 //! filters, and colors are `#RRGGBB`.
 use crate::desktop::game::display::text::Font;
@@ -125,6 +125,9 @@ pub(crate) struct Field<'text> {
     pub(crate) color: [u8; 4],
     /// `filters`, in order.
     pub(crate) shadows: &'text [Shadow],
+    /// `letterSpacing` in pixels, which `writeText` sets on the context
+    /// where it is not 0.
+    pub(crate) letter_spacing: f64,
 }
 
 /// The precached canvas of `field` drawn with `font` and where the clip
@@ -140,7 +143,8 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
             outline += shadow.extension();
         }
     }
-    let measured = font.measure(field.text, size);
+    let spacing = field.letter_spacing.to_f32()?;
+    let measured = font.measure(field.text, (size, spacing));
     let width = f64::from(measured.width);
     let align_shift = match field.align {
         Align::Left => 0.0,
@@ -198,7 +202,7 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
     );
     font.fill_text(
         &mut layer,
-        (field.text, size),
+        (field.text, size, spacing),
         (
             (
                 translate.0 + left_margin.to_f32()?,

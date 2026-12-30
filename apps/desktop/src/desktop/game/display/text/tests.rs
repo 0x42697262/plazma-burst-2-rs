@@ -18,12 +18,16 @@ fn label_font() -> Result<Font, String> {
 #[test]
 fn the_advances_round_and_pairs_kern() -> Result<(), String> {
     let mut font = label_font()?;
-    let width = |font: &mut Font, text: &str| font.measure(text, 30.0).width;
+    let width = |font: &mut Font, text: &str| font.measure(text, (30.0, 0.0)).width;
     assert!((width(&mut font, "O") - 27.0).abs() < f32::EPSILON);
     assert!((width(&mut font, "Observer") - 174.0).abs() < f32::EPSILON);
-    eprintln!("AV {} {:?}", width(&mut font, "AV"), font.shape("AV", 30.0));
+    eprintln!(
+        "AV {} {:?}",
+        width(&mut font, "AV"),
+        font.shape("AV", (30.0, 0.0))
+    );
     assert!((width(&mut font, "AV") - 47.0).abs() < f32::EPSILON);
-    assert_eq!(font.shape("A V", 30.0).words.len(), 3);
+    assert_eq!(font.shape("A V", (30.0, 0.0)).words.len(), 3);
     Ok(())
 }
 
@@ -32,7 +36,7 @@ fn the_advances_round_and_pairs_kern() -> Result<(), String> {
 #[test]
 fn the_ink_box_is_the_glyphs_rectangles() -> Result<(), String> {
     let mut font = label_font()?;
-    let measured = font.measure("Observer", 30.0);
+    let measured = font.measure("Observer", (30.0, 0.0));
     assert_eq!(measured.ink, Some((1.0, -21.0, 173.0, 0.0)));
     Ok(())
 }
@@ -49,6 +53,7 @@ fn an_empty_field_draws_nothing() -> Result<(), String> {
         align: Align::Left,
         color: [255, 255, 255, 255],
         shadows: &[],
+        letter_spacing: 0.0,
     };
     assert!(precache(&mut font, &field).is_none());
     Ok(())
@@ -68,10 +73,11 @@ fn the_alignment_moves_the_canvas() -> Result<(), String> {
         align,
         color: [255, 255, 255, 255],
         shadows: &[],
+        letter_spacing: 0.0,
     };
     let (left_canvas, left_place) = precache(&mut font, &field(Align::Left)).ok_or("left")?;
     let (right_canvas, right_place) = precache(&mut font, &field(Align::Right)).ok_or("right")?;
-    let measured = font.measure("Ok", 30.0);
+    let measured = font.measure("Ok", (30.0, 0.0));
     let (width, ink_left) = (
         f64::from(measured.width),
         f64::from(measured.ink.ok_or("no ink")?.0),
@@ -205,7 +211,7 @@ fn the_text_fields_match_the_browsers() -> Result<(), String> {
     let mut font = label_font()?;
     let mut failures = Vec::new();
     for (index, (text, color)) in TEXTS.iter().zip(COLORS).enumerate() {
-        let measured = font.measure(text, 30.0);
+        let measured = font.measure(text, (30.0, 0.0));
         let width = f64::from(measured.width);
         let (left, top, right, bottom) = measured.ink.unwrap_or_default();
         let app = [
@@ -233,6 +239,7 @@ fn the_text_fields_match_the_browsers() -> Result<(), String> {
                 align: Align::Center,
                 color,
                 shadows,
+                letter_spacing: 0.0,
             };
             let (canvas, _) = precache(&mut font, &field).ok_or("no canvas")?;
             let _ = canvas.save_png(folder.join(format!("app-{kind}-{index}.png")));
@@ -294,6 +301,8 @@ struct Case {
     shadows: Vec<Shadow>,
     /// The browser's `measureText`, centered.
     metrics: Vec<f64>,
+    /// `letterSpacing` in pixels.
+    letter_spacing: f64,
 }
 
 /// The fields of `cases.json`.
@@ -332,6 +341,10 @@ fn read_cases(folder: &Path) -> Result<Vec<Case>, String> {
                 .iter()
                 .filter_map(serde_json::Value::as_f64)
                 .collect(),
+            letter_spacing: entry
+                .get("letterSpacing")
+                .and_then(serde_json::Value::as_f64)
+                .unwrap_or(0.0),
         });
     }
     Ok(cases)
@@ -354,7 +367,8 @@ fn the_cases_match_the_browsers() -> Result<(), String> {
         }
         let font = fonts.get_mut(&case.file).ok_or("no font")?;
         let size = num_traits::ToPrimitive::to_f32(&case.size).ok_or("size")?;
-        let measured = font.measure(&case.text, size);
+        let spacing = num_traits::ToPrimitive::to_f32(&case.letter_spacing).ok_or("spacing")?;
+        let measured = font.measure(&case.text, (size, spacing));
         let width = f64::from(measured.width);
         let (left, top, right, bottom) = measured.ink.unwrap_or_default();
         let app = vec![
@@ -378,6 +392,7 @@ fn the_cases_match_the_browsers() -> Result<(), String> {
             align: Align::Center,
             color: case.color,
             shadows: &case.shadows,
+            letter_spacing: case.letter_spacing,
         };
         let (canvas, _) = precache(font, &field).ok_or("no canvas")?;
         let _ = canvas.save_png(folder.join(format!("app-case-{index}.png")));
