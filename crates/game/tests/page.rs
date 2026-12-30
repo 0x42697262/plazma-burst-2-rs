@@ -316,11 +316,11 @@ fn the_catch_up_timer_runs_a_late_tick() -> Result<(), String> {
 #[test]
 fn the_stage_is_centred_in_the_window() {
     let mut layout = Layout::default();
-    let settings = PageSettings {
-        render_resolution: 3.0,
-        ..PageSettings::default()
-    };
-    layout.resize(&settings, 1000.0, 800.0);
+    layout.resize(
+        pb2_game::page::settings::RenderResolution(3.0),
+        1000.0,
+        800.0,
+    );
     assert_eq!(layout.render_scale, 1.25);
     assert_eq!((layout.canvas_width, layout.canvas_height), (1000.0, 500.0));
     assert_eq!(layout.display_scale, 1.0);

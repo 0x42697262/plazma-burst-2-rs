@@ -60,6 +60,21 @@
       "notes": []
     },
     {
+      "item": "caption_width",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the caption field and its measure",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "784–809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "same_key",
       "kind": "fn",
       "original": [

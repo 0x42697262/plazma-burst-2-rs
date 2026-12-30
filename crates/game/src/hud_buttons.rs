@@ -12,6 +12,7 @@ use crate::frame_close::{CoopTimer, TeamButton};
 use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::site::Site;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 /// Where the remaking of the buttons ends before its last statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,9 +71,7 @@ const TEAM_SCORES: &str = "team_scores";
 /// [`HudStop::Thrown`] where the original throws: the timer's update with
 /// no match details, the scores read with no match details or no teams'
 /// scores. [`HudStop::Untranslated`] where a stand-in player holds the
-/// slot (its team is not kept), where the timer's update stops, and
-/// where a caption is one no earlier button measured: its width is the
-/// page's measure of its drawn text.
+/// slot (its team is not kept) and where the timer's update stops.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub fn make_coop_timer(
     state: &mut State,
@@ -101,7 +100,7 @@ pub fn make_coop_timer(
         return Ok(());
     }
     state.frame_close.team_button_refs = (None, None);
-    let measured = core::mem::take(&mut state.frame_close.team_buttons);
+    state.frame_close.team_buttons = Vec::new();
     let mut widest = 0.0;
     if state.game_mode == TEAM_MODE {
         let mut index = 0.0;
@@ -125,7 +124,7 @@ pub fn make_coop_timer(
             {
                 let team = player.team;
                 if team != PENDING_TEAM {
-                    add_button(state, world, events, (team, &measured), &mut widest)?;
+                    add_button(state, world, events, team, &mut widest)?;
                 }
             }
             index += 1.0;
@@ -133,8 +132,8 @@ pub fn make_coop_timer(
     }
     if state.game_mode == SECOND_REDUCED_MODE {
         let (blue, red) = BLUE_AND_RED;
-        add_button(state, world, events, (blue, &measured), &mut widest)?;
-        add_button(state, world, events, (red, &measured), &mut widest)?;
+        add_button(state, world, events, blue, &mut widest)?;
+        add_button(state, world, events, red, &mut widest)?;
     }
     crate::frame_close::update_team_buttons(state, events);
     if widest != state.frame_close.widest_team_caption {
@@ -166,15 +165,14 @@ fn update_timer(
 /// runs the mouse's listeners at the next tick), its caption the team's short name, its score
 /// the match's score of the team or 0, its frame 3 where it is the local
 /// player's team; in the second reduced mode the blue and red buttons are
-/// kept; the widest caption grows to the button's measured caption.
-/// `measured` holds the buttons before the remaking, whose captions the
-/// page measured.
+/// kept; the widest caption grows to the button's measured caption
+/// ([`caption_width`]).
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn add_button(
     state: &mut State,
     world: &World,
     events: &mut Events,
-    (team, measured): (f64, &[TeamButton]),
+    team: f64,
     widest: &mut f64,
 ) -> Result<(), HudStop> {
     let buttons = &state.frame_close.team_buttons;
@@ -233,11 +231,7 @@ fn add_button(
             .ok_or(missing)?
             .frame = own_frame;
     }
-    let caption_width = measured
-        .iter()
-        .find(|button| button.caption == caption)
-        .map(|button| button.caption_width)
-        .ok_or(missing)?;
+    let caption_width = caption_width(state, &caption).ok_or(missing)?;
     state
         .frame_close
         .team_buttons
@@ -248,6 +242,28 @@ fn add_button(
         *widest = caption_width;
     }
     Ok(())
+}
+
+/// The size of a team button's text, before the text quality scale.
+const CAPTION_SIZE: f64 = 9.0;
+
+/// The font after the size in a team button's text fields.
+const CAPTION_FONT: &str = "px EuropeExt";
+
+/// The width a team button's caption field measures (`(bounds.x2 -
+/// bounds.x1) * scaleX`): the field's font is its size times the text
+/// quality scale in the page's font, it is right aligned and scaled down
+/// by the text quality scale, and its graphics' bounds are those its
+/// `writeText` of `caption` measured with the graphics' canvas context
+/// ([`pb2_text::WebFonts::field_bounds`]). `None` for a font the page
+/// does not load.
+fn caption_width(state: &State, caption: &str) -> Option<f64> {
+    let quality = state.render_resolution.text_quality_scale();
+    let mut font = crate::number_text::number_to_string(CAPTION_SIZE * quality);
+    font.push_str(CAPTION_FONT);
+    let mut fonts = pb2_text::WebFonts::default();
+    let (left, _, right, _) = fonts.field_bounds(caption, &font, pb2_text::Align::Right)?;
+    Some((right - left) * (1.0 / quality))
 }
 
 /// Two keys of the buttons' map are the same key: `SameValueZero`.

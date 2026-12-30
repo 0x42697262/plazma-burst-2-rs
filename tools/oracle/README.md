@@ -1043,7 +1043,14 @@ blue team's score (`team_scores.13`, tick 404), which remakes the HUD's
 co-op timer and team buttons (`HUD.make_coop_timer`). The samples record
 the buttons, the widest caption and whether they show
 (`hud.team_buttons`). `replay_team_deathmatch_network` replays its
-intervals.
+intervals; the buttons' caption widths are computed (`pb2_text`).
+
+`text-measure.ts <output.json>` measures texts in the pinned browser's
+canvas (`measureText`: the width and the four `actualBoundingBox`
+fields) in the page's web fonts, every alignment: the HUD's team
+captions and texts of each kind; `crates/text/tests/fixtures/
+chrome-measures.json` is its output, which `pb2_text` matches to the
+bit (558 measures).
 
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the

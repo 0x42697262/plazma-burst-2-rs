@@ -144,7 +144,7 @@ fn load_save(page: &mut Page, host: &mut impl PageHost, events: &mut Events) -> 
     crate::map_load::finish::start_frame_clock(&mut game.state, &mut || host.date_now());
     let (inner_width, inner_height) = page.layout.inner_size;
     page.layout
-        .resize(&page.settings, inner_width, inner_height);
+        .resize(game.state.render_resolution, inner_width, inner_height);
     crate::chat_message::chat_new_message(&mut game.state, events, text::LOADED)?;
     restart_page_guard(&mut game.state, &mut game.level, events, &mut || {
         host.date_now()

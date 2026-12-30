@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/rect.rs",
+  "items": [
+    {
+      "item": "RectF",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): ui/gfx/geometry/rect_f.h:33, 70–71, 114 (origin and size, `right()`, `bottom()`, `IsEmpty()`), ui/gfx/geometry/size_f.h:29–31, 70–73, 106–113 (the size clamped below `kTrivial`, `SetToNextWidth` by `nextafter`)."
+      ]
+    },
+    {
+      "item": "RectF::union",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): ui/gfx/geometry/rect_f.cc:134–143, `RectF::Union`: an empty rectangle is replaced by the one given, even an empty one; an empty one given is ignored. This is why a text of spaces has its box at its last space: each space is a word whose ink bounds are the empty rectangle at its start."
+      ]
+    },
+    {
+      "item": "RectF::union_even_if_empty",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): ui/gfx/geometry/rect_f.cc:145–165."
+      ]
+    },
+    {
+      "item": "RectF::offset",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): ui/gfx/geometry/rect_f.cc:53–55."
+      ]
+    },
+    {
+      "item": "GlyphBoundsAccumulator",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/shaping/glyph_bounds_accumulator.h:53–128 (`GlyphBoundsAccumulator<true>`: empty glyph bounds skipped, the first sets the sides while `min_x` and `max_x` are both 0, `BuildBounds` the rectangle of the sides), used by shape_result.cc:2523–2563 (`ComputeRunInkBoundsScalar`, the origin `FromFloatCeil(run_advance)` plus each advance) and 2643–2662 (`ComputeInkBounds` unites each run's bounds into an empty rectangle)."
+      ]
+    }
+  ]
+}

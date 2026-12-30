@@ -1,5 +1,6 @@
 //! Source-ordered physics functions for the archived HTML5 build.
-//! The only runtime dependency is `pb2_js_number` for JavaScript numeric operations.
+//! The runtime dependencies are `pb2_js_number` for JavaScript numeric operations and
+//! `pb2_text` for the canvas's text measurement.
 #![no_std]
 
 extern crate alloc;

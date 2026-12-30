@@ -85,9 +85,6 @@ pub struct PageSettings {
     pub lock_cursor: f64,
     /// `CURSOR_SENSITIVITY`: 1 where it is declared.
     pub cursor_sensitivity: f64,
-    /// `RENDER_RESOLUTION`: 1 and 2 draw the stage at that scale, anything
-    /// else at the window's width; 2 where it is declared.
-    pub render_resolution: f64,
     /// Whether the save was new when the settings were loaded: `true`
     /// where it is declared.
     pub is_new_save: bool,
@@ -102,7 +99,6 @@ impl Default for PageSettings {
             framerate: DECLARED_FRAMERATE,
             lock_cursor: 0.0,
             cursor_sensitivity: 1.0,
-            render_resolution: DECLARED_RENDER_RESOLUTION,
             is_new_save: true,
             custom_cursor: true,
         }
@@ -114,6 +110,37 @@ const DECLARED_FRAMERATE: f64 = 1.0;
 
 /// `RENDER_RESOLUTION` where it is declared.
 const DECLARED_RENDER_RESOLUTION: f64 = 2.0;
+
+/// `RENDER_RESOLUTION`: 1 and 2 draw the stage at that scale, anything
+/// else at the window's width, and 1 draws the text fields at their
+/// size (any other at three times it, `text_quality_scale`); 2 where it
+/// is declared.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RenderResolution(pub f64);
+
+impl Default for RenderResolution {
+    fn default() -> Self {
+        Self(DECLARED_RENDER_RESOLUTION)
+    }
+}
+
+/// The resolution at which a text field draws at its size.
+const FIELD_RESOLUTION: f64 = 1.0;
+
+/// The scale the text fields draw at otherwise.
+const FIELD_QUALITY: f64 = 3.0;
+
+impl RenderResolution {
+    /// `SpriteSheets.text_quality_scale`: 1 where the resolution is 1,
+    /// else 3.
+    #[must_use]
+    pub fn text_quality_scale(self) -> f64 {
+        if self.0 == FIELD_RESOLUTION {
+            return FIELD_RESOLUTION;
+        }
+        FIELD_QUALITY
+    }
+}
 
 /// The global a saved setting is loaded into.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -588,7 +615,7 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
         SettingTarget::LowHps => state.low_hps = boolean_of(value),
         SettingTarget::Hints => state.hints = boolean_of(value),
         SettingTarget::Tooltips => state.tooltips = boolean_of(value),
-        SettingTarget::RenderResolution => page.render_resolution = number_of(value),
+        SettingTarget::RenderResolution => state.render_resolution.0 = number_of(value),
         SettingTarget::EnterKeyAction => state.chat_input.enter_key_action = number_of(value),
         SettingTarget::TKeyAction => state.chat_input.t_key_action = number_of(value),
         SettingTarget::QKeyAction => state.q_key_action = number_of(value),
@@ -625,7 +652,7 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
         SettingTarget::LowHps => SaveValue::Boolean(state.low_hps),
         SettingTarget::Hints => SaveValue::Boolean(state.hints),
         SettingTarget::Tooltips => SaveValue::Boolean(state.tooltips),
-        SettingTarget::RenderResolution => SaveValue::Number(page.render_resolution),
+        SettingTarget::RenderResolution => SaveValue::Number(state.render_resolution.0),
         SettingTarget::EnterKeyAction => SaveValue::Number(state.chat_input.enter_key_action),
         SettingTarget::TKeyAction => SaveValue::Number(state.chat_input.t_key_action),
         SettingTarget::QKeyAction => SaveValue::Number(state.q_key_action),

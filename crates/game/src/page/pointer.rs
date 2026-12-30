@@ -7,7 +7,6 @@
 //! from it, and the stage's mouse move listeners run, when a tick or a
 //! drawing starts ([`apply_mouse_move`]).
 use crate::contact::{State, js_min};
-use crate::page::settings::PageSettings;
 use pb2_js_number::js_floor;
 
 /// The stage's width in its own units.
@@ -77,10 +76,15 @@ impl Layout {
     /// The canvas's and overlays' style (their CSS transform and place)
     /// and its image smoothing are the host's: display only.
     #[expect(clippy::float_cmp, reason = "The original compares with `===`")]
-    pub fn resize(&mut self, settings: &PageSettings, inner_width: f64, inner_height: f64) {
+    pub fn resize(
+        &mut self,
+        render_resolution: crate::page::settings::RenderResolution,
+        inner_width: f64,
+        inner_height: f64,
+    ) {
         self.inner_size = (inner_width, inner_height);
         let (single, double) = FIXED_RESOLUTIONS;
-        self.render_scale = match settings.render_resolution {
+        self.render_scale = match render_resolution.0 {
             resolution if resolution == single => single,
             resolution if resolution == double => double,
             _ => inner_width / STAGE_WIDTH,

@@ -7,10 +7,11 @@ build = "build/main.rs"
 
 [features]
 default = ["physics"]
-physics = ["dep:pb2_js_number", "pb2_js_number/number-semantics"]
+physics = ["dep:pb2_js_number", "pb2_js_number/number-semantics", "dep:pb2_text"]
 
 [dependencies]
 pb2_js_number = { workspace = true, optional = true }
+pb2_text = { workspace = true, optional = true }
 
 [lints]
 workspace = true
