@@ -1214,8 +1214,7 @@ fn run_page(
 
 /// The place and scale a projectile's glow `rot_glow` copies from its
 /// clip in its own `ENTER_FRAME` listener (the clip library's
-/// `AssembleProjectileMovieClip`), which the stage's dispatch runs before
-/// the game's frame handler: display the crate does not hold.
+/// `AssembleProjectileMovieClip`): display the crate does not hold.
 const GLOW_FOLLOWS: [&str; 4] = [
     "position_horizontal",
     "position_vertical",
@@ -1223,33 +1222,48 @@ const GLOW_FOLLOWS: [&str; 4] = [
     "scale_y",
 ];
 
-/// Each projectile clip's glow takes its clip's place and scale
-/// ([`GLOW_FOLLOWS`]), where both are recorded, except the glow of a
-/// projectile made since the last frame's entry (none in its slot of
-/// `entered`, the globals at that entry): the next dispatch does not run
-/// its listener yet (target/mp-bots1: each new projectile's glow is
-/// still at 0 at the next entry, ticks 9, 19, 26, 33 and 40).
-fn follow_glows(actual: &mut Value, entered: &serde_json::Map<String, Value>) {
-    let earlier = entered.get("puls").and_then(Value::as_array);
+/// The glows' listeners of the dispatch that ran the frame `left` ends:
+/// the stage's dispatch runs the clips holding `ENTER_FRAME` listeners
+/// in the order of their last draw (`getGlobalListenersByEventType`,
+/// `_last_draw_index` set as a clip is drawn), so a drawn glow, deeper
+/// than the main timeline, runs after the game's frame handler; and it
+/// runs only the clips listed when it started (`listeners_tot`), so a
+/// glow made during that dispatch (a
+/// projectile made by the frame) waits for the next one. Each glow of a
+/// projectile in its slot at the frame's entry (`entered`) and after it
+/// (`left`) takes that clip's place and scale after the frame, before the
+/// network's work of the interval moves anything; the next dispatch runs
+/// it again only after the next frame's entry.
+fn follow_glows(
+    actual: &mut Value,
+    entered: &serde_json::Map<String, Value>,
+    left: &serde_json::Map<String, Value>,
+) {
+    let listed = entered.get("puls").and_then(Value::as_array);
+    let after_frame = left.get("puls").and_then(Value::as_array);
     let Some(projectiles) = actual.get_mut("puls").and_then(Value::as_array_mut) else {
         return;
     };
     for (position, projectile) in projectiles.iter_mut().enumerate() {
-        let is_new = earlier
+        let was_listed = listed
             .and_then(|list| list.get(position))
-            .is_none_or(Value::is_null);
-        if is_new {
-            continue;
-        }
-        let Some(projectile) = projectile.as_object_mut() else {
+            .is_some_and(Value::is_object);
+        let Some(clip) = after_frame
+            .and_then(|list| list.get(position))
+            .and_then(Value::as_object)
+        else {
             continue;
         };
+        if !was_listed {
+            continue;
+        }
         let copied: Vec<(&str, Value)> = GLOW_FOLLOWS
             .iter()
-            .filter_map(|key| projectile.get(*key).map(|value| (*key, value.clone())))
+            .filter_map(|key| clip.get(*key).map(|value| (*key, value.clone())))
             .collect();
         let Some(glow) = projectile
-            .get_mut("rot_glow")
+            .as_object_mut()
+            .and_then(|fields| fields.get_mut("rot_glow"))
             .and_then(Value::as_object_mut)
         else {
             continue;
@@ -1625,6 +1639,7 @@ fn replay_between(
     follow_glows(
         &mut actual,
         object(field(field(before, "input")?, "globals")?)?,
+        left,
     );
     whole_frame::display::apply_display(&events, left, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
