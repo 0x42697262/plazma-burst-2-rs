@@ -6,6 +6,7 @@
 //! between each edge where the winding becomes nonzero and the edge
 //! where it returns to zero. A full row is added rather than written
 //! where two edges come within a pixel of each other in it.
+use crate::desktop::game::display::sampling::coverage::curves::Curve;
 use crate::desktop::game::display::sampling::coverage::{
     ACCURACY, Alphas, Edge, FIXED_ONE, MAX_S32, MIN_S32, Trapezoid, ceil_to_fixed, ceil_to_int,
     fixed_alpha, floor_to_int, int_to_fixed, saturating_add, trapezoid_row,
@@ -42,6 +43,7 @@ impl EdgeList {
             lower_y: MIN_S32,
             dy: MAX_S32,
             winding: 1,
+            curve: Curve::Line,
         };
         let mut edges = vec![head];
         edges.extend(sorted);
@@ -328,6 +330,12 @@ pub(crate) fn walk_edges(
                 list.go_y_shifted(current, next_y, shift);
             }
             let following = list.next(current);
+            while list.edge(current).lower_y <= next_y {
+                let is_stepped = list.edge_mut(current).is_some_and(Edge::step_curve);
+                if !is_stepped {
+                    break;
+                }
+            }
             if list.edge(current).lower_y <= next_y {
                 list.remove(current);
             } else {

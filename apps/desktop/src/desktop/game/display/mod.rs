@@ -26,6 +26,7 @@ pub(crate) mod sheet;
 pub(crate) mod sheets;
 pub(crate) mod sky;
 pub(crate) mod stage;
+pub(crate) mod text;
 pub(crate) mod walls;
 
 use crate::desktop::game::display::color::{ColorTransform, resolve_matrix};

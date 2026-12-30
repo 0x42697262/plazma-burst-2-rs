@@ -64,6 +64,8 @@
 ## Rules
 
 - Follow [engineering principles](docs/principles.md) and [code style](docs/style.md).
+  Every dependency and why it is there (and why `skrifa` and `read-fonts` are pinned) is in
+  [docs/dependencies.md](docs/dependencies.md); add a row there with a new one.
   Use doc comments, absolute Rust module paths and descriptive names. Avoid value
   `if` inside expressions, magic values, `as` casts and panics. Keep features behind
   flags and simulation deterministic. Never execute received code or use `eval`.

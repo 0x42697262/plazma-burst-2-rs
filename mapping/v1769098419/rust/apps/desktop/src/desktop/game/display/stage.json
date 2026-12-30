@@ -33,6 +33,36 @@
       "notes": []
     },
     {
+      "item": "LABEL_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's font",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "397",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_SHADOWS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's filters",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "400–401",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "IMAGE_EXTENSIONS",
       "kind": "const",
       "original": [
@@ -145,6 +175,21 @@
           "description": "the box edge sprite's precache",
           "file": "game/scripts/flash.js",
           "lines": "2751–2800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Stage::update_labels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateGUI's txt1",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "394–401",
           "note": ""
         }
       ],

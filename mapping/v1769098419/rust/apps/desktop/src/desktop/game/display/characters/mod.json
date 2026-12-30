@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/characters/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [
+        {
+          "description": "txt2 made with its drop shadow",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "412–422",
+          "note": ""
+        },
+        {
+          "description": "txt2 hidden or given the info's text when the clip is redrawn",
+          "file": "game/scripts/frame2.js",
+          "lines": "24141–24145",
+          "note": ""
+        },
+        {
+          "description": "the player info request: the return at its start, then the only setters of info",
+          "file": "game/scripts/frame2.js",
+          "lines": "44541–44599",
+          "note": ""
+        },
+        {
+          "description": "info set undefined",
+          "file": "game/scripts/frame2.js",
+          "lines": "7302",
+          "note": ""
+        },
+        {
+          "description": "txt2 hidden at death",
+          "file": "game/scripts/frame2.js",
+          "lines": "8233",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_TOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's y",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LABEL_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "txt1's scale",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

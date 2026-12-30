@@ -13,6 +13,8 @@ import manifest from "#manifest" with { type: "json" };
  *   sheet's picture and, per symbol in declaration order, its frames
  *   `[left, top, width, height, rotation, registration x, registration y]`
  *   as the page reads them and the line that declares it;
+ * - the page's fonts (`game/fonts`, which its `@font-face` rules load:
+ *   `EuropeExt`, `DejaVuSansMono`, `Roboto`) are copied into `fonts/`;
  * - no script and no page (`.js`, `.html`) is copied;
  * - `manifest.json` lists every file with its SHA-256 and the game build.
  *
@@ -22,6 +24,8 @@ import manifest from "#manifest" with { type: "json" };
  */
 export const SOURCE = "game/flash_export";
 export const ASSETS = "assets";
+export const FONTS = "game/fonts";
+const FONTS_FOLDER = "fonts";
 const SHEETS = "sheets";
 const MANIFEST = "manifest.json";
 const LEFT_OUT = /\.(?:js|html)$/u;
@@ -88,8 +92,9 @@ function filesUnder(root: string): string[] {
 }
 
 /** Every file of `assets/` with its bytes, from the game's `flash_export`. */
-export function assetFiles(source = SOURCE) {
+export function assetFiles(source = SOURCE, fonts = FONTS) {
   const files = new Map<string, Buffer>();
+  for (const path of filesUnder(fonts)) files.set(join(FONTS_FOLDER, relative(fonts, path)), readFileSync(path));
   for (const path of filesUnder(source)) {
     const name = relative(source, path);
     if (name.endsWith(".js") && !name.includes("/") && name !== "just_sounds_and_bitmaps.js") {

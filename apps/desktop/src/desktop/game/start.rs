@@ -29,9 +29,22 @@ pub(crate) fn load<Clock: FnMut() -> f64>(
     window: (f64, f64),
     host: &mut Host<Clock>,
 ) -> Result<Page, Stop> {
+    load_named(map_text, (save, NICKNAME), window, host)
+}
+
+/// [`load`] with the name `nickname` typed in the name prompt.
+///
+/// # Errors
+/// As [`load`].
+pub(crate) fn load_named<Clock: FnMut() -> f64>(
+    map_text: String,
+    (save, nickname): (SaveData, &str),
+    window: (f64, f64),
+    host: &mut Host<Clock>,
+) -> Result<Page, Stop> {
     let start = LevelStart {
         map_text,
-        nickname: NICKNAME.into(),
+        nickname: nickname.into(),
         save,
         window,
         cached_maps: campaign_maps(),

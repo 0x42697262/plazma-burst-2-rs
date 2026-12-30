@@ -19,8 +19,9 @@
 //! number, three dots of one unit follow the fill, black or red: one
 //! path of three rectangles, which is not convex.
 //!
-//! # Incomplete
-//! The labels (`txt1`, `txt2`) are not drawn.
+//! The name label `txt1` is a child of the clip that the characters'
+//! clips draw ([`crate::desktop::game::display::characters`]); the info
+//! label `txt2` never gets a text and draws nothing (see there).
 use crate::desktop::game::display::paths::{
     LinearGradient, Paint, Target, clip_polygon, fill_contours, fill_polygon, stroke_hairline,
 };

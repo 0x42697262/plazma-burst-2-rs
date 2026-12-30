@@ -1,0 +1,52 @@
+# Dependencies
+
+Every crate the workspace depends on, who uses it and why. Versions live once, in the
+workspace `Cargo.toml` (`[workspace.dependencies]`), except the desktop window's and the lint
+tool's, which only their crate uses. `cargo deny` checks licenses, advisories and duplicates.
+The translated game itself (`crates/game`) depends on `pb2_js_number` alone
+([style](style.md) §11).
+
+## Workspace crates
+
+| Crate | Used by | Purpose |
+|---|---|---|
+| `pb2_js_number` (`crates/js_number`) | `pb2_game` | JavaScript number semantics: `ToInt32`, rounding, the `Math` functions as V8 computes them |
+| `pb2_game` (`crates/game`) | `apps/desktop` | The translated game |
+| `pb2_map_format` (`crates/map_format`) | its own binary `campaign_inventory` | Map XML reading and the campaign inventory |
+| `pb2_asset_import` (`crates/asset_import`) | `crates/preview`, `tools/asset_import` | Sprite sheets and media of `assets/` |
+| `pb2_preview` (`crates/preview`) | `tools/asset_import` | Previews of imported assets |
+
+## External crates
+
+| Crate | Version | Used by | Purpose |
+|---|---|---|---|
+| `skrifa` | `=0.46.2` | `apps/desktop` (text) | Glyph outlines, hinting (`HintingInstance`) and hinted advances of the page's web fonts |
+| `read-fonts` | `=0.43.3` | `apps/desktop` (text) | The font tables `skrifa` does not wrap: the positioning table's kerning (`GPOS`) and the substitution table (`GSUB`) |
+| `tiny-skia` | `0.11` | `apps/desktop` | Pixel buffers (`Pixmap`) and PNG reading and writing in the screenshot tests; the drawing itself is the port of Skia in `display/` |
+| `num-traits` | `0.2` | `apps/desktop` | Checked numeric conversions (`ToPrimitive`) in place of `as` casts |
+| `serde_json` | `1` (`float_roundtrip`) | `apps/desktop`, `crates/asset_import`, `crates/map_format`, `tools/xtask`, the tests of `crates/game` | Settings, sprite sheet data, oracle samples and fixtures; `float_roundtrip` keeps every captured double exact |
+| `libm` | `0.2` | `crates/js_number` | `fma`, `scalbn` and the other C math functions the number semantics need, the same on every host and on WASI |
+| `png` | `0.17` | `crates/asset_import` | Decoding the game's images into `assets/` |
+| `font8x8` | `0.3` | `apps/desktop` (not on WASI) | The bitmap font of the window's overlay lines (stops, errors) |
+| `winit` | `0.30` | `apps/desktop` (not on WASI) | The window and its input events |
+| `pixels` | `0.15` | `apps/desktop` (not on WASI) | Presenting the drawn frame in the window |
+| `getrandom` | `0.4` | `apps/desktop` (not on WASI) | The operating system's seed of a session's `Math.random` generator |
+| `jiff` | `1.1` | `apps/desktop` (not on WASI) | The system time zone, for the dates the game reads from `Date` |
+| `syn`, `proc-macro2` | `2`, `1` | `tools/xtask` | Parsing the Rust sources for `cargo xtask lint` |
+| `ra-ap-rustc_lexer` | `=0.165.0` | `tools/xtask` | Rust's own lexer, for the comments and literals the lint checks (pinned: its API changes between releases) |
+| `serde` | `1` | (declared, no member uses it on this branch) | |
+| `criterion` | `0.8.2` | (declared, no member uses it on this branch) | Benchmarks |
+| `stats_alloc` | `0.1.10` | (declared, no member uses it on this branch) | Allocation counting in the no-allocation tests |
+| `flate2` | `1.1.11` | (declared, no member uses it on this branch) | Compressed fixtures |
+
+## Why `skrifa` and `read-fonts` are pinned
+
+The desktop app draws text to equal the pinned browser (Chrome for Testing 156.0.8078.4) pixel
+for pixel. On Linux that Chrome loads every web font through Skia's Fontations backend, which
+is `skrifa` and `read-fonts` compiled into the browser: the hinted outlines, the hinted
+advances (Skia's `generateMetrics` takes the advance the hinting adjusts) and the autohinter's
+results come from these crates. The versions are the ones Chromium vendors at that tag
+(`third_party/rust/chromium_crates_io/Cargo.lock`: `skrifa` 0.46.2, `read-fonts` 0.43.3). Another
+version can move a hinted point or an advance by a pixel, and the text comparisons
+(`the_text_fields_match_the_browsers`, `the_cases_match_the_browsers`) would then fail. Move the
+pin only together with the pinned browser.
