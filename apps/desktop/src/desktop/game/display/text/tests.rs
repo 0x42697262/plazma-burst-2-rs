@@ -262,3 +262,151 @@ fn the_text_fields_match_the_browsers() -> Result<(), String> {
     assert!(failures.is_empty(), "{failures:?}");
     Ok(())
 }
+
+/// A font of `assets/fonts` by its file name.
+fn asset_font(file: &str) -> Result<Font, String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/fonts")
+        .join(file);
+    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
+    Font::from_bytes(bytes).ok_or_else(|| format!("{file} does not parse"))
+}
+
+/// The color of a CSS `#RRGGBBAA` text.
+fn color_with_alpha(text: &str) -> Option<[u8; 4]> {
+    let digits = text.strip_prefix('#')?;
+    let channel = |at: usize| u8::from_str_radix(digits.get(at..at + 2)?, 16).ok();
+    Some([channel(0)?, channel(2)?, channel(4)?, channel(6)?])
+}
+
+/// One field of `cases.json`.
+#[derive(Debug)]
+struct Case {
+    /// The font file.
+    file: String,
+    /// The size in pixels.
+    size: f64,
+    /// The text.
+    text: String,
+    /// `#RRGGBB`.
+    color: [u8; 3],
+    /// The drop shadows.
+    shadows: Vec<Shadow>,
+    /// The browser's `measureText`, centered.
+    metrics: Vec<f64>,
+}
+
+/// The fields of `cases.json`.
+fn read_cases(folder: &Path) -> Result<Vec<Case>, String> {
+    let text =
+        std::fs::read_to_string(folder.join("cases.json")).map_err(|error| error.to_string())?;
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let mut cases = Vec::new();
+    for entry in value.as_array().ok_or("not a list")? {
+        let field = |name: &str| entry.get(name).ok_or(format!("no {name}"));
+        let mut shadows = Vec::new();
+        for shadow in field("shadows")?.as_array().ok_or("shadows")? {
+            let number = |at: usize| shadow.get(at).and_then(serde_json::Value::as_f64);
+            shadows.push(Shadow {
+                offset: (number(0).ok_or("x")?, number(1).ok_or("y")?),
+                blur: number(2).ok_or("blur")?,
+                color: shadow
+                    .get(3)
+                    .and_then(serde_json::Value::as_str)
+                    .and_then(color_with_alpha)
+                    .ok_or("color")?,
+            });
+        }
+        cases.push(Case {
+            file: field("file")?.as_str().ok_or("file")?.to_owned(),
+            size: field("size")?.as_f64().ok_or("size")?,
+            text: field("text")?.as_str().ok_or("text")?.to_owned(),
+            color: crate::desktop::game::display::text::field::hex_color(
+                field("color")?.as_str().ok_or("color")?,
+            )
+            .ok_or("color")?,
+            shadows,
+            metrics: field("metrics")?
+                .as_array()
+                .ok_or("metrics")?
+                .iter()
+                .filter_map(serde_json::Value::as_f64)
+                .collect(),
+        });
+    }
+    Ok(cases)
+}
+
+/// The fields of `cases.json` (the small blurs, the TrueType fonts, the
+/// decorations' and the HUD's sizes) measure as the browser's
+/// `measureText` and their precached canvases equal the browser's
+/// (`case-<index>.png`) within [`TEXT_TOLERANCE`]. Ignored: it needs the
+/// browser's drawings.
+#[test]
+#[ignore = "needs the browser's drawings under target/"]
+fn the_cases_match_the_browsers() -> Result<(), String> {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/screens/text");
+    let mut fonts = std::collections::BTreeMap::new();
+    let mut failures = Vec::new();
+    for (index, case) in read_cases(&folder)?.iter().enumerate() {
+        if !fonts.contains_key(&case.file) {
+            fonts.insert(case.file.clone(), asset_font(&case.file)?);
+        }
+        let font = fonts.get_mut(&case.file).ok_or("no font")?;
+        let size = num_traits::ToPrimitive::to_f32(&case.size).ok_or("size")?;
+        let measured = font.measure(&case.text, size);
+        let width = f64::from(measured.width);
+        let (left, top, right, bottom) = measured.ink.unwrap_or_default();
+        let app = vec![
+            width,
+            -f64::from(left) + width / 2.0,
+            f64::from(right) - width / 2.0,
+            -f64::from(top),
+            f64::from(bottom),
+        ];
+        if app != case.metrics {
+            eprintln!(
+                "{index} {}: app {app:?}, browser {:?}",
+                case.text, case.metrics
+            );
+            failures.push(format!("{index}: metrics"));
+        }
+        let field = Field {
+            text: &case.text,
+            is_truthy: true,
+            size: case.size,
+            align: Align::Center,
+            color: case.color,
+            shadows: &case.shadows,
+        };
+        let (canvas, _) = precache(font, &field).ok_or("no canvas")?;
+        let _ = canvas.save_png(folder.join(format!("app-case-{index}.png")));
+        let browser = tiny_skia::Pixmap::load_png(folder.join(format!("case-{index}.png")))
+            .map_err(|error| error.to_string())?;
+        let written = round_trip(&canvas).ok_or("no round trip")?;
+        match compare(&written, &browser) {
+            None => {
+                eprintln!(
+                    "{index}: app {}x{}, browser {}x{}",
+                    canvas.width(),
+                    canvas.height(),
+                    browser.width(),
+                    browser.height()
+                );
+                failures.push(format!("{index}: size"));
+            }
+            Some((largest, above)) => {
+                eprintln!(
+                    "{index} {} {}: largest {largest}, above 1, 4, 16: {above:?}",
+                    case.file, case.text
+                );
+                if largest > TEXT_TOLERANCE {
+                    failures.push(format!("{index}: {largest}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+    Ok(())
+}

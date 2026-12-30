@@ -3,9 +3,13 @@
 //! of the input, the shadow's color kept where it is opaque, moved by the
 //! offset, then the input merged over it); the CSS blur value is the
 //! standard deviation (`FEDropShadow` gets it as it is). The blur of the
-//! raster backend for a deviation of 2 or more is three box blurs of one
-//! window (`ThreeBoxApproxPass`, the window `floor(σ·3·√(2π)/4 + 0.5)`),
-//! summed at once in 32-bit integers and divided by a scaled reciprocal;
+//! raster backend is three box blurs of one window (`ThreeBoxApproxPass`,
+//! the window `floor(σ·3·√(2π)/4 + 0.5)`), summed at once in 32-bit
+//! integers and divided by a scaled reciprocal, for every deviation: the
+//! pinned browser's Skia is built with `SK_AVOID_SLOW_RASTER_PIPELINE_BLURS`
+//! (`skia/config/SkUserConfig.h`), which leaves the true Gaussian pass of
+//! deviations under 2 out of the 32-bit blur, and an axis whose window is
+//! 1 is not blurred (`eval_blur_passes`, the input copied where both are);
 //! the color is applied by the float pipeline (`srcin` of the color over
 //! the blurred pixel); a shadow moved by a fraction of a pixel is sampled
 //! bilinearly by the 16-bit pipeline (`bilerp_clamp_8888`, the image
@@ -15,8 +19,9 @@
 //! `256 - alpha` over 256, saturated).
 //!
 //! # Incomplete
-//! A blur of a deviation above 0.03 and below 2 (`GaussianPass`) is not
-//! translated: such a shadow is drawn unblurred.
+//! A deviation whose window reaches 255 (above 135, which
+//! `FilterResult::Builder::blur` draws through a smaller copy of the
+//! image) is drawn unblurred.
 use num_traits::ToPrimitive;
 
 /// A premultiplied picture: its width and height and its pixels, red,
@@ -238,60 +243,101 @@ impl ThreeBox {
 }
 
 /// `eval_blur_passes` with three box blurs of `sigma` on both axes, from
-/// `input` into a layer of the same bounds; the input itself where the
-/// deviation is no blur or the window too large.
+/// `input` into a layer of the same bounds: the horizontal pass into rows
+/// widened by the vertical radius where its window is above 1, then the
+/// vertical pass from them (or from the input) where its window is above
+/// 1, the input copied where neither is; the input itself where the
+/// deviation is no blur (`mapSigma`) or the window too large.
 fn blur(input: &Layer, sigma: f32) -> Layer {
     if sigma <= IDENTITY_SIGMA {
         return input.clone();
     }
     let window = box_window(sigma);
-    if window >= MAXIMUM_WINDOW || sigma < 2.0 {
+    if window >= MAXIMUM_WINDOW {
         return input.clone();
     }
     let Some(mut pass) = ThreeBox::new(window) else {
         return input.clone();
     };
-    let radius = usize::try_from(sigma_radius(sigma)).unwrap_or(0);
     let (width, height) = (input.width, input.height);
-    let tall = height + 2 * radius;
-    let mut wide = Layer::new(width, tall);
     let (Ok(width_signed), Ok(height_signed)) = (i64::try_from(width), i64::try_from(height))
     else {
         return input.clone();
     };
-    if pass.window > 1 {
-        for row in 0..height {
-            let row_start = row * width;
-            let read = |index: i64| {
-                usize::try_from(index)
-                    .ok()
-                    .and_then(|at| input.pixels.get(row_start + at).copied())
-                    .unwrap_or([0; 4])
-            };
-            let target_row = row + radius;
-            let mut write = |index: i64, value: [u8; 4]| {
-                if let Some(slot) = usize::try_from(index)
-                    .ok()
-                    .and_then(|at| wide.pixels.get_mut(target_row * width + at))
-                {
-                    *slot = value;
-                }
-            };
-            pass.blur((0, width_signed, width_signed), &read, &mut write);
+    let has_horizontal = pass.window > 1;
+    let has_vertical = pass.window > 1;
+    if !has_horizontal {
+        if !has_vertical {
+            return input.clone();
         }
+        return vertical_pass(&mut pass, input, (0, height_signed), height);
     }
-    let mut output = Layer::new(width, height);
-    let Ok(tall_signed) = i64::try_from(tall) else {
+    let radius = usize::try_from(sigma_radius(sigma)).unwrap_or(0);
+    let tall = height + 2 * radius;
+    let mut wide = Layer::new(width, tall);
+    for row in 0..height {
+        let row_start = row * width;
+        let read = |index: i64| {
+            usize::try_from(index)
+                .ok()
+                .and_then(|at| input.pixels.get(row_start + at).copied())
+                .unwrap_or([0; 4])
+        };
+        let target_row = row + radius;
+        let mut write = |index: i64, value: [u8; 4]| {
+            if let Some(slot) = usize::try_from(index)
+                .ok()
+                .and_then(|at| wide.pixels.get_mut(target_row * width + at))
+            {
+                *slot = value;
+            }
+        };
+        pass.blur((0, width_signed, width_signed), &read, &mut write);
+    }
+    if !has_vertical {
+        let mut output = Layer::new(width, height);
+        for row in 0..height {
+            for column in 0..width {
+                if let (Some(slot), Some(value)) = (
+                    output.pixels.get_mut(row * width + column),
+                    wide.pixels.get((row + radius) * width + column),
+                ) {
+                    *slot = *value;
+                }
+            }
+        }
+        return output;
+    }
+    let (Ok(tall_signed), Ok(radius_signed)) = (i64::try_from(tall), i64::try_from(radius)) else {
         return input.clone();
     };
-    let Ok(radius_signed) = i64::try_from(radius) else {
-        return input.clone();
+    vertical_pass(
+        &mut pass,
+        &wide,
+        (-radius_signed, tall_signed - radius_signed),
+        height,
+    )
+}
+
+/// The vertical pass of `eval_blur_passes`: each column of `source`, whose
+/// rows run from `source_top` to `source_bottom` relative to the output's
+/// first row, blurred into the `height` rows of a new layer.
+fn vertical_pass(
+    pass: &mut ThreeBox,
+    source: &Layer,
+    (source_top, source_bottom): (i64, i64),
+    height: usize,
+) -> Layer {
+    let width = source.width;
+    let mut output = Layer::new(width, height);
+    let Ok(height_signed) = i64::try_from(height) else {
+        return output;
     };
     for column in 0..width {
         let read = |index: i64| {
             usize::try_from(index)
                 .ok()
-                .and_then(|at| wide.pixels.get(at * width + column).copied())
+                .and_then(|at| source.pixels.get(at * width + column).copied())
                 .unwrap_or([0; 4])
         };
         let mut write = |index: i64, value: [u8; 4]| {
@@ -303,7 +349,7 @@ fn blur(input: &Layer, sigma: f32) -> Layer {
             }
         };
         pass.blur(
-            (-radius_signed, tall_signed - radius_signed, height_signed),
+            (source_top, source_bottom, height_signed),
             &read,
             &mut write,
         );

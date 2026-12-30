@@ -30,7 +30,7 @@ pub(crate) struct GlyphMask {
 
 /// The verbs of a path as the pen writes them.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Verb {
+pub(crate) enum Verb {
     /// `moveTo`.
     Move((f32, f32)),
     /// `lineTo`.
@@ -151,8 +151,25 @@ fn path(font: &FontRef<'_>, glyph: u32, instance: &HintingInstance) -> Option<Ve
     Some(pen.verbs)
 }
 
+/// The advance the hinted outline of `glyph` adjusts
+/// (`AdjustedMetrics::advance_width`), `None` where the drawing gives
+/// none or fails.
+pub(crate) fn hinted_advance(
+    font: &FontRef<'_>,
+    glyph: GlyphId,
+    instance: &HintingInstance,
+) -> Option<f32> {
+    let outlines = font.outline_glyphs();
+    let outline = outlines.get(glyph)?;
+    let mut pen = VerbsPen::default();
+    let metrics = outline
+        .draw(DrawSettings::hinted(instance, false), &mut pen)
+        .ok()?;
+    metrics.advance_width
+}
+
 /// Every point of `verbs`, control points included.
-fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
+pub(crate) fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
     let mut found = Vec::new();
     for verb in verbs {
         match verb {
@@ -167,7 +184,7 @@ fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
 
 /// `SkPathEdgeIter`: the edges of `verbs`, each moved by `shift`, a
 /// closing line where a contour does not end at its start.
-fn segments(verbs: &[Verb], shift: (f32, f32)) -> Vec<Segment> {
+pub(crate) fn segments(verbs: &[Verb], shift: (f32, f32)) -> Vec<Segment> {
     let moved = |(horizontal, vertical): (f32, f32)| (horizontal + shift.0, vertical + shift.1);
     let mut found = Vec::new();
     let mut start = None;
@@ -531,7 +548,7 @@ fn concave_by_sign(points: &[(f32, f32)]) -> bool {
 }
 
 /// `ComputeConvexity`: [`Shape::Convex`] for one convex contour.
-fn convexity(verbs: &[Verb]) -> Shape {
+pub(crate) fn convexity(verbs: &[Verb]) -> Shape {
     let mut trimmed = verbs;
     while let Some((Verb::Move(_), rest)) = trimmed.split_last() {
         trimmed = rest;

@@ -2,8 +2,11 @@
 //! shapes it: the text is cut into words at each space (`PlainTextNode`,
 //! a space is a word of its own, so no kerning crosses it), each word's
 //! characters mapped to glyphs by the font's character map, each glyph
-//! given the font's advance at the size rounded to a whole pixel (Blink's
-//! advances for a font without subpixel positioning), in 16.16 fixed
+//! given its advance as Skia's Fontations scaler gives it without linear
+//! metrics (the font's advance at the size, or the advance the hinting
+//! adjusted rounded, where it is not 0 and differs, `generateMetrics`),
+//! rounded to a whole pixel (Blink's advances for a font without subpixel
+//! positioning), in 16.16 fixed
 //! point as `HarfBuzz` keeps positions, then the `kern` lookups of the
 //! font's positioning table applied (pair adjustments, their values
 //! scaled by `(size << 16) / unitsPerEm` and rounded as `HarfBuzz`'s
@@ -11,10 +14,14 @@
 //! (`RoundHarfBuzzBufferPositions`, the font having no subpixel
 //! positioning).
 //!
+//! The glyphs are substituted first ([`substitution`]).
+//!
 //! # Incomplete
 //! Only pair adjustments (`PairPos` formats 1 and 2) of the `kern`
 //! feature are applied; a font whose `kern` feature holds other lookup
-//! types, or that needs substitutions, is shaped without them.
+//! types is positioned without them.
+//!
+//! [`substitution`]: crate::desktop::game::display::text::substitution
 use num_traits::ToPrimitive;
 use skrifa::raw::TableProvider;
 use skrifa::raw::tables::gpos::{PairPos, PositionSubtables};
@@ -28,7 +35,7 @@ const POSITION_ONE: f32 = 65_536.0;
 const KERN: Tag = Tag::new(b"kern");
 
 /// The script tags tried for a Latin text, in `HarfBuzz`'s order.
-const SCRIPTS: [Tag; 3] = [Tag::new(b"latn"), Tag::new(b"DFLT"), Tag::new(b"dflt")];
+const SCRIPTS: [Tag; 3] = crate::desktop::game::display::text::substitution::SCRIPTS;
 
 /// The characters the canvas turns into spaces before shaping
 /// (`IsNormalizedCanvasSpaceCharacter`): tab, line feed, form feed and
@@ -130,8 +137,14 @@ fn words(text: &str) -> Vec<Vec<char>> {
     found
 }
 
-/// The shaping of `text` in `font` at `size` pixels.
-pub(crate) fn shape(font: &FontRef<'_>, text: &str, size: f32) -> Shaped {
+/// The shaping of `text` in `font` at `size` pixels, hinted by
+/// `instance`.
+pub(crate) fn shape(
+    font: &FontRef<'_>,
+    text: &str,
+    size: f32,
+    instance: Option<&skrifa::outline::HintingInstance>,
+) -> Shaped {
     let charmap = font.charmap();
     let metrics = font.glyph_metrics(
         skrifa::prelude::Size::new(size),
@@ -147,17 +160,22 @@ pub(crate) fn shape(font: &FontRef<'_>, text: &str, size: f32) -> Shaped {
     let words = words(text)
         .into_iter()
         .map(|word| {
-            let mut glyphs: Vec<ShapedGlyph> = word
+            let mapped: Vec<GlyphId> = word
                 .iter()
-                .map(|character| {
-                    let glyph = charmap.map(*character).unwrap_or(GlyphId::NOTDEF);
-                    let advance = metrics.advance_width(glyph).unwrap_or_default();
-                    ShapedGlyph {
-                        glyph: glyph.to_u32(),
-                        advance: float_to_position((advance + 0.5).floor()),
-                    }
-                })
+                .map(|character| charmap.map(*character).unwrap_or(GlyphId::NOTDEF))
                 .collect();
+            let mut glyphs: Vec<ShapedGlyph> =
+                crate::desktop::game::display::text::substitution::substitute(font, mapped)
+                    .into_iter()
+                    .map(|glyph| {
+                        let linear = metrics.advance_width(glyph).unwrap_or_default();
+                        let advance = scaler_advance(font, glyph, linear, instance);
+                        ShapedGlyph {
+                            glyph: glyph.to_u32(),
+                            advance: float_to_position((advance + 0.5).floor()),
+                        }
+                    })
+                    .collect();
             if let Some(scale) = scale {
                 for lookup in &lookups {
                     apply_pair_lookup(font, *lookup, &mut glyphs, scale);
@@ -170,6 +188,31 @@ pub(crate) fn shape(font: &FontRef<'_>, text: &str, size: f32) -> Shaped {
         })
         .collect();
     Shaped { words }
+}
+
+/// `generateMetrics`' advance of `glyph` whose linear advance is
+/// `linear`: the advance the hinted outline adjusts, rounded half away
+/// from zero, where there is one, it is not 0 and it differs.
+fn scaler_advance(
+    font: &FontRef<'_>,
+    glyph: GlyphId,
+    linear: f32,
+    instance: Option<&skrifa::outline::HintingInstance>,
+) -> f32 {
+    let adjusted = instance.and_then(|instance| {
+        crate::desktop::game::display::text::glyphs::hinted_advance(font, glyph, instance)
+    });
+    let Some(adjusted) = adjusted else {
+        return linear;
+    };
+    let hinted = adjusted.round();
+    #[expect(clippy::float_cmp, reason = "Skia compares exactly")]
+    let is_kept = hinted != linear && hinted != 0.0;
+    if is_kept {
+        hinted
+    } else {
+        linear
+    }
 }
 
 /// The indices of the lookups of the `kern` feature of the first script

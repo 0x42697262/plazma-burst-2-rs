@@ -10,9 +10,14 @@
 //! context by minus the bounds' corner plus the outline, and draws the
 //! text at `(0, 0)` with the field's font, alignment and color, through
 //! the filter; the clip draws the canvas at the corner minus the outline.
-//! The filter's shadows are computed past the canvas's edges (a shadow
-//! moved inwards reads them, as Skia evaluates a filter over what its
-//! output needs), then cut to the canvas.
+//! The text is drawn into a layer of the bounds the filter needs to
+//! fill the canvas, as Skia's canvas makes the layer of a filtered draw
+//! (`getInputBounds` of the canvas's bounds): each drop shadow, last
+//! first, needs the bounds it fills joined with its blur's (its kernel
+//! of `ceil(3·σ)` around its translation's, which is the bounds moved
+//! back by the offset, floored and ceiled within 0.001, and widened by a
+//! pixel for its linear sampling). The shadows are computed there, then
+//! cut to the canvas.
 //!
 //! # Incomplete
 //! Letter spacing, `htmlText` (its colored parts and stickers) and
@@ -50,10 +55,57 @@ pub(crate) struct Shadow {
     pub(crate) color: [u8; 4],
 }
 
+/// `kRoundEpsilon`: how near a mapped side may come to a whole pixel and
+/// be taken as it.
+const ROUND_EPSILON: f64 = 0.001;
+
+/// `IsEffectivelyIdentity`: the largest deviation that is no blur.
+const IDENTITY_SIGMA: f32 = 0.03;
+
+/// The pixel the linear sampling of a translation reads beyond its
+/// bounds.
+const SAMPLING_OUTSET: i64 = 1;
+
+/// Integer bounds `(left, top, right, bottom)` in the canvas's pixels.
+type PixelBounds = (i64, i64, i64, i64);
+
 impl Shadow {
     /// `getBoundsExtension`.
     fn extension(&self) -> f64 {
         self.offset.0.abs().max(self.offset.1.abs()) + self.blur
+    }
+
+    /// The bounds the shadow's input must cover for it to fill `desired`
+    /// (`SkMergeImageFilter::onGetInputLayerBounds` of the drop shadow's
+    /// graph: the input's own `desired` joined with the blur's kernel
+    /// bounds of the translation's required input); `None` where a side
+    /// does not fit.
+    fn input_bounds(&self, desired: PixelBounds) -> Option<PixelBounds> {
+        let (offset_x, offset_y) = (
+            f64::from(self.offset.0.to_f32()?),
+            f64::from(self.offset.1.to_f32()?),
+        );
+        let side = |value: i64| value.to_f64();
+        let floor = |value: f64| (value + ROUND_EPSILON).floor().to_i64();
+        let ceil = |value: f64| (value - ROUND_EPSILON).ceil().to_i64();
+        let translated = (
+            floor(side(desired.0)? - offset_x)? - SAMPLING_OUTSET,
+            floor(side(desired.1)? - offset_y)? - SAMPLING_OUTSET,
+            ceil(side(desired.2)? - offset_x)? + SAMPLING_OUTSET,
+            ceil(side(desired.3)? - offset_y)? + SAMPLING_OUTSET,
+        );
+        let sigma = self.blur.to_f32()?;
+        let radius = if sigma <= IDENTITY_SIGMA {
+            0
+        } else {
+            (3.0 * sigma).ceil().to_i64()?
+        };
+        Some((
+            desired.0.min(translated.0 - radius),
+            desired.1.min(translated.1 - radius),
+            desired.2.max(translated.2 + radius),
+            desired.3.max(translated.3 + radius),
+        ))
     }
 }
 
@@ -120,20 +172,38 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
         Align::Center => -(width / 2.0),
         Align::Right => -width,
     };
-    let mut margin = 0_usize;
+    let canvas_bounds = (
+        0,
+        0,
+        i64::try_from(canvas_width).ok()?,
+        i64::try_from(canvas_height).ok()?,
+    );
+    let mut needed = canvas_bounds;
     if has_filter {
-        for shadow in field.shadows {
-            let reach = shadow.offset.0.abs().max(shadow.offset.1.abs()).ceil() + 1.0;
-            margin += reach.to_usize()?;
+        for shadow in field.shadows.iter().rev() {
+            needed = shadow.input_bounds(needed)?;
         }
     }
-    let margin_shift = margin.to_f32()?;
-    let mut layer = Layer::new(canvas_width + 2 * margin, canvas_height + 2 * margin);
+    let (left_margin, top_margin) = (
+        usize::try_from((-needed.0).max(0)).ok()?,
+        usize::try_from((-needed.1).max(0)).ok()?,
+    );
+    let (right_margin, bottom_margin) = (
+        usize::try_from((needed.2 - canvas_bounds.2).max(0)).ok()?,
+        usize::try_from((needed.3 - canvas_bounds.3).max(0)).ok()?,
+    );
+    let mut layer = Layer::new(
+        canvas_width + left_margin + right_margin,
+        canvas_height + top_margin + bottom_margin,
+    );
     font.fill_text(
         &mut layer,
         (field.text, size),
         (
-            (translate.0 + margin_shift, translate.1 + margin_shift),
+            (
+                translate.0 + left_margin.to_f32()?,
+                translate.1 + top_margin.to_f32()?,
+            ),
             (origin_x.to_f32()?, 0.0),
         ),
         field.color,
@@ -160,7 +230,10 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
         u32::try_from(canvas_height).ok()?,
     )?;
     for (index, slot) in canvas.pixels_mut().iter_mut().enumerate() {
-        let (column, row) = (index % canvas_width + margin, index / canvas_width + margin);
+        let (column, row) = (
+            index % canvas_width + left_margin,
+            index / canvas_width + top_margin,
+        );
         let [red, green, blue, alpha] = *layer.pixels.get(row * layer.width + column)?;
         *slot = PremultipliedColorU8::from_rgba(red, green, blue, alpha)?;
     }

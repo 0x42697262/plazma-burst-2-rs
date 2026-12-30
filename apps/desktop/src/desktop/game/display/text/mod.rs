@@ -13,6 +13,7 @@ pub(crate) mod gamma;
 pub(crate) mod glyphs;
 pub(crate) mod shadow;
 pub(crate) mod shaping;
+pub(crate) mod substitution;
 
 use crate::desktop::game::display::text::glyphs::{GlyphMask, glyph_bounds, glyph_mask, hinting};
 use crate::desktop::game::display::text::shadow::Layer;
@@ -86,9 +87,12 @@ impl Font {
     }
 
     /// The shaping of `text` at `size` pixels.
-    pub(crate) fn shape(&self, text: &str, size: f32) -> Shaped {
-        self.reference()
-            .map(|font| shape(&font, text, size))
+    pub(crate) fn shape(&mut self, text: &str, size: f32) -> Shaped {
+        self.ensure_instance(size);
+        let instance = self.instances.get(&size.to_bits()).and_then(Option::as_ref);
+        FontRef::new(&self.data)
+            .ok()
+            .map(|font| shape(&font, text, size, instance))
             .unwrap_or_default()
     }
 
