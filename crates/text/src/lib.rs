@@ -9,7 +9,9 @@
 //! advances, and its ink box the union of its glyphs' hinted bounds
 //! ([`outline`]) each moved by the advances before it, as `measureText`
 //! gives them; and the bounds the page's graphics widen by a `writeText`
-//! of it. The desktop app draws its text from this shaping.
+//! of it. A character the web font lacks is shaped in the system font
+//! the browser falls back to, embedded from `assets/fallback-fonts`
+//! ([`shaping`]). The desktop app draws its text from this shaping.
 //!
 //! The skrifa and read-fonts versions are pinned to the ones the pinned
 //! browser vendors.
@@ -98,24 +100,23 @@ fn position_of(position: i64) -> f32 {
     position.to_f32().unwrap_or_default() / 65_536.0
 }
 
-/// A web font and its hinting instance at each size.
-pub struct Font {
+/// One font file and its hinting instance at each size.
+struct Face {
     /// The font file.
     data: Vec<u8>,
     /// The hinting instance of each size (by its bits).
     instances: BTreeMap<u32, Option<HintingInstance>>,
 }
 
-impl std::fmt::Debug for Font {
+impl std::fmt::Debug for Face {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Font")
+        formatter.write_str("Face")
     }
 }
 
-impl Font {
-    /// The font of the file's bytes, `None` where it does not parse.
-    #[must_use]
-    pub fn from_bytes(data: Vec<u8>) -> Option<Self> {
+impl Face {
+    /// The face of the file's bytes, `None` where it does not parse.
+    fn from_bytes(data: Vec<u8>) -> Option<Self> {
         FontRef::new(&data).ok()?;
         Some(Self {
             data,
@@ -133,33 +134,78 @@ impl Font {
             .and_then(|font| hinting(&font, size));
         self.instances.insert(size.to_bits(), instance);
     }
+}
 
-    /// The shaping of `text` at `size` pixels with `letter_spacing`
-    /// pixels of letter spacing.
-    pub fn shape(&mut self, text: &str, size: f32, letter_spacing: f32) -> Shaped {
-        self.ensure_instance(size);
-        let instance = self.instances.get(&size.to_bits()).and_then(Option::as_ref);
-        FontRef::new(&self.data)
-            .ok()
-            .map(|font| shape(&font, (text, size, letter_spacing), instance))
-            .unwrap_or_default()
+/// The system fonts the pinned browser falls back to for a character the
+/// web font lacks, in the order its fontconfig sort gives them
+/// (`gfx::GetFallbackFontForChar`: the first font of the sort for the
+/// locale `en-US` whose character set holds the character; see
+/// `assets/fallback-fonts/README.md`).
+const FALLBACK_FONTS: [&[u8]; 2] = [
+    include_bytes!("../../../assets/fallback-fonts/NotoSansHebrew-Regular.ttf"),
+    include_bytes!("../../../assets/fallback-fonts/NotoNastaliqUrdu-Regular.ttf"),
+];
+
+/// A web font and the fallback fonts after it: face 0 is the web font,
+/// face `n` the `n`th of [`FALLBACK_FONTS`].
+pub struct Font {
+    /// Each face.
+    faces: Vec<Face>,
+}
+
+impl std::fmt::Debug for Font {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("Font")
+    }
+}
+
+impl Font {
+    /// The font of the file's bytes, `None` where it does not parse.
+    #[must_use]
+    pub fn from_bytes(data: Vec<u8>) -> Option<Self> {
+        let mut faces = vec![Face::from_bytes(data)?];
+        for fallback in FALLBACK_FONTS {
+            faces.push(Face::from_bytes(fallback.to_vec())?);
+        }
+        Some(Self { faces })
     }
 
-    /// The hinted outline of `glyph` at `size`, its verbs in pixels with
-    /// `y` downwards; `None` where the font has none.
-    pub fn outline(&mut self, glyph: u32, size: f32) -> Option<Vec<Verb>> {
-        self.ensure_instance(size);
-        let font = FontRef::new(&self.data).ok()?;
-        let instance = self.instances.get(&size.to_bits())?.as_ref()?;
+    /// The shaping of `text` at `size` pixels with `letter_spacing`
+    /// pixels of letter spacing, the characters the web font lacks in the
+    /// fallback fonts.
+    pub fn shape(&mut self, text: &str, size: f32, letter_spacing: f32) -> Shaped {
+        for face in &mut self.faces {
+            face.ensure_instance(size);
+        }
+        let mut fonts = Vec::new();
+        for face in &self.faces {
+            let Ok(font) = FontRef::new(&face.data) else {
+                return Shaped::default();
+            };
+            let instance = face.instances.get(&size.to_bits()).and_then(Option::as_ref);
+            fonts.push((font, instance));
+        }
+        shape(&fonts, (text, size, letter_spacing))
+    }
+
+    /// The hinted outline of `glyph` of face `face` at `size`, its verbs
+    /// in pixels with `y` downwards; `None` where the font has none.
+    pub fn outline(&mut self, (face, glyph): (usize, u32), size: f32) -> Option<Vec<Verb>> {
+        let found = self.faces.get_mut(face)?;
+        found.ensure_instance(size);
+        let font = FontRef::new(&found.data).ok()?;
+        let instance = found.instances.get(&size.to_bits())?.as_ref()?;
         path(&font, glyph, instance)
     }
 
-    /// The rectangle of `glyph` at `size`, its mask's bounds as Skia's
-    /// `getBounds` gives them (`SkRectToRectF`); `None` without ink.
-    fn rectangle(&mut self, glyph: u32, size: f32) -> Option<RectF> {
-        self.ensure_instance(size);
-        let font = FontRef::new(&self.data).ok()?;
-        let instance = self.instances.get(&size.to_bits())?.as_ref()?;
+    /// The rectangle of `glyph` of face `face` at `size`, its mask's
+    /// bounds as Skia's `getBounds` gives them (`SkRectToRectF`); `None`
+    /// without ink.
+    fn rectangle(&mut self, (face, glyph): (usize, u32), size: f32) -> Option<RectF> {
+        let found = self.faces.get_mut(face)?;
+        found.ensure_instance(size);
+        let font = FontRef::new(&found.data).ok()?;
+        let instance = found.instances.get(&size.to_bits())?.as_ref()?;
         let (left, top, right, bottom) = glyph_bounds(&font, glyph, instance)?;
         Some(RectF::from_sides(
             left.to_f32()?,
@@ -214,7 +260,9 @@ impl Font {
                 .to_i64()
                 .unwrap_or_default();
             for glyph in run {
-                let rectangle = self.rectangle(glyph.glyph, size).unwrap_or_default();
+                let rectangle = self
+                    .rectangle((glyph.face, glyph.glyph), size)
+                    .unwrap_or_default();
                 accumulated.unite(rectangle, position_of(origin));
                 origin += i64::from(glyph.advance);
             }

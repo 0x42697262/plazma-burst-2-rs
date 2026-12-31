@@ -710,6 +710,13 @@ impl CharacterLook {
 /// The text and color of character `at`'s label, `None` where its text
 /// was never set: the nick is the character's in `game` now, a trigger's
 /// value its `String(value)`.
+///
+/// # Incomplete
+/// The page sets the label's text to the character's nick when it spawns
+/// (`txt1.text=mc.nick`); here the nick is read when the label is drawn,
+/// which differs only where the nick changes without a new label (a
+/// match's first sync renaming a character that already spawned): the
+/// spawn's display event carries no nick, as the spawn has no level.
 fn label_key(game: &Game, at: usize, label: &Label) -> Option<LabelKey> {
     use pb2_game::level_variables::VariableValue;
     let text = match &label.source {

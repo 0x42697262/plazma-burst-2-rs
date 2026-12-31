@@ -56,3 +56,12 @@ version can move a hinted point or an advance by a pixel, and the text compariso
 pin only together with the pinned browser. `crates/text` measures with the same versions,
 so the game's measured texts (the HUD's team captions) equal the browser's
 (`the_measures_match_the_browsers`).
+
+## Bundled fallback fonts
+
+`crates/text` also embeds two system fonts the pinned browser falls back to
+for characters the page's web fonts lack (`assets/fallback-fonts/`, with
+their SIL Open Font License 1.1 text and a README saying how the browser
+picks them): Noto Sans Hebrew 3.001 (Hebrew, in every web font) and Noto
+Nastaliq Urdu 4.000 (Arabic, in `EuropeExt`). They are not the game's;
+`tools/assets/convert.ts` keeps the folder as it is.

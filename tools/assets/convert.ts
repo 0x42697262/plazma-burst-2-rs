@@ -16,7 +16,11 @@ import manifest from "#manifest" with { type: "json" };
  * - the page's fonts (`game/fonts`, which its `@font-face` rules load:
  *   `EuropeExt`, `DejaVuSansMono`, `Roboto`) are copied into `fonts/`;
  * - no script and no page (`.js`, `.html`) is copied;
- * - `manifest.json` lists every file with its SHA-256 and the game build.
+ * - `manifest.json` lists every file with its SHA-256 and the game build;
+ * - `fallback-fonts/` is not the game's: the system fonts the pinned
+ *   browser falls back to for characters the page's fonts lack, added by
+ *   hand with their license (`fallback-fonts/README.md`); it is kept as it
+ *   is and not checked.
  *
  * Deterministic: the same game gives the same bytes. Usage:
  * `node tools/assets/convert.ts` checks `assets/` against `game/` (it says
@@ -28,6 +32,8 @@ export const FONTS = "game/fonts";
 const FONTS_FOLDER = "fonts";
 const SHEETS = "sheets";
 const MANIFEST = "manifest.json";
+/** The folder of `assets/` added by hand, kept and not checked. */
+export const KEPT = "fallback-fonts";
 const LEFT_OUT = /\.(?:js|html)$/u;
 const DECLARATION = "._SpriteSheet = new SpriteSheet({images: [\"";
 const FRAMES = "\"], frames: ";
@@ -116,7 +122,7 @@ export function assetFiles(source = SOURCE, fonts = FONTS) {
 export function differences(files: Map<string, Buffer>, root = ASSETS) {
   const found: string[] = [];
   const present = existsSync(root) ? filesUnder(root).map((path) => relative(root, path)) : [];
-  for (const name of present) if (!files.has(name)) found.push("extra " + name);
+  for (const name of present) if (!files.has(name) && !name.startsWith(KEPT + "/")) found.push("extra " + name);
   for (const [name, bytes] of files) {
     const path = join(root, name);
     if (!existsSync(path)) found.push("missing " + name);
@@ -132,7 +138,8 @@ if (import.meta.main) {
   }
   const files = assetFiles();
   if (process.argv.includes("--write")) {
-    rmSync(ASSETS, { recursive: true, force: true });
+    if (existsSync(ASSETS))
+      for (const entry of readdirSync(ASSETS)) if (entry !== KEPT) rmSync(join(ASSETS, entry), { recursive: true, force: true });
     for (const [name, bytes] of files) {
       mkdirSync(dirname(join(ASSETS, name)), { recursive: true });
       writeFileSync(join(ASSETS, name), bytes);

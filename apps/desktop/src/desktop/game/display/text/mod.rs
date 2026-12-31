@@ -39,8 +39,9 @@ pub(crate) struct Measured {
 pub(crate) struct Font {
     /// The font, its shaping and its outlines.
     shaper: pb2_text::Font,
-    /// The mask of each glyph at each size (by the size's bits).
-    masks: BTreeMap<(u32, u32), Option<GlyphMask>>,
+    /// The mask of each glyph of each face at each size (by the size's
+    /// bits).
+    masks: BTreeMap<(usize, u32, u32), Option<GlyphMask>>,
 }
 
 impl Font {
@@ -58,15 +59,15 @@ impl Font {
         self.shaper.shape(text, size, letter_spacing)
     }
 
-    /// The mask of `glyph` at `size`, made once.
-    fn mask(&mut self, glyph: u32, size: f32) -> Option<GlyphMask> {
-        let key = (glyph, size.to_bits());
+    /// The mask of `glyph` of face `face` at `size`, made once.
+    fn mask(&mut self, (face, glyph): (usize, u32), size: f32) -> Option<GlyphMask> {
+        let key = (face, glyph, size.to_bits());
         if let Some(found) = self.masks.get(&key) {
             return found.clone();
         }
         let made = self
             .shaper
-            .outline(glyph, size)
+            .outline((face, glyph), size)
             .and_then(|verbs| glyph_mask(&verbs));
         self.masks.insert(key, made.clone());
         made
@@ -114,7 +115,7 @@ impl Font {
             for glyph in word.runs.iter().flatten() {
                 let place = ((advance + base.0).floor().to_i64(), base.1.floor().to_i64());
                 if let (Some(mask), (Some(column), Some(row))) =
-                    (self.mask(glyph.glyph, size), place)
+                    (self.mask((glyph.face, glyph.glyph), size), place)
                 {
                     blit_mask(layer, &mask, (column, row), (color, &table));
                 }
