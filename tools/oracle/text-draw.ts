@@ -112,16 +112,21 @@ export const RIGHT_TO_LEFT_CASES: Case[] = [
 /**
  * Characters the page's fonts lack, which the browser draws from a
  * system font (`assets/fallback-fonts`, `tools/oracle/font-fallback.ts`):
- * Hebrew names in each font, alone and among Latin and Arabic. (Arabic in
- * the labels' font, which has none, falls back to Noto Nastaliq Urdu,
- * whose cursive attachment and mark positions `pb2_text` does not apply
- * yet: its cases are left out until it does.)
+ * Hebrew names in each font, alone and among Latin and Arabic, and
+ * Arabic in the labels' font, which has none (Noto Nastaliq Urdu: its
+ * cursive attachment, its dots placed as marks, vowel marks on marks,
+ * contexts and ligatures, in long words).
  */
 export const FALLBACK_CASES: Case[] = [
   { ...LABEL_FONT, size: 30, text: "דוד כהן", color: "#ffffff", shadows: [] },
   { ...LABEL_FONT, size: 30, text: "Proxy דוד", color: "#aaffaa", shadows: [[0, 0, 3, "#0000007f"], [1.5, 1.5, 0, BLACK]] },
   { ...MONO_FONT, size: 21, text: "chat: שלום!", color: "#ffffff", shadows: [] },
   { ...ROBOTO_FONT, size: 30, text: "שלום مرحبا", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "علي", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Ali علي (لا)", color: "#ffff22", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "نستعلیق پاکستان", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "بِسْمِ اللّٰہ", color: "#aaffaa", shadows: [[0, 0, 3, "#0000007f"], [1.5, 1.5, 0, BLACK]] },
+  { ...LABEL_FONT, size: 24, text: "تشخیص ششش", color: "#ffffff", shadows: [] },
 ];
 
 /** The fields compared beyond the labels. */

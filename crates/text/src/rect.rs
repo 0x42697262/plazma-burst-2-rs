@@ -167,16 +167,17 @@ pub struct GlyphBoundsAccumulator {
 }
 
 impl GlyphBoundsAccumulator {
-    /// `Unite(bounds_for_glyph, origin, offset)` with no glyph offset: an
-    /// empty rectangle is left out; the rectangle moves by its origin in
-    /// the run; the first one (while the horizontal sides are both 0)
-    /// sets the sides, a later one widens them.
-    pub fn unite(&mut self, bounds_for_glyph: RectF, origin: f32) {
+    /// `Unite(bounds_for_glyph, origin, glyph_offset)`: an empty
+    /// rectangle is left out; the rectangle moves by its origin in the run,
+    /// then by the glyph's offset; the first one (while the horizontal
+    /// sides are both 0) sets the sides, a later one widens them.
+    pub fn unite(&mut self, bounds_for_glyph: RectF, origin: f32, glyph_offset: (f32, f32)) {
         if bounds_for_glyph.is_empty() {
             return;
         }
         let mut moved = bounds_for_glyph;
         moved.horizontal += origin;
+        moved.offset(glyph_offset.0, glyph_offset.1);
         if self.min_x == 0.0 && self.max_x == 0.0 {
             self.min_x = moved.x();
             self.max_x = moved.right();

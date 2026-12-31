@@ -14,16 +14,29 @@ use skrifa::raw::TableProvider;
 use skrifa::{FontRef, GlyphId};
 
 /// `HB_OT_LAYOUT_GLYPH_PROPS_BASE_GLYPH`, `LookupFlag::IgnoreBaseGlyphs`.
-const BASE_GLYPH: u16 = 0x02;
+pub(crate) const BASE_GLYPH: u16 = 0x02;
 
 /// `HB_OT_LAYOUT_GLYPH_PROPS_LIGATURE`, `LookupFlag::IgnoreLigatures`.
-const LIGATURE: u16 = 0x04;
+pub(crate) const LIGATURE: u16 = 0x04;
 
 /// `HB_OT_LAYOUT_GLYPH_PROPS_MARK`, `LookupFlag::IgnoreMarks`.
 pub(crate) const MARK: u16 = 0x08;
 
 /// `LookupFlag::IgnoreFlags`.
-const IGNORE_FLAGS: u16 = 0x0E;
+pub(crate) const IGNORE_FLAGS: u16 = 0x0E;
+
+/// `LookupFlag::RightToLeft`, which a cursive attachment reads.
+pub(crate) const RIGHT_TO_LEFT: u16 = 0x01;
+
+/// `IS_LIG_BASE` of `lig_props`: the glyph is a ligature, its low bits
+/// the number of its components.
+const IS_LIGATURE_BASE: u8 = 0x10;
+
+/// The low bits of `lig_props`: a component or the components' count.
+const COMPONENT_BITS: u8 = 0x0F;
+
+/// The shift of the ligature id in `lig_props`.
+const LIGATURE_ID_SHIFT: u32 = 5;
 
 /// `LookupFlag::UseMarkFilteringSet`.
 const USE_MARK_FILTERING_SET: u16 = 0x10;
@@ -39,6 +52,10 @@ const MARK_ATTACHMENT_SHIFT: u32 = 8;
 
 /// One glyph of the buffer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The flags of HarfBuzz's glyph info, each its own"
+)]
 pub(crate) struct Entry {
     /// The glyph.
     pub(crate) glyph: GlyphId,
@@ -57,9 +74,89 @@ pub(crate) struct Entry {
     pub(crate) is_mark_character: bool,
     /// Its advance in 16.16 positions.
     pub(crate) advance: i32,
+    /// Its vertical advance in 16.16 positions (0 in a horizontal run
+    /// but where a positioning moves it).
+    pub(crate) vertical_advance: i32,
+    /// Its horizontal offset in 16.16 positions.
+    pub(crate) horizontal_offset: i32,
+    /// Its vertical offset in 16.16 positions, up.
+    pub(crate) vertical_offset: i32,
+    /// `attach_chain`: how far the glyph it is attached to is, 0 for none.
+    pub(crate) attach_chain: i16,
+    /// `attach_type`: how it is attached ([`ATTACH_MARK`],
+    /// [`ATTACH_CURSIVE`]).
+    pub(crate) attach_type: u8,
+    /// `lig_props`: its ligature id and component, or a ligature's id and
+    /// component count.
+    pub(crate) ligature: u8,
+    /// A ligature substitution wrote it (`HB_OT_LAYOUT_GLYPH_PROPS_LIGATED`).
+    pub(crate) is_ligated: bool,
+    /// A multiple substitution wrote it as one of several
+    /// (`HB_OT_LAYOUT_GLYPH_PROPS_MULTIPLIED`).
+    pub(crate) is_multiplied: bool,
+    /// The class a substitution guessed for it, which a font without
+    /// glyph classes gives it (`class_guess`): a ligature's, or a base for
+    /// the parts of a ligature.
+    pub(crate) class_guess: Option<u16>,
 }
 
+/// `ATTACH_TYPE_MARK`.
+pub(crate) const ATTACH_MARK: u8 = 0x01;
+
+/// `ATTACH_TYPE_CURSIVE`.
+pub(crate) const ATTACH_CURSIVE: u8 = 0x02;
+
 impl Entry {
+    /// `_hb_glyph_info_get_lig_id`.
+    pub(crate) fn ligature_id(&self) -> u8 {
+        self.ligature >> LIGATURE_ID_SHIFT
+    }
+
+    /// `_hb_glyph_info_ligated_internal`.
+    fn is_ligature_base(&self) -> bool {
+        self.ligature & IS_LIGATURE_BASE != 0
+    }
+
+    /// `_hb_glyph_info_get_lig_comp`: 0 for a ligature.
+    pub(crate) fn ligature_component(&self) -> u8 {
+        if self.is_ligature_base() {
+            0
+        } else {
+            self.ligature & COMPONENT_BITS
+        }
+    }
+
+    /// `_hb_glyph_info_get_lig_num_comps`: a ligature's component count
+    /// where its glyph is a ligature, else 1.
+    pub(crate) fn ligature_components(&self, properties: u16) -> u8 {
+        if properties & LIGATURE != 0 && self.is_ligature_base() {
+            self.ligature & COMPONENT_BITS
+        } else {
+            1
+        }
+    }
+
+    /// `_hb_glyph_info_get_lig_num_comps_in_ligation`: 1 for a part of a
+    /// multiple substitution with a component, else its component count.
+    pub(crate) fn components_in_ligation(&self, properties: u16) -> u8 {
+        if self.is_multiplied && self.ligature_component() != 0 {
+            1
+        } else {
+            self.ligature_components(properties)
+        }
+    }
+
+    /// `_hb_glyph_info_set_lig_props_for_ligature`.
+    pub(crate) fn set_ligature(&mut self, id: u8, components: u8) {
+        self.ligature =
+            (id << LIGATURE_ID_SHIFT) | IS_LIGATURE_BASE | (components & COMPONENT_BITS);
+    }
+
+    /// `_hb_glyph_info_set_lig_props_for_mark`.
+    pub(crate) fn set_ligature_mark(&mut self, id: u8, component: u8) {
+        self.ligature = (id << LIGATURE_ID_SHIFT) | (component & COMPONENT_BITS);
+    }
+
     /// `_hb_glyph_info_is_default_ignorable`: a default ignorable no
     /// substitution wrote.
     pub(crate) fn is_default_ignorable(&self) -> bool {
@@ -146,7 +243,7 @@ enum Skip {
 
 /// What a match does at a glyph (`match_t`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Step {
+pub(crate) enum Step {
     /// `MATCH`.
     Match,
     /// `NOT_MATCH`.
@@ -156,15 +253,16 @@ enum Step {
 }
 
 /// The properties of `entry`'s glyph from the font's `GDEF`: its class,
-/// and a mark's attachment class above it; without glyph classes, a mark
-/// for a nonspacing mark that is not a default ignorable, else a base
-/// glyph (`hb_synthesize_glyph_classes`).
+/// and a mark's attachment class above it; without glyph classes, the
+/// class a substitution guessed for it, else a mark for a nonspacing mark
+/// that is not a default ignorable, else a base glyph
+/// (`hb_synthesize_glyph_classes`).
 pub(crate) fn glyph_properties(font: &FontRef<'_>, entry: &Entry) -> u16 {
     let glyph = entry.glyph;
-    let synthesized = if entry.is_mark_character && entry.ignorable == Ignorable::No {
-        MARK
-    } else {
-        BASE_GLYPH
+    let synthesized = match entry.class_guess {
+        Some(guessed) => guessed,
+        None if entry.is_mark_character && entry.ignorable == Ignorable::No => MARK,
+        None => BASE_GLYPH,
     };
     let Ok(gdef) = font.gdef() else {
         return synthesized;
@@ -229,6 +327,12 @@ impl Context<'_> {
     }
 
     /// `matcher_t::may_skip` of `entry`, matching a context where
+    /// `is_context`: whether it is skipped for sure.
+    pub(crate) fn skips_surely(&self, entry: &Entry, is_context: bool) -> bool {
+        self.may_skip(entry, is_context) == Skip::Yes
+    }
+
+    /// `matcher_t::may_skip` of `entry`, matching a context where
     /// `is_context`.
     fn may_skip(&self, entry: &Entry, is_context: bool) -> Skip {
         if !self.keeps(entry) {
@@ -251,7 +355,7 @@ impl Context<'_> {
 
     /// `skipping_iterator_t::match` of `entry` against `wanted` (`None`:
     /// no match function), matching a context where `is_context`.
-    fn step(
+    pub(crate) fn step(
         &self,
         entry: &Entry,
         is_context: bool,

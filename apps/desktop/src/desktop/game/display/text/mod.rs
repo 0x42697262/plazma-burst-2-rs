@@ -113,7 +113,14 @@ impl Font {
             let base = (translate.0 + point.0 + 0.5, translate.1 + point.1 + 0.5);
             let mut advance = 0.0_f32;
             for glyph in word.runs.iter().flatten() {
-                let place = ((advance + base.0).floor().to_i64(), base.1.floor().to_i64());
+                let offset = (
+                    position_to_float(glyph.horizontal_offset),
+                    -position_to_float(glyph.vertical_offset),
+                );
+                let place = (
+                    (advance + offset.0 + base.0).floor().to_i64(),
+                    (offset.1 + base.1).floor().to_i64(),
+                );
                 if let (Some(mask), (Some(column), Some(row))) =
                     (self.mask((glyph.face, glyph.glyph), size), place)
                 {

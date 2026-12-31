@@ -26,6 +26,7 @@ mod arabic;
 mod layout;
 mod mirroring;
 pub mod outline;
+mod positioning;
 mod prepare;
 pub mod rect;
 mod script;
@@ -263,7 +264,11 @@ impl Font {
                 let rectangle = self
                     .rectangle((glyph.face, glyph.glyph), size)
                     .unwrap_or_default();
-                accumulated.unite(rectangle, position_of(origin));
+                let offset = (
+                    crate::shaping::position_to_float(glyph.horizontal_offset),
+                    -crate::shaping::position_to_float(glyph.vertical_offset),
+                );
+                accumulated.unite(rectangle, position_of(origin), offset);
                 origin += i64::from(glyph.advance);
             }
             ink_bounds.union(accumulated.build_bounds());
