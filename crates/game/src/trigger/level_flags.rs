@@ -52,7 +52,8 @@ pub(crate) enum LevelSwitch {
     /// Cases 250 (on) and 251 (off), `kinetic_module_enabled`.
     KineticModule,
     /// Cases 261 (on) and 262 (off), `allow_timeshift`, with the energy
-    /// bar `nrg` shown or hidden.
+    /// bar `nrg` shown or hidden (`nrg.visible`, which the loop reads to
+    /// update the bar and `xx`; the event tells the display).
     Timeshift,
     /// Cases 339 (on) and 338 (off), `mp_let_alive_players_hear_dead`.
     HearDead,
@@ -67,6 +68,7 @@ pub(crate) fn set_level_switch(game: &mut Game, switch: LevelSwitch, is_on: bool
         LevelSwitch::KineticModule => game.state.kinetic_module_enabled = is_on,
         LevelSwitch::Timeshift => {
             game.state.allow_timeshift = is_on;
+            game.state.hud.energy_visible = is_on;
             game.events
                 .push(Event::Trigger(TriggerEvent::EnergyBarShown(is_on)));
         }

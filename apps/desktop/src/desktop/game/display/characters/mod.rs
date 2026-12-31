@@ -41,21 +41,28 @@
 //! the label. Its field keeps the empty text, whose bounds are a point,
 //! and draws nothing.
 //!
+//! A broken limb's display ([`Event::LimbDisplay`], `hurt_nopain`)
+//! restores the filters of its parts, sends them to their torn frames,
+//! hides the lower legs, shows the toe's blood clip (part `Toe copy 2`)
+//! and colors them in the character's blood color; a mended one shows the
+//! lower legs, hides the toe's blood and resets the colors. A spawn's
+//! model frames hide the toe's blood where the body is not broken.
+//!
 //! # Incomplete
-//! The toe's blood clip, the
-//! broken limbs' frames, colors and hidden parts
-//! ([`Event::LimbDisplay`]), custom skins and the skin animation are not
-//! drawn. The skin's palette index and the scales `redraw_psi` sets are
+//! Custom skins and the skin animation are not drawn. The blood color of
+//! a broken part is read from the character when the clip is drawn, not
+//! when the part broke; the toe's blood clip shows its first frame. The skin's palette index and the scales `redraw_psi` sets are
 //! read from the game when the clip is drawn, not when the page set them;
 //! a palette index outside `clrs` (the filters `[undefined]`) is drawn
 //! unfiltered. The spawn's nick is read from the game when the clip is
 //! drawn, not when the spawn set it.
+use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::paths::gui::GuiState;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::stage::RENDER_RESOLUTION;
 use crate::desktop::game::display::{BarFill, Blending, Clip, DrawImage, Operation};
 use pb2_game::character_redraw::{PartPlace, RedrawnParts};
-use pb2_game::contact::{Event, Events, SpawnStep};
+use pb2_game::contact::{Event, Events, LimbChange, SpawnStep};
 use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::page::Game;
@@ -123,7 +130,7 @@ impl Default for Label {
 
 /// The sprite sheet parts a character's clips show, in the order of
 /// [`CharacterParts`].
-pub(crate) const CHARACTER_PARTS: [&str; 9] = [
+pub(crate) const CHARACTER_PARTS: [&str; 10] = [
     "UpperLeg",
     "LowerLeg",
     "FootLeg",
@@ -133,14 +140,28 @@ pub(crate) const CHARACTER_PARTS: [&str; 9] = [
     "Toe copy",
     "body",
     "head",
+    "Toe copy 2",
 ];
+
+/// The place in [`CHARACTER_PARTS`] of the toe's blood clip's part.
+const TOE_BLOOD_PART: usize = 9;
+
+/// The frame the toe's blood clip shows, its first.
+const TOE_BLOOD_FRAME: f64 = 1.0;
+
+/// The frames a broken part goes to: the legs' middle parts, the arms'
+/// lower parts, the body and the head.
+const BROKEN_FRAMES: (f64, f64, f64, f64) = (30.0, 20.0, 5.0, 10.0);
+
+/// `new ColorTransform(1,1,1,…)`: a mended part's color.
+const PLAIN_COLOR: [f64; 3] = [1.0, 1.0, 1.0];
 
 /// The loaded sprite sheet parts of [`CHARACTER_PARTS`], `None` for one
 /// not loaded yet, and the health bar's frame.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CharacterParts<'parts> {
     /// Each part, in the order of [`CHARACTER_PARTS`].
-    pub(crate) parts: [Option<&'parts Part>; 9],
+    pub(crate) parts: [Option<&'parts Part>; 10],
     /// The health bar's precached frame as the `gui` clip draws it,
     /// `None` where it could not be made.
     pub(crate) gui_outline: Option<DrawImage>,
@@ -247,6 +268,35 @@ const PALETTE: [[f64; 20]; 9] = [
 /// The skins `update_player_color_sp` colors: 0 and 1.
 const COLORED_SKINS: (f64, f64) = (0.0, 1.0);
 
+/// The color transform a broken or mended part clip is given.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PartColor {
+    /// The character's blood color (`blood_red`, `blood_green`,
+    /// `blood_blue`).
+    Blood,
+    /// `ColorTransform(1,1,1)`.
+    Plain,
+}
+
+/// What the broken and mended limbs changed of a character's part clips
+/// (`hurt_nopain`'s display, [`Event::LimbDisplay`]).
+#[derive(Debug, Clone, PartialEq, Default)]
+struct Gore {
+    /// The part clips hidden (`visible=false`), by [`clip_index`].
+    hidden: [bool; PART_CLIPS],
+    /// The part clips whose filters were set to the palette's first
+    /// matrix (`restore_limb_color`), by [`clip_index`].
+    restored: [bool; PART_CLIPS],
+    /// The part clips' color transforms, by [`clip_index`].
+    colors: [Option<PartColor>; PART_CLIPS],
+    /// The toe's blood clip `bloddy` is shown.
+    toe_blood_shown: bool,
+    /// The toe's blood clip's color transform.
+    toe_blood_color: Option<PartColor>,
+    /// The body is broken, as the display changes said.
+    body_broken: bool,
+}
+
 /// What a character's clip keeps between the page's events.
 #[derive(Debug, Clone, PartialEq, Default)]
 struct CharacterClip {
@@ -268,6 +318,8 @@ struct CharacterClip {
     gui: GuiState,
     /// Its label `txt1`.
     label: Label,
+    /// What the broken and mended limbs changed.
+    gore: Gore,
 }
 
 /// The characters' clips, as the page's events make them.
@@ -399,6 +451,18 @@ impl CharacterLook {
                     self.characters.remove(&at);
                 }
             }
+            Event::LimbDisplay(index, change) => {
+                if let Some(clip) = self.clip_mut(*index) {
+                    change_limbs(clip, *change);
+                }
+            }
+            Event::SpawnDisplay(index, SpawnStep::Models) => {
+                if let Some(clip) = self.clip_mut(*index)
+                    && !clip.gore.body_broken
+                {
+                    clip.gore.toe_blood_shown = false;
+                }
+            }
             _ => {}
         }
     }
@@ -451,12 +515,40 @@ impl CharacterLook {
                 place.scale_x = side_scale;
             }
         }
-        let part_clip = |slot: PartSlot, place: SkinPlace| Clip {
+        let blood = [mover.blood_red, mover.blood_green, mover.blood_blue];
+        let color_of = |color: Option<PartColor>| {
+            color.map(|found| match found {
+                PartColor::Blood => ColorTransform::of_numbers(blood),
+                PartColor::Plain => ColorTransform::of_numbers(PLAIN_COLOR),
+            })
+        };
+        let part_clip = |slot: PartSlot, place: SkinPlace| {
+            let at = clip_index(slot);
+            let is_restored = kept.gore.restored.get(at).copied().unwrap_or(false);
+            let color_filter = if is_restored {
+                restored_filter()
+            } else {
+                filter(place)
+            };
+            Clip {
+                graphics: frame_graphics(
+                    parts.parts.get(part_index(slot)).copied().flatten(),
+                    kept.frames.get(at).copied().flatten(),
+                ),
+                color_filter,
+                color_transform: color_of(kept.gore.colors.get(at).copied().flatten()),
+                visible: !kept.gore.hidden.get(at).copied().unwrap_or(false),
+                ..Clip::default()
+            }
+        };
+        let toe_blood = Clip {
             graphics: frame_graphics(
-                parts.parts.get(part_index(slot)).copied().flatten(),
-                kept.frames.get(clip_index(slot)).copied().flatten(),
+                parts.parts.get(TOE_BLOOD_PART).copied().flatten(),
+                Some(TOE_BLOOD_FRAME),
             ),
-            color_filter: filter(place),
+            color_filter: filter(SkinPlace::Legs),
+            color_transform: color_of(kept.gore.toe_blood_color),
+            visible: kept.gore.toe_blood_shown,
             ..Clip::default()
         };
         let glow = |frame_at: usize, visible: bool| Clip {
@@ -552,11 +644,14 @@ impl CharacterLook {
                     PartSlot::Leg2Lower,
                 ],
             ),
-            limb_with(
-                body_parts.toe,
-                scale_y,
-                part_clip(PartSlot::Toe, SkinPlace::Legs),
-            ),
+            Clip {
+                children: vec![toe_blood],
+                ..limb_with(
+                    body_parts.toe,
+                    scale_y,
+                    part_clip(PartSlot::Toe, SkinPlace::Legs),
+                )
+            },
             limb_with(
                 body_parts.body,
                 scale_y,
@@ -702,7 +797,8 @@ fn frame_graphics(
     if frame.fract() != 0.0 {
         return Some(Vec::new());
     }
-    part.frame_graphics(frame, 1.0)
+    let last = num_traits::ToPrimitive::to_f64(&part.frames.len())?;
+    part.frame_graphics(frame.min(last), 1.0)
 }
 
 /// A limb clip at `place` with `scaleY` `scale_y`.
@@ -723,7 +819,107 @@ fn limb_with(place: PartPlace, scale_y: f64, part: Clip) -> Clip {
     Clip {
         graphics: part.graphics,
         color_filter: part.color_filter,
+        color_transform: part.color_transform,
+        visible: part.visible,
         ..limb(place, scale_y)
+    }
+}
+
+/// `restore_limb_color`: the filters `[clrs[0]]`.
+fn restored_filter() -> Option<ColorFilter> {
+    let matrix = PALETTE.first()?.to_vec();
+    Some(ColorFilter {
+        matrix: FilterMatrix::Numbers(matrix),
+    })
+}
+
+/// `hurt_nopain`'s display of `change` on a character's part clips:
+/// the broken parts' filters restored, their frames, colors and the
+/// parts they hide; the mended ones' colors reset.
+fn change_limbs(clip: &mut CharacterClip, change: LimbChange) {
+    let (legs_frame, arms_frame, body_frame, head_frame) = BROKEN_FRAMES;
+    let middles = [PartSlot::Leg1Middle, PartSlot::Leg2Middle];
+    let lowers = [PartSlot::Leg1Lower, PartSlot::Leg2Lower];
+    let arms = [PartSlot::Arm1Lower, PartSlot::Arm2Lower];
+    let restore = |clip: &mut CharacterClip, slot: PartSlot| {
+        if let Some(kept) = clip.gore.restored.get_mut(clip_index(slot)) {
+            *kept = true;
+        }
+    };
+    let color = |clip: &mut CharacterClip, slot: PartSlot, color: PartColor| {
+        if let Some(kept) = clip.gore.colors.get_mut(clip_index(slot)) {
+            *kept = Some(color);
+        }
+    };
+    let hide = |clip: &mut CharacterClip, slot: PartSlot, hidden: bool| {
+        if let Some(kept) = clip.gore.hidden.get_mut(clip_index(slot)) {
+            *kept = hidden;
+        }
+    };
+    match change {
+        LimbChange::LegsBroken => {
+            for slot in middles {
+                restore(clip, slot);
+            }
+            for slot in lowers {
+                hide(clip, slot, true);
+            }
+            for slot in middles {
+                set_frame(clip, slot, legs_frame);
+            }
+            for slot in middles {
+                color(clip, slot, PartColor::Blood);
+            }
+        }
+        LimbChange::LegsMended => {
+            for slot in lowers {
+                hide(clip, slot, false);
+            }
+            for slot in middles {
+                color(clip, slot, PartColor::Plain);
+            }
+        }
+        LimbChange::ArmsBroken => {
+            for slot in arms {
+                restore(clip, slot);
+            }
+            for slot in arms {
+                set_frame(clip, slot, arms_frame);
+            }
+        }
+        LimbChange::ArmsBlood => {
+            for slot in arms {
+                color(clip, slot, PartColor::Blood);
+            }
+        }
+        LimbChange::ArmsMended => {
+            for slot in arms {
+                color(clip, slot, PartColor::Plain);
+            }
+        }
+        LimbChange::BodyBroken => {
+            restore(clip, PartSlot::Body);
+            clip.gore.toe_blood_shown = true;
+            clip.gore.body_broken = true;
+            set_frame(clip, PartSlot::Body, body_frame);
+        }
+        LimbChange::BodyBlood => {
+            color(clip, PartSlot::Body, PartColor::Blood);
+            clip.gore.toe_blood_color = Some(PartColor::Blood);
+        }
+        LimbChange::BodyMended => {
+            clip.gore.toe_blood_shown = false;
+            clip.gore.body_broken = false;
+            color(clip, PartSlot::Body, PartColor::Plain);
+        }
+        LimbChange::HeadBroken => {
+            restore(clip, PartSlot::Head);
+            set_frame(clip, PartSlot::Head, head_frame);
+            color(clip, PartSlot::Head, PartColor::Blood);
+        }
+        LimbChange::HeadMended => {
+            color(clip, PartSlot::Head, PartColor::Plain);
+        }
     }
 }
 

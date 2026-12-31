@@ -149,3 +149,87 @@ fn the_killer_name_is_stored() {
         Some(VariableValue::Undefined)
     );
 }
+
+/// Case 262 hides the energy bar (`nrg.visible=false`): the next tick's
+/// bars leave it as it was, and `xx` keeps the health share; case 261
+/// shows it again and the tick updates it.
+#[test]
+#[expect(clippy::float_cmp, reason = "The original's shares compared exactly")]
+fn a_hidden_energy_bar_is_not_updated() {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        energy: 50.0,
+        energy_max: 200.0,
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+            region_call_flag: None,
+        })],
+        mens: vec![Player {
+            hea: 65.0,
+            hmax: 130.0,
+            incar: -1.0,
+            ..Player::default()
+        }],
+        ..World::default()
+    };
+    let zero = || ActionTarget::Text(MapText::Text("0".to_owned()));
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 1.0,
+            actions_type: vec![262.0],
+            actions_target_a: vec![zero()],
+            actions_target_b: vec![zero()],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let run = |state: &mut State, world: &mut World, level: &mut Level, events: &mut Events| {
+        exec_trigger(
+            &mut Game {
+                state,
+                world,
+                level,
+                events,
+                clock: Clock(&|| 0.0, None),
+            },
+            &UseTarget::Index(0.0),
+        )
+    };
+    assert_eq!(
+        run(&mut state, &mut world, &mut level, &mut events),
+        Some(true)
+    );
+    assert!(!state.hud.energy_visible);
+    assert!(!state.allow_timeshift);
+    let mut locals = pb2_game::frame::FrameLocals::default();
+    assert_eq!(
+        pb2_game::hud::update_bars(&mut state, &world, &mut locals),
+        Some(())
+    );
+    assert_eq!(state.xx, 0.5);
+    assert_eq!(state.hud.energy_scale, 1.0);
+    assert_eq!(state.hud.energy_text, 0.0);
+    if let Some(record) = level.triggers.first_mut() {
+        record.actions_type = vec![261.0];
+    }
+    state.performance_reads = std::iter::repeat_n(0.0, STANDING_READS).collect();
+    assert_eq!(
+        run(&mut state, &mut world, &mut level, &mut events),
+        Some(true)
+    );
+    assert!(state.hud.energy_visible);
+    assert_eq!(
+        pb2_game::hud::update_bars(&mut state, &world, &mut locals),
+        Some(())
+    );
+    assert_eq!(state.xx, 0.25);
+    assert_eq!(state.hud.energy_scale, 0.25);
+    assert_eq!(state.hud.energy_text, 50.0);
+}

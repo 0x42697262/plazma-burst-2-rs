@@ -53,6 +53,8 @@
 //! # Incomplete
 //! A custom image's bitmap is not drawn, and the occlusion test takes
 //! the bitmap as 30 by 30 whether or not it holds a custom image.
+pub(crate) mod effects;
+pub(crate) mod guns;
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
@@ -309,6 +311,8 @@ pub(crate) enum FrontChild {
     /// What the loader adds after the decorations: the lens flares, the
     /// shared and attached front backgrounds, the textures around the map.
     LoadEnd,
+    /// The clip of effect slot `at`.
+    Effect(usize),
 }
 
 /// A child of the `game` layer this look orders.
@@ -320,15 +324,23 @@ pub(crate) enum GameChild {
     Ship(usize),
     /// The clip of character `at`, which the loader adds at the top.
     Character(usize),
+    /// The clip of effect slot `at`
+    /// ([`crate::desktop::game::display::decors::effects`]).
+    Effect(usize),
+    /// The clip of gun `at`
+    /// ([`crate::desktop::game::display::decors::guns`]).
+    Gun(usize),
 }
 
 /// The decorations' clips and their sprites, as the page's events make
 /// them, and the order of the children of `game`.
 #[derive(Debug, Default)]
 pub(crate) struct DecorLook {
-    /// The decorations, their ships and the characters in `game`, bottom
-    /// first.
+    /// The decorations, their ships, the characters and the effects in
+    /// `game`, bottom first.
     game_layer: Vec<GameChild>,
+    /// The effects' clips' interpolation samples.
+    effect_samples: crate::desktop::game::display::decors::effects::EffectSamples,
     /// The children of `graphics_3d_front` the decorations add, bottom
     /// first.
     front_layer: Vec<FrontChild>,
@@ -512,6 +524,26 @@ impl DecorLook {
                         }
                     }
                 }
+                Event::EffectPlaced(index, class) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.place_effect(at, *class);
+                    }
+                }
+                Event::RemoveEffect(index) | Event::EffectEndReached(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.remove_effect(at);
+                    }
+                }
+                Event::RemoveGunClip(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.game_layer.retain(|child| *child != GameChild::Gun(at));
+                    }
+                }
+                Event::InterpolateEffect(index, time) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.sample_effect(at, *time);
+                    }
+                }
                 Event::RemoveCharacterClip(index) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.game_layer
@@ -581,6 +613,9 @@ impl DecorLook {
             }
             MapEvent::ClipMade(ClipRef::Character(at)) => {
                 self.game_layer.push(GameChild::Character(*at));
+            }
+            MapEvent::ClipMade(ClipRef::Gun(at)) => {
+                self.game_layer.push(GameChild::Gun(*at));
             }
             _ => {}
         }
@@ -877,6 +912,9 @@ impl DecorLook {
     ) -> DecorClips {
         let state = &game.state;
         let is_interpolated = state.unlimited_screen_refresh_rate && state.system_non_stop;
+        let part_of = |name: &str| parts.sheets.and_then(|sheets| sheets.loaded(name));
+        let effect_child =
+            |at: usize| self.effect_clip(game, at, (&part_of, moment, is_interpolated));
         let decor_child = |at: usize| {
             let stored = game.level.decors.get(at)?;
             let mut moved = None;
@@ -975,6 +1013,10 @@ impl DecorLook {
                 GameChild::Decor(at) => decor_child(*at),
                 GameChild::Ship(at) => ship_clip(*at),
                 GameChild::Character(at) => character_clip(*at),
+                GameChild::Effect(at) => effect_child(*at),
+                GameChild::Gun(at) => {
+                    crate::desktop::game::display::decors::guns::gun_clip(game, *at, &part_of)
+                }
             })
             .collect();
         let mut front = (Vec::new(), Vec::new());
@@ -986,6 +1028,7 @@ impl DecorLook {
                     continue;
                 }
                 FrontChild::Decor(at) => decor_child(*at),
+                FrontChild::Effect(at) => effect_child(*at),
                 FrontChild::Sprite(id) => self
                     .sprites
                     .get(*id)
@@ -1030,6 +1073,8 @@ pub(crate) struct DecorParts<'parts> {
     pub(crate) explosion: Option<&'parts Part>,
     /// The text fields' precached canvases.
     pub(crate) texts: Option<&'parts BTreeMap<DecorTextKey, DecorTextImage>>,
+    /// The sprite sheets, whose parts the effects' clips show.
+    pub(crate) sheets: Option<&'parts crate::desktop::game::display::sheets::SpriteSheets>,
 }
 
 /// What the text field of a decoration at text frame `frame` draws: its

@@ -47,13 +47,6 @@ const HALF_TURN: f64 = 180.0;
 
 /// How a clip's pixels mix with those under it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "The sky blends normally; the layers that blend otherwise are drawn in shapes"
-    )
-)]
 pub(crate) enum Blending {
     /// Source over.
     #[default]

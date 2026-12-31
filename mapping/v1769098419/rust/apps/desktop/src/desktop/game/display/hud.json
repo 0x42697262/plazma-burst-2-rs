@@ -3,90 +3,6 @@
   "file": "apps/desktop/src/desktop/game/display/hud.rs",
   "items": [
     {
-      "item": "HudLook::clips",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "the HUD's bars made in the game scene",
-          "file": "game/scripts/screens/GameScene.js",
-          "lines": "29–56",
-          "note": ""
-        },
-        {
-          "description": "`HUD.make_bar`: the bars' clips and the frame change's colors",
-          "file": "game/scripts/screens/HUD.js",
-          "lines": "188–265",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
-      "item": "HudLook::bar_clip",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "`HUD.make_bar`'s box and the bar's frame drawn in it",
-          "file": "game/scripts/screens/HUD.js",
-          "lines": "113–126",
-          "note": ""
-        },
-        {
-          "description": "",
-          "file": "game/scripts/screens/HUD.js",
-          "lines": "182–182",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
-      "item": "HudLook::follow",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "`vehhp.visible` as the player enters a vehicle",
-          "file": "game/scripts/frame2.js",
-          "lines": "14769–14769",
-          "note": ""
-        },
-        {
-          "description": "and leaves it",
-          "file": "game/scripts/frame2.js",
-          "lines": "14800–14800",
-          "note": ""
-        },
-        {
-          "description": "`set_hud_alpha`",
-          "file": "game/scripts/frame2.js",
-          "lines": "14818–14828",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
-      "item": "bar_clip",
-      "kind": "fn",
-      "original": [
-        {
-          "description": "a bar's redraw",
-          "file": "game/scripts/screens/HUD.js",
-          "lines": "159–180",
-          "note": ""
-        }
-      ],
-      "flash": [],
-      "incomplete": [],
-      "notes": []
-    },
-    {
       "item": "BOX",
       "kind": "const",
       "original": [
@@ -115,6 +31,21 @@
           "description": "the box's fill (`#000000d9`)",
           "file": "game/_strings.js",
           "lines": "1–1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DARKNESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`HUD.make_rect`'s defaults",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "1033–1042",
           "note": ""
         }
       ],
@@ -322,6 +253,105 @@
           "description": "the frame change's test of frame 2",
           "file": "game/scripts/screens/HUD.js",
           "lines": "255–255",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::follow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`vehhp.visible` as the player enters a vehicle",
+          "file": "game/scripts/frame2.js",
+          "lines": "14769–14769",
+          "note": ""
+        },
+        {
+          "description": "and leaves it",
+          "file": "game/scripts/frame2.js",
+          "lines": "14800–14800",
+          "note": ""
+        },
+        {
+          "description": "`set_hud_alpha`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14818–14828",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::darkness",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`darkness` made by `HUD.make_rect`",
+          "file": "game/scripts/ui.js",
+          "lines": "663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::clips",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the HUD's bars made in the game scene",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–56",
+          "note": ""
+        },
+        {
+          "description": "`HUD.make_bar`: the bars' clips and the frame change's colors",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "188–265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::bar_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.make_bar`'s box and the bar's frame drawn in it",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "113–126",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "182–182",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bar_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a bar's redraw",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "159–180",
           "note": ""
         }
       ],

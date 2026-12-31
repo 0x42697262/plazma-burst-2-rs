@@ -70,6 +70,117 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "CHARACTER_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the toe's blood clip's part",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1540–1542",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOE_BLOOD_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Toe copy 2`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1542",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the broken parts' frames",
+          "file": "game/scripts/frame2.js",
+          "lines": "16299–16585",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAIN_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`new ColorTransform(1,1,1,1,0,0,0,0)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16351",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Gore",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the parts `hurt_nopain` changes",
+          "file": "game/scripts/frame2.js",
+          "lines": "16289–16616",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restored_filter",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`restore_limb_color`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2648–2652",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "change_limbs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`hurt_nopain`'s display of broken and mended legs",
+          "file": "game/scripts/frame2.js",
+          "lines": "16289–16352",
+          "note": ""
+        },
+        {
+          "description": "arms, body and head",
+          "file": "game/scripts/frame2.js",
+          "lines": "16380–16616",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

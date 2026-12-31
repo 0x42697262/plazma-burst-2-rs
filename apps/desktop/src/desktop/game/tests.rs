@@ -537,13 +537,15 @@ fn sky_against_screenshot(name: &str, folder: &str, frames: Frames) -> Result<(u
 
 /// The sky the stage draws from `assets/sky` at the floor map's sky
 /// frame matches the oracle's screenshot of the map
-/// (target/c4later/floor/original.png) over the rows only the sky
-/// covers, within [`SKY_TOLERANCE`]. Ignored: it needs the local
-/// screenshot.
+/// (`target/screens/floor`, after its 61 dispatches) over the rows only
+/// the sky covers, within [`SKY_TOLERANCE`]. At the level start the death
+/// screen still covers the stage (`darkness` at alpha 1, which fades as
+/// the level begins), so the sky is compared after the recorded frames.
+/// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_sky_matches_the_oracle_screenshot() -> Result<(), String> {
-    let (largest, _) = sky_against_screenshot("floor", "c4later/floor", Frames::None)?;
+    let (largest, _) = sky_against_screenshot("floor", "screens/floor", Frames::Recorded)?;
     assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
@@ -852,6 +854,48 @@ fn the_partial_hud_bar_matches_the_oracle_screenshot() -> Result<(), String> {
     assert!(largest <= HUD_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
+
+/// The death map's fall: the player lands at 5 health, breaks apart and
+/// bleeds. The broken body (its halves, the body's torn frame, the toe's
+/// blood clip and the stumps in the blood color) and the blood drops
+/// (`eff_blood` clips at the top of `game`), under the death screen,
+/// match the oracle's screenshot (`target/screens/death`, 61 dispatches)
+/// within [`SKY_TOLERANCE`] (measured 3). Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_blood_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("death", "screens/death", Frames::Recorded)?;
+    let (largest, mean, above) = difference_inside(&app, &original, &BLOOD_AREA);
+    eprintln!("blood: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// Where the death map's screenshot shows the broken body and the blood
+/// drops, above the death message, which is not drawn yet.
+const BLOOD_AREA: [Area; 1] = [(330, 340, 470, 410)];
+
+/// The fire map after the blade sequence: the player has picked up the
+/// pistol (`gun_pistol`, upgrade 3) and holds it, its clip placed from its
+/// atoms at the drawing's moment; the player and the pistol match the
+/// oracle's screenshot (`target/screens/fire`) within [`SKY_TOLERANCE`]
+/// (measured 3). Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_held_gun_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("fire", "screens/fire", Frames::Recorded)?;
+    let (largest, mean, above) = difference_inside(&app, &original, &HELD_GUN_AREA);
+    eprintln!(
+        "held gun: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// Where the fire map's screenshot shows the player and the held pistol,
+/// above the crosshair, which is not drawn yet.
+const HELD_GUN_AREA: [Area; 1] = [(370, 250, 440, 298)];
 
 /// What campaign level 24's screenshot shows over its boxes from the
 /// `game` layer, which the stage does not draw: the shotgun's tooltip,

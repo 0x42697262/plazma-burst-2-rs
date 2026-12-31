@@ -606,6 +606,7 @@ impl Stage {
             glow: self.sheets.loaded(GLOW_PART),
             explosion: self.sheets.loaded(EXPLOSION_PART),
             texts: Some(&self.decor_texts),
+            sheets: Some(&self.sheets),
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
@@ -625,7 +626,13 @@ impl Stage {
             (self.edges_image(), decors),
             (backgrounds, light_map),
         );
-        let mut children = vec![sky, layers.back, layers.game, layers.front];
+        let mut children = vec![
+            sky,
+            layers.back,
+            layers.game,
+            layers.front,
+            view.hud.darkness(view.game),
+        ];
         children.extend(view.hud.clips(view.game, &self.hud_texts));
         Clip {
             children,
@@ -663,6 +670,16 @@ impl Stage {
         }
         for part in view.characters.parts() {
             let _ = self.sheets.part(part, &mut self.textures);
+        }
+        for record in &view.game.level.guns {
+            if let Some(part) = pb2_game::sprite_sheet::resource_part(record.class) {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+        }
+        for clip in view.game.state.ef.iter().flatten() {
+            if let Some((part, _)) = pb2_game::effect::assembled_part(clip.class) {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
         }
         self.update_labels(view.characters.labels(view.game));
         self.update_hud_texts(view.hud.texts(view.game));
