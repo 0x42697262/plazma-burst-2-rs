@@ -51,6 +51,46 @@
       "notes": [
         "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/shaping/glyph_bounds_accumulator.h:53–128 (`GlyphBoundsAccumulator<true>`: empty glyph bounds skipped, the first sets the sides while `min_x` and `max_x` are both 0, `BuildBounds` the rectangle of the sides), used by shape_result.cc:2523–2563 (`ComputeRunInkBoundsScalar`, the origin `FromFloatCeil(run_advance)` plus each advance) and 2643–2662 (`ComputeInkBounds` unites each run's bounds into an empty rectangle)."
       ]
+    },
+    {
+      "item": "VectorizedGlyphBoundsAccumulator",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/shaping/glyph_bounds_accumulator.h:130–335, `VectorizedGlyphBoundsAccumulator` (`hwy::FixedTag<float, 4>`, lanes starting at `numeric_limits<float>::max()` and `lowest()`). shape_result.h:59–61 defines `USE_SIMD_FOR_COMPUTING_GLYPH_BOUNDS` for `ARCH_CPU_X86_64` and `ARCH_CPU_ARM64` with no build argument and no `base::Feature`, so the Linux x86-64 release build uses it; shape_result.cc:2508–2521 (`ComputeRunInkBounds`) takes it for a run of `kVectorizationThreshold` (16) glyphs or more, and `ComputeRunInkBoundsVectorized` (2565–2640) unites the glyphs four at a time, then the rest one at a time."
+      ]
+    },
+    {
+      "item": "VectorizedGlyphBoundsAccumulator::unite4",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): glyph_bounds_accumulator.h:138–227, `Unite4`: `x + origin + x_offset`, `y + y_offset`, an empty glyph (`Min(width, height) == 0`) set to the starts, `hw::Min` and `hw::Max` (`_mm_min_ps`, `_mm_max_ps`) per lane."
+      ]
+    },
+    {
+      "item": "VectorizedGlyphBoundsAccumulator::unite1",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): glyph_bounds_accumulator.h:229–251, `Unite1`: the first lane, `std::min` and `std::max`."
+      ]
+    },
+    {
+      "item": "VectorizedGlyphBoundsAccumulator::build_bounds",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): glyph_bounds_accumulator.h:253–281, `BuildBounds`: `ReduceMin` and `ReduceMax` of the lanes, all 0 where one of them is still its start."
+      ]
     }
   ]
 }

@@ -36,10 +36,7 @@
 //! to U+200A) are not applied. A character neither the web font nor a
 //! bundled fallback font holds (only Hebrew and Arabic are bundled) is
 //! the web font's `.notdef`, where the browser would find a system font
-//! for it. The browser's vectorized ink accumulator
-//! (`ComputeRunInkBoundsVectorized`, for runs of 16 glyphs or more where
-//! its build defines `USE_SIMD_FOR_COMPUTING_GLYPH_BOUNDS`) is not
-//! ported: every run is measured by the scalar one.
+//! for it.
 //!
 //! The characters of a run the web font lacks (whose cluster shaped to
 //! `.notdef`) are shaped again, as `HarfBuzzShaper` does with the next

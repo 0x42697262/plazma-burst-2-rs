@@ -35,7 +35,7 @@ mod substitution;
 mod unicode;
 
 use crate::outline::{Verb, glyph_bounds, hinting, path};
-use crate::rect::{GlyphBoundsAccumulator, RectF};
+use crate::rect::{GlyphBoundsAccumulator, RectF, VectorizedGlyphBoundsAccumulator};
 use crate::shaping::{Shaped, ShapedWord, shape};
 use num_traits::ToPrimitive;
 use pb2_js_number::{js_max, js_min};
@@ -248,7 +248,9 @@ impl Font {
     /// `ShapeResult::ComputeInkBounds` of an item: each run's glyphs'
     /// rectangles at their origins, from the run's start rounded up
     /// (`InlineLayoutUnit::FromFloatCeil`), accumulated by
-    /// [`GlyphBoundsAccumulator`] and united; with letter spacing, an item
+    /// [`GlyphBoundsAccumulator`], or by
+    /// [`VectorizedGlyphBoundsAccumulator`] for a run of 16 glyphs or
+    /// more, and united; with letter spacing, an item
     /// of a negative width has its bounds widened left to cover it
     /// (`PlainTextNode::Shape`).
     fn item_ink(&mut self, word: &ShapedWord, size: f32, letter_spacing: f32) -> RectF {
@@ -260,6 +262,7 @@ impl Font {
                 .ceil()
                 .to_i64()
                 .unwrap_or_default();
+            let mut placed = Vec::with_capacity(run.len());
             for glyph in run {
                 let rectangle = self
                     .rectangle((glyph.face, glyph.glyph), size)
@@ -268,10 +271,27 @@ impl Font {
                     crate::shaping::position_to_float(glyph.horizontal_offset),
                     -crate::shaping::position_to_float(glyph.vertical_offset),
                 );
-                accumulated.unite(rectangle, position_of(origin), offset);
+                placed.push((rectangle, position_of(origin), offset));
                 origin += i64::from(glyph.advance);
             }
-            ink_bounds.union(accumulated.build_bounds());
+            if run.len() >= VectorizedGlyphBoundsAccumulator::THRESHOLD {
+                let mut vectorized = VectorizedGlyphBoundsAccumulator::default();
+                let mut blocks = placed.chunks_exact(VectorizedGlyphBoundsAccumulator::STRIDE);
+                for block in &mut blocks {
+                    if let [first, second, third, fourth] = block {
+                        vectorized.unite4([*first, *second, *third, *fourth]);
+                    }
+                }
+                for (rectangle, at, offset) in blocks.remainder() {
+                    vectorized.unite1(*rectangle, *at, *offset);
+                }
+                ink_bounds.union(vectorized.build_bounds());
+            } else {
+                for (rectangle, at, offset) in placed {
+                    accumulated.unite(rectangle, at, offset);
+                }
+                ink_bounds.union(accumulated.build_bounds());
+            }
             run_advance += ShapedWord::run_width(run);
         }
         let width = word.width();

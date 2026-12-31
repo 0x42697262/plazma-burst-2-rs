@@ -25,7 +25,7 @@
  *   decorations' text frames (spritesheets.js:1031–1060) and the HUD use,
  *   and the hex colors with alpha the HUD gives its texts, short forms,
  *   black and a text that is no color; then `IGNORABLE_CASES`,
- *   `RIGHT_TO_LEFT_CASES` and `FALLBACK_CASES`.
+ *   `RIGHT_TO_LEFT_CASES`, `FALLBACK_CASES` and `LONG_CASES`.
  *
  * The fonts are the game's `fonts/`, loaded as web fonts (`FontFace`), as
  * the page's `@font-face` rules load them.
@@ -129,6 +129,19 @@ export const FALLBACK_CASES: Case[] = [
   { ...LABEL_FONT, size: 24, text: "تشخیص ششش", color: "#ffffff", shadows: [] },
 ];
 
+/**
+ * Words of 16 glyphs or more, whose ink the browser measures with its
+ * vectorized accumulator (`ComputeRunInkBoundsVectorized`), with the
+ * glyphs left over after the blocks of four, and one whose glyphs carry
+ * offsets.
+ */
+export const LONG_CASES: Case[] = [
+  { ...LABEL_FONT, size: 30, text: "Supercalifragilistic", color: "#ffffff", shadows: [] },
+  { ...MONO_FONT, size: 21, text: "chat:hello_world_123456789", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 33, text: "Pneumonoultramicroscopic", color: "#ffff22", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "پاکستانپاکستانی", color: "#ffffff", shadows: [] },
+];
+
 /** The fields compared beyond the labels. */
 export const CASES: Case[] = [
   { ...LABEL_FONT, size: 30, text: "Observer", color: "#ffffff", shadows: [[0, 0, 0.5, BLACK]] },
@@ -169,6 +182,7 @@ export const CASES: Case[] = [
   ...IGNORABLE_CASES,
   ...RIGHT_TO_LEFT_CASES,
   ...FALLBACK_CASES,
+  ...LONG_CASES,
 ];
 
 const [output] = process.argv.slice(2);
