@@ -671,8 +671,8 @@ impl Stage {
         for part in view.characters.parts() {
             let _ = self.sheets.part(part, &mut self.textures);
         }
-        for part in crate::desktop::game::display::decors::projectiles::PROJECTILE_PARTS {
-            let _ = self.sheets.part(part, &mut self.textures);
+        for part in crate::desktop::game::display::decors::projectiles::projectile_parts() {
+            let _ = self.sheets.part(&part, &mut self.textures);
         }
         for record in &view.game.level.guns {
             if let Some(part) = pb2_game::sprite_sheet::resource_part(record.class) {

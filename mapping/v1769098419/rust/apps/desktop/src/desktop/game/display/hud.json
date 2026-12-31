@@ -288,6 +288,21 @@
       "notes": []
     },
     {
+      "item": "HudLook::follow_event",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the vehicle bar shown by a seat at the level's load",
+          "file": "game/scripts/frame2.js",
+          "lines": "14769",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "HudLook::darkness",
       "kind": "fn",
       "original": [

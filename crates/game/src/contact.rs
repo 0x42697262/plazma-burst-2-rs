@@ -67,13 +67,43 @@ pub enum SpawnStep {
     /// The nick shown in the health bar, after
     /// [`crate::spawn::update_team_color`].
     Nick,
-    /// `update_player_color_sp` with this skin: the part clips' filters.
-    Skin(f64),
+    /// `update_player_color_sp` with this skin: the part clips' filters,
+    /// from the hero's colors as they were then.
+    Skin(f64, SkinPartColors),
     /// `update_player_color_mp` when the palette is set, and the model
     /// frames of the legs, arms, toe, body and head clips, of the
     /// unbroken ones for the breakable parts, up to the first whose frame
     /// change throws ([`crate::part_clip::show_models`]).
     Models,
+}
+
+/// The colors `update_player_color_sp` gives a skin's part clips, each
+/// an index of the palette `clrs` (`skin_color_head[i3]`,
+/// `skin_color_body[i3]`, `skin_color_arms[i3]`, `skin_color_legs[i3]`
+/// when it runs).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SkinPartColors {
+    /// The head's.
+    pub head: ScriptValue,
+    /// The body's.
+    pub body: ScriptValue,
+    /// The arms' parts'.
+    pub arms: ScriptValue,
+    /// The legs' parts' and the toe's.
+    pub legs: ScriptValue,
+}
+
+impl SkinPartColors {
+    /// The colors `timeline` holds for `skin` now.
+    #[must_use]
+    pub fn of_skin(timeline: &crate::main_timeline::MainTimeline, skin: f64) -> Self {
+        Self {
+            head: crate::script_value::read(&timeline.skin_color_head, skin),
+            body: crate::script_value::read(&timeline.skin_color_body, skin),
+            arms: crate::script_value::read(&timeline.skin_color_arms, skin),
+            legs: crate::script_value::read(&timeline.skin_color_legs, skin),
+        }
+    }
 }
 
 /// A list of lines of a character's voice.
@@ -400,33 +430,61 @@ impl Sound {
 /// frames, visibility and blood color transforms. Only the display reads
 /// them; [`crate::limb_break::hurt_nopain`] makes the writes the
 /// simulation reads.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum LimbChange {
     /// Broken legs: the middle parts' filters restored, the lower parts
-    /// hidden, the middle parts at frame 30 in the blood color.
-    LegsBroken,
+    /// hidden, the middle parts at frame 30 in the blood color, the
+    /// character's at that moment.
+    LegsBroken(BloodColor),
     /// Mended legs: the lower parts shown, the middle parts' color
     /// reset.
     LegsMended,
     /// Broken arms: the lower parts' filters restored and at frame
     /// 20.
     ArmsBroken,
-    /// The broken arms' lower parts in the blood color.
-    ArmsBlood,
+    /// The broken arms' lower parts in the blood color, the character's
+    /// at that moment.
+    ArmsBlood(BloodColor),
     /// Mended arms: the lower parts' color reset.
     ArmsMended,
     /// Broken body: the body's filters restored, the toe's blood shown,
     /// the body at frame 5.
     BodyBroken,
-    /// The broken body and the toe's blood in the blood color.
-    BodyBlood,
+    /// The broken body and the toe's blood in the blood color, the
+    /// character's at that moment.
+    BodyBlood(BloodColor),
     /// Mended body: the toe's blood hidden, the body's color reset.
     BodyMended,
     /// Broken head: its filters restored, frame 10 in the blood
-    /// color.
-    HeadBroken,
+    /// color, the character's at that moment.
+    HeadBroken(BloodColor),
     /// Mended head: its color reset.
     HeadMended,
+}
+
+/// A character's blood color as a limb's display change takes it, the
+/// color transform's red, green and blue multipliers (`blood_red`,
+/// `blood_green`, `blood_blue` when the change is made).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BloodColor {
+    /// `blood_red`.
+    pub red: f64,
+    /// `blood_green`.
+    pub green: f64,
+    /// `blood_blue`.
+    pub blue: f64,
+}
+
+impl BloodColor {
+    /// The blood color `character` holds now.
+    #[must_use]
+    pub fn of(character: &Player) -> Self {
+        Self {
+            red: character.blood_red,
+            green: character.blood_green,
+            blue: character.blood_blue,
+        }
+    }
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -551,9 +609,9 @@ pub enum Event {
     /// reads.
     UpdateWeps,
     /// The clip scales `redraw_psi` sets for this player index: each
-    /// part's `scaleX` is `side*scale` and its `scaleY` is `scale`;
-    /// display only.
-    RedrawClipScales(f64),
+    /// part's `scaleX` (`side*scale` at that moment) and its `scaleY`
+    /// (`scale`); display only.
+    RedrawClipScales(f64, f64, f64),
     /// `say` with its third argument `true`: the line plays even if
     /// the character spoke in the last 500 ms. Character index, voice
     /// list, line, the character's `x` and `y`, and the `getTimer()`
@@ -587,6 +645,14 @@ pub enum Event {
     /// `puls[i].parent.removeChild(puls[i])`: the clip of this projectile
     /// slot leaves its layer; display only.
     RemoveProjectileClip(f64),
+    /// `gotoAndStop` of this projectile slot's clip: its frame handler
+    /// runs at the frame it now shows, which draws the frame and runs
+    /// the frame's script; display only.
+    ProjectileFrameChanged(f64, f64),
+    /// `rot_glow.runOwnEvents(ENTER_FRAME)` of this projectile slot's
+    /// clip: its glow takes the clip's `x` and `y` and its `scaleX` and
+    /// `scaleY`, as they are now; display only.
+    PlaceProjectileGlow(f64, (f64, f64), (f64, f64)),
     /// `new_active.visible=true; new_active.gotoAndPlay(1)`: the team
     /// switch banner; display only.
     ShowNewActive,
@@ -952,8 +1018,9 @@ impl Events {
     pub(crate) fn debug_trace(&mut self, text: &'static str) {
         self.0.push(Event::DebugTrace(text));
     }
-    pub(crate) fn redraw_clip_scales(&mut self, player_index: f64) {
-        self.0.push(Event::RedrawClipScales(player_index));
+    pub(crate) fn redraw_clip_scales(&mut self, player_index: f64, (scale_x, scale_y): (f64, f64)) {
+        self.0
+            .push(Event::RedrawClipScales(player_index, scale_x, scale_y));
     }
     pub(crate) fn gui_frame(&mut self, player_index: f64, frame: f64) {
         self.0.push(Event::GuiFrame(player_index, frame));

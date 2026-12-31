@@ -299,6 +299,8 @@ pub struct Projectile {
     pub master: f64,
     /// Display flag; a hidden slot is free.
     pub visible: bool,
+    /// `rot_glow.visible`: the clip's glow is shown; display only.
+    pub glow_visible: bool,
     /// Horizontal position, the property `x`.
     pub position_horizontal: f64,
     /// Vertical position, the property `y`.

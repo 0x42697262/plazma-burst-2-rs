@@ -160,7 +160,7 @@ fn arm_with(
     frame: f64,
     sound: Sound,
 ) -> Option<()> {
-    go_to_and_stop(projectile_mut(world, index)?, frame)?;
+    go_to_and_stop(events, index, projectile_mut(world, index)?, frame)?;
     let bullet = projectile(world, index)?;
     crate::positioned_sound::play_sound(
         state,
@@ -259,7 +259,7 @@ fn open_shield(
         bullet.position_horizontal,
         bullet.position_vertical,
     )?;
-    go_to_and_stop(bullet, OPEN_FRAME)?;
+    go_to_and_stop(events, index, bullet, OPEN_FRAME)?;
     bullet.flight.outer_ring_alpha = 0.0;
     bullet.flight.inner_ring_alpha = 0.0;
     bullet.flight.stuckx = Some(bullet.position_horizontal);

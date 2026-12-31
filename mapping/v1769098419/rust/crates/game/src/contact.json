@@ -103,6 +103,36 @@
       ]
     },
     {
+      "item": "SkinPartColors",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the colors update_player_color_sp reads",
+          "file": "game/scripts/frame2.js",
+          "lines": "2661–2676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SkinPartColors::of_skin",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`skin_color_<place>[i3]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2661–2676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "VoiceList",
       "kind": "enum",
       "original": [],
@@ -1168,6 +1198,36 @@
       ]
     },
     {
+      "item": "BloodColor",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the blood color a broken limb's color transform takes",
+          "file": "game/scripts/frame2.js",
+          "lines": "16302–16303",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BloodColor::of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`new ColorTransform(blood_red,blood_green,blood_blue,1,0,0,0,0)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::SoundOnStrandedChannel",
       "kind": "variant",
       "original": [],
@@ -1536,6 +1596,36 @@
       "notes": [
         "`puls[i].parent.removeChild(puls[i])` (frame2.js:6738): the clip of\nthis projectile slot leaves its layer; display only."
       ]
+    },
+    {
+      "item": "Event::ProjectileFrameChanged",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "the frame handler gotoAndStop runs",
+          "file": "game/scripts/flash.js",
+          "lines": "1012–1015",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Event::PlaceProjectileGlow",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`bullet.rot_glow.runOwnEvents(Event.ENTER_FRAME)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32040",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "Event::ShowNewActive",

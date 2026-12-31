@@ -139,3 +139,38 @@ fn a_health_bar_takes_its_colors_at_its_redraw() {
     look.follow_at(&Events(vec![Event::GuiFrame(0.0, 1.0)]), 1100.0);
     assert_eq!(colors(&look), Some([0xFF, 0x00, 0x00]));
 }
+
+/// A broken limb keeps the blood color the character had when it broke,
+/// the parts the scales `redraw_psi` took when it ran and the skin's
+/// filters the hero's colors when the page colored them, however the
+/// character and the colors change until the drawing.
+#[test]
+fn the_display_keeps_the_values_the_page_took() {
+    let mut look = made();
+    let blood = pb2_game::contact::BloodColor {
+        red: 0.5,
+        green: 0.25,
+        blue: 1.0,
+    };
+    let colors = pb2_game::contact::SkinPartColors {
+        head: pb2_game::script_value::ScriptValue::Number(1.0),
+        body: pb2_game::script_value::ScriptValue::Number(2.0),
+        arms: pb2_game::script_value::ScriptValue::Number(3.0),
+        legs: pb2_game::script_value::ScriptValue::Undefined,
+    };
+    look.follow(&Events(vec![
+        Event::LimbDisplay(0.0, pb2_game::contact::LimbChange::HeadBroken(blood)),
+        Event::RedrawClipScales(0.0, -2.0, 2.0),
+        Event::SpawnDisplay(0.0, pb2_game::contact::SpawnStep::Skin(0.0, colors)),
+    ]));
+    let kept = look.characters.get(&0).cloned().unwrap_or_default();
+    let head = crate::desktop::game::display::characters::clip_index(PartSlot::Head);
+    assert_eq!(
+        kept.gore.colors.get(head).copied().flatten(),
+        Some(crate::desktop::game::display::characters::PartColor::Blood(
+            blood
+        ))
+    );
+    assert_eq!(kept.scales, Some((-2.0, 2.0)));
+    assert_eq!(kept.skin, Some((0.0, colors)));
+}

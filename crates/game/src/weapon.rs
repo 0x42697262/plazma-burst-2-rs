@@ -130,7 +130,8 @@ pub fn redraw_psi(state: &State, world: &mut World, events: &mut Events, index: 
         let character = world.mens.get_mut(slot(index)?)?;
         character.arm1_psi_visible = is_shown;
         character.arm2_psi_visible = is_shown;
-        events.redraw_clip_scales(index);
+        let scale = character.scale_number(&state.level_variables.arrays);
+        events.redraw_clip_scales(index, (character.side * scale, scale));
     }
     Some(())
 }

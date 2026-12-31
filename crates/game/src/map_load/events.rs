@@ -97,6 +97,8 @@ pub enum MapEvent {
         character: usize,
         /// The skin, the global `i3`.
         skin: f64,
+        /// The hero's colors of that skin then.
+        colors: crate::contact::SkinPartColors,
     },
     /// `sky.gotoAndStop(frame)` of a `sky` setting.
     SkyFrame(f64),

@@ -87,8 +87,8 @@ pub(crate) fn apply_display(
                 redrawn.push(character);
             }
             Event::AnimateSkin(character, _)
-            | Event::RedrawClipScales(character)
-            | Event::SpawnDisplay(character, SpawnStep::Models | SpawnStep::Skin(_)) => {
+            | Event::RedrawClipScales(character, _, _)
+            | Event::SpawnDisplay(character, SpawnStep::Models | SpawnStep::Skin(..)) => {
                 redrawn.push(character);
             }
             Event::PlaceSurfaceLink(link, horizontal, vertical, time) => {
@@ -188,7 +188,7 @@ pub(crate) fn apply_display(
             Event::RedrawCharacter(character, _, parts) => {
                 place_parts(characters, *character, parts);
             }
-            Event::RedrawClipScales(character) => {
+            Event::RedrawClipScales(character, _, _) => {
                 take_part_scales(characters, wanted, *character);
             }
             Event::ShiftCharacterClips(character, horizontal, vertical) => {

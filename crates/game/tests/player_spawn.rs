@@ -11,7 +11,7 @@
 )]
 
 use pb2_game::atom::World;
-use pb2_game::contact::{Event, Events, Player, SpawnStep, State};
+use pb2_game::contact::{Event, Events, Player, SkinPartColors, SpawnStep, State};
 use pb2_game::map_load::character::{CharacterValue, PartModels};
 use pb2_game::part_clip::PartSlot;
 use pb2_game::script_value::ScriptValue;
@@ -99,20 +99,37 @@ fn a_hero_of_the_local_team_spawns_with_its_skin() {
     assert_eq!(world.mens[1].wep_pause, 1.0);
     assert!(world.mens[1].arm1_psi_visible);
     assert_eq!(
-        events.0,
-        [
-            Event::SpawnDisplay(1.0, SpawnStep::Frames),
-            Event::SpawnDisplay(1.0, SpawnStep::InfoText),
-            Event::UpdateTeamColor(1.0, NameColor::Friendly),
-            Event::SpawnDisplay(1.0, SpawnStep::Nick),
-            Event::ShowGui(1.0),
-            Event::SpawnDisplay(1.0, SpawnStep::Skin(0.0)),
-            Event::SpawnDisplay(1.0, SpawnStep::Models),
-        ]
-        .into_iter()
-        .chain(part_frames(1.0, [1.0; 13]))
-        .chain([Event::RedrawClipScales(1.0), Event::RedrawClipScales(1.0)])
-        .collect::<Vec<_>>()
+        format!("{:?}", events.0),
+        format!(
+            "{:?}",
+            [
+                Event::SpawnDisplay(1.0, SpawnStep::Frames),
+                Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+                Event::UpdateTeamColor(1.0, NameColor::Friendly),
+                Event::SpawnDisplay(1.0, SpawnStep::Nick),
+                Event::ShowGui(1.0),
+                Event::SpawnDisplay(
+                    1.0,
+                    SpawnStep::Skin(
+                        0.0,
+                        SkinPartColors {
+                            head: ScriptValue::Undefined,
+                            body: ScriptValue::Undefined,
+                            arms: ScriptValue::Undefined,
+                            legs: ScriptValue::Undefined,
+                        },
+                    ),
+                ),
+                Event::SpawnDisplay(1.0, SpawnStep::Models),
+            ]
+            .into_iter()
+            .chain(part_frames(1.0, [1.0; 13]))
+            .chain([
+                Event::RedrawClipScales(1.0, f64::NAN, f64::NAN),
+                Event::RedrawClipScales(1.0, f64::NAN, f64::NAN)
+            ])
+            .collect::<Vec<_>>()
+        )
     );
 }
 
@@ -139,18 +156,24 @@ fn a_spawned_enemy_hides_its_bar_and_has_no_skin() {
     assert_eq!(state.i3, -1.0);
     assert!(!world.mens[1].arm1_psi_visible);
     assert_eq!(
-        events.0,
-        [
-            Event::SpawnDisplay(1.0, SpawnStep::InfoText),
-            Event::UpdateTeamColor(1.0, NameColor::Enemy),
-            Event::SpawnDisplay(1.0, SpawnStep::Nick),
-            Event::GuiVisible(1.0, false),
-            Event::SpawnDisplay(1.0, SpawnStep::Models),
-        ]
-        .into_iter()
-        .chain(part_frames(1.0, [1.0; 13]))
-        .chain([Event::RedrawClipScales(1.0), Event::RedrawClipScales(1.0)])
-        .collect::<Vec<_>>()
+        format!("{:?}", events.0),
+        format!(
+            "{:?}",
+            [
+                Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+                Event::UpdateTeamColor(1.0, NameColor::Enemy),
+                Event::SpawnDisplay(1.0, SpawnStep::Nick),
+                Event::GuiVisible(1.0, false),
+                Event::SpawnDisplay(1.0, SpawnStep::Models),
+            ]
+            .into_iter()
+            .chain(part_frames(1.0, [1.0; 13]))
+            .chain([
+                Event::RedrawClipScales(1.0, f64::NAN, f64::NAN),
+                Event::RedrawClipScales(1.0, f64::NAN, f64::NAN)
+            ])
+            .collect::<Vec<_>>()
+        )
     );
 }
 
@@ -174,24 +197,27 @@ fn the_local_player_in_multiplayer_logs_the_disabled_check() {
     );
     assert_eq!(state.i3, 7.0);
     assert_eq!(
-        events.0,
-        [
-            Event::SpawnDisplay(0.0, SpawnStep::Frames),
-            Event::SpawnDisplay(0.0, SpawnStep::InfoText),
-            Event::DebugTrace("CheckIfPlayerInfoUpdateNeeded has been disabled"),
-            Event::UpdateTeamColor(0.0, NameColor::Player),
-            Event::SpawnDisplay(0.0, SpawnStep::Nick),
-            Event::ShowGui(0.0),
-            Event::SpawnDisplay(0.0, SpawnStep::Models),
-        ]
-        .into_iter()
-        .chain(part_frames(0.0, [1.0; 13]))
-        .chain([
-            Event::UpdateWeps,
-            Event::RedrawClipScales(0.0),
-            Event::RedrawClipScales(0.0),
-        ])
-        .collect::<Vec<_>>()
+        format!("{:?}", events.0),
+        format!(
+            "{:?}",
+            [
+                Event::SpawnDisplay(0.0, SpawnStep::Frames),
+                Event::SpawnDisplay(0.0, SpawnStep::InfoText),
+                Event::DebugTrace("CheckIfPlayerInfoUpdateNeeded has been disabled"),
+                Event::UpdateTeamColor(0.0, NameColor::Player),
+                Event::SpawnDisplay(0.0, SpawnStep::Nick),
+                Event::ShowGui(0.0),
+                Event::SpawnDisplay(0.0, SpawnStep::Models),
+            ]
+            .into_iter()
+            .chain(part_frames(0.0, [1.0; 13]))
+            .chain([
+                Event::UpdateWeps,
+                Event::RedrawClipScales(0.0, f64::NAN, f64::NAN),
+                Event::RedrawClipScales(0.0, f64::NAN, f64::NAN),
+            ])
+            .collect::<Vec<_>>()
+        )
     );
 }
 

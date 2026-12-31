@@ -18,7 +18,9 @@
 //! bend into the limbs' parts ([`Event::LimbBones`]), the offset a climb
 //! onto a ledge moves them by ([`Event::ShiftCharacterClips`]), and the scales
 //! `redraw_psi` sets ([`Event::RedrawClipScales`]: each part's `scaleX`
-//! the side times the scale, its `scaleY` the scale). The `player` clip
+//! the side times the scale, its `scaleY` the scale, as they were when it
+//! ran). A broken limb's blood color is the one the character had when it
+//! broke ([`LimbChange`]). The `player` clip
 //! takes the character's place, visibility and opacity, and the glows
 //! their visibility, from the game when it is drawn.
 //!
@@ -62,7 +64,7 @@ use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::stage::RENDER_RESOLUTION;
 use crate::desktop::game::display::{BarFill, Blending, Clip, DrawImage, Operation};
 use pb2_game::character_redraw::{PartPlace, RedrawnParts};
-use pb2_game::contact::{Event, Events, LimbChange, SpawnStep};
+use pb2_game::contact::{BloodColor, Event, Events, LimbChange, SkinPartColors, SpawnStep};
 use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::page::Game;
@@ -269,11 +271,11 @@ const PALETTE: [[f64; 20]; 9] = [
 const COLORED_SKINS: (f64, f64) = (0.0, 1.0);
 
 /// The color transform a broken or mended part clip is given.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum PartColor {
     /// The character's blood color (`blood_red`, `blood_green`,
-    /// `blood_blue`).
-    Blood,
+    /// `blood_blue`) when the limb's change was made.
+    Blood(BloodColor),
     /// `ColorTransform(1,1,1)`.
     Plain,
 }
@@ -303,15 +305,16 @@ struct CharacterClip {
     /// Each part clip's `currentFrame` since its first frame change,
     /// `None` before it (the clip has drawn nothing yet).
     frames: [Option<f64>; PART_CLIPS],
-    /// The skin `update_player_color_sp` colored the parts by, `None`
-    /// before it.
-    skin: Option<f64>,
+    /// The skin `update_player_color_sp` colored the parts by and the
+    /// hero's colors it read then, `None` before it.
+    skin: Option<(f64, SkinPartColors)>,
     /// The places the last redraw gave the clips.
     redrawn: RedrawnParts,
     /// The limb bones the last redraw bent.
     bones: LimbBones,
-    /// `redraw_psi` set the parts' `scaleY`.
-    scaled: bool,
+    /// The parts' `scaleX` and `scaleY` `redraw_psi` set last, as it
+    /// took them from the character then; `None` before it.
+    scales: Option<(f64, f64)>,
     /// `redraw_psi` set the parts' `scaleX` after the last redraw.
     scaled_after_redraw: bool,
     /// The health bar clip `gui`.
@@ -389,9 +392,9 @@ impl CharacterLook {
                     clip.label.visible = *shown;
                 }
             }
-            Event::SpawnDisplay(index, SpawnStep::Skin(skin)) => {
+            Event::SpawnDisplay(index, SpawnStep::Skin(skin, colors)) => {
                 if let Some(clip) = self.clip_mut(*index) {
-                    clip.skin = Some(*skin);
+                    clip.skin = Some((*skin, *colors));
                 }
             }
             Event::RedrawCharacter(index, _, parts) => {
@@ -408,9 +411,9 @@ impl CharacterLook {
                     clip.bones = *bones;
                 }
             }
-            Event::RedrawClipScales(index) => {
+            Event::RedrawClipScales(index, scale_x, scale_y) => {
                 if let Some(clip) = self.clip_mut(*index) {
-                    clip.scaled = true;
+                    clip.scales = Some((*scale_x, *scale_y));
                     clip.scaled_after_redraw = true;
                 }
             }
@@ -473,9 +476,13 @@ impl CharacterLook {
             MapEvent::ClipMade(pb2_game::map_load::level::ClipRef::Character(at)) => {
                 self.characters.insert(*at, CharacterClip::default());
             }
-            MapEvent::SkinColors { character, skin } => {
+            MapEvent::SkinColors {
+                character,
+                skin,
+                colors,
+            } => {
                 if let Some(clip) = self.characters.get_mut(character) {
-                    clip.skin = Some(*skin);
+                    clip.skin = Some((*skin, *colors));
                 }
             }
             MapEvent::Simulation(event) => self.follow_event(event),
@@ -493,16 +500,10 @@ impl CharacterLook {
     pub(crate) fn clip(&self, game: &Game, at: usize, parts: &CharacterParts<'_>) -> Option<Clip> {
         let kept = self.characters.get(&at)?;
         let mover = game.world.mens.get(at)?;
-        let arrays = &game.state.level_variables.arrays;
-        let scale_y = if kept.scaled {
-            mover.scale_number(arrays)
-        } else {
-            1.0
-        };
-        let filter = |place: SkinPlace| skin_filter(game, kept.skin, place);
+        let (side_scale, scale_y) = kept.scales.unwrap_or((1.0, 1.0));
+        let filter = |place: SkinPlace| skin_filter(kept.skin, place);
         let mut body_parts = kept.redrawn.body_parts.unwrap_or_default();
         if kept.scaled_after_redraw {
-            let side_scale = mover.side * mover.scale_number(arrays);
             for place in [
                 &mut body_parts.leg1,
                 &mut body_parts.leg2,
@@ -515,10 +516,11 @@ impl CharacterLook {
                 place.scale_x = side_scale;
             }
         }
-        let blood = [mover.blood_red, mover.blood_green, mover.blood_blue];
         let color_of = |color: Option<PartColor>| {
             color.map(|found| match found {
-                PartColor::Blood => ColorTransform::of_numbers(blood),
+                PartColor::Blood(blood) => {
+                    ColorTransform::of_numbers([blood.red, blood.green, blood.blue])
+                }
                 PartColor::Plain => ColorTransform::of_numbers(PLAIN_COLOR),
             })
         };
@@ -857,7 +859,7 @@ fn change_limbs(clip: &mut CharacterClip, change: LimbChange) {
         }
     };
     match change {
-        LimbChange::LegsBroken => {
+        LimbChange::LegsBroken(blood) => {
             for slot in middles {
                 restore(clip, slot);
             }
@@ -868,7 +870,7 @@ fn change_limbs(clip: &mut CharacterClip, change: LimbChange) {
                 set_frame(clip, slot, legs_frame);
             }
             for slot in middles {
-                color(clip, slot, PartColor::Blood);
+                color(clip, slot, PartColor::Blood(blood));
             }
         }
         LimbChange::LegsMended => {
@@ -887,9 +889,9 @@ fn change_limbs(clip: &mut CharacterClip, change: LimbChange) {
                 set_frame(clip, slot, arms_frame);
             }
         }
-        LimbChange::ArmsBlood => {
+        LimbChange::ArmsBlood(blood) => {
             for slot in arms {
-                color(clip, slot, PartColor::Blood);
+                color(clip, slot, PartColor::Blood(blood));
             }
         }
         LimbChange::ArmsMended => {
@@ -903,19 +905,19 @@ fn change_limbs(clip: &mut CharacterClip, change: LimbChange) {
             clip.gore.body_broken = true;
             set_frame(clip, PartSlot::Body, body_frame);
         }
-        LimbChange::BodyBlood => {
-            color(clip, PartSlot::Body, PartColor::Blood);
-            clip.gore.toe_blood_color = Some(PartColor::Blood);
+        LimbChange::BodyBlood(blood) => {
+            color(clip, PartSlot::Body, PartColor::Blood(blood));
+            clip.gore.toe_blood_color = Some(PartColor::Blood(blood));
         }
         LimbChange::BodyMended => {
             clip.gore.toe_blood_shown = false;
             clip.gore.body_broken = false;
             color(clip, PartSlot::Body, PartColor::Plain);
         }
-        LimbChange::HeadBroken => {
+        LimbChange::HeadBroken(blood) => {
             restore(clip, PartSlot::Head);
             set_frame(clip, PartSlot::Head, head_frame);
-            color(clip, PartSlot::Head, PartColor::Blood);
+            color(clip, PartSlot::Head, PartColor::Blood(blood));
         }
         LimbChange::HeadMended => {
             color(clip, PartSlot::Head, PartColor::Plain);
@@ -934,26 +936,25 @@ fn placed(clip: Clip, placement: Placement) -> Clip {
 }
 
 /// The filter `update_player_color_sp` gives a part clip of `place` for
-/// `skin`: `clrs[skin_color_<place>[skin]]` where the skin is 0 or 1;
+/// `skin`: `clrs[skin_color_<place>[skin]]`, the hero's color as it was
+/// when the page colored the parts, where the skin is 0 or 1;
 /// none for another skin or before it, or where the palette has no such
 /// matrix.
 #[expect(clippy::float_cmp, reason = "The page compares with `==`")]
-fn skin_filter(game: &Game, skin: Option<f64>, place: SkinPlace) -> Option<ColorFilter> {
-    let skin = skin?;
+fn skin_filter(skin: Option<(f64, SkinPartColors)>, place: SkinPlace) -> Option<ColorFilter> {
+    let (skin, colors) = skin?;
     let (first, second) = COLORED_SKINS;
     if skin != first && skin != second {
         return None;
     }
-    let timeline = &game.state.main_timeline;
-    let colors = match place {
-        SkinPlace::Head => &timeline.skin_color_head,
-        SkinPlace::Body => &timeline.skin_color_body,
-        SkinPlace::Arms => &timeline.skin_color_arms,
-        SkinPlace::Legs => &timeline.skin_color_legs,
+    let color = match place {
+        SkinPlace::Head => colors.head,
+        SkinPlace::Body => colors.body,
+        SkinPlace::Arms => colors.arms,
+        SkinPlace::Legs => colors.legs,
     };
-    let index = pb2_game::atom::slot(skin)?;
-    let matrix = match colors.get(index) {
-        Some(ScriptValue::Number(color)) => pb2_game::atom::slot(*color)
+    let matrix = match color {
+        ScriptValue::Number(color) => pb2_game::atom::slot(color)
             .and_then(|at| PALETTE.get(at))
             .map(|found| found.to_vec()),
         _ => None,

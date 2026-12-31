@@ -170,6 +170,8 @@ export const maps = [
   "character_states",
   "character_crouch",
   "prototype_values",
+  "ground_guns",
+  "hud_fade",
 ];
 
 /**

@@ -167,21 +167,35 @@ impl HudLook {
     /// bars anew, shown and opaque.
     pub(crate) fn follow(&mut self, events: &Events) {
         for event in &events.0 {
-            match event {
-                Event::Screen(ScreenEvent::CreateGameHud) => {
-                    *self = Self {
-                        created: true,
-                        darkness_scale: self.darkness_scale,
-                        ..Self::default()
-                    };
+            self.follow_event(event);
+        }
+    }
+
+    /// Follow one event of the page; a level's load, the events its steps
+    /// made, in order (the loader seats the local player in its vehicle,
+    /// which shows the vehicle's bar).
+    fn follow_event(&mut self, event: &Event) {
+        match event {
+            Event::LoadMap(steps) => {
+                for step in steps {
+                    if let pb2_game::map_load::events::MapEvent::Simulation(inner) = step {
+                        self.follow_event(inner);
+                    }
                 }
-                Event::Screen(ScreenEvent::DarknessFullSize) => self.darkness_scale = 1.0,
-                Event::Screen(ScreenEvent::DarknessShrunk) => self.darkness_scale = 0.0,
-                Event::Screen(ScreenEvent::HideVehicleBar) => self.vehicle_shown = false,
-                Event::VehicleHealthShown(shown) => self.vehicle_shown = *shown,
-                Event::Trigger(TriggerEvent::HudAlpha(alpha)) => self.alpha = *alpha,
-                _ => {}
             }
+            Event::Screen(ScreenEvent::CreateGameHud) => {
+                *self = Self {
+                    created: true,
+                    darkness_scale: self.darkness_scale,
+                    ..Self::default()
+                };
+            }
+            Event::Screen(ScreenEvent::DarknessFullSize) => self.darkness_scale = 1.0,
+            Event::Screen(ScreenEvent::DarknessShrunk) => self.darkness_scale = 0.0,
+            Event::Screen(ScreenEvent::HideVehicleBar) => self.vehicle_shown = false,
+            Event::VehicleHealthShown(shown) => self.vehicle_shown = *shown,
+            Event::Trigger(TriggerEvent::HudAlpha(alpha)) => self.alpha = *alpha,
+            _ => {}
         }
     }
 
