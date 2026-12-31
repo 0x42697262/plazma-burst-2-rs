@@ -629,7 +629,7 @@ game/scripts/frame2.js	8121	14	8135	$ОНMIА
 game/scripts/frame2.js	8153	14	8202	$Нc0eМ							
 game/scripts/frame2.js	8204	14	8226	$pHсоH							
 game/scripts/frame2.js	8211	14	8225								
-game/scripts/frame2.js	8239	0	8258	$OHlIlA							
+game/scripts/frame2.js	8239	0	8258	$OHlIlA			crates/game/src/multiplayer/first_sync.rs::placeholder_player		replay_spectator_join_network (target/mp-spec-join2, the stand-in made at tick 47)		
 game/scripts/frame2.js	8261	0	8268	$AО1оОА			crates/game/src/multiplayer/relayed.rs::is_valid_gun				
 game/scripts/frame2.js	8269	0	8295	$oОHМp	destroy_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::destroy_gun		gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)		
 game/scripts/frame2.js	8342	0	8362	$lcpHl			crates/game/src/multiplayer/player_dies.rs::source_name				

@@ -66,10 +66,10 @@ pub struct LevelStart {
     /// `chtsilp`: emptied at a level start; no other code of the HTML5
     /// build writes it.
     pub chtsilp: alloc::vec::Vec<f64>,
-    /// `placeholder_players`: the stand-in characters of a multiplayer slot
-    /// whose player has not arrived, by slot; `true` where a slot holds
-    /// one. Emptied at a level start.
-    pub placeholder_players: alloc::vec::Vec<bool>,
+    /// `placeholder_players`: the stand-in players of the multiplayer
+    /// slots past the players, the spectators, by slot; `None` for a hole.
+    /// Emptied at a level start.
+    pub placeholder_players: alloc::vec::Vec<Option<crate::placeholder_player::PlaceholderPlayer>>,
     /// Flash's `dangerx`, `dangery`, `dangerrad`, `dangerteam` and `surf`:
     /// made empty at a level start and named by no other code.
     pub danger_lists: [alloc::vec::Vec<f64>; 5],

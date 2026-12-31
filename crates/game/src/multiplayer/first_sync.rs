@@ -9,6 +9,9 @@ use crate::level_variables::VariableValue;
 use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
+use crate::placeholder_player::{
+    HEALTH_KEY, IO_KEY, LOGIN_KEY, NICKNAME_KEY, PlaceholderPlayer, VISIBLE_KEY,
+};
 use crate::region::UseTarget;
 use crate::site::Site;
 use alloc::format;
@@ -181,11 +184,13 @@ fn array_index(key: &str) -> Option<u32> {
 /// details, a slot with no character, a value that is not JSON, a
 /// property the character does not have) or a callee stops.
 ///
+/// A slot past the players is a spectator's: its stand-in player
+/// ([`stand_in_sync`]).
+///
 /// # Incomplete
 /// A player-hosted match's check of which connection may send the
-/// message, a slot past the players (a stand-in spectator of
-/// `placeholder_players`), a property this crate keeps no field of and a
-/// value of another type than its field stop.
+/// message, a property this crate keeps no field of and a value of
+/// another type than its field stop.
 #[expect(
     clippy::neg_cmp_op_on_partial_ord,
     reason = "A NaN slot is not below the players"
@@ -224,29 +229,26 @@ pub(crate) fn first_sync_response(
         .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails))?
         .players_max();
     if !(index < players_max) {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::FirstSyncPlaceholder,
-        ));
+        let at = placeholder_player(state, index)?;
+        log_sync_type(state, is_connected, is_logged)?;
+        let flags = SyncFlags {
+            is_connected,
+            is_announced,
+            is_logged,
+        };
+        return stand_in_sync(
+            state,
+            world,
+            level,
+            events,
+            (index, at),
+            parts,
+            flags,
+            clock,
+        );
     }
     let player = slot(index).filter(|at| *at < world.mens.len());
-    if is_logged {
-        let sync_type = if is_connected {
-            details::CONNECTED
-        } else {
-            details::DISCONNECTED
-        };
-        let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
-        entry.set_detail(
-            details::LOGIN,
-            SkinValue::Text(String::from(details::UNKNOWN)),
-        );
-        entry.set_detail(
-            details::NICKNAME,
-            SkinValue::Text(String::from(details::UNKNOWN)),
-        );
-        entry.set_detail(details::SYNC_TYPE, SkinValue::Text(String::from(sync_type)));
-    }
+    log_sync_type(state, is_connected, is_logged)?;
     let Some(at) = player else {
         return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncPlayer));
     };
@@ -283,6 +285,224 @@ pub(crate) fn first_sync_response(
         announce(state, world, level, events, (index, at), clock)?;
     }
     Ok(())
+}
+
+/// The logged message's login and name, unknown yet, and its sync type.
+fn log_sync_type(
+    state: &mut State,
+    is_connected: bool,
+    is_logged: bool,
+) -> Result<(), NetworkStop> {
+    if !is_logged {
+        return Ok(());
+    }
+    let sync_type = if is_connected {
+        details::CONNECTED
+    } else {
+        details::DISCONNECTED
+    };
+    let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+    entry.set_detail(
+        details::LOGIN,
+        SkinValue::Text(String::from(details::UNKNOWN)),
+    );
+    entry.set_detail(
+        details::NICKNAME,
+        SkinValue::Text(String::from(details::UNKNOWN)),
+    );
+    entry.set_detail(details::SYNC_TYPE, SkinValue::Text(String::from(sync_type)));
+    Ok(())
+}
+
+/// `get_placeholder_player(i)`: the stand-in of slot `index`, made
+/// ([`PlaceholderPlayer::new`]) where `placeholder_players` holds none;
+/// its place in the list.
+///
+/// # Errors
+/// A slot that is no array index, or a list that cannot grow to it, stops
+/// as untranslated.
+fn placeholder_player(state: &mut State, index: f64) -> Result<usize, NetworkStop> {
+    let untranslated = NetworkStop::new(StopKind::Untranslated, Site::FirstSyncPlaceholder);
+    let at = slot(index).ok_or(untranslated)?;
+    let list = &mut state.main_timeline.level_start.placeholder_players;
+    if list.len() <= at {
+        list.try_reserve(at + 1 - list.len())
+            .map_err(|_| untranslated)?;
+        list.resize(at + 1, None);
+    }
+    let held = list.get_mut(at).ok_or(untranslated)?;
+    if held.is_none() {
+        *held = Some(PlaceholderPlayer::new());
+    }
+    Ok(at)
+}
+
+/// The three flags of a first state: the player is connected, its
+/// connection is announced, the message is logged.
+#[derive(Debug, Clone, Copy)]
+struct SyncFlags {
+    /// The properties are not empty.
+    is_connected: bool,
+    /// The announce part is not empty.
+    is_announced: bool,
+    /// The message is logged.
+    is_logged: bool,
+}
+
+/// The stand-in at `placeholder_players[at]`.
+fn stand_in(state: &mut State, at: usize) -> Result<&mut PlaceholderPlayer, NetworkStop> {
+    state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get_mut(at)
+        .and_then(Option::as_mut)
+        .ok_or(CALLEE)
+}
+
+/// `player[key]=value` on a stand-in.
+///
+/// # Errors
+/// A key a plain object would not keep in its order stops as
+/// untranslated.
+fn set_on_stand_in(
+    state: &mut State,
+    at: usize,
+    key: &str,
+    value: SkinValue,
+) -> Result<(), NetworkStop> {
+    stand_in(state, at)?
+        .set(key, value)
+        .map_err(|_| NetworkStop::new(StopKind::Untranslated, Site::FirstSyncProperty))
+}
+
+/// The first state of a spectator, slot `index` past the players, on its
+/// stand-in `placeholder_players[at]`, a plain object: connected, it is
+/// in the game and shown (made a player, with a chat line, where it is
+/// none), takes every property the state names (the stand-in is
+/// list-only, so none is missing; the skin has no setter on a plain
+/// object, which throws) and spawns, which a list-only player skips;
+/// announced, the trigger initiator is none, a chat line names it and the
+/// map's connection trigger runs. Disconnected, it is out of the game,
+/// hidden and dead, with a chat line.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a value that is not JSON,
+/// a missing property of a stand-in the state made no longer list-only,
+/// the skin's setter) or a callee stops; a key a plain object does not
+/// keep in its order, the spawn of a stand-in that is no longer
+/// list-only and a speaker whose name is no text stop as untranslated.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The handler's state, its slot, its parts, its flags and its clock"
+)]
+fn stand_in_sync(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    (index, at): (f64, usize),
+    parts: &[String],
+    flags: SyncFlags,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    if !flags.is_connected {
+        return stand_in_leaves(state, events, at, flags.is_logged);
+    }
+    set_on_stand_in(state, at, IO_KEY, SkinValue::Boolean(true))?;
+    set_on_stand_in(state, at, VISIBLE_KEY, SkinValue::Boolean(true))?;
+    if !stand_in(state, at)?.is_player() {
+        crate::chat_message::chat_new_message(state, events, lines::ACTOR_SLOT)
+            .ok_or_else(|| stopped(state))?;
+        set_on_stand_in(
+            state,
+            at,
+            crate::original_names::IS_PLAYER_KEY,
+            SkinValue::Boolean(true),
+        )?;
+    }
+    let missing = NetworkStop::new(StopKind::Throws, Site::FirstSyncParts);
+    let text = parts.get(2).ok_or(missing)?;
+    let parsed = crate::map_load::first_pass::skin_properties::parse_json(text)
+        .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncJson))?;
+    for (key, value) in enumerated(parsed) {
+        let held = stand_in(state, at)?;
+        let is_missing = held.get(&key) == Some(SkinValue::Undefined) && !held.is_list_only();
+        if is_missing {
+            return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncProperty));
+        }
+        if flags.is_logged {
+            let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+            entry.set_detail(&key, value.clone());
+        }
+        if property(&key) == Some(Property::SkinSnapshot) {
+            return Err(NetworkStop::new(
+                StopKind::Throws,
+                Site::FirstSyncSkinSetter,
+            ));
+        }
+        set_on_stand_in(state, at, &key, value)?;
+    }
+    if !stand_in(state, at)?.is_list_only() {
+        return Err(NetworkStop::new(
+            StopKind::Untranslated,
+            Site::FirstSyncStandInSpawn,
+        ));
+    }
+    if flags.is_announced {
+        state.trigger_player_initiator = NO_INITIATOR;
+        let held = stand_in(state, at)?;
+        let name = held.get(NICKNAME_KEY).ok_or(CALLEE)?.to_text();
+        let is_list_only = held.is_list_only();
+        if is_list_only {
+            let line = format!("{}{name}{}", lines::START, lines::SPECTATING);
+            crate::chat_message::chat_new_message(state, events, &line)
+                .ok_or_else(|| stopped(state))?;
+        } else {
+            let line = format!("{}{name}{}", lines::START, lines::CONNECTED);
+            crate::chat_message::chat_new_message(state, events, &line)
+                .ok_or_else(|| stopped(state))?;
+            state.trigger_player_initiator = index;
+        }
+        run_connection_trigger(state, world, level, events, clock)?;
+    }
+    Ok(())
+}
+
+/// A spectator that left: its stand-in is out of the game, hidden and
+/// dead; the logged message gets its login and name; a chat line says it
+/// stopped spectating or left.
+fn stand_in_leaves(
+    state: &mut State,
+    events: &mut Events,
+    at: usize,
+    is_logged: bool,
+) -> Result<(), NetworkStop> {
+    set_on_stand_in(state, at, IO_KEY, SkinValue::Boolean(false))?;
+    set_on_stand_in(state, at, VISIBLE_KEY, SkinValue::Boolean(false))?;
+    set_on_stand_in(state, at, HEALTH_KEY, SkinValue::Number(0.0))?;
+    set_on_stand_in(
+        state,
+        at,
+        crate::original_names::DEAD_KEY,
+        SkinValue::Boolean(true),
+    )?;
+    let held = stand_in(state, at)?;
+    let login = held.get(LOGIN_KEY).ok_or(CALLEE)?;
+    let name = held.get(NICKNAME_KEY).ok_or(CALLEE)?;
+    let is_list_only = held.is_list_only();
+    if is_logged {
+        let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+        entry.set_detail(details::LOGIN, login);
+        entry.set_detail(details::NICKNAME, name.clone());
+    }
+    let name = name.to_text();
+    let line = if is_list_only {
+        format!("{}{name}{}", lines::START, lines::NO_LONGER_SPECTATING)
+    } else {
+        format!("{}{name}{}", lines::START, lines::LEFT)
+    };
+    crate::chat_message::chat_new_message(state, events, &line).ok_or_else(|| stopped(state))
 }
 
 /// The character takes the property `found` as `player[prop]=value`
@@ -369,6 +589,18 @@ fn announce(
             .ok_or_else(|| stopped(state))?;
         state.trigger_player_initiator = index;
     }
+    run_connection_trigger(state, world, level, events, clock)
+}
+
+/// `if(on_user_connected_trigger!==-1) exec_trigger(...)`: the map's
+/// connection trigger runs where it is set.
+fn run_connection_trigger(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
     let target = match &level.on_user_connected_trigger {
         VariableValue::Number(number) if *number == NO_TRIGGER => return Ok(()),
         VariableValue::Number(number) => UseTarget::Index(*number),

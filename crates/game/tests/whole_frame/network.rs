@@ -270,7 +270,12 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
     multiplayer.sent_properties = match properties.get("array") {
         Some(list) => array(list)?
             .iter()
-            .map(network_value)
+            .map(|entry| {
+                if *entry == json!(["hole"]) {
+                    return Ok(None);
+                }
+                network_value(entry).map(Some)
+            })
             .collect::<ReplayResult<_>>()?,
         None if properties.is_null() => Vec::new(),
         None => return Err("network: sent properties are not a list".into()),
@@ -531,10 +536,14 @@ pub(crate) fn parsed(recorded: &Value) -> ReplayResult<Value> {
 
 /// `sent_properties_list`: `null` where it was declared `null` (a single
 /// player page, which never sends) and the game listed nothing, else its
-/// values.
-fn sent_properties_json(properties: &[NetworkValue], recorded: &Value) -> Value {
+/// values, a hole as recorded.
+fn sent_properties_json(properties: &[Option<NetworkValue>], recorded: &Value) -> Value {
     if recorded.is_null() && properties.is_empty() {
         return Value::Null;
     }
-    json!({"array": properties.iter().map(network_json).collect::<Vec<_>>()})
+    let entries = properties
+        .iter()
+        .map(|entry| entry.as_ref().map_or_else(|| json!(["hole"]), network_json))
+        .collect::<Vec<_>>();
+    json!({ "array": entries })
 }

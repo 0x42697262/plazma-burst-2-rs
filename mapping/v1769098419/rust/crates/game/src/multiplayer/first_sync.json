@@ -141,6 +141,111 @@
       "notes": []
     },
     {
+      "item": "log_sync_type",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the logged message's details",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3443–3445",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "placeholder_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`get_placeholder_player`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8239–8258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SyncFlags",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the flags of `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3432–3434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stand_in",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player` of `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3440",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_on_stand_in",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player[prop]=obj[prop]`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3472",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stand_in_sync",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc` on a stand-in",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3448–3493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stand_in_leaves",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc` on a stand-in",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3495–3508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "assign",
       "kind": "fn",
       "original": [
@@ -163,6 +268,21 @@
           "description": "block in `$c0рlc`",
           "file": "game/scripts/libs/flash.js",
           "lines": "3478–3492",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_connection_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$c0рlc`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3490–3491",
           "note": ""
         }
       ],

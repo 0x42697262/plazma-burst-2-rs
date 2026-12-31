@@ -39,6 +39,15 @@
  * client plays first, so it can create the match the first joins and
  * whose first dispatch the first then records.
  *
+ * `PB2_LOBBY_THIRD="<step> …"`: after the second client's steps and
+ * before the first's, a third client (nickname `Third`) plays these
+ * steps, and gets every grant of virtual time after the second; with
+ * `PB2_LOBBY_THIRD_CLICK="<tick>:<x>,<y>"` it moves its pointer there at
+ * that recorded tick, presses the left button four ticks later and lets
+ * it go the tick after (the match browser's spectate button of a row
+ * makes it join as a spectator while the first page is recorded). Its
+ * websocket frames go to `frames-third.jsonl`.
+ *
  * When the command starts `node`, the server runs on the page's clock
  * (lobby-clock.ts): it is given `--import lobby-clock-preload.ts` and an
  * IPC channel, set to the page's `Date.now()` before the page loads and
@@ -67,6 +76,20 @@ const nickname = process.env.PB2_LOBBY_NICKNAME ?? "Observer";
 /** The steps of a second client, which joins after the first's steps (space-separated). */
 const secondSteps = (process.env.PB2_LOBBY_SECOND ?? "").split(" ").filter(Boolean);
 const secondNickname = process.env.PB2_LOBBY_SECOND_NICKNAME ?? "Second";
+/** The steps of a third client, after the second's (space-separated). */
+const thirdSteps = (process.env.PB2_LOBBY_THIRD ?? "").split(" ").filter(Boolean);
+/** `PB2_LOBBY_THIRD_CLICK="<tick>:<x>,<y>"`: the click the third client makes while ticks are recorded. */
+const thirdClick = (() => {
+  const found = /^(\d+):(\d+),(\d+)$/.exec(process.env.PB2_LOBBY_THIRD_CLICK ?? "");
+  return found ? { tick: Number(found[1]), x: Number(found[2]), y: Number(found[3]) } : null;
+})();
+/** The ticks between the third client's pointer move and its press. */
+const thirdPressAfter = 4;
+/**
+ * Whether another client than the first is being granted virtual time:
+ * its grant runs the grant hooks again, where no other client takes one.
+ */
+let clientGranting = false;
 /**
  * `PB2_LOBBY_DUEL="b40,a100"`: the ticks at which the second (`b`) or the
  * first (`a`) client fires at the other, each aiming at the other's body
@@ -453,12 +476,11 @@ try {
     secondSession.on("Network.webSocketFrameSent", (event) => void secondNote("sent", event.response.payloadData));
     const now = await page.evaluate(() => Date.now());
     await secondSession.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: now / 1000 });
-    let granting = false;
     /** The input events sent to the first page, awaited after its next grant. */
     let firstPending: Promise<unknown>[] = [];
     afterAdvance.push(async (budget, policy, controlFrames) => {
-      if (granting) return;
-      granting = true;
+      if (clientGranting) return;
+      clientGranting = true;
       try {
         await Promise.all(firstPending);
         firstPending = [];
@@ -472,7 +494,7 @@ try {
         await advance(secondSession, budget, policy, controlFrames);
         await Promise.all(secondEvents);
       } finally {
-        granting = false;
+        clientGranting = false;
       }
     });
     /**
@@ -552,6 +574,60 @@ try {
     }
     await delay(1000);
     await play(secondPage, secondSession, secondNickname, secondSteps);
+  }
+  if (thirdSteps.length > 0) {
+    const third = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 800, height: 600 },
+      serviceWorkers: "block",
+    });
+    await third.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin || url.hostname === lobbyHost) return route.continue();
+      blocked.push(url.origin + url.pathname);
+      await route.abort();
+    });
+    const thirdPage = await third.newPage();
+    const thirdSession = await third.newCDPSession(thirdPage);
+    await thirdSession.send("Network.enable");
+    const thirdNote = async (direction: string, payload: string) => {
+      await appendFile(output + "/frames-third.jsonl", JSON.stringify({ direction, payload, ticks: ticksRecorded }) + "\n");
+    };
+    thirdSession.on("Network.webSocketFrameReceived", (event) => void thirdNote("received", event.response.payloadData));
+    thirdSession.on("Network.webSocketFrameSent", (event) => void thirdNote("sent", event.response.payloadData));
+    const now = await page.evaluate(() => Date.now());
+    await thirdSession.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: now / 1000 });
+    /** The third client's pointer events of the click at this recorded tick. */
+    const thirdClickEvents = () => {
+      if (thirdClick === null || ticksRecorded === 0) return [];
+      const position = { x: thirdClick.x, y: thirdClick.y };
+      if (ticksRecorded === thirdClick.tick)
+        return [thirdSession.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...position })];
+      if (ticksRecorded === thirdClick.tick + thirdPressAfter)
+        return [thirdSession.send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...position })];
+      if (ticksRecorded === thirdClick.tick + thirdPressAfter + 1)
+        return [thirdSession.send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...position })];
+      return [];
+    };
+    afterAdvance.push(async (budget, policy, controlFrames) => {
+      if (clientGranting) return;
+      clientGranting = true;
+      try {
+        const events = thirdClickEvents();
+        await advance(thirdSession, budget, policy, controlFrames);
+        await Promise.all(events);
+      } finally {
+        clientGranting = false;
+      }
+    });
+    await thirdPage.goto(origin, { timeout: 30000, waitUntil: "commit" });
+    await delay(5000);
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await thirdPage.evaluate(() => globalThis.currentLabel === "name_prompt")) break;
+      await delay(250);
+    }
+    await delay(1000);
+    await play(thirdPage, thirdSession, "Third", thirdSteps);
   }
   await play(page, session, nickname, steps);
   if (tickCount > 0) {

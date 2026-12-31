@@ -295,6 +295,7 @@ pub fn send_state(
             .sent_properties
             .get(position)
             .cloned()
+            .flatten()
             .unwrap_or_default();
         if value != kept {
             if value == NetworkValue::Undefined {
@@ -305,10 +306,10 @@ pub fn send_state(
             changed.push(SendPart::Text(json_text(&value)));
             let list = &mut state.multiplayer.sent_properties;
             while list.len() <= position {
-                list.push(NetworkValue::Undefined);
+                list.push(None);
             }
             if let Some(entry) = list.get_mut(position) {
-                *entry = value;
+                *entry = Some(value);
             }
         }
     }

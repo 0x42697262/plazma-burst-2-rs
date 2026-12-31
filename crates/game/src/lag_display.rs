@@ -143,8 +143,11 @@ enum RowPlayer {
 /// `placeholder_players[i]||mens[i]`, then `null` unless `isplayer`.
 fn row_player(state: &State, world: &World, slot: usize) -> RowPlayer {
     let placeholders = &state.main_timeline.level_start.placeholder_players;
-    if placeholders.get(slot).copied().unwrap_or(false) {
-        return RowPlayer::StandIn;
+    if let Some(Some(stand_in)) = placeholders.get(slot) {
+        if stand_in.is_player() {
+            return RowPlayer::StandIn;
+        }
+        return RowPlayer::Nobody;
     }
     match world.mens.get(slot) {
         Some(character) if character.isplayer => RowPlayer::Character(slot),

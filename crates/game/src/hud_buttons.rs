@@ -112,7 +112,7 @@ pub fn make_coop_timer(
                         .level_start
                         .placeholder_players
                         .get(found)
-                        .copied()
+                        .map(Option::is_some)
                 })
                 .unwrap_or(false);
             if is_placeholder {
