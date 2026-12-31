@@ -55,9 +55,11 @@
 //! the bitmap as 30 by 30 whether or not it holds a custom image.
 pub(crate) mod effects;
 pub(crate) mod guns;
+pub(crate) mod projectiles;
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
+use pb2_game::bullet_logic::events::BulletEvent;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::main_timeline::events::ScreenEvent;
@@ -313,6 +315,10 @@ pub(crate) enum FrontChild {
     LoadEnd,
     /// The clip of effect slot `at`.
     Effect(usize),
+    /// The clip of projectile slot `at`.
+    Projectile(usize),
+    /// The glow of projectile slot `at`.
+    ProjectileGlow(usize),
 }
 
 /// A child of the `game` layer this look orders.
@@ -330,6 +336,9 @@ pub(crate) enum GameChild {
     /// The clip of gun `at`
     /// ([`crate::desktop::game::display::decors::guns`]).
     Gun(usize),
+    /// The clip of projectile slot `at`
+    /// ([`crate::desktop::game::display::decors::projectiles`]).
+    Projectile(usize),
 }
 
 /// The decorations' clips and their sprites, as the page's events make
@@ -341,6 +350,8 @@ pub(crate) struct DecorLook {
     game_layer: Vec<GameChild>,
     /// The effects' clips' interpolation samples.
     effect_samples: crate::desktop::game::display::decors::effects::EffectSamples,
+    /// What the events set of the projectiles' clips.
+    projectiles: crate::desktop::game::display::decors::projectiles::ProjectileLooks,
     /// The children of `graphics_3d_front` the decorations add, bottom
     /// first.
     front_layer: Vec<FrontChild>,
@@ -532,6 +543,36 @@ impl DecorLook {
                 Event::RemoveEffect(index) | Event::EffectEndReached(index) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.remove_effect(at);
+                    }
+                }
+                Event::AddProjectileClip(index, layer, place) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.add_projectile(at, (*layer, *place));
+                    }
+                }
+                Event::HideProjectileClip(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.hide_projectile(at, true);
+                    }
+                }
+                Event::RemoveProjectileClip(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.remove_projectile(at);
+                    }
+                }
+                Event::Bullet(BulletEvent::ShowClip(index)) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.hide_projectile(at, false);
+                    }
+                }
+                Event::Bullet(BulletEvent::SampleClip(index, time)) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.sample_projectile(at, *time);
+                    }
+                }
+                Event::Bullet(BulletEvent::ClearClipInterpolation(index)) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.clear_projectile_samples(at);
                     }
                 }
                 Event::RemoveGunClip(index) => {
@@ -1017,6 +1058,9 @@ impl DecorLook {
                 GameChild::Gun(at) => {
                     crate::desktop::game::display::decors::guns::gun_clip(game, *at, &part_of)
                 }
+                GameChild::Projectile(at) => {
+                    self.projectile_clip(game, *at, (&part_of, moment, is_interpolated))
+                }
             })
             .collect();
         let mut front = (Vec::new(), Vec::new());
@@ -1029,6 +1073,10 @@ impl DecorLook {
                 }
                 FrontChild::Decor(at) => decor_child(*at),
                 FrontChild::Effect(at) => effect_child(*at),
+                FrontChild::Projectile(at) => {
+                    self.projectile_clip(game, *at, (&part_of, moment, is_interpolated))
+                }
+                FrontChild::ProjectileGlow(at) => Self::projectile_glow(game, *at, &part_of),
                 FrontChild::Sprite(id) => self
                     .sprites
                     .get(*id)
