@@ -1,102 +1,244 @@
-//! The glyph substitutions `HarfBuzz` applies to a word before its
+//! The glyph substitutions `HarfBuzz` applies to a run before its
 //! positions: the lookups of the font's substitution table that the
-//! default features of a horizontal, left to right text name (`rvrn`, in
-//! a stage of its own; then `ltra`, `ltrm`, `ccmp`, `locl`, `rlig`,
-//! `calt`, `clig`, `liga` and `rclt`, whose lookups make one stage),
-//! taken from the default language system of the first script of
-//! [`SCRIPTS`] the font has, each stage's lookups applied in index order,
-//! each lookup over the whole word from its first glyph (`apply_forward`):
-//! at each glyph its subtables are tried in order and the first that
-//! applies moves past what it wrote.
+//! default features of a horizontal run name (`rvrn`, in a stage of its
+//! own; then `ltra` and `ltrm` in a left to right run, `rtla` and `rtlm`
+//! in a right to left one, `rtlm` only on the characters without a mirror
+//! in the font, then `ccmp`, `locl`, `rlig`, `calt`, `clig`, `liga` and
+//! `rclt`, whose lookups make one stage; with letter spacing Blink turns
+//! `liga`, `clig` and `calt` off, `FontFeatureRange::FromFontDescription`),
+//! taken from the default language system of the run's script
+//! ([`crate::script::Plan`]), each stage's lookups applied in index order,
+//! each lookup over the whole run from its first glyph (`apply_forward`):
+//! at each glyph its lookup's flags keep, its subtables are tried in order
+//! and the first that applies moves past what it wrote. A ligature's or a
+//! context's glyphs are matched over the glyphs the lookup skips
+//! ([`crate::layout`]: its flags' classes, and the default ignorables), and
+//! a glyph a substitution writes is no longer a default ignorable.
+//!
+//! A run of the Arabic script takes the Arabic shaper's stages
+//! ([`crate::arabic`] gives each letter its form).
 //!
 //! # Incomplete
-//! The lookup flags' skipping of marks, ligatures and base glyphs (`GDEF`
-//! classes, mark filtering sets) is not applied: every glyph takes part in
-//! a match. Reverse chained substitutions (type 8, for right to left
-//! scripts) are not applied.
+//! The shapers of the other complex scripts are not ported (Syriac,
+//! N'Ko, Mongolian and the other scripts `HarfBuzz` shapes as Arabic, the
+//! Indic, Khmer, Myanmar, Hangul, Thai and Hebrew shapers), nor the
+//! Arabic shaper's fallback forms for a font without the forms' features
+//! (`arabic_fallback_shape`) and its stretching (`stch`). A ligature's skipped marks keep no
+//! ligature component, and none of the three fonts has a reverse chained
+//! lookup (type 8).
+use crate::layout::{Context, Entry, Mask, Table};
+use crate::script::{Direction, Plan, Shaper};
 use skrifa::raw::tables::gsub::{SubstitutionLookup, SubstitutionSubtables};
 use skrifa::raw::tables::layout::{
-    ChainedSequenceContext, ClassDef, CoverageTable, LangSys, SequenceContext, SequenceLookupRecord,
+    ChainedSequenceContext, ClassDef, CoverageTable, SequenceContext, SequenceLookupRecord,
 };
 use skrifa::raw::{FontRef, TableProvider};
 use skrifa::{GlyphId, Tag};
 
-/// The script tags tried for a Latin text, in `HarfBuzz`'s order.
-pub(crate) const SCRIPTS: [Tag; 3] = [Tag::new(b"latn"), Tag::new(b"DFLT"), Tag::new(b"dflt")];
+/// A feature of a stage: its tag, the glyphs it applies to and whether
+/// its lookups skip zero width joiners (`F_MANUAL_ZWJ` where not).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Feature {
+    /// The tag.
+    tag: Tag,
+    /// The glyphs it applies to.
+    mask: Mask,
+    /// Whether its lookups skip zero width joiners (`auto_zwj`).
+    is_auto_joiner: bool,
+}
 
-/// The features of the first stage.
-const FIRST_STAGE: [Tag; 1] = [Tag::new(b"rvrn")];
+impl Feature {
+    /// A global feature that skips zero width joiners.
+    const fn global(tag: [u8; 4]) -> Self {
+        Self {
+            tag: Tag::new(&tag),
+            mask: Mask::Global,
+            is_auto_joiner: true,
+        }
+    }
 
-/// The features of the second stage.
-const SECOND_STAGE: [Tag; 9] = [
-    Tag::new(b"ltra"),
-    Tag::new(b"ltrm"),
-    Tag::new(b"ccmp"),
-    Tag::new(b"locl"),
-    Tag::new(b"rlig"),
-    Tag::new(b"calt"),
-    Tag::new(b"clig"),
-    Tag::new(b"liga"),
-    Tag::new(b"rclt"),
+    /// A global feature that keeps zero width joiners (`F_MANUAL_ZWJ`).
+    const fn manual(tag: [u8; 4]) -> Self {
+        Self {
+            tag: Tag::new(&tag),
+            mask: Mask::Global,
+            is_auto_joiner: false,
+        }
+    }
+}
+
+/// The default shaper's features after `rvrn`, in one stage, past the
+/// direction's: `ccmp`, `locl`, `rlig`, `calt`, `clig`, `liga`, `rclt`.
+const DEFAULT_FEATURES: [Feature; 7] = [
+    Feature::global(*b"ccmp"),
+    Feature::global(*b"locl"),
+    Feature::global(*b"rlig"),
+    Feature::global(*b"calt"),
+    Feature::global(*b"clig"),
+    Feature::global(*b"liga"),
+    Feature::global(*b"rclt"),
 ];
+
+/// The features letter spacing turns off.
+const SPACED_OFF: [Tag; 3] = [Tag::new(b"liga"), Tag::new(b"clig"), Tag::new(b"calt")];
 
 /// How deep a contextual lookup may call others (`HB_MAX_NESTING_LEVEL`).
 const MAXIMUM_NESTING: u8 = 64;
 
-/// `glyphs` with the font's substitutions applied.
-pub(crate) fn substitute(font: &FontRef<'_>, glyphs: Vec<GlyphId>) -> Vec<GlyphId> {
-    let mut glyphs = glyphs;
-    for stage in [&FIRST_STAGE[..], &SECOND_STAGE[..]] {
-        for lookup in stage_lookups(font, stage) {
+/// The stages of the plan's substitutions (`hb_ot_shape_collect_features`
+/// and the shaper's `collect_features`): `rvrn` alone; the direction's
+/// features (`ltra` and `ltrm`, or `rtla` and `rtlm` on the glyphs it
+/// marks); then for the default shaper one stage of [`DEFAULT_FEATURES`],
+/// for the Arabic shaper (`collect_features_arabic`) `stch` with the
+/// direction's, `ccmp` and `locl`, each form's feature on the glyphs of
+/// that form, `rlig`, `calt`, then `liga`, `clig`, `mset` and `rclt`, the
+/// Arabic shaper's keeping zero width joiners; less the features letter
+/// spacing turns off where `is_spaced`.
+fn stages(plan: &Plan, is_spaced: bool) -> Vec<Vec<Feature>> {
+    let direction = match plan.target {
+        Direction::LeftToRight => [Feature::global(*b"ltra"), Feature::global(*b"ltrm")],
+        Direction::RightToLeft => [
+            Feature::global(*b"rtla"),
+            Feature {
+                tag: Tag::new(b"rtlm"),
+                mask: Mask::Mirroring,
+                is_auto_joiner: true,
+            },
+        ],
+    };
+    let mut stages = vec![vec![Feature::global(*b"rvrn")]];
+    match plan.shaper {
+        Shaper::Default => {
+            let mut stage = direction.to_vec();
+            stage.extend(DEFAULT_FEATURES);
+            stages.push(stage);
+        }
+        Shaper::Arabic => {
+            let mut stage = direction.to_vec();
+            stage.push(Feature::global(*b"stch"));
+            stages.push(stage);
+            stages.push(vec![Feature::manual(*b"ccmp"), Feature::manual(*b"locl")]);
+            for (form, tag) in crate::arabic::FORM_FEATURES {
+                stages.push(vec![Feature {
+                    tag,
+                    mask: Mask::Form(form),
+                    is_auto_joiner: false,
+                }]);
+            }
+            stages.push(vec![Feature::manual(*b"rlig")]);
+            stages.push(vec![Feature::manual(*b"calt")]);
+            stages.push(vec![
+                Feature::manual(*b"liga"),
+                Feature::manual(*b"clig"),
+                Feature::manual(*b"mset"),
+                Feature::global(*b"rclt"),
+            ]);
+        }
+    }
+    for stage in &mut stages {
+        stage.retain(|feature| !(is_spaced && SPACED_OFF.contains(&feature.tag)));
+    }
+    stages
+}
+
+/// A lookup of a stage, with the masks of the features that name it
+/// joined and their skipping of zero width joiners met
+/// (`hb_ot_map_builder_t::compile`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct StageLookup {
+    /// The lookup's index.
+    index: u16,
+    /// The glyphs it applies to, as bits of [`Mask`].
+    mask: u32,
+    /// Whether it skips zero width joiners.
+    is_auto_joiner: bool,
+}
+
+/// `entries`, a run's glyphs in logical order, with the font's
+/// substitutions of `plan` applied; `is_spaced` where the text has
+/// letter spacing.
+pub(crate) fn substitute(
+    font: &FontRef<'_>,
+    plan: &Plan,
+    entries: &mut Vec<Entry>,
+    is_spaced: bool,
+) {
+    for stage in stages(plan, is_spaced) {
+        for lookup in stage_lookups(font, plan, &stage) {
+            let Some(found) = lookup_of(font, lookup.index) else {
+                continue;
+            };
+            let context = Context {
+                font,
+                table: Table::Substitution,
+                properties: lookup_properties(&found),
+                is_auto_joiner: lookup.is_auto_joiner,
+                mask: lookup.mask,
+            };
             let mut at = 0;
-            while at < glyphs.len() {
-                at = apply_at(font, lookup, &mut glyphs, at, MAXIMUM_NESTING).unwrap_or(at + 1);
+            while let Some(entry) = entries.get(at) {
+                let applies = context.has_mask(entry) && context.keeps(entry);
+                let next = if applies {
+                    apply_at(&context, lookup.index, entries, at, MAXIMUM_NESTING)
+                } else {
+                    None
+                };
+                at = next.unwrap_or(at + 1);
             }
         }
     }
-    glyphs
 }
 
-/// The sorted indices of the lookups `features` name in the default
-/// language system of the font's script.
-fn stage_lookups(font: &FontRef<'_>, features: &[Tag]) -> Vec<u16> {
+/// `lookup_props`: a lookup's flags, with its mark filtering set above
+/// them where it has one.
+fn lookup_properties(lookup: &SubstitutionLookup<'_>) -> u32 {
+    let flags = u32::from(lookup.lookup_flag().to_bits());
+    let set = lookup.mark_filtering_set().map_or(0, u32::from);
+    flags | set.wrapping_shl(16)
+}
+
+/// The sorted lookups `features` name in the default language system of
+/// the plan's script.
+fn stage_lookups(font: &FontRef<'_>, plan: &Plan, features: &[Feature]) -> Vec<StageLookup> {
     let Ok(gsub) = font.gsub() else {
         return Vec::new();
     };
     let (Ok(scripts), Ok(list)) = (gsub.script_list(), gsub.feature_list()) else {
         return Vec::new();
     };
-    let language: Option<LangSys<'_>> = SCRIPTS.iter().find_map(|tag| {
-        let record = scripts
-            .script_records()
-            .iter()
-            .find(|record| record.script_tag() == *tag)?;
-        let script = record.script(scripts.offset_data()).ok()?;
-        script.default_lang_sys()?.ok()
-    });
-    let Some(language) = language else {
+    let Some(language) = plan.language(&scripts) else {
         return Vec::new();
     };
-    let mut lookups: Vec<u16> = Vec::new();
+    let mut lookups: Vec<StageLookup> = Vec::new();
     for index in language.feature_indices() {
         let Some(record) = list.feature_records().get(usize::from(index.get())) else {
             continue;
         };
-        if !features.contains(&record.feature_tag()) {
-            continue;
-        }
-        let Ok(feature) = record.feature(list.offset_data()) else {
+        let Some(feature) = features
+            .iter()
+            .find(|feature| feature.tag == record.feature_tag())
+        else {
             continue;
         };
-        lookups.extend(
-            feature
-                .lookup_list_indices()
-                .iter()
-                .map(skrifa::raw::types::BigEndian::get),
-        );
+        let Ok(table) = record.feature(list.offset_data()) else {
+            continue;
+        };
+        for lookup in table.lookup_list_indices() {
+            let index = lookup.get();
+            match lookups.iter_mut().find(|found| found.index == index) {
+                Some(found) => {
+                    found.mask |= feature.mask.bit();
+                    found.is_auto_joiner &= feature.is_auto_joiner;
+                }
+                None => lookups.push(StageLookup {
+                    index,
+                    mask: feature.mask.bit(),
+                    is_auto_joiner: feature.is_auto_joiner,
+                }),
+            }
+        }
     }
-    lookups.sort_unstable();
-    lookups.dedup();
+    lookups.sort_unstable_by_key(|lookup| lookup.index);
     lookups
 }
 
@@ -111,23 +253,38 @@ fn lookup_of<'font>(font: &FontRef<'font>, index: u16) -> Option<SubstitutionLoo
         .ok()
 }
 
-/// Lookup `index` applied once at `at`: the first subtable that applies
-/// writes, and the position after what it wrote is given; `None` where
-/// none applies.
+/// `entry` with `glyph` written by a substitution.
+fn substituted(entry: Entry, glyph: GlyphId) -> Entry {
+    Entry {
+        glyph,
+        is_substituted: true,
+        ..entry
+    }
+}
+
+/// Lookup `index` applied once at `at`, with the flags of `context` but
+/// for its own: the first subtable that applies writes, and the position
+/// after what it wrote is given; `None` where none applies.
 fn apply_at(
-    font: &FontRef<'_>,
+    context: &Context<'_>,
     index: u16,
-    glyphs: &mut Vec<GlyphId>,
+    entries: &mut Vec<Entry>,
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
+    let font = context.font;
     let lookup = lookup_of(font, index)?;
-    let glyph = *glyphs.get(at)?;
+    let context = Context {
+        properties: lookup_properties(&lookup),
+        ..*context
+    };
+    let entry = *entries.get(at)?;
+    let glyph = entry.glyph;
     match lookup.subtables().ok()? {
         SubstitutionSubtables::Single(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 if let Some(replaced) = single(&subtable, glyph) {
-                    *glyphs.get_mut(at)? = replaced;
+                    *entries.get_mut(at)? = substituted(entry, replaced);
                     return Some(at + 1);
                 }
             }
@@ -140,13 +297,13 @@ fn apply_at(
                     continue;
                 };
                 let sequence = subtable.sequences().get(usize::from(covered)).ok()?;
-                let written: Vec<GlyphId> = sequence
+                let written: Vec<Entry> = sequence
                     .substitute_glyph_ids()
                     .iter()
-                    .map(|id| GlyphId::from(id.get()))
+                    .map(|id| substituted(entry, GlyphId::from(id.get())))
                     .collect();
                 let count = written.len();
-                glyphs.splice(at..=at, written);
+                entries.splice(at..=at, written);
                 return Some(at + count);
             }
             None
@@ -159,7 +316,7 @@ fn apply_at(
                 };
                 let set = subtable.alternate_sets().get(usize::from(covered)).ok()?;
                 let first = set.alternate_glyph_ids().first()?;
-                *glyphs.get_mut(at)? = GlyphId::from(first.get());
+                *entries.get_mut(at)? = substituted(entry, GlyphId::from(first.get()));
                 return Some(at + 1);
             }
             None
@@ -172,15 +329,19 @@ fn apply_at(
                 };
                 let set = subtable.ligature_sets().get(usize::from(covered)).ok()?;
                 for ligature in set.ligatures().iter().filter_map(Result::ok) {
-                    let components = ligature.component_glyph_ids();
-                    let matches = components.iter().enumerate().all(|(offset, component)| {
-                        glyphs.get(at + 1 + offset) == Some(&GlyphId::from(component.get()))
-                    });
-                    if matches {
-                        let end = at + 1 + components.len();
-                        glyphs.splice(at..end, [GlyphId::from(ligature.ligature_glyph())]);
-                        return Some(at + 1);
-                    }
+                    let wanted: Vec<Match<'_>> = ligature
+                        .component_glyph_ids()
+                        .iter()
+                        .map(|component| Match::Glyph(GlyphId::from(component.get())))
+                        .collect();
+                    let Some(positions) = match_input(&context, entries, at, &wanted, false) else {
+                        continue;
+                    };
+                    return ligate(
+                        entries,
+                        &positions,
+                        GlyphId::from(ligature.ligature_glyph()),
+                    );
                 }
             }
             None
@@ -188,7 +349,7 @@ fn apply_at(
         SubstitutionSubtables::Contextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = context_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(font, &rules, glyphs, at, nesting) {
+                if let Some(end) = apply_rules(&context, &rules, entries, at, nesting) {
                     return Some(end);
                 }
             }
@@ -197,7 +358,7 @@ fn apply_at(
         SubstitutionSubtables::ChainContextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = chain_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(font, &rules, glyphs, at, nesting) {
+                if let Some(end) = apply_rules(&context, &rules, entries, at, nesting) {
                     return Some(end);
                 }
             }
@@ -205,6 +366,54 @@ fn apply_at(
         }
         SubstitutionSubtables::Reverse(_) | SubstitutionSubtables::EmptyExtension => None,
     }
+}
+
+/// `match_input`: the positions of the input's glyphs from `at` (the
+/// first glyph, then each of `wanted` found over the glyphs the lookup
+/// skips), matching a context where `is_context`; `None` where one is not
+/// found.
+fn match_input(
+    context: &Context<'_>,
+    entries: &[Entry],
+    at: usize,
+    wanted: &[Match<'_>],
+    is_context: bool,
+) -> Option<Vec<usize>> {
+    let mut positions = vec![at];
+    let mut current = at;
+    for component in wanted {
+        let accepts = |glyph: GlyphId| component.accepts(glyph);
+        current = context.next(entries, current, is_context, Some(&accepts))?;
+        positions.push(current);
+    }
+    Some(positions)
+}
+
+/// `ligate_input`: the ligature glyph in place of the first component,
+/// the other components removed and the glyphs skipped between them kept
+/// after it, every glyph of the match taking the smallest cluster of the
+/// match (`merge_clusters`); the position after the match.
+fn ligate(entries: &mut Vec<Entry>, positions: &[usize], ligature: GlyphId) -> Option<usize> {
+    let start = *positions.first()?;
+    let end = positions.last()? + 1;
+    let cluster = entries
+        .get(start..end)?
+        .iter()
+        .map(|entry| entry.cluster)
+        .min()?;
+    let first = *entries.get(start)?;
+    let mut written = vec![substituted(first, ligature)];
+    for (offset, entry) in entries.get(start..end)?.iter().enumerate() {
+        if !positions.contains(&(start + offset)) {
+            written.push(*entry);
+        }
+    }
+    for entry in &mut written {
+        entry.cluster = cluster;
+    }
+    let count = written.len();
+    entries.splice(start..end, written);
+    Some(start + count)
 }
 
 /// A single substitution's glyph for `glyph`, `None` where it does not
@@ -458,15 +667,16 @@ fn context_rules<'font>(subtable: &SequenceContext<'font>, glyph: GlyphId) -> Ve
 /// The first of `rules` that matches at `at` applied (`apply_lookup`),
 /// and the position after its input; `None` where none matches.
 fn apply_rules(
-    font: &FontRef<'_>,
+    context: &Context<'_>,
     rules: &[Rule<'_>],
-    glyphs: &mut Vec<GlyphId>,
+    entries: &mut Vec<Entry>,
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
-    let rule = rules.iter().find(|rule| matches_at(rule, glyphs, at))?;
-    let mut positions: Vec<usize> = (0..=rule.input.len()).map(|offset| at + offset).collect();
-    let mut end = at + positions.len();
+    let (rule, mut positions) = rules
+        .iter()
+        .find_map(|rule| matches_at(context, rule, entries, at).map(|found| (rule, found)))?;
+    let mut end = positions.last()? + 1;
     if nesting == 0 {
         return Some(end);
     }
@@ -475,11 +685,14 @@ fn apply_rules(
         let Some(&position) = positions.get(index) else {
             continue;
         };
-        let before = glyphs.len();
+        if position >= entries.len() {
+            continue;
+        }
+        let before = entries.len();
         if apply_at(
-            font,
+            context,
             record.lookup_list_index(),
-            glyphs,
+            entries,
             position,
             nesting - 1,
         )
@@ -487,7 +700,7 @@ fn apply_rules(
         {
             continue;
         }
-        let (Ok(after), Ok(before)) = (isize::try_from(glyphs.len()), isize::try_from(before))
+        let (Ok(after), Ok(before)) = (isize::try_from(entries.len()), isize::try_from(before))
         else {
             continue;
         };
@@ -528,26 +741,26 @@ fn apply_rules(
     Some(end)
 }
 
-/// Whether `rule` matches with its input starting at `at`.
-fn matches_at(rule: &Rule<'_>, glyphs: &[GlyphId], at: usize) -> bool {
-    let input_end = at + 1 + rule.input.len();
-    if input_end + rule.lookahead.len() > glyphs.len() || rule.backtrack.len() > at {
-        return false;
+/// The positions of the input of `rule` where it matches at `at`
+/// (`match_input`, then `match_lookahead` from its last glyph and
+/// `match_backtrack` from `at`, each over the glyphs the lookup skips in
+/// a context); `None` where it does not.
+fn matches_at(
+    context: &Context<'_>,
+    rule: &Rule<'_>,
+    entries: &[Entry],
+    at: usize,
+) -> Option<Vec<usize>> {
+    let positions = match_input(context, entries, at, &rule.input, true)?;
+    let mut current = *positions.last()?;
+    for wanted in &rule.lookahead {
+        let accepts = |glyph: GlyphId| wanted.accepts(glyph);
+        current = context.next(entries, current, true, Some(&accepts))?;
     }
-    let input = rule.input.iter().enumerate().all(|(offset, wanted)| {
-        glyphs
-            .get(at + 1 + offset)
-            .is_some_and(|glyph| wanted.accepts(*glyph))
-    });
-    let backtrack = rule.backtrack.iter().enumerate().all(|(offset, wanted)| {
-        glyphs
-            .get(at - 1 - offset)
-            .is_some_and(|glyph| wanted.accepts(*glyph))
-    });
-    let lookahead = rule.lookahead.iter().enumerate().all(|(offset, wanted)| {
-        glyphs
-            .get(input_end + offset)
-            .is_some_and(|glyph| wanted.accepts(*glyph))
-    });
-    input && backtrack && lookahead
+    let mut current = at;
+    for wanted in &rule.backtrack {
+        let accepts = |glyph: GlyphId| wanted.accepts(glyph);
+        current = context.previous(entries, current, true, Some(&accepts))?;
+    }
+    Some(positions)
 }

@@ -1,28 +1,39 @@
-//! Text measured as the page's canvas measures it with its web fonts
-//! (`assets/fonts`, which the page's `@font-face` rules load), in the
-//! pinned browser: the text shaped ([`shaping`], its glyphs substituted
-//! first, [`substitution`]), its width the shaped advances, and its ink box
-//! the union of its glyphs' hinted bounds ([`outline`]) each moved by the
-//! advances before it, as `measureText` gives them; and the bounds the
-//! page's graphics widen by a `writeText` of it.
+//! Text shaped and measured as the page's canvas shapes and measures it
+//! with its web fonts (`assets/fonts`, which the page's `@font-face` rules
+//! load), in the pinned browser: the text cut into words of one direction
+//! in visual order ([`prepare`]: its spaces normalized, its bidirectional
+//! runs), each shaped ([`shaping`], its script runs ([`script`]), its
+//! glyphs substituted first ([`substitution`]) over the glyphs a lookup
+//! skips ([`layout`]), an Arabic run's letters joined ([`arabic`]), its
+//! default ignorables hidden), its width the shaped
+//! advances, and its ink box the union of its glyphs' hinted bounds
+//! ([`outline`]) each moved by the advances before it, as `measureText`
+//! gives them; and the bounds the page's graphics widen by a `writeText`
+//! of it. The desktop app draws its text from this shaping.
 //!
 //! The skrifa and read-fonts versions are pinned to the ones the pinned
 //! browser vendors.
 //!
 //! # Incomplete
-//! Only the alphabetic baseline and left to right text are measured, and
-//! glyphs without offsets; at 4 pixels or less the browser would take
+//! Only the alphabetic baseline of a left to right canvas is measured,
+//! and glyphs without offsets; at 4 pixels or less the browser would take
 //! precise glyph bounds only with its experimental feature
 //! `CanvasTextMetricsPreciseBounds`, off in the pinned build, so the ink
 //! bounds of the runs are used at every size.
-mod outline;
+mod arabic;
+mod layout;
+mod mirroring;
+pub mod outline;
+mod prepare;
 pub mod rect;
-mod shaping;
+mod script;
+pub mod shaping;
 mod substitution;
+mod unicode;
 
-use crate::outline::{glyph_bounds, hinting};
+use crate::outline::{Verb, glyph_bounds, hinting, path};
 use crate::rect::{GlyphBoundsAccumulator, RectF};
-use crate::shaping::{Shaped, shape};
+use crate::shaping::{Shaped, ShapedWord, shape};
 use num_traits::ToPrimitive;
 use pb2_js_number::{js_max, js_min};
 use skrifa::FontRef;
@@ -123,14 +134,24 @@ impl Font {
         self.instances.insert(size.to_bits(), instance);
     }
 
-    /// The shaping of `text` at `size` pixels.
-    fn shape(&mut self, text: &str, size: f32) -> Shaped {
+    /// The shaping of `text` at `size` pixels with `letter_spacing`
+    /// pixels of letter spacing.
+    pub fn shape(&mut self, text: &str, size: f32, letter_spacing: f32) -> Shaped {
         self.ensure_instance(size);
         let instance = self.instances.get(&size.to_bits()).and_then(Option::as_ref);
         FontRef::new(&self.data)
             .ok()
-            .map(|font| shape(&font, text, size, instance))
+            .map(|font| shape(&font, (text, size, letter_spacing), instance))
             .unwrap_or_default()
+    }
+
+    /// The hinted outline of `glyph` at `size`, its verbs in pixels with
+    /// `y` downwards; `None` where the font has none.
+    pub fn outline(&mut self, glyph: u32, size: f32) -> Option<Vec<Verb>> {
+        self.ensure_instance(size);
+        let font = FontRef::new(&self.data).ok()?;
+        let instance = self.instances.get(&size.to_bits())?.as_ref()?;
+        path(&font, glyph, instance)
     }
 
     /// The rectangle of `glyph` at `size`, its mask's bounds as Skia's
@@ -148,35 +169,67 @@ impl Font {
         ))
     }
 
-    /// `TextMetrics::MeasureRuns` of `text` at `size`: each word (an item
-    /// of the plain text node, one run) has the ink bounds of its glyphs
-    /// (`ShapeResult::ComputeInkBounds`: each glyph's rectangle at its
-    /// origin in the run, accumulated by [`GlyphBoundsAccumulator`]),
-    /// moved by the widths before it and united into the text's
-    /// (`gfx::RectF::Union`); the width is the words' widths added.
+    /// `TextMetrics::MeasureRuns` of `text` at `size`: each item (one
+    /// shape result) has the ink bounds of its glyphs
+    /// ([`Font::item_ink`]), moved by the widths before it and united into
+    /// the text's (`gfx::RectF::Union`); the width is the items' widths
+    /// added.
     #[must_use]
     pub fn measure(&mut self, text: &str, size: f32) -> Measured {
-        let shaped = self.shape(text, size);
+        self.measure_spaced(text, size, 0.0)
+    }
+
+    /// [`Font::measure`] of `text` with `letter_spacing` pixels of letter
+    /// spacing.
+    #[must_use]
+    pub fn measure_spaced(&mut self, text: &str, size: f32, letter_spacing: f32) -> Measured {
+        let shaped = self.shape(text, size, letter_spacing);
         let mut glyph_bounds = RectF::default();
         let mut start = 0.0_f32;
         for word in &shaped.words {
-            let mut accumulated = GlyphBoundsAccumulator::default();
-            let mut origin = 0_i64;
-            for glyph in word {
-                let rectangle = self.rectangle(glyph.glyph, size).unwrap_or_default();
-                accumulated.unite(rectangle, position_of(origin));
-                origin += i64::from(glyph.advance);
-            }
-            let mut ink_bounds = RectF::default();
-            ink_bounds.union(accumulated.build_bounds());
+            let mut ink_bounds = self.item_ink(word, size, letter_spacing);
             ink_bounds.offset(start, 0.0);
             glyph_bounds.union(ink_bounds);
-            start += Shaped::word_width(word);
+            start += word.width();
         }
         Measured {
             width: start,
             ink: glyph_bounds,
         }
+    }
+
+    /// `ShapeResult::ComputeInkBounds` of an item: each run's glyphs'
+    /// rectangles at their origins, from the run's start rounded up
+    /// (`InlineLayoutUnit::FromFloatCeil`), accumulated by
+    /// [`GlyphBoundsAccumulator`] and united; with letter spacing, an item
+    /// of a negative width has its bounds widened left to cover it
+    /// (`PlainTextNode::Shape`).
+    fn item_ink(&mut self, word: &ShapedWord, size: f32, letter_spacing: f32) -> RectF {
+        let mut ink_bounds = RectF::default();
+        let mut run_advance = 0.0_f32;
+        for run in &word.runs {
+            let mut accumulated = GlyphBoundsAccumulator::default();
+            let mut origin = (f64::from(run_advance) * 65_536.0)
+                .ceil()
+                .to_i64()
+                .unwrap_or_default();
+            for glyph in run {
+                let rectangle = self.rectangle(glyph.glyph, size).unwrap_or_default();
+                accumulated.unite(rectangle, position_of(origin));
+                origin += i64::from(glyph.advance);
+            }
+            ink_bounds.union(accumulated.build_bounds());
+            run_advance += ShapedWord::run_width(run);
+        }
+        let width = word.width();
+        let has_spacing = letter_spacing != 0.0;
+        if has_spacing && width < 0.0 {
+            let left = width.min(ink_bounds.right() - ink_bounds.x());
+            if left < ink_bounds.x() {
+                ink_bounds.outset_left(ink_bounds.x() - left);
+            }
+        }
+        ink_bounds
     }
 
     /// The `actualBoundingBox` fields of `measureText` of `text` at `size`

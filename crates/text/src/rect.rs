@@ -103,6 +103,17 @@ impl RectF {
         self.width == 0.0 || self.height == 0.0
     }
 
+    /// `Outset(gfx::OutsetsF().set_left(left))`: the left side moves
+    /// `left` further left, the width growing by it.
+    pub fn outset_left(&mut self, left: f32) {
+        *self = Self::new(
+            self.horizontal - left,
+            self.vertical,
+            self.width + left,
+            self.height,
+        );
+    }
+
     /// `Offset(horizontal, vertical)`: the origin moves.
     pub fn offset(&mut self, horizontal: f32, vertical: f32) {
         self.horizontal += horizontal;

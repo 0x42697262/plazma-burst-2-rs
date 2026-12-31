@@ -17,11 +17,20 @@ fn allowed(source: &str, target: &str, internal: bool) -> bool {
     match source {
         "pb2_js_number" => target == "libm",
         "pb2_game" => matches!(target, "pb2_js_number" | "pb2_text"),
-        "pb2_text" => matches!(target, "skrifa" | "num-traits" | "pb2_js_number"),
+        "pb2_text" => matches!(
+            target,
+            "skrifa"
+                | "read-fonts"
+                | "num-traits"
+                | "pb2_js_number"
+                | "unicode-bidi"
+                | "unicode-script"
+                | "unicode-properties"
+        ),
         "pb2_map_format" => !internal,
         "pb2_preview" => !internal || target == "pb2_asset_import",
         "pb2_asset_import" => matches!(target, "png" | "serde_json"),
-        "pb2_desktop" => !internal || target == "pb2_game",
+        "pb2_desktop" => !internal || matches!(target, "pb2_game" | "pb2_text"),
         "pb2_asset_import_cli" | "xtask" => true,
         _ => false,
     }

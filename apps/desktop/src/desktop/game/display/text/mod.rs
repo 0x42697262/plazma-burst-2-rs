@@ -1,6 +1,6 @@
 //! Text as the page's canvas draws it with its web fonts (`assets/fonts`,
-//! which its `@font-face` rules load): shaped ([`shaping`]), measured as
-//! `measureText` measures it (the width, and the ink box of the glyphs'
+//! which its `@font-face` rules load): shaped and measured by `pb2_text`
+//! as `measureText` measures it (the width, and the ink box of the glyphs'
 //! mask rectangles), drawn by `fillText` (each glyph's mask
 //! ([`glyphs`]) at its position rounded to a whole pixel, the pinned
 //! browser's text being without subpixel positioning, through the
@@ -12,15 +12,11 @@ pub(crate) mod field;
 pub(crate) mod gamma;
 pub(crate) mod glyphs;
 pub(crate) mod shadow;
-pub(crate) mod shaping;
-pub(crate) mod substitution;
 
-use crate::desktop::game::display::text::glyphs::{GlyphMask, glyph_bounds, glyph_mask, hinting};
+use crate::desktop::game::display::text::glyphs::{GlyphMask, glyph_mask};
 use crate::desktop::game::display::text::shadow::Layer;
-use crate::desktop::game::display::text::shaping::{Shaped, position_to_float, shape};
 use num_traits::ToPrimitive;
-use skrifa::FontRef;
-use skrifa::outline::HintingInstance;
+use pb2_text::shaping::{Shaped, position_to_float};
 use std::collections::BTreeMap;
 
 /// A rectangle `(left, top, right, bottom)` in single precision.
@@ -37,82 +33,29 @@ pub(crate) struct Measured {
     pub(crate) ink: Option<Bounds>,
 }
 
-/// `gfx::RectF::Union`: an empty rectangle is left out.
-fn union(kept: Option<Bounds>, added: Bounds) -> Option<Bounds> {
-    let is_empty = added.0 >= added.2 || added.1 >= added.3;
-    if is_empty {
-        return kept;
-    }
-    Some(match kept {
-        None => added,
-        Some(found) => (
-            found.0.min(added.0),
-            found.1.min(added.1),
-            found.2.max(added.2),
-            found.3.max(added.3),
-        ),
-    })
-}
-
-/// A loaded web font and the glyphs drawn from it.
+/// A loaded web font, shaped and measured by `pb2_text`, and the masks of
+/// the glyphs drawn from it.
+#[derive(Debug)]
 pub(crate) struct Font {
-    /// The font file.
-    data: Vec<u8>,
-    /// The hinting instance of each size (by its bits).
-    instances: BTreeMap<u32, Option<HintingInstance>>,
+    /// The font, its shaping and its outlines.
+    shaper: pb2_text::Font,
     /// The mask of each glyph at each size (by the size's bits).
     masks: BTreeMap<(u32, u32), Option<GlyphMask>>,
-}
-
-impl std::fmt::Debug for Font {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Font")
-    }
 }
 
 impl Font {
     /// The font of the file's bytes, `None` where it does not parse.
     pub(crate) fn from_bytes(data: Vec<u8>) -> Option<Self> {
-        FontRef::new(&data).ok()?;
         Some(Self {
-            data,
-            instances: BTreeMap::new(),
+            shaper: pb2_text::Font::from_bytes(data)?,
             masks: BTreeMap::new(),
         })
     }
 
-    /// The font's tables.
-    fn reference(&self) -> Option<FontRef<'_>> {
-        FontRef::new(&self.data).ok()
-    }
-
     /// The shaping of `text` at `size` pixels with `letter_spacing`
-    /// pixels of letter spacing.
+    /// pixels of letter spacing ([`pb2_text::Font::shape`]).
     pub(crate) fn shape(&mut self, text: &str, (size, letter_spacing): (f32, f32)) -> Shaped {
-        self.ensure_instance(size);
-        let instance = self.instances.get(&size.to_bits()).and_then(Option::as_ref);
-        FontRef::new(&self.data)
-            .ok()
-            .map(|font| shape(&font, (text, size, letter_spacing), instance))
-            .unwrap_or_default()
-    }
-
-    /// Make the hinting instance of `size` once.
-    fn ensure_instance(&mut self, size: f32) {
-        if self.instances.contains_key(&size.to_bits()) {
-            return;
-        }
-        let instance = self.reference().and_then(|font| hinting(&font, size));
-        self.instances.insert(size.to_bits(), instance);
-    }
-
-    /// The mask rectangle of `glyph` at `size`, `(left, top, right,
-    /// bottom)`, `None` without ink.
-    fn rectangle(&mut self, glyph: u32, size: f32) -> Option<(i32, i32, i32, i32)> {
-        self.ensure_instance(size);
-        let font = FontRef::new(&self.data).ok()?;
-        let instance = self.instances.get(&size.to_bits())?.as_ref()?;
-        glyph_bounds(&font, glyph, instance)
+        self.shaper.shape(text, size, letter_spacing)
     }
 
     /// The mask of `glyph` at `size`, made once.
@@ -121,56 +64,36 @@ impl Font {
         if let Some(found) = self.masks.get(&key) {
             return found.clone();
         }
-        self.ensure_instance(size);
-        let made = FontRef::new(&self.data).ok().and_then(|font| {
-            let instance = self.instances.get(&size.to_bits())?.as_ref()?;
-            glyph_mask(&font, glyph, instance)
-        });
+        let made = self
+            .shaper
+            .outline(glyph, size)
+            .and_then(|verbs| glyph_mask(&verbs));
         self.masks.insert(key, made.clone());
         made
     }
 
-    /// `measureText` of `text` at `size` with `letter_spacing`: each
-    /// word's ink is the union of its glyphs' rectangles each moved by the
-    /// advances before it, the words' inks moved by the widths before them
-    /// (`MeasureRuns`).
+    /// `measureText` of `text` at `size` with `letter_spacing`
+    /// ([`pb2_text::Font::measure_spaced`]): its width, and its ink box,
+    /// `None` where it is empty.
     pub(crate) fn measure(&mut self, text: &str, (size, letter_spacing): (f32, f32)) -> Measured {
-        let shaped = self.shape(text, (size, letter_spacing));
-        let mut ink = None;
-        let mut start = 0.0_f32;
-        for word in &shaped.words {
-            let mut word_ink = None;
-            let mut origin = 0_i64;
-            for glyph in word {
-                if let Some((left, top, right, bottom)) = self.rectangle(glyph.glyph, size) {
-                    let shift = position_of(origin);
-                    word_ink = union(
-                        word_ink,
-                        (
-                            left.to_f32().unwrap_or_default() + shift,
-                            top.to_f32().unwrap_or_default(),
-                            right.to_f32().unwrap_or_default() + shift,
-                            bottom.to_f32().unwrap_or_default(),
-                        ),
-                    );
-                }
-                origin += i64::from(glyph.advance);
-            }
-            if let Some((left, top, right, bottom)) = word_ink {
-                ink = union(ink, (left + start, top, right + start, bottom));
-            }
-            start += Shaped::word_width(word);
-        }
+        let measured = self.shaper.measure_spaced(text, size, letter_spacing);
+        let ink = measured.ink;
+        let bounds = if ink.is_empty() {
+            None
+        } else {
+            Some((ink.x(), ink.y(), ink.right(), ink.bottom()))
+        };
         Measured {
-            width: shaped.width(),
-            ink,
+            width: measured.width,
+            ink: bounds,
         }
     }
 
     /// `fillText(text, x, y)` at `size` with `letter_spacing` in `color` onto
     /// `layer`, the text's origin at `origin` once the context's
-    /// translation `translate` is added: each word drawn after the widths
-    /// before it, each glyph's mask at `floor(position + 0.5)`.
+    /// translation `translate` is added: each item drawn after the widths
+    /// before it, its runs' glyphs one after another, each glyph's mask at
+    /// `floor(position + 0.5)`.
     pub(crate) fn fill_text(
         &mut self,
         layer: &mut Layer,
@@ -188,7 +111,7 @@ impl Font {
         for word in &shaped.words {
             let base = (translate.0 + point.0 + 0.5, translate.1 + point.1 + 0.5);
             let mut advance = 0.0_f32;
-            for glyph in word {
+            for glyph in word.runs.iter().flatten() {
                 let place = ((advance + base.0).floor().to_i64(), base.1.floor().to_i64());
                 if let (Some(mask), (Some(column), Some(row))) =
                     (self.mask(glyph.glyph, size), place)
@@ -197,14 +120,9 @@ impl Font {
                 }
                 advance += position_to_float(glyph.advance);
             }
-            point.0 += Shaped::word_width(word);
+            point.0 += word.width();
         }
     }
-}
-
-/// A 16.16 position as a float.
-fn position_of(position: i64) -> f32 {
-    position.to_f32().unwrap_or_default() / 65_536.0
 }
 
 /// `approx_scale`: `(a·b + a) >> 8`.
@@ -225,7 +143,7 @@ fn multiply_divide_255(first: u8, second: u8) -> u8 {
 /// `255 - aa`), an opaque color `_opaque` (`s·aa + d·(255 - aa)`), any
 /// other `_general` (the premultiplied color times `aa`, plus the pixel
 /// times 255 less that alpha), each product `approx_scale`.
-fn blend_mask_pixel(color: [u8; 4], coverage: u8, under: [u8; 4]) -> [u8; 4] {
+pub(crate) fn blend_mask_pixel(color: [u8; 4], coverage: u8, under: [u8; 4]) -> [u8; 4] {
     let [red, green, blue, alpha] = color;
     let mut blended = [0_u8; 4];
     if color == [0, 0, 0, u8::MAX] {

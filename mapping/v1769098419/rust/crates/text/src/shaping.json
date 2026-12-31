@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/shaping.rs",
+  "items": [
+    {
+      "item": "RunShaper::shape_run",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shape.cc:672–700 (`hb_ot_rotate_chars`), 772–841 (`hb_ot_zero_width_default_ignorables`, `hb_ot_hide_default_ignorables`), 1104–1112 (`hb_ot_position`, the reversal), 1180–1208 (`hb_ot_shape_internal`)."
+      ]
+    },
+    {
+      "item": "apply_letter_spacing",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/shaping/shape_result.cc:1006–1060 (`ApplySpacingOrExpansion`), shape_result_spacing.cc:104–140 (`ComputeSpacing`, `IgnoreLetterSpacingInCursiveScripts` stable in runtime_enabled_features.json5)."
+      ]
+    }
+  ]
+}

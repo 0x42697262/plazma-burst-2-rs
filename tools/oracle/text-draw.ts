@@ -24,7 +24,8 @@
  *   (deviations under 2), the two TrueType fonts and the sizes the
  *   decorations' text frames (spritesheets.js:1031–1060) and the HUD use,
  *   and the hex colors with alpha the HUD gives its texts, short forms,
- *   black and a text that is no color.
+ *   black and a text that is no color; then `IGNORABLE_CASES` and
+ *   `RIGHT_TO_LEFT_CASES`.
  *
  * The fonts are the game's `fonts/`, loaded as web fonts (`FontFace`), as
  * the page's `@font-face` rules load them.
@@ -63,6 +64,51 @@ const LABEL_FONT = { family: "EuropeExt", file: "EuropeExtNonBold.otf" };
 const MONO_FONT = { family: "DejaVuSansMono", file: "DejaVuSansMono.ttf" };
 const ROBOTO_FONT = { family: "Roboto", file: "Roboto.ttf" };
 const BLACK = "#000000ff";
+/**
+ * Names and chat lines with default ignorables and the other characters
+ * the canvas's text preparation changes: zero width joiners between a
+ * kerned pair (A V) and inside a ligature (Roboto's `fi`), a zero width
+ * space, soft hyphen, byte order mark and marks of direction (each a word
+ * of its own after the preparation), a word joiner, a combining grapheme
+ * joiner, bidi isolates and a line tabulation.
+ */
+export const IGNORABLE_CASES: Case[] = [
+  { ...LABEL_FONT, size: 30, text: "A\u200dV To", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "A\u200cV To", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "A\u200bV To", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "A\u2060V Ob\u00adserver", color: "#aaffaa", shadows: [[0, 0, 3, "#0000007f"], [1.5, 1.5, 0, BLACK]] },
+  { ...LABEL_FONT, size: 30, text: "\ufeffProxy\u200e \u200fWyvern", color: "#ffff22", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Sni\u034fper \u2066Lily\u2069", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Ob\u000bserver", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 33, text: "f\u200di f\u200ci fi", color: "#ffffff", shadows: [] },
+  { ...MONO_FONT, size: 21, text: "chat\u200d: hi\u200b!", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 27, text: "A\u200dV", color: "#FF0000", shadows: [], letterSpacing: 3 },
+];
+
+/**
+ * Right to left text in the two fonts that hold Arabic letters: words of
+ * letters that join only to the right (dal, alef, ra, zain, waw), words
+ * whose letters join (initial, medial and final forms, lam and alef in
+ * one glyph), with zero width joiners and non-joiners between letters,
+ * in right to left runs among left to right text, with mirrored
+ * brackets, European and Arabic-Indic digits, and with letter spacing,
+ * which a cursive script's letters do not take.
+ */
+export const RIGHT_TO_LEFT_CASES: Case[] = [
+  { ...ROBOTO_FONT, size: 30, text: "دار", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "Ali (ورد) 12", color: "#aaffaa", shadows: [[1.5, 1.5, 0, BLACK]] },
+  { ...ROBOTO_FONT, size: 30, text: "رز 123 [دار]!", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "AV ورد To ١٢٣", color: "#ffff22", shadows: [] },
+  { ...MONO_FONT, size: 21, text: "Proxy: دار زر (ok)", color: "#ffffff", shadows: [] },
+  { ...MONO_FONT, size: 30, text: "«ورد» <زر>", color: "#ff8888", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "دار زر", color: "#ffffff", shadows: [], letterSpacing: 3 },
+  { ...ROBOTO_FONT, size: 30, text: "\u202eAV To\u202c ok", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "مرحبا سلام", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "Ali علي محمد (لا)", color: "#ffff22", shadows: [[1.5, 1.5, 0, BLACK]] },
+  { ...MONO_FONT, size: 21, text: "chat: مرحبا علي!", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "ب\u200cب ب\u200dا بب", color: "#ffffff", shadows: [] },
+];
+
 /** The fields compared beyond the labels. */
 export const CASES: Case[] = [
   { ...LABEL_FONT, size: 30, text: "Observer", color: "#ffffff", shadows: [[0, 0, 0.5, BLACK]] },
@@ -100,6 +146,8 @@ export const CASES: Case[] = [
   { ...ROBOTO_FONT, size: 33, text: "ffi spaced", color: "#ffffff", shadows: [], letterSpacing: 3 },
   { ...MONO_FONT, size: 21, text: "Menu", color: "#FFFFFF99", shadows: [], letterSpacing: 1 },
   { ...LABEL_FONT, size: 24, text: "Wide", color: "#ffffff", shadows: [[0, 0, 3, "#0000007f"]], letterSpacing: 2.5 },
+  ...IGNORABLE_CASES,
+  ...RIGHT_TO_LEFT_CASES,
 ];
 
 const [output] = process.argv.slice(2);

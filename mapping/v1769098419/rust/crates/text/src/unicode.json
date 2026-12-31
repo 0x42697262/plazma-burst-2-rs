@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/unicode.rs",
+  "items": [
+    {
+      "item": "is_canvas_space",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/text/character.h:226–238."
+      ]
+    },
+    {
+      "item": "is_treated_as_space",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/text/character.h:159–162."
+      ]
+    },
+    {
+      "item": "is_legacy_zero_width_space",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/text/character.h:167–175."
+      ]
+    },
+    {
+      "item": "maybe_bidi_right_to_left",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/text/character.h:307–322."
+      ]
+    },
+    {
+      "item": "is_default_ignorable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-unicode.hh:167–197."
+      ]
+    },
+    {
+      "item": "ignorable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout.hh:216–249 (`_hb_glyph_info_set_unicode_props`)."
+      ]
+    },
+    {
+      "item": "glyph_character",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/shaping/harfbuzz_face.cc:88–113 (`HarfBuzzGetGlyph`)."
+      ]
+    }
+  ]
+}

@@ -1310,8 +1310,8 @@ dependencies = [
  "jiff",
  "num-traits",
  "pb2_game",
+ "pb2_text",
  "pixels",
- "read-fonts",
  "serde_json",
  "skrifa",
  "tiny-skia",
@@ -1354,7 +1354,11 @@ version = "0.1.0"
 dependencies = [
  "num-traits",
  "pb2_js_number",
+ "read-fonts",
  "skrifa",
+ "unicode-bidi",
+ "unicode-properties",
+ "unicode-script",
 ]
 
 [[package]]
@@ -2005,6 +2009,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "unicode-bidi"
+version = "0.3.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2015,6 +2025,12 @@ name = "unicode-properties"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"
+
+[[package]]
+name = "unicode-script"
+version = "0.5.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
 
 [[package]]
 name = "unicode-segmentation"

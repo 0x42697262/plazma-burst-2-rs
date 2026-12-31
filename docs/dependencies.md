@@ -11,7 +11,7 @@ alone ([style](style.md) §11).
 | Crate | Used by | Purpose |
 |---|---|---|
 | `pb2_js_number` (`crates/js_number`) | `pb2_game` | JavaScript number semantics: `ToInt32`, rounding, the `Math` functions as V8 computes them |
-| `pb2_text` (`crates/text`) | `pb2_game` | The canvas's text measurement in the page's web fonts (`measureText`, a graphics' bounds after `writeText`), equal to the pinned browser's to the bit (`chrome_measures`); the app's drawing may use it later |
+| `pb2_text` (`crates/text`) | `pb2_game`, `apps/desktop` | The canvas's text shaping and measurement in the page's web fonts (`measureText`, a graphics' bounds after `writeText`: words, bidirectional runs, script runs, default ignorables hidden), equal to the pinned browser's to the bit (`chrome_measures`); the app draws its text from this one shaping |
 | `pb2_game` (`crates/game`) | `apps/desktop` | The translated game |
 | `pb2_map_format` (`crates/map_format`) | its own binary `campaign_inventory` | Map XML reading and the campaign inventory |
 | `pb2_asset_import` (`crates/asset_import`) | `crates/preview`, `tools/asset_import` | Sprite sheets and media of `assets/` |
@@ -21,8 +21,11 @@ alone ([style](style.md) §11).
 
 | Crate | Version | Used by | Purpose |
 |---|---|---|---|
-| `skrifa` | `=0.46.2` | `apps/desktop` (text), `crates/text` | Glyph outlines, hinting (`HintingInstance`) and hinted advances of the page's web fonts |
-| `read-fonts` | `=0.43.3` | `apps/desktop` (text) | The font tables `skrifa` does not wrap: the positioning table's kerning (`GPOS`) and the substitution table (`GSUB`) |
+| `skrifa` | `=0.46.2` | `crates/text`, `apps/desktop` (its tests) | Glyph outlines, hinting (`HintingInstance`) and hinted advances of the page's web fonts |
+| `read-fonts` | `=0.43.3` | `crates/text` (read through `skrifa::raw`, declared to hold the pin) | The font tables `skrifa` does not wrap: the positioning table's kerning (`GPOS`), the substitution table (`GSUB`) and the glyph classes (`GDEF`) |
+| `unicode-bidi` | `=0.3.18` | `crates/text` | The Unicode bidirectional algorithm, for the visual runs of a text that may hold right to left characters (Blink's `BidiParagraph` uses ICU; this is the version the pinned Chrome vendors, Unicode 16) |
+| `unicode-script` | `0.5` | `crates/text` | The Unicode `Script` property, for a word's script runs and the script tags its fonts' layout is looked up by |
+| `unicode-properties` | `0.1` (`general-category`) | `crates/text` | The Unicode general category: the marks of a font without glyph classes, the Arabic joining types the table leaves to it |
 | `tiny-skia` | `0.11` | `apps/desktop` | Pixel buffers (`Pixmap`) and PNG reading and writing in the screenshot tests; the drawing itself is the port of Skia in `display/` |
 | `num-traits` | `0.2` | `apps/desktop`, `crates/text` | Checked numeric conversions (`ToPrimitive`) in place of `as` casts |
 | `serde_json` | `1` (`float_roundtrip`) | `apps/desktop`, `crates/asset_import`, `crates/map_format`, `tools/xtask`, the tests of `crates/game` | Settings, sprite sheet data, oracle samples and fixtures; `float_roundtrip` keeps every captured double exact |

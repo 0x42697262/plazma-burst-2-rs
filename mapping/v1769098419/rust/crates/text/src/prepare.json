@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/prepare.rs",
+  "items": [
+    {
+      "item": "items",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/plain_text_node.cc:262–375 (`PlainTextNode::SegmentText`, `SegmentWord`)."
+      ]
+    },
+    {
+      "item": "normalize",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/plain_text_node.cc:24–80 (`NormalizeSpacesAndMaybeBidiInternal`)."
+      ]
+    },
+    {
+      "item": "is_word_delimiter",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/plain_text_node.cc:82–89 (`IsWordDelimiter`), 91–152 (`NextWordEndIndex`)."
+      ]
+    },
+    {
+      "item": "visual_runs",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "chromium/src at tag 156.0.8078.4 (the pinned Chrome for Testing): third_party/blink/renderer/platform/fonts/plain_text_node.cc:287–308 (`BidiParagraph::SetParagraph`, `IsUnidirectional`, `GetVisualRuns`); the Unicode bidirectional algorithm from the crate unicode-bidi 0.3.18, the version chromium vendors (third_party/rust/chromium_crates_io/Cargo.lock)."
+      ]
+    }
+  ]
+}

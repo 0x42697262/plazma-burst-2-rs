@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/layout.rs",
+  "items": [
+    {
+      "item": "Context::keeps",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout-gsubgpos.hh (`check_glyph_property`, `match_properties_mark`)."
+      ]
+    },
+    {
+      "item": "Context::may_skip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout-gsubgpos.hh:818–882 (`matcher_t::init`, `may_skip`)."
+      ]
+    },
+    {
+      "item": "Context::step",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout-gsubgpos.hh:972–990 (`skipping_iterator_t::match`)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/arabic.rs",
+  "items": [
+    {
+      "item": "JOINING",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shaper-arabic-table.hh:23–76 (`_hb_arabic_joining_u8`)."
+      ]
+    },
+    {
+      "item": "table_type",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shaper-arabic-table.hh:78–83 (`_hb_arabic_joining_joining_type`)."
+      ]
+    },
+    {
+      "item": "joining_type",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shaper-arabic.cc:85–96 (`get_joining_type`)."
+      ]
+    },
+    {
+      "item": "STATES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shaper-arabic.cc:133–162 (`arabic_state_table`)."
+      ]
+    },
+    {
+      "item": "forms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shaper-arabic.cc:298–374 (`arabic_joining`)."
+      ]
+    }
+  ]
+}

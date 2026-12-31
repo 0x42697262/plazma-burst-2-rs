@@ -14,7 +14,7 @@ use skrifa::{FontRef, GlyphId, MetadataProvider};
 
 /// The verbs of a path as the pen writes them.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Verb {
+pub enum Verb {
     /// `moveTo`.
     Move((f32, f32)),
     /// `lineTo`.
@@ -107,7 +107,8 @@ impl OutlinePen for VerbsPen {
 
 /// The hinting instance of `font` at `size` pixels, `None` where Skrifa
 /// cannot make one.
-pub(crate) fn hinting(font: &FontRef<'_>, size: f32) -> Option<HintingInstance> {
+#[must_use]
+pub fn hinting(font: &FontRef<'_>, size: f32) -> Option<HintingInstance> {
     HintingInstance::new(
         &font.outline_glyphs(),
         Size::new(size),
@@ -125,7 +126,8 @@ pub(crate) fn hinting(font: &FontRef<'_>, size: f32) -> Option<HintingInstance> 
 }
 
 /// The hinted path of `glyph`, its verbs in pixels with `y` downwards.
-fn path(font: &FontRef<'_>, glyph: u32, instance: &HintingInstance) -> Option<Vec<Verb>> {
+#[must_use]
+pub fn path(font: &FontRef<'_>, glyph: u32, instance: &HintingInstance) -> Option<Vec<Verb>> {
     let outlines = font.outline_glyphs();
     let outline = outlines.get(GlyphId::new(glyph))?;
     let mut pen = VerbsPen::default();
@@ -138,7 +140,8 @@ fn path(font: &FontRef<'_>, glyph: u32, instance: &HintingInstance) -> Option<Ve
 /// The advance the hinted outline of `glyph` adjusts
 /// (`AdjustedMetrics::advance_width`), `None` where the drawing gives
 /// none or fails.
-pub(crate) fn hinted_advance(
+#[must_use]
+pub fn hinted_advance(
     font: &FontRef<'_>,
     glyph: GlyphId,
     instance: &HintingInstance,
@@ -153,7 +156,8 @@ pub(crate) fn hinted_advance(
 }
 
 /// Every point of `verbs`, control points included.
-fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
+#[must_use]
+pub fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
     let mut found = Vec::new();
     for verb in verbs {
         match verb {
@@ -168,7 +172,8 @@ fn points(verbs: &[Verb]) -> Vec<(f32, f32)> {
 
 /// `SkRect::roundOut` of the bounds of `points`: `None` for no point or an
 /// empty rectangle.
-fn rounded_bounds(points: &[(f32, f32)]) -> Option<(i32, i32, i32, i32)> {
+#[must_use]
+pub fn rounded_bounds(points: &[(f32, f32)]) -> Option<(i32, i32, i32, i32)> {
     let first = points.first()?;
     let (left, top, right, bottom) = points.iter().fold(
         (first.0, first.1, first.0, first.1),
@@ -194,7 +199,8 @@ fn rounded_bounds(points: &[(f32, f32)]) -> Option<(i32, i32, i32, i32)> {
 
 /// The bounds of `glyph`'s mask, `(left, top, right, bottom)`, `None` for
 /// a glyph without ink.
-pub(crate) fn glyph_bounds(
+#[must_use]
+pub fn glyph_bounds(
     font: &FontRef<'_>,
     glyph: u32,
     instance: &HintingInstance,

@@ -1,7 +1,8 @@
 //! The edge clipper against the pinned browser's fills of curved paths
 //! that cross their canvas (`tools/oracle/curve-draw.ts`).
 use crate::desktop::game::display::sampling::coverage::segments_coverage;
-use crate::desktop::game::display::text::glyphs::{Verb, convexity, points, segments};
+use crate::desktop::game::display::text::glyphs::{convexity, segments};
+use pb2_text::outline::{Verb, points};
 use std::path::Path;
 
 /// The canvas of `tools/oracle/curve-draw.ts`.

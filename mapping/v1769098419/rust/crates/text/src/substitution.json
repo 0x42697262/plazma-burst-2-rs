@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/text/src/substitution.rs",
+  "items": [
+    {
+      "item": "ligate",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout-gsubgpos.hh (`ligate_input`)."
+      ]
+    },
+    {
+      "item": "apply_rules",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-layout-gsubgpos.hh:2693–2800 (`apply_lookup`), 4527–4570 (`chain_context_apply_lookup`)."
+      ]
+    },
+    {
+      "item": "stages",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "HarfBuzz at f5efbbef3841bdcdc6427bde7c2971f62ac8c8f1 (14.4.0, chromium/src DEPS `harfbuzz_revision`): src/hb-ot-shape.cc (`hb_ot_shape_collect_features`), src/hb-ot-shaper-arabic.cc:183–268 (`collect_features_arabic`)."
+      ]
+    }
+  ]
+}

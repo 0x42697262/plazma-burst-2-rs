@@ -6,7 +6,7 @@ publish = false
 
 [features]
 default = ["desktop"]
-desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json", "dep:jiff", "dep:skrifa", "dep:read-fonts"]
+desktop = ["dep:font8x8", "dep:pb2_game", "pb2_game/physics", "dep:tiny-skia", "dep:num-traits", "dep:winit", "dep:pixels", "dep:getrandom", "dep:serde_json", "dep:jiff", "dep:skrifa", "dep:pb2_text"]
 
 [dependencies]
 pb2_game = { workspace = true, optional = true }
@@ -14,7 +14,7 @@ tiny-skia = { workspace = true, optional = true }
 num-traits = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 skrifa = { workspace = true, optional = true }
-read-fonts = { workspace = true, optional = true }
+pb2_text = { workspace = true, optional = true }
 
 [[bin]]
 name = "pb2_desktop"
