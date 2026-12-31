@@ -429,6 +429,7 @@ impl Session {
                 lights: &self.host.lights,
                 decors: &self.host.decors,
                 characters: &self.host.characters,
+                hud: &self.host.hud,
             };
             draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
             letterbox(&mut self.frame, &view);

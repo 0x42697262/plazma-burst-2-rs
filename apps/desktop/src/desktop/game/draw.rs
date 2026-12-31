@@ -47,6 +47,8 @@ pub(crate) struct View<'host> {
     pub(crate) decors: &'host crate::desktop::game::display::decors::DecorLook,
     /// The characters' clips.
     pub(crate) characters: &'host crate::desktop::game::display::characters::CharacterLook,
+    /// The HUD's bars.
+    pub(crate) hud: &'host crate::desktop::game::display::hud::HudLook,
 }
 
 /// The `game` clip's transform: world units to the frame's pixels.
@@ -266,6 +268,7 @@ pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &
         lights: view.lights,
         decors: view.decors,
         characters: view.characters,
+        hud: view.hud,
         time: view.clock,
         moment: view.time,
     };

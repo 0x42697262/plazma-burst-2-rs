@@ -119,3 +119,34 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
     assert!(failures.is_empty(), "{failures:?}");
     Ok(())
 }
+
+/// `SkBlitRow::Color32` of `#000000d9` over an opaque gray: each channel
+/// times `256 - 217` over 256, plus the color's (its alpha 217).
+#[test]
+fn a_translucent_color_blends_as_the_legacy_blitter() {
+    let blended =
+        crate::desktop::game::display::paths::color32([100, 100, 100, 255], [0, 0, 0, 217]);
+    assert_eq!(blended, [15, 15, 15, 255]);
+}
+
+/// A color's paint under `globalAlpha`: opaque black is the black
+/// blitter's, another opaque color the opaque blitter's, a half opacity
+/// rounds its alpha half up, and none is left at 0.
+#[test]
+fn a_color_paint_follows_its_alpha() {
+    use crate::desktop::game::display::paths::{Paint, color_paint};
+    assert_eq!(color_paint([0, 0, 0, 255], 1.0), Some(Paint::Black));
+    assert_eq!(
+        color_paint([0x99, 0, 0, 255], 1.0),
+        Some(Paint::Solid([0x99, 0, 0]))
+    );
+    assert_eq!(
+        color_paint([0, 0, 0, 0xD9], 1.0),
+        Some(Paint::Translucent([0, 0, 0, 0xD9]))
+    );
+    assert_eq!(
+        color_paint([0xFF, 0, 0, 255], 0.5),
+        Some(Paint::Translucent([0xFF, 0, 0, 128]))
+    );
+    assert_eq!(color_paint([0xFF, 0, 0, 255], 0.0), None);
+}

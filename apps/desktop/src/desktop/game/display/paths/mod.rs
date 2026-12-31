@@ -278,6 +278,9 @@ pub(crate) enum Paint {
     Black,
     /// Another opaque color, red, green and blue.
     Solid([u8; 3]),
+    /// A color neither opaque nor transparent, red, green, blue and alpha
+    /// (not premultiplied).
+    Translucent([u8; 4]),
     /// A linear gradient.
     Linear(LinearGradient),
 }
@@ -594,12 +597,16 @@ fn paint_alphas(
     paint: &Paint,
 ) -> Option<()> {
     let shader = match paint {
-        Paint::Black | Paint::Solid(_) => None,
+        Paint::Black | Paint::Solid(_) | Paint::Translucent(_) => None,
         Paint::Linear(gradient) => Some(Shader::new(gradient, Affine::of(target.matrix)?)?),
     };
     let solid = match paint {
         Paint::Solid(color) => Some((*color, alphas.is_mask())),
-        Paint::Black | Paint::Linear(_) => None,
+        Paint::Black | Paint::Linear(_) | Paint::Translucent(_) => None,
+    };
+    let translucent = match paint {
+        Paint::Translucent(color) => Some(*color),
+        Paint::Black | Paint::Solid(_) | Paint::Linear(_) => None,
     };
     let opacity = target.alpha.to_f32()?;
     for row in alphas.top..alphas.top + alphas.height {
@@ -611,11 +618,16 @@ fn paint_alphas(
             if coverage == 0 {
                 continue;
             }
-            match solid {
-                Some((color, is_mask)) => {
+            match (solid, translucent) {
+                (Some((color, is_mask)), _) => {
                     blend_solid(target, (column, row), coverage, (color, is_mask))?;
                 }
-                None => blend(target, (column, row), coverage, (shader.as_ref(), opacity))?,
+                (None, Some(color)) => {
+                    blend_translucent(target, (column, row), coverage, (color, alphas.is_mask()))?;
+                }
+                (None, None) => {
+                    blend(target, (column, row), coverage, (shader.as_ref(), opacity))?;
+                }
             }
         }
     }
@@ -694,6 +706,122 @@ fn blend_solid(
     *target.canvas.pixels_mut().get_mut(index)? =
         PremultipliedColorU8::from_rgba(red, green, blue, alpha)?;
     Some(())
+}
+
+/// `blit_row_color32`, `SkBlitRow::Color32` of one pixel: nothing for a
+/// transparent `color` (premultiplied), the color itself for an opaque
+/// one, else each channel of the pixel times `256 - alpha` over 256, plus
+/// the color's.
+pub(crate) fn color32(pixel: [u8; 4], color: [u8; 4]) -> [u8; 4] {
+    let alpha = color[3];
+    if alpha == 0 {
+        return pixel;
+    }
+    if alpha == FULL {
+        return color;
+    }
+    let keep = 256 - u16::from(alpha);
+    let mut blended = [0_u8; 4];
+    for (slot, (under, top)) in blended.iter_mut().zip(pixel.iter().zip(color)) {
+        let scaled = (u16::from(*under) * keep) >> 8;
+        *slot = u8::try_from(scaled + u16::from(top)).unwrap_or(FULL);
+    }
+    blended
+}
+
+/// One pixel of `coverage` in `color` (not premultiplied, neither opaque
+/// nor transparent), by the legacy blitter of such a color
+/// (`SkARGB32_Blitter`, its color premultiplied by `SkMulDiv255Round`):
+/// drawn as a mask (`blit_mask_d32_a8_general`: the color times the
+/// coverage, plus the pixel times 255 less that alpha, each product
+/// `(a·b + a) >> 8`) where the mask blitter made the coverage; else as a
+/// run (`blitAntiH`: the color times `coverage + 1` over 256
+/// (`SkAlphaMulQ`), laid over the pixel by `SkBlitRow::Color32`).
+fn blend_translucent(
+    target: &mut Target<'_>,
+    (column, row): (i32, i32),
+    coverage: u8,
+    (color, is_mask): ([u8; 4], bool),
+) -> Option<()> {
+    let Some(index) = pixel_index(target.canvas, column, row) else {
+        return Some(());
+    };
+    let pixel = *target.canvas.pixels().get(index)?;
+    let under = [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()];
+    let [red, green, blue, alpha] = color;
+    let blended = if is_mask {
+        crate::desktop::game::display::text::blend_mask_pixel(color, coverage, under)
+    } else {
+        let premultiplied = [
+            multiply_rounded(red, alpha),
+            multiply_rounded(green, alpha),
+            multiply_rounded(blue, alpha),
+            alpha,
+        ];
+        let scale = u16::from(coverage) + 1;
+        let scaled = premultiplied
+            .map(|value| u8::try_from((u16::from(value) * scale) >> 8).unwrap_or(FULL));
+        color32(under, scaled)
+    };
+    let [red, green, blue, alpha] = blended;
+    *target.canvas.pixels_mut().get_mut(index)? =
+        PremultipliedColorU8::from_rgba(red, green, blue, alpha)?;
+    Some(())
+}
+
+/// The paint of a canvas color `color` (red, green, blue and alpha, not
+/// premultiplied) under `globalAlpha` `opacity`: its alpha times the
+/// opacity (`CanvasStyle::ApplyColorToFlags`), in 8 bits as the legacy
+/// blitter takes the paint's color (`SkColor4f::toSkColor`, rounded half
+/// up); `None` where it is transparent.
+pub(crate) fn color_paint(color: [u8; 4], opacity: f64) -> Option<Paint> {
+    let [red, green, blue, alpha] = color;
+    let share = (f32::from(alpha) / CHANNEL_TOP) * opacity.to_f32()?;
+    let scaled = (share * CHANNEL_TOP + 0.5)
+        .trunc()
+        .clamp(0.0, CHANNEL_TOP)
+        .to_u8()?;
+    match scaled {
+        0 => None,
+        FULL if [red, green, blue] == [0, 0, 0] => Some(Paint::Black),
+        FULL => Some(Paint::Solid([red, green, blue])),
+        _ => Some(Paint::Translucent([red, green, blue, scaled])),
+    }
+}
+
+/// `stroke()` of the rectangle `(left, top, right, bottom)` (a path of
+/// `rect` after `beginPath`, clockwise) `width` units wide with the miter
+/// joins, as Skia strokes a rectangle (`SkStroke::strokeRect`): the
+/// rectangle moved out by half the width, clockwise, and where the width
+/// is below its width and height, the rectangle moved in by half the
+/// width, counterclockwise, filled by the nonzero winding rule.
+pub(crate) fn stroke_rectangle(
+    target: &mut Target<'_>,
+    (left, top, right, bottom): (f32, f32, f32, f32),
+    width: f32,
+    paint: &Paint,
+) -> Option<()> {
+    let radius = width / 2.0;
+    if radius <= 0.0 {
+        return Some(());
+    }
+    let (left, right) = (left.min(right), left.max(right));
+    let (top, bottom) = (top.min(bottom), top.max(bottom));
+    let mut contours = vec![vec![
+        (left - radius, top - radius),
+        (right + radius, top - radius),
+        (right + radius, bottom + radius),
+        (left - radius, bottom + radius),
+    ]];
+    if width < (right - left).min(bottom - top) {
+        contours.push(vec![
+            (left + radius, top + radius),
+            (left + radius, bottom - radius),
+            (right - radius, bottom - radius),
+            (right - radius, top + radius),
+        ]);
+    }
+    fill_contours(target, &contours, paint)
 }
 
 /// `stroke()` of the closed polygon `points` in black as a hairline (a

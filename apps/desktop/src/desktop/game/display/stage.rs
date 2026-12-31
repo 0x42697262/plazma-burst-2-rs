@@ -12,7 +12,9 @@
 //! ([`crate::desktop::game::display::decors`]), whose parts come from the
 //! sprite sheets ([`crate::desktop::game::display::sheets`]). The rest of
 //! the `game` layer, the HUD and the cursor are drawn by
-//! [`crate::desktop::game::draw`] in shapes, over the stage.
+//! [`crate::desktop::game::draw`] in shapes, over the stage, but the
+//! HUD's bars, the stage's last children
+//! ([`crate::desktop::game::display::hud`]).
 //!
 //! The sky takes the color transform and visibility the frame handler's
 //! events give it ([`SkyLook`]).
@@ -120,6 +122,8 @@ pub(crate) struct StageView<'game> {
     pub(crate) decors: &'game DecorLook,
     /// The characters' clips.
     pub(crate) characters: &'game CharacterLook,
+    /// The HUD's bars.
+    pub(crate) hud: &'game crate::desktop::game::display::hud::HudLook,
     /// `Date.now()` of the drawing, which the cache of filtered images
     /// keeps.
     pub(crate) time: f64,
@@ -176,6 +180,8 @@ pub(crate) struct Stage {
     decor_fonts: BTreeMap<usize, Option<crate::desktop::game::display::text::Font>>,
     /// The decorations' text fields' precached canvases.
     decor_texts: BTreeMap<DecorTextKey, DecorTextImage>,
+    /// The HUD's text fields, each precached once.
+    hud_texts: BTreeMap<crate::desktop::game::display::hud::HudText, DrawImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -244,6 +250,7 @@ impl Stage {
                 })
                 .collect(),
             decor_texts: BTreeMap::new(),
+            hud_texts: BTreeMap::new(),
         })
     }
 
@@ -457,6 +464,49 @@ impl Stage {
         }
     }
 
+    /// Precache each of the HUD's text fields once
+    /// ([`crate::desktop::game::display::hud::HudText`]), without
+    /// filters, with the fields' letter spacing.
+    fn update_hud_texts(&mut self, keys: Vec<crate::desktop::game::display::hud::HudText>) {
+        use crate::desktop::game::display::hud::{HudTextKind, TEXT_LETTER_SPACING};
+        use crate::desktop::game::display::text::field::{Align, Field, precache};
+        for key in keys {
+            if self.hud_texts.contains_key(&key) {
+                continue;
+            }
+            let Some(font) = self.label_font.as_mut() else {
+                return;
+            };
+            let align = match key.kind {
+                HudTextKind::Caption => Align::Left,
+                HudTextKind::Value => Align::Center,
+            };
+            let field = Field {
+                text: &key.text,
+                is_truthy: !key.text.is_empty(),
+                size: key.kind.size(),
+                align,
+                color: key.color,
+                shadows: &[],
+                letter_spacing: TEXT_LETTER_SPACING,
+            };
+            let Some((canvas, (left, top))) = precache(font, &field) else {
+                continue;
+            };
+            let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+            self.textures.push(Some(canvas));
+            let texture = self.textures.len() - 1;
+            self.hud_texts.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                },
+            );
+        }
+    }
+
     /// Precache each text field the decorations draw once: the field of
     /// the text frame, centered, without filters.
     fn update_decor_texts(&mut self, keys: Vec<DecorTextKey>) {
@@ -575,8 +625,10 @@ impl Stage {
             (self.edges_image(), decors),
             (backgrounds, light_map),
         );
+        let mut children = vec![sky, layers.back, layers.game, layers.front];
+        children.extend(view.hud.clips(view.game, &self.hud_texts));
         Clip {
-            children: vec![sky, layers.back, layers.game, layers.front],
+            children,
             ..Clip::default()
         }
     }
@@ -613,6 +665,7 @@ impl Stage {
             let _ = self.sheets.part(part, &mut self.textures);
         }
         self.update_labels(view.characters.labels(view.game));
+        self.update_hud_texts(view.hud.texts(view.game));
         self.update_decor_texts(view.decors.texts(view.game));
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {

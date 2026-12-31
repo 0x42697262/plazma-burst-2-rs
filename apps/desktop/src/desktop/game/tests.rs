@@ -192,6 +192,7 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
         lights: &host.lights,
         decors: &host.decors,
         characters: &host.characters,
+        hud: &host.hud,
     };
     crate::desktop::game::draw::draw(&mut frame, &mut assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
@@ -423,6 +424,7 @@ fn stage_and_screenshot_of(
         lights: &host.lights,
         decors: &host.decors,
         characters: &host.characters,
+        hud: &host.hud,
         time: host.drawn_clock,
         moment: host.drawn_at.unwrap_or(time.get()),
     };
@@ -611,16 +613,28 @@ fn difference_outside(
     original: &tiny_skia::Pixmap,
     excluded: &[Area],
 ) -> (u8, f64, [u64; 4]) {
+    difference_where(app, original, &|column, row| {
+        !excluded.iter().any(|(left, top, right, bottom)| {
+            (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
+        })
+    })
+}
+
+/// Each channel's difference between `app` and `original` at the pixels
+/// `is_compared` keeps: its largest, its mean and how many differ by more
+/// than each of 0, 2, 4 and 8.
+fn difference_where(
+    app: &tiny_skia::Pixmap,
+    original: &tiny_skia::Pixmap,
+    is_compared: &dyn Fn(u32, u32) -> bool,
+) -> (u8, f64, [u64; 4]) {
     let mut largest = 0_u8;
     let mut total = 0_u64;
     let mut count = 0_u64;
     let mut above = [0_u64; 4];
     for row in 0..SCREENSHOT_WINDOW.1 {
         for column in 0..SCREENSHOT_WINDOW.0 {
-            let is_excluded = excluded.iter().any(|(left, top, right, bottom)| {
-                (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
-            });
-            if is_excluded {
+            if !is_compared(column, row) {
                 continue;
             }
             let (Some(one), Some(other)) = (app.pixel(column, row), original.pixel(column, row))
@@ -760,6 +774,82 @@ fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
     let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!("floor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
     assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The HUD's health and energy boxes in the screenshot, 296 by 20 each:
+/// the translucent box over the stage, the captions and the values, the
+/// bar's black frame and its colored bar, stroked.
+const HUD_BOXES: [Area; 2] = [(0, 100, 296, 120), (297, 100, 593, 120)];
+
+/// The same boxes from their bars' left to their values, without the
+/// texts.
+const HUD_BARS: [Area; 2] = [(52, 100, 262, 120), (353, 100, 559, 120)];
+
+/// Each channel's difference between `app` and `original` inside
+/// `included`: its largest, its mean and how many differ by more than
+/// each of 0, 2, 4 and 8.
+fn difference_inside(
+    app: &tiny_skia::Pixmap,
+    original: &tiny_skia::Pixmap,
+    included: &[Area],
+) -> (u8, f64, [u64; 4]) {
+    difference_where(app, original, &|column, row| {
+        included.iter().any(|(left, top, right, bottom)| {
+            (*left..*right).contains(&column) && (*top..*bottom).contains(&row)
+        })
+    })
+}
+
+/// The largest difference of a channel between the app's HUD bars and
+/// the oracle's: the boxes let 15% of the stage under them through
+/// (`#000000d9`), whose sky is within [`SKY_TOLERANCE`]; the bars are
+/// opaque and the canvas is resampled to the window as the stage is.
+const HUD_TOLERANCE: u8 = 1;
+
+/// The HUD's health and energy boxes on the floor map (full health and
+/// energy: the boxes, their texts, the frames and the bars filled and
+/// stroked) match
+/// the oracle's screenshot (`target/screens/floor`) within
+/// [`HUD_TOLERANCE`] outside the texts, and within [`LABELS_TOLERANCE`]
+/// with them (their canvases drawn at two thirds of their size, as the
+/// labels'; measured 3). Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_hud_bars_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("floor", "screens/floor", Frames::Recorded)?;
+    let (largest, mean, above) = difference_inside(&app, &original, &HUD_BARS);
+    eprintln!("hud: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    assert!(largest <= HUD_TOLERANCE, "largest difference {largest}");
+    let (largest, mean, above) = difference_inside(&app, &original, &HUD_BOXES);
+    eprintln!(
+        "hud boxes: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= LABELS_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The opaque rows of the health and energy bars (their frames' and
+/// bars' fills and strokes, from stage row 7.5 to 12.5), which no part of
+/// the stage under them shows through.
+const HUD_BAR_ROWS: [Area; 2] = [(57, 108, 260, 112), (354, 108, 557, 112)];
+
+/// Campaign level 24's HUD bars, the player's health at 61% (the bar
+/// ending in the box, its trailing bar under it): their opaque rows match
+/// the oracle's screenshot (`target/screens/c24a`) within
+/// [`HUD_TOLERANCE`]; the level's darkness, which the stage does not draw
+/// yet, shows through the boxes elsewhere. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_partial_hud_bar_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot_of("campaign/c24a.map", "screens/c24a", Frames::Recorded)?;
+    let (largest, mean, above) = difference_inside(&app, &original, &HUD_BAR_ROWS);
+    eprintln!(
+        "hud c24a: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= HUD_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
 

@@ -18,6 +18,7 @@ pub(crate) mod characters;
 pub(crate) mod color;
 pub(crate) mod decors;
 pub(crate) mod filter_cache;
+pub(crate) mod hud;
 pub(crate) mod lights;
 pub(crate) mod paths;
 pub(crate) mod precache;
@@ -239,6 +240,25 @@ pub(crate) enum Operation {
     Bitmap(BitmapFill),
     /// The fill of a character's health bar.
     Bar(BarFill),
+    /// A rectangle filled and stroked as the page's shapes are.
+    Shape(ShapeRectangle),
+}
+
+/// `setStokeStyle(width, stroke)` where there is a stroke, then
+/// `beginFill(fill)`, `drawRect(x, y, width, height)`, `endFill()` and
+/// `stroke()` in a graphics that does not precache: the rectangle filled
+/// ([`crate::desktop::game::display::paths::fill_polygon`]), then
+/// stroked ([`crate::desktop::game::display::paths::stroke_rectangle`]),
+/// each color under the context's opacity
+/// ([`crate::desktop::game::display::paths::color_paint`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ShapeRectangle {
+    /// `x`, `y`, `width`, `height`.
+    pub(crate) rectangle: (f64, f64, f64, f64),
+    /// The fill color, red, green, blue and alpha.
+    pub(crate) fill: [u8; 4],
+    /// The stroke's width and color, `None` without a stroke.
+    pub(crate) stroke: Option<(f64, [u8; 4])>,
 }
 
 /// The fill of a character's health bar
@@ -346,6 +366,7 @@ pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
             let corners = match operation {
                 Operation::Image(image) => rectangle_corners(image.destination),
                 Operation::Fill(fill) => rectangle_corners(fill.rectangle),
+                Operation::Shape(shape) => rectangle_corners(shape.rectangle),
                 Operation::Bitmap(fill) => fill.corners,
                 Operation::Bar(fill) => rectangle_corners(
                     crate::desktop::game::display::paths::gui::bar_rectangle(fill.share),
@@ -499,6 +520,9 @@ pub(crate) fn render_recording(
                         ),
                     )?,
                     Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
+                    Operation::Shape(shape) => {
+                        let _ = draw_shape(surface.canvas, inside, shape);
+                    }
                     Operation::Bitmap(fill) => {
                         fill_bitmap(surface.canvas, inside, fill, surface.textures);
                     }
@@ -802,6 +826,46 @@ fn is_smoothed(matrix: Matrix, (width, height): (f64, f64)) -> bool {
         .abs()
         .max((matrix.skew_x * height).abs());
     across < 1.0 || down < 1.0
+}
+
+/// [`ShapeRectangle`] drawn under `context`: the canvas's `rect` in
+/// single precision (`CanvasPath::rect`), filled, then stroked.
+fn draw_shape(canvas: &mut Pixmap, context: Context, shape: &ShapeRectangle) -> Option<()> {
+    use crate::desktop::game::display::paths::{
+        Target, color_paint, fill_polygon, stroke_rectangle,
+    };
+    let (left, top, width, height) = shape.rectangle;
+    let (left, top, width, height) = (
+        left.to_f32()?,
+        top.to_f32()?,
+        width.to_f32()?,
+        height.to_f32()?,
+    );
+    let (right, bottom) = (left + width, top + height);
+    let mut target = Target {
+        canvas,
+        matrix: context.matrix,
+        alpha: context.alpha,
+    };
+    if let Some(paint) = color_paint(shape.fill, context.alpha) {
+        fill_polygon(
+            &mut target,
+            &[(left, top), (right, top), (right, bottom), (left, bottom)],
+            None,
+            &paint,
+        )?;
+    }
+    if let Some((stroke_width, color)) = shape.stroke
+        && let Some(paint) = color_paint(color, context.alpha)
+    {
+        stroke_rectangle(
+            &mut target,
+            (left, top, right, bottom),
+            stroke_width.to_f32()?,
+            &paint,
+        )?;
+    }
+    Some(())
 }
 
 /// `rect` then `fill` of one color under `context`, smoothed at the

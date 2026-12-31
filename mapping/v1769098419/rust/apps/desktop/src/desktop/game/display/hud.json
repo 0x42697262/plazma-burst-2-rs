@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/hud.rs",
+  "items": [
+    {
+      "item": "HudLook::clips",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the HUD's bars made in the game scene",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–56",
+          "note": ""
+        },
+        {
+          "description": "`HUD.make_bar`: the bars' clips and the frame change's colors",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "188–265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::bar_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.make_bar`'s box and the bar's frame drawn in it",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "113–126",
+          "note": ""
+        },
+        {
+          "description": "",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "182–182",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HudLook::follow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`vehhp.visible` as the player enters a vehicle",
+          "file": "game/scripts/frame2.js",
+          "lines": "14769–14769",
+          "note": ""
+        },
+        {
+          "description": "and leaves it",
+          "file": "game/scripts/frame2.js",
+          "lines": "14800–14800",
+          "note": ""
+        },
+        {
+          "description": "`set_hud_alpha`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14818–14828",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bar_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "a bar's redraw",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "159–180",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the box's size",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "115–116",
+          "note": ""
+        },
+        {
+          "description": "its rectangle",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "123–123",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOX_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the box's fill (`#000000d9`)",
+          "file": "game/_strings.js",
+          "lines": "1–1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLACK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`#000000`",
+          "file": "game/_strings.js",
+          "lines": "1–1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BAR_PLACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the bar's place and height",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "159–162",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BAR_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the full bar's width",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "161–161",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BAR_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Math.min(800, …)`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "174–174",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OUTLINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`outline`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "118–118",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLACES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the bars' places",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–56",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`hp` of the health box",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–39",
+          "note": ""
+        },
+        {
+          "description": "its colors",
+          "file": "game/_strings.js",
+          "lines": "1–1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TRAIL_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the health box's trailing bar",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–39",
+          "note": ""
+        },
+        {
+          "description": "its colors",
+          "file": "game/_strings.js",
+          "lines": "1–1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "frame 2's colors of the bar",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "186–186",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_TRAIL_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "frame 2's colors of the trailing bar",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "185–185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VEHICLE_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the vehicle bar's colors",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "41–47",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ENERGY_COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the energy bar's colors",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "49–55",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the frame change's test of frame 2",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "255–255",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

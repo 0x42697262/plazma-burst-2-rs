@@ -1244,7 +1244,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `head` | `head` | head | — | — | automatic | — |
 | `hit` | `hit` | hit | — | — | automatic | — |
 | `hmax` | `hmax` | hmax | — | — | automatic | — |
-| `hp` | `hp` | hp | — | — | automatic | — |
+| `hp` | `hp` | hp | — | — | automatic | apps/desktop/src/desktop/game/display/hud.rs::HEALTH_COLORS |
 | `htmlText` | `html_text` | htmlText | — | — | automatic | — |
 | `id` | `id` | id | — | — | automatic | — |
 | `indexOf` | `index_of` | indexOf | — | — | automatic | — |

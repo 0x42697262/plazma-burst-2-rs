@@ -32,7 +32,10 @@ use tiny_skia::{Pixmap, PremultipliedColorU8};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[cfg_attr(
     not(test),
-    expect(dead_code, reason = "The labels are centered; the tests draw left")
+    expect(
+        dead_code,
+        reason = "The labels and values are centered, the captions left; the tests draw right"
+    )
 )]
 pub(crate) enum Align {
     /// `left`.

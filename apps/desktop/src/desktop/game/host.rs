@@ -96,6 +96,8 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) decors: DecorLook,
     /// The characters' clips.
     pub(crate) characters: CharacterLook,
+    /// The HUD's bars.
+    pub(crate) hud: crate::desktop::game::display::hud::HudLook,
     /// Effects the frame handler made.
     pub(crate) effects: usize,
     /// Frame handler runs that finished.
@@ -120,6 +122,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             lights: LightMapLook::default(),
             decors: DecorLook::default(),
             characters: CharacterLook::default(),
+            hud: crate::desktop::game::display::hud::HudLook::default(),
             effects: 0,
             frames: 0,
             wants_save: false,
@@ -158,6 +161,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.lights.follow(&events);
         self.decors.follow(&events);
         self.characters.follow_at(&events, self.frame_fps_now);
+        self.hud.follow(&events);
         for event in &events.0 {
             match event {
                 Event::Effect(..) => self.effects += 1,
@@ -183,6 +187,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.lights.follow(&events);
         self.decors.follow(&events);
         self.characters.follow(&events);
+        self.hud.follow(&events);
     }
 
     fn display_frame_listeners(&mut self, game: &Game) {
