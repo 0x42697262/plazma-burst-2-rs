@@ -50,8 +50,11 @@ pub struct Multiplayer {
     /// The class runs as a server (`false` in the page).
     pub is_server: bool,
     /// The value of each property of the local player last sent, by its
-    /// place in the list of sent properties.
-    pub sent_properties: Vec<NetworkValue>,
+    /// place in the list of sent properties; `None` for a hole, which
+    /// reads `undefined` (joining a match empties the list to holes of
+    /// the properties' count, and a write past its end leaves holes
+    /// before it).
+    pub sent_properties: Vec<Option<NetworkValue>>,
     /// Messages the game queued to send with the next state, each the
     /// arguments of a send.
     pub queued_events: Vec<Vec<SendPart>>,

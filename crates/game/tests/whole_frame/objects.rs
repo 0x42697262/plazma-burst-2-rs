@@ -925,14 +925,35 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     sprite.insert("scale_y".to_owned(), hex(crosshair.sprite.scale_y));
     fields.insert("_sprite".to_owned(), Value::Object(sprite));
     let [_, second, third, fourth] = &crosshair.lines;
+    let unwritten = pb2_game::crosshair::CrosshairLine::default();
     let mut part = object(field(recorded, "ch2")?)?.clone();
-    part.insert("visible".to_owned(), json!(second.visible));
-    part.insert("alpha".to_owned(), hex(second.alpha));
-    part.insert("scale_x".to_owned(), hex(second.scale_x));
+    put_line_field(
+        &mut part,
+        "visible",
+        json!(second.visible),
+        second.visible != unwritten.visible,
+    );
+    put_line_field(
+        &mut part,
+        "alpha",
+        hex(second.alpha),
+        second.alpha.to_bits() != unwritten.alpha.to_bits(),
+    );
+    put_line_field(
+        &mut part,
+        "scale_x",
+        hex(second.scale_x),
+        second.scale_x.to_bits() != unwritten.scale_x.to_bits(),
+    );
     fields.insert("ch2".to_owned(), Value::Object(part));
     for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
         let mut part = object(field(recorded, name)?)?.clone();
-        part.insert("scale_y".to_owned(), hex(line.scale_y));
+        put_line_field(
+            &mut part,
+            "scale_y",
+            hex(line.scale_y),
+            line.scale_y.to_bits() != unwritten.scale_y.to_bits(),
+        );
         fields.insert(name.to_owned(), Value::Object(part));
     }
     let mut text = object(field(recorded, "txt")?)?.clone();
@@ -956,6 +977,16 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     );
     fields.insert("txt".to_owned(), Value::Object(text));
     Ok(Value::Object(fields))
+}
+
+/// A cursor line's property after the frame: the sampler records a
+/// display property only once the game wrote it (a clip that was never
+/// written holds no such key), so it is put where the line held it
+/// before the frame or where its value is no longer a new clip's.
+fn put_line_field(part: &mut Map<String, Value>, key: &str, value: Value, is_changed: bool) {
+    if part.contains_key(key) || is_changed {
+        part.insert(key.to_owned(), value);
+    }
 }
 
 /// The place of the cursor's text field `txt` from the cursor's: the

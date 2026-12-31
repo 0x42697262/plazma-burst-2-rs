@@ -1920,6 +1920,20 @@ fn replay_low_health_beep_pending_network() -> ReplayResult<()> {
     )
 }
 
+/// The capture of a match the first client joins as a spectator (the
+/// match browser's spectate button, 741,186): it receives the players'
+/// states and sends no character of its own.
+const SPECTATOR_ROOT: &str = "target/mp-spec1";
+
+/// [`replay_match_network`] on `target/mp-spec1`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-spec1; run with --ignored"]
+fn replay_spectator_network() -> ReplayResult<()> {
+    replay_network(SPECTATOR_ROOT, "replay_spectator_network", Stops::Fail)
+}
+
 /// The capture of a match on the test map `use_region` (served by
 /// `PB2_LOBBY_MAPS`): both players stand in a region whose trigger runs
 /// as they enter it; each client queues the trigger's message for the
