@@ -83,26 +83,6 @@
       ]
     },
     {
-      "item": "GunRecord::sou",
-      "kind": "field",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`sou` (`$оТlс0`): the class of the firing sound (game/scripts/sounds.js)."
-      ]
-    },
-    {
-      "item": "GunRecord::is_sound_null",
-      "kind": "field",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "The script wrote `sou = null` (`gun_sharkgun`, guns.js:1991) rather\nthan leaving it `undefined`; both read as no sound\n([`crate::integration::Gun::has_sound`])."
-      ]
-    },
-    {
       "item": "GunRecord::rifle_status_horizontal",
       "kind": "field",
       "original": [],

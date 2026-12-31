@@ -85,6 +85,18 @@ const secondChat = (() => {
   const found = /^(\d+):(.+)$/.exec(process.env.PB2_LOBBY_SECOND_CHAT ?? "");
   return found ? { tick: Number(found[1]), text: found[2] as string } : null;
 })();
+/**
+ * `PB2_LOBBY_FAIL="<path>,…"`: the first page's request of a game file
+ * whose path ends with a `<path>` fails, as a lost connection fails it,
+ * and nothing else is served for it: a sound failed so never gets its data
+ * (`library_sounds[name].data` stays `null`, the game has no retry), and
+ * its `play` gives no channel whenever the game plays it. A held request
+ * cannot stand in for a late one: the recorded ticks advance virtual time
+ * only while no fetch is pending (sample.ts `advance`).
+ */
+const failedPaths = (process.env.PB2_LOBBY_FAIL ?? "").split(",").filter(Boolean);
+/** The requests `PB2_LOBBY_FAIL` failed, for `failed.json`. */
+const failedRequests: string[] = [];
 /** The ticks a duel's press lasts. */
 const duelPress = 4;
 const pressed = new Set<string>();
@@ -345,6 +357,10 @@ try {
   const blocked: string[] = [];
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.origin === origin && failedPaths.some((path) => url.pathname.endsWith(path))) {
+      failedRequests.push(url.pathname);
+      return route.abort("connectionfailed");
+    }
     if (url.origin === origin || url.hostname === lobbyHost) return route.continue();
     blocked.push(url.origin + url.pathname);
     await route.abort();
@@ -566,6 +582,7 @@ try {
       await writeFile(output + "/page-inputs.jsonl", firstInputs.map((input) => JSON.stringify(input) + "\n").join(""), { flag: "wx" });
   }
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
+  if (failedPaths.length > 0) await writeFile(output + "/failed.json", JSON.stringify(failedRequests, null, 1));
   complete = true;
 } catch (error) {
   console.error(error);

@@ -1898,6 +1898,28 @@ fn replay_low_health_beep_network() -> ReplayResult<()> {
     )
 }
 
+/// The capture of [`LOW_HEALTH_ROOT`]'s match with the first client's
+/// request of the low health beep's sound failed (`PB2_LOBBY_FAIL`): the
+/// sound never gets its data, so when the health falls under half the
+/// beep's `play` gives no channel, no end comes and the beep does not
+/// play again.
+const LOW_HEALTH_PENDING_ROOT: &str = "target/mp-beep-failed1";
+
+/// [`replay_match_network`] on `target/mp-beep-failed1`: a sound without
+/// its data ([`pb2_game::sound_library::SoundLibrary`]) played by the
+/// game.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-beep-failed1; run with --ignored"]
+fn replay_low_health_beep_pending_network() -> ReplayResult<()> {
+    replay_network(
+        LOW_HEALTH_PENDING_ROOT,
+        "replay_low_health_beep_pending_network",
+        Stops::Fail,
+    )
+}
+
 /// The capture of a match on the test map `use_region` (served by
 /// `PB2_LOBBY_MAPS`): both players stand in a region whose trigger runs
 /// as they enter it; each client queues the trigger's message for the

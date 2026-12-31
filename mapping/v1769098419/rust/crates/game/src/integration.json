@@ -83,6 +83,21 @@
       ]
     },
     {
+      "item": "Gun::sou",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$оТlс0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35729–35730",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Gun::can_shoot",
       "kind": "field",
       "original": [],

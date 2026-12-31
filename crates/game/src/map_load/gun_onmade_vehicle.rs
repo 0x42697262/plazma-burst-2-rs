@@ -21,8 +21,7 @@ pub(crate) fn onmade_gun_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(7.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_rocket_launch";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rocket_launch");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -48,8 +47,7 @@ pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(9.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehcannon";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehcannon");
     gun.clip.stat_cursor = 3.0;
     if gun.clip.upg.loosely_equals_number(0.0) {
         gun.stat_power = 0.4;
@@ -87,8 +85,7 @@ pub(crate) fn onmade_gun_vehminigl(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(8.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_gl";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_gl");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -114,8 +111,7 @@ pub(crate) fn onmade_gun_vehminigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -144,8 +140,7 @@ pub(crate) fn onmade_gun_fttp_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;

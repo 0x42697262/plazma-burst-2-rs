@@ -122,6 +122,9 @@ pub mod explosion;
 pub mod fire;
 
 #[cfg(feature = "physics")]
+pub mod firing_sound;
+
+#[cfg(feature = "physics")]
 pub mod flakes;
 
 #[cfg(feature = "physics")]

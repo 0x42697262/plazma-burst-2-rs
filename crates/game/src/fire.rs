@@ -287,14 +287,17 @@ fn shoot(
     gun.floatframe = FIRED_FRAME;
     crate::gun_frame::goto_and_stop(state, world, events, weapon, FIRED_FRAME)?;
     let gun = world.guns.get(weapon)?;
-    if gun.has_sound {
+    if let Some(sound) = gun.sou.resource_name() {
         let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
         crate::positioned_sound::place_sound(
             state,
             events,
             horizontal,
             vertical,
-            (crate::positioned_sound::Listing::Listed, None),
+            (
+                crate::positioned_sound::listing_of(Some(sound)),
+                Some(sound),
+            ),
         )?;
         events.push(Event::PlayGunSound(
             crate::atom::index_value(weapon)?,

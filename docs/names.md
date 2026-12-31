@@ -1124,7 +1124,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$оМНеI` | `ch_leg1_max` | ch_leg1_max | — | — | automatic | — |
 | `$оОlТМ` | `b_arm1` | b_arm1 | — | — | automatic | — |
 | `$оОТеl` | `mp_offset_y` | mp_offset_y | — | — | automatic | — |
-| `$оТlс0` | `sou` | sou | — | — | automatic | — |
+| `$оТlс0` | `sou` | sou | — | — | automatic | crates/game/src/firing_sound.rs::FiringSound, crates/game/src/integration.rs::Gun::sou |
 | `$ое0ОlМ` | `ch_leg2lower` | ch_leg2lower | — | — | automatic | — |
 | `$ооОcI` | `ch_leg2_damp` | ch_leg2_damp | — | — | automatic | — |
 | `$орООр` | `place_from_atoms` | — | — | — | manual | crates/game/src/gun_pickup.rs::place_from_atoms |

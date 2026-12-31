@@ -62,10 +62,6 @@ impl GunRotation {
 
 /// Gun fields read by atom collisions.
 #[derive(Debug, Default, Clone, PartialEq)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "Independent gun flags from the original object"
-)]
 pub struct Gun {
     /// Player index holding the gun, `-1` for none.
     pub picken_by: f64,
@@ -139,8 +135,8 @@ pub struct Gun {
     pub speed_multiplier: f64,
     /// Frame the gun's clip is driven to, `floatframe`.
     pub floatframe: f64,
-    /// The gun has a firing sound: its `sou` is not `null` or `undefined`.
-    pub has_sound: bool,
+    /// `sou`, the sound source the gun plays when it fires.
+    pub sou: crate::firing_sound::FiringSound,
     /// The `CanShoot` script of the gun's class, `None` where the class
     /// defines none.
     pub can_shoot: Option<crate::gun_script::CanShootScript>,

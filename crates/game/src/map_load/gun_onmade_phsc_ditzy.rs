@@ -21,8 +21,7 @@ pub(crate) fn onmade_phsc_aug(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -50,8 +49,7 @@ pub(crate) fn onmade_phsc_plasma_shotgun(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(46.0);
     gun.stat_class = 5.0;
-    gun.has_sound = true;
-    record.sou = "wea_plasma_shotgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_plasma_shotgun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -79,8 +77,7 @@ pub(crate) fn onmade_phsc_android_shotgun(gun: &mut Gun, record: &mut GunRecord)
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(47.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_android_shotgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_android_shotgun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -108,8 +105,7 @@ pub(crate) fn onmade_phsc_ph01(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_ph01";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_ph01");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 40.0;
@@ -137,8 +133,7 @@ pub(crate) fn onmade_phsc_ph01b(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_ph01";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_ph01");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 40.0;
@@ -166,8 +161,7 @@ pub(crate) fn onmade_ditzy_energy_rifle(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_substract = 0.004;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(6.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_ditzy_energy_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_ditzy_energy_rifle");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -213,8 +207,7 @@ pub(crate) fn onmade_ditzy_cs_ik(state: &State, gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_ditzy_cs_ik";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_ditzy_cs_ik");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -259,8 +252,7 @@ pub(crate) fn onmade_ditzy_cs_ik2(state: &State, gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_ditzy_cs_ik2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_ditzy_cs_ik2");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -307,8 +299,7 @@ pub(crate) fn onmade_ditzy_focus_beam(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(51.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "beam5";
+    gun.sou = crate::firing_sound::FiringSound::Library("beam5");
     gun.clip.stat_cursor = 2.0;
     gun.knockback_multiplier = crate::level_variables::VariableValue::Number(0.0);
     gun.recoil_multiplier = 0.0;

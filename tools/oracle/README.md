@@ -1017,6 +1017,21 @@ again. `replay_low_health_beep_network` replays its intervals. It
 replaces target/mp-beep1, captured before the samples recorded the sound
 library's loading.
 
+`PB2_LOBBY_FAIL="<path>,…"` fails the first page's request of each game
+file whose path ends with a `<path>` (`failed.json` lists them): a sound
+failed so never gets its data, and every `play` of it gives no channel,
+as a sound still loading does. Holding the request until a tick instead
+does not work: the recorded ticks advance virtual time only while no
+fetch is pending, so a held fetch stalls the capture.
+
+target/mp-beep-failed1: mp-beep2's steps with
+`PB2_LOBBY_FAIL=/sounds/hp_warn.mp3`: `hp_warn` is pending in every
+sample (`sounds.library`); the warning starts at tick 207, the beep's
+`play` gives no channel, so no end comes and the beep never plays again
+(31 sounds' ends logged against mp-beep2's 148).
+`replay_low_health_beep_pending_network` replays its intervals (197, 0
+differ, 0 stops).
+
 Every whole-frame sample records the sound library's loading
 (`sounds.library`: whether the sound list is read and the sounds whose
 data is not decoded yet), which the replays give the game as an input

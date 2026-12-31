@@ -181,14 +181,17 @@ pub(crate) fn projectile_create(
             crate::gun_frame::goto_and_stop(state, world, events, weapon, FIRED_FRAME)
                 .ok_or(callee)?;
             let found = world.guns.get(weapon).ok_or(callee)?;
-            if found.has_sound {
+            if let Some(sound) = found.sou.resource_name() {
                 let (horizontal, vertical) = (found.position_horizontal, found.position_vertical);
                 crate::positioned_sound::place_sound(
                     state,
                     events,
                     horizontal,
                     vertical,
-                    (crate::positioned_sound::Listing::Listed, None),
+                    (
+                        crate::positioned_sound::listing_of(Some(sound)),
+                        Some(sound),
+                    ),
                 )
                 .ok_or(callee)?;
                 events.push(Event::PlayGunSound(

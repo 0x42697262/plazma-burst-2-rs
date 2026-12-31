@@ -22,8 +22,7 @@ pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_substract = 0.012;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_impulse";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_impulse");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -68,8 +67,7 @@ pub(crate) fn onmade_lostmydollar_needle(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "silenced";
+    gun.sou = crate::firing_sound::FiringSound::Library("silenced");
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -97,8 +95,7 @@ pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_pistol2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_pistol2");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -146,8 +143,7 @@ pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_substract = 0.016;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(32.0);
     gun.stat_class = 5.0;
-    gun.has_sound = true;
-    record.sou = "wea_evil_shot";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_evil_shot");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 43.0;
@@ -193,8 +189,7 @@ pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut
     gun.clip.stat_averange_substract = 0.006;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(30.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_rocket_launch";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rocket_launch");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 14.0;
@@ -242,8 +237,7 @@ pub(crate) fn onmade_incompetence_cr30(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(26.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_rifle");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -271,8 +265,7 @@ pub(crate) fn onmade_incompetence_archetype_27xx(gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_incompetence_archetype_27xx_fire";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_incompetence_archetype_27xx_fire");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 15.0;
@@ -308,8 +301,7 @@ pub(crate) fn onmade_incompetence_glhf(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(42.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_glhf";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_glhf");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -341,8 +333,7 @@ pub(crate) fn onmade_incompetence_glhf2(state: &State, gun: &mut Gun, record: &m
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(42.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_glhf";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_glhf");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -370,8 +361,7 @@ pub(crate) fn onmade_thetoppestkek_shotgun_nxs25(gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_thetoppestkek_shotgun_nxs25";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_thetoppestkek_shotgun_nxs25");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -399,8 +389,7 @@ pub(crate) fn onmade_thetoppestkek_scavenger_sg(gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_shotgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_shotgun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 30.0;
@@ -430,8 +419,7 @@ pub(crate) fn onmade_mrjaksnes_android_sniper(gun: &mut Gun, record: &mut GunRec
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(39.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_android_sniper";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_android_sniper");
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -468,8 +456,7 @@ pub(crate) fn onmade_boom5_revolver(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(16.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_revolver5";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_revolver5");
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;

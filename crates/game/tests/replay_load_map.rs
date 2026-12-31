@@ -150,6 +150,7 @@ fn replay_map_xml() -> ReplayResult<()> {
 
 use pb2_game::atom::{Barrel, Vehicle, World};
 use pb2_game::contact::{Hit, State};
+use pb2_game::firing_sound::FiringSound;
 use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::map_load::character::{CharacterValue, character_value};
 use pb2_game::map_load::decor::DecorRecord;
@@ -1451,12 +1452,14 @@ fn guns(world: &World, level: &Level) -> Value {
                 ]);
                 if let Value::Object(fields) = &mut object {
                     fields.extend(onmade_fields(index, gun, record));
-                    let first = *sounds.entry(record.sou).or_insert(index);
-                    if gun.has_sound && first != index {
-                        fields.insert(
-                            String::from("sou"),
-                            json!(["same", format!("guns.{first}.sou")]),
-                        );
+                    if let FiringSound::Library(name) = gun.sou {
+                        let first = *sounds.entry(name).or_insert(index);
+                        if first != index {
+                            fields.insert(
+                                String::from("sou"),
+                                json!(["same", format!("guns.{first}.sou")]),
+                            );
+                        }
                     }
                 }
                 object
@@ -1535,10 +1538,12 @@ fn onmade_fields(
     put("nadekind", hex(gun.clip.nadekind));
     put("@curbullets", hex(gun.clip.curbullets));
     put("@maxbullets", hex(gun.clip.maxbullets));
-    if gun.has_sound {
-        put("sou", json!({"play": ["function"]}));
-    } else if record.is_sound_null {
-        put("sou", Value::Null);
+    match gun.sou {
+        FiringSound::Library(_) | FiringSound::Defined(_) => {
+            put("sou", json!({"play": ["function"]}));
+        }
+        FiringSound::Null => put("sou", Value::Null),
+        FiringSound::Undefined => {}
     }
     let mut children = Vec::new();
     if gun.clip.has_rifle_status {
