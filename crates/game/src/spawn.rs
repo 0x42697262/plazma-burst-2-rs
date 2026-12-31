@@ -191,7 +191,11 @@ pub fn spawn_player_immediately(
             state.i3 = SECOND_SKIN;
         }
         if state.i3 != NO_SKIN {
-            events.push(Event::SpawnDisplay(index, SpawnStep::Skin(state.i3)));
+            let colors = crate::contact::SkinPartColors::of_skin(&state.main_timeline, state.i3);
+            events.push(Event::SpawnDisplay(
+                index,
+                SpawnStep::Skin(state.i3, colors),
+            ));
         }
     }
     events.push(Event::SpawnDisplay(index, SpawnStep::Models));

@@ -242,9 +242,10 @@ pub fn shoot_bullet(
     bullet.master = shooter_idd;
     bullet.network_kind = ScriptValue::Number(weapon_data.idd);
     go_to_and_stop_value(
+        events,
+        index,
         bullet,
-        &weapon_data.stat_bullets,
-        &state.level_variables.arrays,
+        (&weapon_data.stat_bullets, &state.level_variables.arrays),
     )?;
     bullet.rotation = 90.0 - direction / PI * 180.0;
     let vertical_part = js_cos(direction);
@@ -265,6 +266,7 @@ pub fn shoot_bullet(
     launch(
         state,
         world,
+        events,
         (index, shooter),
         &weapon_data,
         (horizontal_part, vertical_part),
@@ -277,6 +279,12 @@ pub fn shoot_bullet(
         bullet.spx *= weapon_data.custom_speed;
         bullet.spy *= weapon_data.custom_speed;
     }
+    let bullet = projectile(world, index)?;
+    events.push(Event::PlaceProjectileGlow(
+        index,
+        (bullet.position_horizontal, bullet.position_vertical),
+        (bullet.scale, bullet.scale),
+    ));
     sync_projectile_create(
         state,
         world,
@@ -427,6 +435,7 @@ fn kick_atoms(
 fn launch(
     state: &mut State,
     world: &mut World,
+    events: &mut Events,
     owners: (f64, usize),
     weapon: &Gun,
     direction: (f64, f64),
@@ -445,6 +454,7 @@ fn launch(
         bullet.spx = -horizontal * 30.0 * state.plasma_speed_mult;
         bullet.spy = -vertical * 30.0 * state.plasma_speed_mult;
         bullet.maxbulletlife = maxbulletlife * 1.5;
+        bullet.glow_visible = true;
     } else if weapon.stat_class == 1.0 {
         bullet.spx = -horizontal * 25.0 * state.rocket_speed_mult;
         bullet.spy = -vertical * 25.0 * state.rocket_speed_mult;
@@ -458,7 +468,7 @@ fn launch(
             bullet.maxbulletlife = 180.0;
         }
     } else if weapon.stat_class == 4.0 || weapon.stat_class == 6.0 {
-        throw_grenade(state, world, owners, weapon, direction)?;
+        throw_grenade(state, world, events, owners, weapon, direction)?;
         let body = world.mens.get(shooter)?.b_body;
         let attached = projectile(world, index)?.attached;
         let (body_horizontal, body_vertical) = (
@@ -475,6 +485,7 @@ fn launch(
 fn throw_grenade(
     state: &mut State,
     world: &mut World,
+    events: &mut Events,
     owners: (f64, usize),
     weapon: &Gun,
     direction: (f64, f64),
@@ -504,7 +515,7 @@ fn throw_grenade(
         bullet.maxbulletlife = 90.0;
         if weapon.stat_bullets.strictly_equals_number(STICKY_GRENADE) {
             bullet.nadekind = 3.0;
-            go_to_and_stop(bullet, 19.0)?;
+            go_to_and_stop(events, index, bullet, 19.0)?;
             bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
             bullet.hasexploded = false;
             bullet.radius = 0.0;

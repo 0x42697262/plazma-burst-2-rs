@@ -1163,3 +1163,26 @@ filter makes of opaque and translucent pixels under seven matrices
 (`the_color_matrices_match_the_browsers`). The capture also writes
 `render.json`: `lastTickEnd`, `renderLead` and `Date.now()` after the
 screenshot, from which the drawing took its moment.
+
+**Input during a screenshot.** `PB2_SCREENSHOT_INPUT=<script.json>`
+sends an input script before the dispatches it names
+(`tools/oracle/screenshot-input.ts`): steps `{ "before": <dispatch>,
+"events": [...] }`, each event a pointer move (`{ "move": [x, y] }` in
+page pixels), a button pressed or released (`{ "press": "left" }`,
+`{ "release": "left" }`) or a key (`{ "keyDown": "D" }`, `{ "keyUp": "D" }`),
+sent after the dispatch before it and before that dispatch's frame. A
+capturing listener of the window (added through
+`EventTarget.prototype.addEventListener`: the page replaces the global
+`addEventListener`, `KeyboardEvent` and `MouseEvent`) records every
+`keydown`, `keyup`, `mousedown`, `mouseup` and `pointermove` the page
+gets in `inputs.json`, with the dispatches before it and its time after
+that dispatch's end (a pointer move reaches the page with the next frame,
+50 ms later at 20 FPS; a button at once). The screenshot tests give each
+recorded event to the page's handler before the frame of the dispatch
+after it, the clock moved by that time. `tools/oracle/screens/fire_shots.json`
+moves the pointer right of the player at dispatch 40 and holds the left
+button from dispatch 50; the fire maps played with it
+(`target/screens-input/fire_shots`, `rl_shots`, `plasma_shots`,
+`shotgun_shots`, `gl_shots`) show bullets, rockets, plasma, shotgun pellets
+and grenades in flight at dispatch 61:
+`the_projectiles_in_flight_match_the_oracle_screenshots`.

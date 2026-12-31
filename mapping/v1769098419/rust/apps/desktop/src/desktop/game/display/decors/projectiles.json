@@ -33,6 +33,96 @@
       "notes": []
     },
     {
+      "item": "ANIMATED_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the frames with an animated child and their speeds",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1663–1711",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BASE_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the frame script that adds the base",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BASE_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the base's part and its clips' frames",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1681–1687",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ANIMATED_PART_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the animated child's part",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1737",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AnimatedChild",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the child a frame script adds",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1713–1738",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Animated",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`mc.$pccОMс`, the child the clip names",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1717–1725",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "DecorLook::add_projectile",
       "kind": "fn",
       "original": [
@@ -71,6 +161,84 @@
           "file": "game/scripts/spritesheets.js",
           "lines": "1739–1741",
           "note": ""
+        },
+        {
+          "description": "the clip's drawing cleared by a frame script",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1715",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::projectile_base",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the base",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1678–1689",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::place_projectile_glow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the glow's listener run by a shot",
+          "file": "game/scripts/frame2.js",
+          "lines": "32040",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::change_projectile_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the frame scripts",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1665–1739",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::follow_projectile_glows",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the glow's, the base's and the children's frame listeners",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1636–1642",
+          "note": ""
+        },
+        {
+          "description": "the base's listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1691–1697",
+          "note": ""
+        },
+        {
+          "description": "a listener added during a dispatch",
+          "file": "game/scripts/flash.js",
+          "lines": "1570",
+          "note": ""
         }
       ],
       "flash": [],
@@ -85,6 +253,42 @@
           "description": "the glow following the clip",
           "file": "game/scripts/spritesheets.js",
           "lines": "1632–1643",
+          "note": ""
+        },
+        {
+          "description": "the glow hidden by new_bullet and shown for plasma",
+          "file": "game/scripts/frame2.js",
+          "lines": "31445",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "projectile_parts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the parts the clips, glows, bases and children show",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1633–1737",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "animate_child",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the child's listener",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1719–1733",
           "note": ""
         }
       ],

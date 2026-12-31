@@ -122,8 +122,14 @@ fn a_dead_teammate_is_revived_at_its_toe() {
         events.0.first()
     );
     assert_eq!(
-        events.0[1..],
-        vec![Event::RedrawClipScales(1.0), Event::ShowGui(1.0)]
+        format!("{:?}", &events.0[1..]),
+        format!(
+            "{:?}",
+            vec![
+                Event::RedrawClipScales(1.0, f64::NAN, f64::NAN),
+                Event::ShowGui(1.0)
+            ]
+        )
     );
 }
 

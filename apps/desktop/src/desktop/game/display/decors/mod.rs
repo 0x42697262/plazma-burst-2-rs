@@ -319,6 +319,8 @@ pub(crate) enum FrontChild {
     Projectile(usize),
     /// The glow of projectile slot `at`.
     ProjectileGlow(usize),
+    /// The base of projectile slot `at`, which its frame 21 adds.
+    ProjectileBase(usize),
 }
 
 /// A child of the `game` layer this look orders.
@@ -560,6 +562,16 @@ impl DecorLook {
                         self.remove_projectile(at);
                     }
                 }
+                Event::ProjectileFrameChanged(index, frame) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.change_projectile_frame(at, *frame);
+                    }
+                }
+                Event::PlaceProjectileGlow(index, place, scales) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.place_projectile_glow(at, (*place, *scales));
+                    }
+                }
                 Event::Bullet(BulletEvent::ShowClip(index)) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.hide_projectile(at, false);
@@ -778,14 +790,17 @@ impl DecorLook {
         }
     }
 
-    /// The decorations' animation, a frame listener of the stage that
-    /// runs after the game's frame handler: each visible decoration's
+    /// The stage frame listeners of the display that run after the
+    /// game's frame handler: the projectiles' glows follow their clips
+    /// ([`DecorLook::follow_projectile_glows`]); then the decorations'
+    /// animation: each visible decoration's
     /// sprites advance by twice `gspeed` while the game runs, the rays
     /// looping from frame 21 back to 16 and the others to their first
     /// frame; a sprite shows its new frame where its decoration's last
     /// occlusion test passed.
     pub(crate) fn animate(&mut self, game: &Game) {
         let state = &game.state;
+        self.follow_projectile_glows(game);
         self.fly_ships(game);
         for (at, logic) in &self.logic {
             if !logic.animated {
@@ -1076,7 +1091,8 @@ impl DecorLook {
                 FrontChild::Projectile(at) => {
                     self.projectile_clip(game, *at, (&part_of, moment, is_interpolated))
                 }
-                FrontChild::ProjectileGlow(at) => Self::projectile_glow(game, *at, &part_of),
+                FrontChild::ProjectileGlow(at) => self.projectile_glow(game, *at, &part_of),
+                FrontChild::ProjectileBase(at) => self.projectile_base(*at, &part_of),
                 FrontChild::Sprite(id) => self
                     .sprites
                     .get(*id)
@@ -1268,7 +1284,7 @@ const DEFAULT_TOTAL_FRAMES: f64 = 30.0;
 
 /// `~~value`, ECMAScript's `ToInt32`: the value truncated and wrapped
 /// to 32 bits, 0 where it is not finite.
-fn to_int32(value: f64) -> f64 {
+pub(crate) fn to_int32(value: f64) -> f64 {
     if !value.is_finite() {
         return 0.0;
     }
@@ -1402,11 +1418,20 @@ fn corner_radius(
 }
 
 /// `Math.max(a, b)`: NaN where either is.
-fn js_max(first: f64, second: f64) -> f64 {
+pub(crate) fn js_max(first: f64, second: f64) -> f64 {
     if first.is_nan() || second.is_nan() {
         f64::NAN
     } else {
         first.max(second)
+    }
+}
+
+/// `Math.min(a, b)`: NaN where either is.
+pub(crate) fn js_min(first: f64, second: f64) -> f64 {
+    if first.is_nan() || second.is_nan() {
+        f64::NAN
+    } else {
+        first.min(second)
     }
 }
 

@@ -719,7 +719,7 @@ fn swing(
     bullet.knockback_multiplier = crate::level_variables::VariableValue::Number(1.0);
     bullet.inwater = inwater;
     bullet.master = player_index;
-    go_to_and_stop(bullet, 1.0)?;
+    go_to_and_stop(events, index, bullet, 1.0)?;
     ignore_character(state, world, index, player_index)?;
     let boxes = state.boxestotal;
     let bullet = projectile_mut(world, index)?;

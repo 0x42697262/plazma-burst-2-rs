@@ -355,7 +355,8 @@ fn break_legs(
             limb_sound(state, world, events, index, hurt.b_toe)?;
             character_mut(world, index)?.brk_legs = true;
             if state.violence {
-                events.push(Event::LimbDisplay(index, LimbChange::LegsBroken));
+                let blood = crate::contact::BloodColor::of(character(world, index)?);
+                events.push(Event::LimbDisplay(index, LimbChange::LegsBroken(blood)));
             }
             let hurt = character(world, index)?.clone();
             scale(&mut world.atoms.arad, hurt.b_leg1, BROKEN_LEG_RADIUS)?;
@@ -453,7 +454,8 @@ fn break_arms(
             scale(&mut world.atoms.arad, hurt.b_arm1, BROKEN_ARM_RADIUS)?;
             scale(&mut world.atoms.arad, hurt.b_arm2, BROKEN_ARM_RADIUS)?;
             if state.violence {
-                events.push(Event::LimbDisplay(index, LimbChange::ArmsBlood));
+                let blood = crate::contact::BloodColor::of(character(world, index)?);
+                events.push(Event::LimbDisplay(index, LimbChange::ArmsBlood(blood)));
             }
             state.effcolor = Some(index);
             bleed_at(state, world, events, hurt.b_arm1)?;
@@ -694,7 +696,8 @@ fn split_body(state: &mut State, world: &mut World, events: &mut Events, index: 
     };
     let body_link = connect(state, world, hurt.b_body, first, link)?;
     character_mut(world, index)?.ch_brk2 = body_link;
-    events.push(Event::LimbDisplay(index, LimbChange::BodyBlood));
+    let blood = crate::contact::BloodColor::of(character(world, index)?);
+    events.push(Event::LimbDisplay(index, LimbChange::BodyBlood(blood)));
     Some(())
 }
 
@@ -711,7 +714,8 @@ fn break_head(state: &mut State, world: &mut World, events: &mut Events, index: 
                 (Sound::BloodHead, Sound::BloodHead2),
             )?;
             if state.violence {
-                events.push(Event::LimbDisplay(index, LimbChange::HeadBroken));
+                let blood = crate::contact::BloodColor::of(character(world, index)?);
+                events.push(Event::LimbDisplay(index, LimbChange::HeadBroken(blood)));
             }
             let hurt = character_mut(world, index)?;
             hurt.brk_head = true;

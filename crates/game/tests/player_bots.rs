@@ -228,8 +228,14 @@ fn changing_to_no_gun_shows_the_psi_blade() {
     assert_eq!(me.wep_pause.to_bits(), 1.0_f64.to_bits());
     assert!(me.arm1_psi_visible && me.arm2_psi_visible);
     assert_eq!(
-        events.0,
-        vec![Event::UpdateWeps, Event::RedrawClipScales(0.0)]
+        format!("{:?}", events.0),
+        format!(
+            "{:?}",
+            vec![
+                Event::UpdateWeps,
+                Event::RedrawClipScales(0.0, f64::NAN, f64::NAN)
+            ]
+        )
     );
 }
 

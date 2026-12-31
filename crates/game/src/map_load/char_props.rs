@@ -559,9 +559,11 @@ fn set_builtin_character(
         if !target.state.mp_mode {
             target.state.i3 = PROXY_SKIN;
             let skin = target.state.i3;
+            let colors = crate::contact::SkinPartColors::of_skin(&target.state.main_timeline, skin);
             target.events.push(MapEvent::SkinColors {
                 character: target.index,
                 skin,
+                colors,
             });
         }
     } else if character == 4.0 {

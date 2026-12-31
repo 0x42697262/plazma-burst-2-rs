@@ -346,6 +346,98 @@ fn recorded_draws(root: &Path) -> Result<Option<Vec<f64>>, String> {
         .map(Some)
 }
 
+/// An input event the oracle's page got before a dispatch of its
+/// screenshot (`inputs.json`, whole.ts with `PB2_SCREENSHOT_INPUT`).
+#[derive(Debug, Clone, PartialEq)]
+struct PageInput {
+    /// `keydown`, `keyup`, `mousedown`, `mouseup` or `pointermove`.
+    kind: String,
+    /// `event.keyCode` of a key event.
+    key_code: u32,
+    /// `event.key` of a key event.
+    key: String,
+    /// `event.ctrlKey`.
+    ctrl: bool,
+    /// `event.pageX` and `event.pageY` of a mouse event.
+    page: (f64, f64),
+    /// The dispatches of the level before it.
+    dispatch: usize,
+    /// The time from the end of that dispatch to it, in milliseconds.
+    after: f64,
+}
+
+/// The input events of `inputs.json` under `root`, in the order the page
+/// got them; none without the file.
+fn recorded_inputs(root: &Path) -> Result<Vec<PageInput>, String> {
+    let Ok(text) = std::fs::read_to_string(root.join("inputs.json")) else {
+        return Ok(Vec::new());
+    };
+    let entries: Vec<serde_json::Value> =
+        serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    entries
+        .iter()
+        .map(|entry| {
+            let number = |field: &str| {
+                entry
+                    .get(field)
+                    .and_then(serde_json::Value::as_f64)
+                    .ok_or_else(|| format!("inputs.json: no number {field}"))
+            };
+            let whole = |field: &str| {
+                entry
+                    .get(field)
+                    .and_then(serde_json::Value::as_u64)
+                    .ok_or_else(|| format!("inputs.json: no whole number {field}"))
+            };
+            let text = |field: &str| {
+                entry
+                    .get(field)
+                    .and_then(serde_json::Value::as_str)
+                    .map(String::from)
+                    .ok_or_else(|| format!("inputs.json: no text {field}"))
+            };
+            Ok(PageInput {
+                kind: text("type")?,
+                key_code: u32::try_from(whole("keyCode")?).map_err(|error| error.to_string())?,
+                key: text("key")?,
+                ctrl: entry
+                    .get("ctrlKey")
+                    .and_then(serde_json::Value::as_bool)
+                    .ok_or("inputs.json: no ctrlKey")?,
+                page: (number("pageX")?, number("pageY")?),
+                dispatch: usize::try_from(whole("dispatch")?).map_err(|error| error.to_string())?,
+                after: number("after")?,
+            })
+        })
+        .collect()
+}
+
+/// The page's handler of `input`, as the window runs it.
+fn give_input(page: &mut Page, host: &mut impl PageHost, input: &PageInput) -> Result<(), String> {
+    let stopped = |stop: pb2_game::page::PageStop| format!("{stop:?}");
+    match input.kind.as_str() {
+        "keydown" => {
+            let press = pb2_game::chat_input::KeyPress {
+                code: input.key_code,
+                key: Some(input.key.clone()),
+                ctrl: input.ctrl,
+            };
+            pb2_game::page::input::key_press(page, host, &press).map_err(stopped)
+        }
+        "keyup" => pb2_game::page::input::key_up(page, host, input.key_code).map_err(stopped),
+        "mousedown" => pb2_game::page::input::mouse_down(page).map_err(stopped),
+        "mouseup" => {
+            pb2_game::page::input::mouse_up(page);
+            Ok(())
+        }
+        "pointermove" => {
+            pb2_game::page::input::pointer_move(page, input.page.0, input.page.1);
+            Ok(())
+        }
+        other => Err(format!("inputs.json: an event {other}")),
+    }
+}
+
 /// The time between the animation frames of `frames`, from the oracle's
 /// `elapsed.txt` under `root`.
 fn frame_steps(root: &Path, frames: Frames) -> Result<Vec<f64>, String> {
@@ -407,7 +499,15 @@ fn stage_and_screenshot_of(
     )
     .map_err(|stop| stop.to_string())?;
     pb2_game::page::input::pointer_move(&mut page, SCREENSHOT_POINTER.0, SCREENSHOT_POINTER.1);
-    for step in frame_steps(&root, frames)? {
+    let inputs = recorded_inputs(&root)?;
+    for (ended, step) in frame_steps(&root, frames)?.into_iter().enumerate() {
+        for input in inputs.iter().filter(|input| input.dispatch == ended) {
+            let now = time.get();
+            time.set(now + input.after);
+            let given = give_input(&mut page, &mut host, input);
+            time.set(now);
+            given?;
+        }
         time.set(time.get() + step);
         animation_frame(&mut page, &mut host)?;
     }
@@ -1359,5 +1459,109 @@ fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<
         largest <= DECORATIONS_TOLERANCE,
         "largest difference {largest}"
     );
+    Ok(())
+}
+
+/// The largest difference of a channel between the app's projectiles in
+/// flight and the oracle's.
+const PROJECTILES_TOLERANCE: u8 = SKY_TOLERANCE;
+
+/// What the screenshots of the fire maps with input show that the stage
+/// does not draw yet: the HUD's counters and the achievement line
+/// ([`NOT_DRAWN`]'s), and the crosshair at the pointer (700,270).
+const SHOTS_NOT_DRAWN: [Area; 4] = [
+    (0, 120, 300, 160),
+    (0, 415, 300, 440),
+    (660, 230, 740, 310),
+    (590, 100, 800, 120),
+];
+
+/// Each fire map played with the input of
+/// `tools/oracle/screens/fire_shots.json` (the pointer to the right of the
+/// player at dispatch 40, the left button held from dispatch 50): the
+/// player, its gun and the projectiles in flight at dispatch 61 match the
+/// oracle's screenshots (`target/screens-input/<folder>`) outside what the
+/// stage does not draw yet, within [`PROJECTILES_TOLERANCE`]. Ignored: it
+/// needs the local screenshots.
+#[test]
+#[ignore = "needs the oracle's screenshots under target/"]
+fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (map, folder) in [
+        ("fire", "screens-input/fire_shots"),
+        ("fire_rl", "screens-input/rl_shots"),
+        ("fire_plasma", "screens-input/plasma_shots"),
+        ("fire_shotgun", "screens-input/shotgun_shots"),
+        ("fire_gl", "screens-input/gl_shots"),
+    ] {
+        let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
+        let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+        eprintln!(
+            "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        if largest > PROJECTILES_TOLERANCE {
+            failed.push(format!("{map} {largest}"));
+        }
+    }
+    assert!(failed.is_empty(), "largest differences {failed:?}");
+    Ok(())
+}
+
+/// What the ground guns map's screenshot shows that the stage does not
+/// draw yet: the HUD's counters, the achievement line, the buttons right
+/// of the HUD's boxes and the crosshair at the pointer (400,320).
+const GROUND_GUNS_NOT_DRAWN: [Area; 4] = [
+    (0, 120, 300, 160),
+    (0, 415, 300, 440),
+    (590, 100, 800, 120),
+    (385, 305, 415, 335),
+];
+
+/// The guns lying on the floor of the ground guns map (`gun_rifle`,
+/// `gun_shotgun`, `gun_rl` and `gun_plasmagun` at upgrades 0 to 3, left
+/// and right of the player) match the oracle's screenshot
+/// (`target/screens-input/ground_guns`) outside what the stage does not
+/// draw yet, within [`SKY_TOLERANCE`]. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_guns_on_the_ground_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("ground_guns", "screens-input/ground_guns", Frames::Recorded)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &GROUND_GUNS_NOT_DRAWN);
+    eprintln!(
+        "ground guns: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// The HUD's health, vehicle and energy boxes while the player sits in a
+/// vehicle, 296 by 20 each.
+const VEHICLE_HUD_BOXES: [Area; 3] = [(0, 100, 296, 120), (0, 120, 296, 140), (297, 100, 593, 120)];
+
+/// The HUD's boxes with the vehicle's bar, at full opacity on the
+/// `quicksave_vehicle` map (`target/screens-input/vehicle`) and faded to 0.4
+/// by case 329 on the `hud_fade` map (`target/screens-input/hud_fade`),
+/// match the oracle's screenshots within [`LABELS_TOLERANCE`]. Ignored:
+/// it needs the local screenshots.
+#[test]
+#[ignore = "needs the oracle's screenshots under target/"]
+fn the_vehicle_bar_and_the_faded_hud_match_the_oracle_screenshots() -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (map, folder) in [
+        ("quicksave_vehicle", "screens-input/vehicle"),
+        ("hud_fade", "screens-input/hud_fade"),
+    ] {
+        let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
+        let (largest, mean, above) = difference_inside(&app, &original, &VEHICLE_HUD_BOXES);
+        eprintln!(
+            "{map} hud: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        if largest > LABELS_TOLERANCE {
+            failed.push(format!("{map} {largest}"));
+        }
+    }
+    assert!(failed.is_empty(), "largest differences {failed:?}");
     Ok(())
 }

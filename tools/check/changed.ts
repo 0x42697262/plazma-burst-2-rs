@@ -47,6 +47,7 @@ export const NODE_TESTS = [
   "tools/oracle/evidence.test.ts",
   "tools/oracle/page-tasks.test.ts",
   "tools/oracle/lobby-clock.test.ts",
+  "tools/oracle/screenshot-input.test.ts",
   "tools/inventory/test.ts",
   "tools/inventory/split.test.ts",
   "tools/inventory/first-functions.test.ts",

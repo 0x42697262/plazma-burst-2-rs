@@ -12,6 +12,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { build } from "#oracle/source";
 import { setTimeout } from "node:timers/promises";
 import { readSaveOrder } from "#oracle/quicksave-order";
+import { readScript, sendEvents, takeInputs, watchInputs, type PageInput, type PointerState } from "#oracle/screenshot-input";
 
 import type { Request } from "playwright-core";
 
@@ -289,16 +290,37 @@ try {
     const drain = () => page.evaluate(() => Math.random.drain().map(({ value, stack }) => ({
       value, site: stack.match(/\/(scripts\/[^():]+\.js):(\d+):(\d+)/)?.slice(1).join(":") ?? stack,
     })));
+    // PB2_SCREENSHOT_INPUT: the input script (screenshot-input.ts) sent
+    // before the dispatches it names; the page's input events are written
+    // to inputs.json, each with the time since the end of the dispatch
+    // before it.
+    const script = process.env.PB2_SCREENSHOT_INPUT ? await readScript(process.env.PB2_SCREENSHOT_INPUT, dispatches) : null;
+    const pointer: PointerState = { place: [400, 320], held: new Set() };
+    const inputs: (PageInput & { after: number })[] = [];
+    const ends: number[] = [];
+    if (script) await watchInputs(page);
     for (let index = 1; index <= dispatches; index++) {
-      if (index > 1) await delay(Math.ceil(1000 / rates[rate - 1]));
+      if (index > 1) {
+        const step = script?.find(({ before }) => before === index);
+        const pending = step ? await sendEvents(session, pointer, step.events) : [];
+        await delay(Math.ceil(1000 / rates[rate - 1]));
+        await Promise.all(pending);
+      }
       drawn.push(await drain());
       const current = await page.evaluate(
-        (delta) => ({ tick: Math.random.dispatches(), elapsed: globalThis[delta] }),
+        (delta) => ({ tick: Math.random.dispatches(), elapsed: globalThis[delta], now: Date.now() }),
         identifier("fps_delta"),
       );
       if (current.tick !== index || !Number.isInteger(current.elapsed))
         throw Error("Missed screenshot dispatch " + JSON.stringify(current));
       elapsed.push(current.elapsed);
+      if (script) {
+        for (const input of await takeInputs(page)) {
+          if (input.dispatch !== index - 1) throw Error("An input event outside its step: " + JSON.stringify(input));
+          inputs.push({ ...input, after: input.now - ends[index - 2] });
+        }
+      }
+      ends.push(current.now);
     }
     const frame = await session.send("HeadlessExperimental.beginFrame", {
       screenshot: { format: "png" },
@@ -306,6 +328,7 @@ try {
     if (await page.evaluate(() => Math.random.dispatches()) !== dispatches)
       throw Error("Screenshot advanced logic");
     await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
+    if (script) await writeFile(output + "/inputs.json", JSON.stringify(inputs, null, 1) + "\n", { flag: "wx" });
     drawn.push(await drain());
     await writeFile(output + "/draws.json", JSON.stringify(drawn) + "\n", { flag: "wx" });
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });

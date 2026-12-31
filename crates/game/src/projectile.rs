@@ -439,12 +439,20 @@ const PROJECTILE_PART: &str = "lazer copy";
 /// `gotoAndStop(frame)` of a projectile's `lazer` clip for a number: the
 /// frame within 1 and the clip's frame count, which
 /// `AssembleProjectileMovieClip` sets by installing the frame logic of its
-/// part. The frame handlers it installs with it draw the glow and the
-/// animated children, which are the display's. `None` where the part is
-/// not loaded, on which the original throws.
-pub(crate) fn go_to_and_stop(bullet: &mut Projectile, frame: f64) -> Option<()> {
+/// part. The frame handler it installs with it, which draws the frame
+/// and runs the frame's script (the animated children, the base), is the
+/// display's: the clip of slot `index` tells it
+/// ([`Event::ProjectileFrameChanged`]). `None` where the part is not
+/// loaded, on which the original throws.
+pub(crate) fn go_to_and_stop(
+    events: &mut Events,
+    index: f64,
+    bullet: &mut Projectile,
+    frame: f64,
+) -> Option<()> {
     let total_frames = crate::sprite_sheet::part_frames(PROJECTILE_PART)?;
     bullet.current_frame = crate::contact::js_max(1.0, crate::contact::js_min(total_frames, frame));
+    events.push(Event::ProjectileFrameChanged(index, bullet.current_frame));
     Some(())
 }
 
@@ -456,17 +464,23 @@ pub(crate) fn go_to_and_stop(bullet: &mut Projectile, frame: f64) -> Option<()> 
 /// plain object give NaN, an array the number of its text. `None` where
 /// that number's part is not loaded.
 pub(crate) fn go_to_and_stop_value(
+    events: &mut Events,
+    index: f64,
     bullet: &mut Projectile,
-    frame: &VariableValue,
-    arrays: &[ScriptArray],
+    (frame, arrays): (&VariableValue, &[ScriptArray]),
 ) -> Option<()> {
     match frame {
-        VariableValue::Text(_) => Some(()),
+        VariableValue::Text(_) => {
+            events.push(Event::ProjectileFrameChanged(index, bullet.current_frame));
+            Some(())
+        }
         VariableValue::Undefined
         | VariableValue::Number(_)
         | VariableValue::Array(_)
         | VariableValue::Object(_)
-        | VariableValue::Inherited(_) => go_to_and_stop(bullet, frame.to_number(arrays)),
+        | VariableValue::Inherited(_) => {
+            go_to_and_stop(events, index, bullet, frame.to_number(arrays))
+        }
     }
 }
 
@@ -479,6 +493,7 @@ pub(crate) fn new_bullet() -> Projectile {
     Projectile {
         current_frame: 1.0,
         visible: true,
+        glow_visible: false,
         server_position: None,
         attached: -1.0,
         water_ticks: 0.0,
@@ -560,13 +575,13 @@ pub(crate) fn spawn_held_grenade(
     bullet.nadekind = nadekind;
     bullet.maxbulletlife = 60.0;
     if nadekind == 1.0 {
-        go_to_and_stop(bullet, 11.0)?;
+        go_to_and_stop(events, index, bullet, 11.0)?;
     }
     if nadekind == 2.0 {
-        go_to_and_stop(bullet, 17.0)?;
+        go_to_and_stop(events, index, bullet, 17.0)?;
     }
     if nadekind == 3.0 {
-        go_to_and_stop(bullet, 19.0)?;
+        go_to_and_stop(events, index, bullet, 19.0)?;
         bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
         bullet.hasexploded = false;
         bullet.radius = 0.0;
