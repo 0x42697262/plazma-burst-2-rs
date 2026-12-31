@@ -237,3 +237,106 @@ fn the_color_matrices_match_the_browsers() -> Result<(), String> {
     }
     Ok(())
 }
+
+/// The browser's drawings of the source through the explosions' filters,
+/// each with its extra filter's text.
+type ChainDrawings = Vec<(String, Vec<u8>)>;
+
+/// The source of `color-matrix.json` and the browser's drawings of it
+/// through the explosions' filters.
+fn explosion_chains() -> Result<(tiny_skia::Pixmap, ChainDrawings), String> {
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/screens/color-matrix.json");
+    let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
+    let read: serde_json::Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let bytes = |value: &serde_json::Value| -> Vec<u8> {
+        value
+            .as_array()
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|item| item.as_u64().and_then(|found| u8::try_from(found).ok()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let source = bytes(read.get("source").ok_or("no source")?);
+    let mut image = tiny_skia::Pixmap::new(256, 3).ok_or("no image")?;
+    for (pixel, channels) in image.pixels_mut().iter_mut().zip(source.chunks(4)) {
+        if let [red, green, blue, alpha] = channels {
+            *pixel = tiny_skia::ColorU8::from_rgba(*red, *green, *blue, *alpha).premultiply();
+        }
+    }
+    let mut chains = Vec::new();
+    for chain in read
+        .get("chains")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("no chains")?
+    {
+        let extra = chain
+            .get("extra")
+            .and_then(serde_json::Value::as_str)
+            .ok_or("no extra")?;
+        chains.push((
+            String::from(extra),
+            bytes(chain.get("pixels").ok_or("no pixels")?),
+        ));
+    }
+    Ok((image, chains))
+}
+
+/// The plasma bar, plasma and BFG explosions' filters (the transform
+/// `(2,2,2)` as the SVG filter, then their saturations and hue
+/// rotations) match the browser's drawing of every value of each channel
+/// (`tools/oracle/color-matrix.ts`, `chains`): the opaque row to the
+/// value, the translucent rows within [`MATRIX_TOLERANCE`] of their
+/// premultiplied values. Ignored: it needs the browser's drawings.
+#[test]
+#[ignore = "needs the browser's drawings under target/"]
+fn the_explosion_filters_match_the_browsers() -> Result<(), String> {
+    use pb2_game::effect::EffectClass;
+    let (image, chains) = explosion_chains()?;
+    let mut failures = Vec::new();
+    for class in [
+        EffectClass::PlasmaBarExplosion,
+        EffectClass::PlasmaExplosion,
+        EffectClass::BfgExplosion,
+    ] {
+        let transform = crate::desktop::game::display::decors::effects::assembled_transform(class)
+            .ok_or("no transform")?;
+        let (_, chain) = transform.resolve(&[]);
+        let filtered = chain.apply(&image);
+        let text = transform.extra_text().ok_or("no extra filter")?;
+        let (_, expected) = chains
+            .iter()
+            .find(|(extra, _)| extra == text)
+            .ok_or("no drawing of the filter")?;
+        let mut largest = [0_u8; 3];
+        for (index, (pixel, channels)) in
+            filtered.pixels().iter().zip(expected.chunks(4)).enumerate()
+        {
+            let [red, green, blue, alpha] =
+                [0, 1, 2, 3].map(|at| channels.get(at).copied().unwrap_or_default());
+            let browser = tiny_skia::ColorU8::from_rgba(red, green, blue, alpha).premultiply();
+            let difference = [
+                pixel.red().abs_diff(browser.red()),
+                pixel.green().abs_diff(browser.green()),
+                pixel.blue().abs_diff(browser.blue()),
+                pixel.alpha().abs_diff(browser.alpha()),
+            ]
+            .into_iter()
+            .max()
+            .unwrap_or_default();
+            if let Some(most) = largest.get_mut(index / 256) {
+                *most = (*most).max(difference);
+            }
+        }
+        eprintln!("{text}: largest difference by row {largest:?}");
+        let [opaque, half, faint] = largest;
+        if opaque > 0 || half > MATRIX_TOLERANCE || faint > MATRIX_TOLERANCE {
+            failures.push(format!("{text}: {largest:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+    Ok(())
+}

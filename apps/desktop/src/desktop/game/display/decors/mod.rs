@@ -354,6 +354,8 @@ pub(crate) struct DecorLook {
     effect_samples: crate::desktop::game::display::decors::effects::EffectSamples,
     /// What the events set of the projectiles' clips.
     projectiles: crate::desktop::game::display::decors::projectiles::ProjectileLooks,
+    /// What the events set of the guns' children, by gun.
+    gun_children: BTreeMap<usize, crate::desktop::game::display::decors::guns::GunChildren>,
     /// The children of `graphics_3d_front` the decorations add, bottom
     /// first.
     front_layer: Vec<FrontChild>,
@@ -590,6 +592,36 @@ impl DecorLook {
                 Event::RemoveGunClip(index) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.game_layer.retain(|child| *child != GameChild::Gun(at));
+                        self.gun_children.remove(&at);
+                    }
+                }
+                Event::RifleStatusFrame(index, frame) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.gun_children
+                            .entry(at)
+                            .or_default()
+                            .set_status_frame(*frame);
+                    }
+                }
+                Event::RifleStatusVisible(index, visible) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.gun_children
+                            .entry(at)
+                            .or_default()
+                            .set_status_visible(*visible);
+                    }
+                }
+                Event::ShowGunRay(index, place, scale, turn) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.gun_children
+                            .entry(at)
+                            .or_default()
+                            .show_ray((*place, *scale, *turn));
+                    }
+                }
+                Event::HideGunRay(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.gun_children.entry(at).or_default().hide_ray();
                     }
                 }
                 Event::InterpolateEffect(index, time) => {
@@ -669,6 +701,7 @@ impl DecorLook {
             }
             MapEvent::ClipMade(ClipRef::Gun(at)) => {
                 self.game_layer.push(GameChild::Gun(*at));
+                self.gun_children.remove(at);
             }
             _ => {}
         }
@@ -1070,9 +1103,12 @@ impl DecorLook {
                 GameChild::Ship(at) => ship_clip(*at),
                 GameChild::Character(at) => character_clip(*at),
                 GameChild::Effect(at) => effect_child(*at),
-                GameChild::Gun(at) => {
-                    crate::desktop::game::display::decors::guns::gun_clip(game, *at, &part_of)
-                }
+                GameChild::Gun(at) => crate::desktop::game::display::decors::guns::gun_clip(
+                    game,
+                    *at,
+                    &part_of,
+                    self.gun_children.get(at),
+                ),
                 GameChild::Projectile(at) => {
                     self.projectile_clip(game, *at, (&part_of, moment, is_interpolated))
                 }

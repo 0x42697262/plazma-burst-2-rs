@@ -27,6 +27,13 @@ use tiny_skia::{BlendMode, FilterQuality, Pixmap, PixmapPaint, PremultipliedColo
 /// The steps of a pixel the browser's filter weighs in.
 const WEIGHT_STEPS: f64 = 16.0;
 
+/// The integer weight steps of `S32_alpha_D32_filter_DX` (4-bit fixed
+/// point, 0 to 16).
+const STEP_SCALE: u32 = 16;
+
+/// The bit shift of the 4-bit by 4-bit bilinear sum (`16 * 16 = 256`).
+const STEP_SHIFT: u32 = 8;
+
 /// The largest value of a channel.
 const CHANNEL_TOP: f32 = 255.0;
 
@@ -53,6 +60,7 @@ pub(crate) struct Mixing {
 
 /// The weight of the pixel after a sample `fraction` past a pixel's
 /// center: the fraction in sixteenths, rounded down.
+#[cfg(test)]
 pub(crate) fn weight(fraction: f64) -> f64 {
     (fraction * WEIGHT_STEPS).floor() / WEIGHT_STEPS
 }
@@ -84,7 +92,10 @@ fn texel(image: &Pixmap, column: i64, row: i64) -> Option<PremultipliedColorU8> 
 }
 
 /// The filtered color of `image` at `(horizontal, vertical)` in its pixel
-/// space, its weights in sixteenths where `is_stepped`, times `cover`.
+/// space, as Skia's legacy 4-bit fixed-point bilinear filter
+/// (`S32_alpha_D32_filter_DX`: weights in 0 to 15, sum shifted down 8
+/// bits) where `is_stepped`, else in single precision (`bilerp_clamp_8888`,
+/// rounded ties to even), times `cover`.
 fn sample(
     image: &Pixmap,
     (horizontal, vertical): (f32, f32),
@@ -92,38 +103,100 @@ fn sample(
     cover: f32,
 ) -> Option<PremultipliedColorU8> {
     let (column_place, row_place) = (f64::from(horizontal) - 0.5, f64::from(vertical) - 0.5);
-    let (column, row) = (column_place.floor(), row_place.floor());
-    let (weight_x, weight_y) = if is_stepped {
-        (weight(column_place - column), weight(row_place - row))
+    let (column_floor, row_floor) = (column_place.floor(), row_place.floor());
+    let (column, row) = (column_floor.to_i64()?, row_floor.to_i64()?);
+    let texels = [
+        texel(image, column, row)?,
+        texel(image, column + 1, row)?,
+        texel(image, column, row + 1)?,
+        texel(image, column + 1, row + 1)?,
+    ];
+    let fractions = (column_place - column_floor, row_place - row_floor);
+    let (red, green, blue, alpha) = if is_stepped {
+        sample_stepped(texels, fractions, cover)?
     } else {
-        (column_place - column, row_place - row)
+        sample_linear(texels, fractions, cover)?
     };
-    let (weight_x, weight_y) = (weight_x.to_f32()?, weight_y.to_f32()?);
-    let (column, row) = (column.to_i64()?, row.to_i64()?);
-    let corners = [
-        (
-            texel(image, column, row)?,
-            (1.0 - weight_x) * (1.0 - weight_y),
-        ),
-        (texel(image, column + 1, row)?, weight_x * (1.0 - weight_y)),
-        (texel(image, column, row + 1)?, (1.0 - weight_x) * weight_y),
-        (texel(image, column + 1, row + 1)?, weight_x * weight_y),
+    PremultipliedColorU8::from_rgba(red.min(alpha), green.min(alpha), blue.min(alpha), alpha)
+}
+
+/// Skia's 4-bit fixed-point bilinear filter (`S32_alpha_D32_filter_DX`):
+/// weights in 0 to 15, each channel's sum shifted down 8 bits, scaled by
+/// `cover` where below 1.
+fn sample_stepped(
+    texels: [PremultipliedColorU8; 4],
+    (fraction_x, fraction_y): (f64, f64),
+    cover: f32,
+) -> Option<(u8, u8, u8, u8)> {
+    let weight_x = (fraction_x * WEIGHT_STEPS)
+        .floor()
+        .to_u32()?
+        .min(STEP_SCALE - 1);
+    let weight_y = (fraction_y * WEIGHT_STEPS)
+        .floor()
+        .to_u32()?
+        .min(STEP_SCALE - 1);
+    let weights = [
+        (STEP_SCALE - weight_x) * (STEP_SCALE - weight_y),
+        weight_x * (STEP_SCALE - weight_y),
+        (STEP_SCALE - weight_x) * weight_y,
+        weight_x * weight_y,
     ];
     let channel = |read: fn(PremultipliedColorU8) -> u8| {
-        let sum: f32 = corners
+        let sum: u32 = texels
             .iter()
+            .zip(weights)
+            .map(|(color, share)| u32::from(read(*color)) * share)
+            .sum();
+        let filtered = sum >> STEP_SHIFT;
+        if cover >= 1.0 {
+            return u8::try_from(filtered).ok();
+        }
+        (filtered.to_f32()? * cover)
+            .round_ties_even()
+            .clamp(0.0, CHANNEL_TOP)
+            .to_u8()
+    };
+    Some((
+        channel(PremultipliedColorU8::red)?,
+        channel(PremultipliedColorU8::green)?,
+        channel(PremultipliedColorU8::blue)?,
+        channel(PremultipliedColorU8::alpha)?,
+    ))
+}
+
+/// Skia's single-precision bilinear filter (`bilerp_clamp_8888`), times
+/// `cover`, rounded ties to even.
+fn sample_linear(
+    texels: [PremultipliedColorU8; 4],
+    (fraction_x, fraction_y): (f64, f64),
+    cover: f32,
+) -> Option<(u8, u8, u8, u8)> {
+    let weight_x = fraction_x.to_f32()?;
+    let weight_y = fraction_y.to_f32()?;
+    let weights = [
+        (1.0 - weight_x) * (1.0 - weight_y),
+        weight_x * (1.0 - weight_y),
+        (1.0 - weight_x) * weight_y,
+        weight_x * weight_y,
+    ];
+    let channel = |read: fn(PremultipliedColorU8) -> u8| {
+        let sum: f32 = texels
+            .iter()
+            .zip(weights)
             .map(|(color, share)| f32::from(read(*color)) * share)
             .sum();
-        (sum * cover).round().clamp(0.0, CHANNEL_TOP).to_u8()
+        (sum * cover)
+            .round_ties_even()
+            .clamp(0.0, CHANNEL_TOP)
+            .to_u8()
     };
-    let alpha = channel(PremultipliedColorU8::alpha)?;
-    let clamp = |value: Option<u8>| value.map(|found| found.min(alpha));
-    PremultipliedColorU8::from_rgba(
-        clamp(channel(PremultipliedColorU8::red))?,
-        clamp(channel(PremultipliedColorU8::green))?,
-        clamp(channel(PremultipliedColorU8::blue))?,
-        alpha,
-    )
+    Some((
+        channel(PremultipliedColorU8::red)?,
+        channel(PremultipliedColorU8::green)?,
+        channel(PremultipliedColorU8::blue)?,
+        channel(PremultipliedColorU8::alpha)?,
+    ))
 }
 
 /// The pixels a smoothed rectangle may touch and their alphas, or a

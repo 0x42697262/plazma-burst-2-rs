@@ -678,6 +678,9 @@ impl Stage {
             if let Some(part) = pb2_game::sprite_sheet::resource_part(record.class) {
                 let _ = self.sheets.part(part, &mut self.textures);
             }
+            for part in record.rifle_status_parts.iter().chain(record.ray_parts) {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
         }
         for clip in view.game.state.ef.iter().flatten() {
             if let Some((part, _)) = pb2_game::effect::assembled_part(clip.class) {

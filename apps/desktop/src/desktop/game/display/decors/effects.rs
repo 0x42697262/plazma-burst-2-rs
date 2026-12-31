@@ -14,10 +14,14 @@
 //! end of its frame, which the state holds at the next frame's start or
 //! at the drawing: the samples are read then.
 //!
+//! The plasma bar, plasma and BFG explosions are drawn through the color
+//! transform their assembly gives them, `ColorTransform(2,2,2)` with an
+//! extra filter (a saturation and a hue rotation), unless the effect loop
+//! tinted the clip, which replaces the transform.
+//!
 //! # Incomplete
-//! The bloodless blood's cross, the spawn text, the explosions' color
-//! transforms and extra filters and their child `expl` are not drawn.
-use crate::desktop::game::display::color::ColorTransform;
+//! The bloodless blood's cross and the spawn text are not drawn.
+use crate::desktop::game::display::color::{ColorFunction, ColorTransform, ExtraFilter};
 use crate::desktop::game::display::decors::{
     DecorLook, FrontChild, GameChild, InterpolationSample, add_sample, interpolated,
 };
@@ -35,6 +39,67 @@ const BLENDINGS: [(f64, Blending); 4] = [
     (4.0, Blending::Overlay),
     (5.0, Blending::Screen),
 ];
+
+/// The multipliers of the explosions' color transform.
+const EXPLOSION_MULTIPLIERS: [f64; 3] = [2.0, 2.0, 2.0];
+
+/// `explosion_plasma_bar`'s extra filter.
+const PLASMA_BAR_FILTER: ExtraFilter = ExtraFilter {
+    text: "saturate(1)hue-rotate(164deg)",
+    functions: &[
+        ColorFunction::Saturate(1.0),
+        ColorFunction::HueRotate(164.0),
+    ],
+};
+
+/// `explosion_plasma`'s extra filter.
+const PLASMA_FILTER: ExtraFilter = ExtraFilter {
+    text: "saturate(0.5)hue-rotate(-178deg)",
+    functions: &[
+        ColorFunction::Saturate(0.5),
+        ColorFunction::HueRotate(-178.0),
+    ],
+};
+
+/// `explosion_bfg`'s extra filter.
+const BFG_FILTER: ExtraFilter = ExtraFilter {
+    text: "hue-rotate(100deg)",
+    functions: &[ColorFunction::HueRotate(100.0)],
+};
+
+/// The color transform `AssembleEffectMovieClip` gives a clip of `class`:
+/// the three colored explosions', none for the others.
+pub(crate) fn assembled_transform(class: EffectClass) -> Option<ColorTransform> {
+    let extra = match class {
+        EffectClass::PlasmaBarExplosion => PLASMA_BAR_FILTER,
+        EffectClass::PlasmaExplosion => PLASMA_FILTER,
+        EffectClass::BfgExplosion => BFG_FILTER,
+        EffectClass::Blood
+        | EffectClass::Spark
+        | EffectClass::FireExplosion
+        | EffectClass::Bubble
+        | EffectClass::Splash
+        | EffectClass::Rail
+        | EffectClass::RailTarget
+        | EffectClass::FireSpark
+        | EffectClass::Metal
+        | EffectClass::BloodSprite
+        | EffectClass::Cinetic
+        | EffectClass::Teleport
+        | EffectClass::UnderwaterExplosion
+        | EffectClass::Rail2
+        | EffectClass::AltBlood
+        | EffectClass::Rail3
+        | EffectClass::Rail4
+        | EffectClass::Rail5
+        | EffectClass::Rail6
+        | EffectClass::SpawnText => return None,
+    };
+    Some(ColorTransform::of_numbers_with(
+        EXPLOSION_MULTIPLIERS,
+        extra,
+    ))
+}
 
 /// The part a clip's frame logic shows, by its name.
 pub(crate) type PartOf<'parts> = dyn Fn(&str) -> Option<&'parts Part> + 'parts;
@@ -170,7 +235,10 @@ impl DecorLook {
             visible: clip.visible,
             blending: blending_of(clip),
             graphics,
-            color_transform: clip.tint.map(ColorTransform::of_numbers),
+            color_transform: clip
+                .tint
+                .map(ColorTransform::of_numbers)
+                .or_else(|| assembled_transform(clip.class)),
             ..Clip::default()
         })
     }

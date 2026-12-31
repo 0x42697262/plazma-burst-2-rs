@@ -1565,3 +1565,34 @@ fn the_vehicle_bar_and_the_faded_hud_match_the_oracle_screenshots() -> Result<()
     assert!(failed.is_empty(), "largest differences {failed:?}");
     Ok(())
 }
+
+/// The plasma explosion (`plasma_explosion`, `fire_shots.json`: plasma
+/// bolt hitting the wall at x 160, drawn through `ColorTransform(2,2,2)`
+/// and `saturate(0.5)hue-rotate(-178deg)`) and the sniper rifle's laser
+/// ray and status lamp (`gun_laser`, `aim_right.json`: held `gun_sniper`
+/// aiming at an enemy with its ray trimmed to it and its lamp blinking,
+/// and a second `gun_sniper` on the floor with its ray hidden and lamp
+/// off) match the oracle's screenshots
+/// (`target/screens-input/plasma_explosion` and `gun_laser`) outside
+/// what the stage does not draw yet, within [`PROJECTILES_TOLERANCE`].
+/// Ignored: it needs the local screenshots.
+#[test]
+#[ignore = "needs the oracle's screenshots under target/"]
+fn the_plasma_explosion_and_gun_laser_match_the_oracle_screenshots() -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (map, folder) in [
+        ("plasma_explosion", "screens-input/plasma_explosion"),
+        ("gun_laser", "screens-input/gun_laser"),
+    ] {
+        let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
+        let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+        eprintln!(
+            "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        if largest > PROJECTILES_TOLERANCE {
+            failed.push(format!("{map} {largest}"));
+        }
+    }
+    assert!(failed.is_empty(), "largest differences {failed:?}");
+    Ok(())
+}

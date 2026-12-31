@@ -35,18 +35,94 @@ const CHANNEL_MAX: f32 = 255.0;
 
 /// The key the page caches a filtered image under, per source image: a
 /// number, `Map` keys comparing as `SameValueZero` (every NaN alike, -0
-/// as 0).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct CacheKey(u64);
+/// as 0), or the text a number hash and an extra filter make
+/// (`hash+=colorTransform.extra_filter`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum CacheKey {
+    /// A number's bits.
+    Number(u64),
+    /// A text.
+    Text(String),
+}
 
 impl CacheKey {
     /// The key of the number `hash`.
     pub(crate) fn of(hash: f64) -> Self {
         if hash.is_nan() {
-            return Self(f64::NAN.to_bits());
+            return Self::Number(f64::NAN.to_bits());
         }
-        Self((hash + 0.0).to_bits())
+        Self::Number((hash + 0.0).to_bits())
     }
+
+    /// The key of the number `hash` followed by the text `extra`.
+    pub(crate) fn of_text(hash: f64, extra: &str) -> Self {
+        Self::Text(format!("{}{extra}", number_to_string(hash)))
+    }
+}
+
+/// A CSS color function of an extra filter, an `feColorMatrix` of
+/// Blink's `FilterEffectBuilder` in sRGB (`filter_effect_builder.cc`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum ColorFunction {
+    /// `saturate(amount)`: `FECOLORMATRIX_TYPE_SATURATE`.
+    Saturate(f32),
+    /// `hue-rotate(degrees)`: `FECOLORMATRIX_TYPE_HUEROTATE`.
+    HueRotate(f32),
+}
+
+/// The luminance weights of the saturation and hue rotation matrices.
+const LUMINANCE: [f32; 3] = [0.213, 0.715, 0.072];
+
+impl ColorFunction {
+    /// The function's matrix (`SaturateMatrix`, `HueRotateMatrix`, in
+    /// single precision; the angle through `base::DegToRad`, then `cosf`
+    /// and `sinf`).
+    fn matrix(self) -> [f32; MATRIX_VALUES] {
+        let [red, green, blue] = LUMINANCE;
+        let rows: [f32; 9] = match self {
+            Self::Saturate(amount) => [
+                red + 0.787 * amount,
+                green - 0.715 * amount,
+                blue - 0.072 * amount,
+                red - 0.213 * amount,
+                green + 0.285 * amount,
+                blue - 0.072 * amount,
+                red - 0.213 * amount,
+                green - 0.715 * amount,
+                blue + 0.928 * amount,
+            ],
+            Self::HueRotate(degrees) => {
+                let radians = degrees * std::f32::consts::PI / 180.0;
+                let (sine, cosine) = (radians.sin(), radians.cos());
+                [
+                    red + cosine * 0.787 - sine * 0.213,
+                    green - cosine * 0.715 - sine * 0.715,
+                    blue - cosine * 0.072 + sine * 0.928,
+                    red - cosine * 0.213 + sine * 0.143,
+                    green + cosine * 0.285 + sine * 0.140,
+                    blue - cosine * 0.072 - sine * 0.283,
+                    red - cosine * 0.213 - sine * 0.787,
+                    green - cosine * 0.715 + sine * 0.715,
+                    blue + cosine * 0.928 + sine * 0.072,
+                ]
+            }
+        };
+        let [m0, m1, m2, m5, m6, m7, m10, m11, m12] = rows;
+        [
+            m0, m1, m2, 0.0, 0.0, m5, m6, m7, 0.0, 0.0, m10, m11, m12, 0.0, 0.0, 0.0, 0.0, 0.0,
+            1.0, 0.0,
+        ]
+    }
+}
+
+/// An extra filter of a color transform (`extra_filter`): its text, which
+/// the cache key takes, and its color functions in order.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ExtraFilter {
+    /// The CSS text.
+    pub(crate) text: &'static str,
+    /// Its functions.
+    pub(crate) functions: &'static [ColorFunction],
 }
 
 /// `range`, the base of the page's filter hashes.
@@ -60,6 +136,8 @@ const HASH_RANGE: f64 = 4.0;
 pub(crate) struct ColorTransform {
     /// `r`, `g` and `b`.
     multipliers: [VariableValue; 3],
+    /// `extra_filter`, `None` for `''`.
+    extra: Option<ExtraFilter>,
 }
 
 impl ColorTransform {
@@ -67,13 +145,30 @@ impl ColorTransform {
     pub(crate) fn of_numbers(multipliers: [f64; 3]) -> Self {
         Self {
             multipliers: multipliers.map(VariableValue::Number),
+            extra: None,
         }
+    }
+
+    /// `new ColorTransform(r,g,b)` of numbers, its `extra_filter` then
+    /// set to `extra`.
+    pub(crate) fn of_numbers_with(multipliers: [f64; 3], extra: ExtraFilter) -> Self {
+        Self {
+            multipliers: multipliers.map(VariableValue::Number),
+            extra: Some(extra),
+        }
+    }
+
+    /// The text of its extra filter, `None` without one.
+    #[cfg(test)]
+    pub(crate) fn extra_text(&self) -> Option<&'static str> {
+        self.extra.map(|extra| extra.text)
     }
 
     /// `new ColorTransform(r,g,b)` of the level variables' values.
     pub(crate) fn of_variables(multipliers: &[VariableValue; 3]) -> Self {
         Self {
             multipliers: multipliers.clone(),
+            extra: None,
         }
     }
 
@@ -82,7 +177,7 @@ impl ColorTransform {
     /// `r*4^7+g*4^6+b*4^5+a*4^4+ar/255*4^3+ag/255*4^2+ab/255*4+aa/255`, and
     /// the SVG filter of `toSVGFilter()`'s
     /// `[r,0,0,0,ar, 0,g,0,0,ag, 0,0,b,0,ab, 0,0,0,a,aa].join(' ')`.
-    pub(crate) fn resolve(&self, arrays: &[ScriptArray]) -> (CacheKey, ColorMatrix) {
+    pub(crate) fn resolve(&self, arrays: &[ScriptArray]) -> (CacheKey, ColorChain) {
         let [red, green, blue] = &self.multipliers;
         let power = |times: u32| (0..times).fold(1.0, |product, _| product * HASH_RANGE);
         let times =
@@ -104,7 +199,23 @@ impl ColorTransform {
             String::from("0 0 0 0 0 1 0"),
         ]
         .join(" ");
-        (CacheKey::of(hash), ColorMatrix::of_values_text(&joined))
+        let matrix = ColorMatrix::of_values_text(&joined);
+        match self.extra {
+            None => (
+                CacheKey::of(hash),
+                ColorChain {
+                    matrix,
+                    extra: None,
+                },
+            ),
+            Some(extra) => (
+                CacheKey::of_text(hash, extra.text),
+                ColorChain {
+                    matrix,
+                    extra: Some(extra),
+                },
+            ),
+        }
     }
 
     /// `image` drawn through the filter, its values numbers or texts that
@@ -288,6 +399,115 @@ impl ColorMatrix {
         }
         filtered
     }
+}
+
+/// The filter of a color transform: the SVG filter of its matrix, then
+/// its extra filter's functions (`url(#svg_filter)` followed by the
+/// extra filter's text).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ColorChain {
+    /// The SVG filter.
+    matrix: ColorMatrix,
+    /// The extra filter.
+    extra: Option<ExtraFilter>,
+}
+
+impl ColorChain {
+    /// `image` drawn through the filter. Without an extra filter, the SVG
+    /// filter alone ([`ColorMatrix::apply`]). With one, Skia joins the
+    /// filters' color matrices into one color filter
+    /// (`SkImageFilters::ColorFilter` composes a color filter node with
+    /// its input's) whose raster pipeline runs each matrix in turn on the
+    /// pixel loaded in single precision (`from_8888`, times `1/255`):
+    /// `unpremul` (times `1/a`, 0 where that is not finite),
+    /// `matrix_4x5` (each row `r*m0 + (g*m1 + (b*m2 + (a*m3 + m4)))`,
+    /// fused), `clamp_01` and `premul`; the result stored as
+    /// `round(min(max(0, v*255), 255))`, ties to even (`to_unorm`).
+    pub(crate) fn apply(&self, image: &Pixmap) -> Pixmap {
+        let Some(extra) = self.extra else {
+            return self.matrix.apply(image);
+        };
+        let mut matrices: Vec<[f32; MATRIX_VALUES]> = Vec::new();
+        matrices.push(self.matrix.values.unwrap_or(IDENTITY));
+        matrices.extend(extra.functions.iter().map(|function| function.matrix()));
+        let mut filtered = image.clone();
+        for pixel in filtered.pixels_mut() {
+            let mut channels = [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()]
+                .map(|channel| f32::from(channel) * (1.0 / CHANNEL_MAX));
+            for matrix in &matrices {
+                channels = matrix_stage(channels, matrix);
+            }
+            let stored = channels.map(|value| {
+                (value * CHANNEL_MAX)
+                    .clamp(0.0, CHANNEL_MAX)
+                    .round_ties_even()
+                    .to_u8()
+                    .unwrap_or_default()
+            });
+            let [red, green, blue, alpha] = stored;
+            if let Some(changed) = PremultipliedColorU8::from_rgba(red, green, blue, alpha) {
+                *pixel = changed;
+            }
+        }
+        filtered
+    }
+}
+
+/// The identity color matrix.
+const IDENTITY: [f32; MATRIX_VALUES] = [
+    1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+    0.0,
+];
+
+/// `clamp_01_`: `min(max(0, v), 1)` as `_mm_max_ps` and `_mm_min_ps` take
+/// them (each the first where its comparison holds, else the second: a
+/// NaN becomes 1).
+fn clamp_unit(value: f32) -> f32 {
+    let low = if 0.0 > value {
+        0.0
+    } else {
+        value
+    };
+    if low < 1.0 {
+        low
+    } else {
+        1.0
+    }
+}
+
+/// One matrix color filter's stages on premultiplied `channels`:
+/// `unpremul`, `matrix_4x5`, `clamp_01`, `premul`.
+fn matrix_stage(channels: [f32; 4], matrix: &[f32; MATRIX_VALUES]) -> [f32; 4] {
+    let [red, green, blue, alpha] = channels;
+    let inverse = 1.0 / alpha;
+    let scale = if inverse < f32::INFINITY {
+        inverse
+    } else {
+        0.0
+    };
+    let input = [red * scale, green * scale, blue * scale, alpha];
+    let row = |start: usize| {
+        let at = |offset: usize| matrix.get(start + offset).copied().unwrap_or_default();
+        let [first, second, third, fourth] = input;
+        first.mul_add(
+            at(0),
+            second.mul_add(at(1), third.mul_add(at(2), fourth.mul_add(at(3), at(4)))),
+        )
+    };
+    let clamped = [
+        row(0),
+        row(ROW_VALUES),
+        row(ROW_VALUES * 2),
+        row(ROW_VALUES * 3),
+    ]
+    .map(clamp_unit);
+    let [new_red, new_green, new_blue, new_alpha] = clamped;
+    [
+        new_red * new_alpha,
+        new_green * new_alpha,
+        new_blue * new_alpha,
+        new_alpha,
+    ]
 }
 
 /// The number an SVG `values` list reads from `text`: an optional sign,

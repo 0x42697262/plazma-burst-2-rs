@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "assembled_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the colored explosions' transforms and extra filters",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "509–531",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "is_in_game",
       "kind": "fn",
       "original": [
