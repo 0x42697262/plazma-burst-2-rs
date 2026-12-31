@@ -12,29 +12,31 @@
 //! hinting adjusted rounded, where it is not 0 and differs,
 //! `generateMetrics`), rounded to a whole pixel (Blink's advances for a
 //! font without subpixel positioning), in 16.16 fixed point as `HarfBuzz`
-//! keeps positions, then the `kern` lookups of the font's positioning
-//! table applied (pair adjustments, their values scaled by
-//! `(size << 16) / unitsPerEm` and rounded as `HarfBuzz`'s `em_mult`, the
-//! second glyph found over the glyphs the lookup skips), a mark's
-//! advance set to 0 (`zero_mark_widths_by_gdef`, late), a default
-//! ignorable's advance set to 0 (`hb_ot_zero_width_default_ignorables`),
-//! the glyphs of a right to left run reversed into visual order, each
-//! default ignorable's glyph replaced by the font's space
-//! (`hb_ot_hide_default_ignorables`), and each position with a fraction
-//! rounded to whole pixels (`RoundHarfBuzzBufferPositions`, the font
-//! having no subpixel positioning). Letter spacing is added last
-//! (`ShapeResult::ApplySpacing`).
+//! keeps positions, then the lookups of the font's positioning table
+//! applied ([`crate::positioning`]: adjustments, cursive and mark
+//! attachments, contexts), a mark's advance set to 0
+//! (`zero_mark_widths_by_gdef`, late; its offset moved back by it where
+//! the font has no positioning table and the run is left to right), a
+//! default ignorable's advance and horizontal offset set to 0
+//! (`hb_ot_zero_width_default_ignorables`), each attached glyph given the
+//! offsets of what it is attached to
+//! ([`crate::positioning::finish_offsets`]), the glyphs of a right to
+//! left run reversed into visual order, each default ignorable's glyph
+//! replaced by the font's space (`hb_ot_hide_default_ignorables`), and
+//! each advance and offset with a fraction rounded to whole pixels
+//! (`RoundHarfBuzzBufferPositions`, the font having no subpixel
+//! positioning). Letter spacing is added last
+//! (`ShapeResult::ApplySpacing`). A glyph's offsets move its ink and its
+//! drawing (`GlyphOffset`, its vertical offset turned downwards).
 //!
 //! # Incomplete
-//! Only pair adjustments (`PairPos` formats 1 and 2) of the `kern`
-//! feature are applied (no mark attachment, `mark` and `mkmk`, nor
-//! cursive attachment, `curs`, nor the Arabic shaper's reordering of
-//! modifier combining marks); `HarfBuzz`'s normalization (the
-//! decomposition and composition of characters the font lacks, its
-//! fallback widths of the spaces of U+2000 to U+200A) is not applied. A
-//! character neither the web font nor a bundled fallback font holds
-//! (only Hebrew and Arabic are bundled) is the web font's `.notdef`,
-//! where the browser would find a system font for it.
+//! The Arabic shaper's reordering of modifier combining marks and
+//! `HarfBuzz`'s normalization (the decomposition and composition of
+//! characters the font lacks, its fallback widths of the spaces of U+2000
+//! to U+200A) are not applied. A character neither the web font nor a
+//! bundled fallback font holds (only Hebrew and Arabic are bundled) is
+//! the web font's `.notdef`, where the browser would find a system font
+//! for it.
 //!
 //! The characters of a run the web font lacks (whose cluster shaped to
 //! `.notdef`) are shaped again, as `HarfBuzzShaper` does with the next
@@ -43,22 +45,20 @@
 //! (the first of [`FALLBACK_FONTS`] holding it, its fontconfig order),
 //! with the run's characters around it as context; what that font lacks
 //! goes on to the next font found that way, unless none is left. Each
-//! range shaped in one font is a run of its own, in visual order. Hebrew
-//! falls back to Noto Sans Hebrew, which matches the browser's to the
-//! pixel; Arabic in a font without it falls back to Noto Nastaliq Urdu,
-//! whose cursive attachment and mark positions are not applied (above),
-//! so its widths match the browser's and its ink does not.
+//! range shaped in one font is a run of its own; an item's runs are in
+//! the order of their first characters, reversed in a right to left item
+//! (`ShapeResult::InsertRun`). Hebrew falls back to Noto Sans Hebrew,
+//! Arabic in a font without it to Noto Nastaliq Urdu.
 //!
 //! [`FALLBACK_FONTS`]: crate::Font
 use crate::arabic::forms;
-use crate::layout::{Context, Entry, MARK, Mask, Table, glyph_properties};
+use crate::layout::{Entry, MARK, Mask, glyph_properties};
 use crate::prepare::items;
 use crate::script::{Direction, Plan, Shaper, runs};
 use crate::unicode::{SPACE, glyph_character, ignorable, is_zero_width_space, mirror};
 use num_traits::ToPrimitive;
 use skrifa::raw::TableProvider;
-use skrifa::raw::tables::gpos::{PairPos, PositionSubtables};
-use skrifa::{FontRef, GlyphId, MetadataProvider, Tag};
+use skrifa::{FontRef, GlyphId, MetadataProvider};
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
 /// One fixed point unit of `HarfBuzz`'s positions, `1 << 16`.
@@ -66,9 +66,6 @@ const POSITION_ONE: f32 = 65_536.0;
 
 /// The no-break space, which `ComputeSpacing` treats as a space.
 const NO_BREAK_SPACE: char = '\u{A0}';
-
-/// The tag of the kerning feature.
-const KERN: Tag = Tag::new(b"kern");
 
 /// One shaped glyph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,6 +75,10 @@ pub struct ShapedGlyph {
     pub face: usize,
     /// The glyph.
     pub glyph: u32,
+    /// Its horizontal offset in `HarfBuzz`'s 16.16 positions.
+    pub horizontal_offset: i32,
+    /// Its vertical offset in `HarfBuzz`'s 16.16 positions, up.
+    pub vertical_offset: i32,
     /// Its advance in `HarfBuzz`'s 16.16 positions.
     pub advance: i32,
     /// The index in its item of the character it came from.
@@ -171,8 +172,8 @@ struct RunShaper<'font, 'instance> {
     size: f32,
     /// The hinting instance of the size.
     instance: Option<&'instance skrifa::outline::HintingInstance>,
-    /// `(size << 16) / unitsPerEm`, `None` for a font without units.
-    scale: Option<i64>,
+    /// The font's scale at the size, `None` for a font without units.
+    scale: Option<crate::positioning::Scale>,
     /// Whether the text has letter spacing.
     is_spaced: bool,
 }
@@ -199,7 +200,13 @@ pub(crate) fn shape(
                 .ok()
                 .map(|head| head.units_per_em())
                 .filter(|units| *units != 0)
-                .map(|units| (i64::from(float_to_position(size)) << 16) / i64::from(units));
+                .map(|units| {
+                    let font_scale = float_to_position(size);
+                    crate::positioning::Scale {
+                        whole: (i64::from(font_scale) << 16) / i64::from(units),
+                        float: font_scale.to_f32().unwrap_or_default() / f32::from(units),
+                    }
+                });
             RunShaper {
                 face,
                 font: font.clone(),
@@ -213,7 +220,7 @@ pub(crate) fn shape(
     let words = items(text)
         .into_iter()
         .map(|item| {
-            let mut item_runs: Vec<(Vec<ShapedGlyph>, bool)> = runs(&item.characters)
+            let mut placed: Vec<(usize, Vec<ShapedGlyph>, bool)> = runs(&item.characters)
                 .into_iter()
                 .filter_map(|(start, end, script)| {
                     let characters = item.characters.get(start..end)?;
@@ -223,15 +230,20 @@ pub(crate) fn shape(
                     Some(
                         shaped
                             .into_iter()
-                            .map(|glyphs| (glyphs, plan.is_cursive))
+                            .map(|(first, glyphs)| (first, glyphs, plan.is_cursive))
                             .collect::<Vec<_>>(),
                     )
                 })
                 .flatten()
                 .collect();
+            placed.sort_by_key(|(first, _, _)| *first);
             if item.is_right_to_left {
-                item_runs.reverse();
+                placed.reverse();
             }
+            let mut item_runs: Vec<(Vec<ShapedGlyph>, bool)> = placed
+                .into_iter()
+                .map(|(_, glyphs, is_cursive)| (glyphs, is_cursive))
+                .collect();
             for (glyphs, is_cursive) in &mut item_runs {
                 apply_letter_spacing(glyphs, &item.characters, letter_spacing, *is_cursive);
             }
@@ -246,13 +258,14 @@ pub(crate) fn shape(
 /// The run of `word`'s characters from `start` to `end` shaped by
 /// `plan` in the first of `shapers`, its clusters that came out
 /// `.notdef` shaped again in the fallback fonts (`HarfBuzzShaper`'s
-/// holes): the runs of each font's ranges, in visual order.
+/// holes): the runs of each font's ranges, each with its first
+/// character, in logical order.
 fn shape_with_fallback(
     shapers: &[RunShaper<'_, '_>],
     word: &[char],
     (start, end): (usize, usize),
     plan: &Plan,
-) -> Vec<Vec<ShapedGlyph>> {
+) -> Vec<(usize, Vec<ShapedGlyph>)> {
     let mut done: Vec<(usize, Vec<ShapedGlyph>)> = Vec::new();
     let mut queue: Vec<(usize, usize, usize)> = vec![(0, start, end)];
     let mut tried: Vec<usize> = Vec::new();
@@ -290,12 +303,8 @@ fn shape_with_fallback(
         }
     }
     done.sort_by_key(|(range_start, _)| *range_start);
-    if plan.shaped == Direction::RightToLeft {
-        done.reverse();
-    }
     done.into_iter()
-        .map(|(_, glyphs)| glyphs)
-        .filter(|glyphs| !glyphs.is_empty())
+        .filter(|(_, glyphs)| !glyphs.is_empty())
         .collect()
 }
 
@@ -395,6 +404,15 @@ impl RunShaper<'_, '_> {
                     is_mark_character: character.general_category()
                         == GeneralCategory::NonspacingMark,
                     advance: 0,
+                    vertical_advance: 0,
+                    horizontal_offset: 0,
+                    vertical_offset: 0,
+                    attach_chain: 0,
+                    attach_type: 0,
+                    ligature: 0,
+                    is_ligated: false,
+                    is_multiplied: false,
+                    class_guess: None,
                 }
             })
             .collect();
@@ -408,28 +426,30 @@ impl RunShaper<'_, '_> {
             let advance = scaler_advance(&self.font, entry.glyph, linear, self.instance);
             entry.advance = float_to_position((advance + 0.5).floor());
         }
+        let has_positioning = self.font.gpos().is_ok();
         if let Some(scale) = self.scale {
-            for (lookup, properties) in kern_lookups(&self.font, plan) {
-                let context = Context {
-                    font: &self.font,
-                    table: Table::Positioning,
-                    properties,
-                    is_auto_joiner: true,
-                    mask: Mask::Global.bit(),
-                };
-                apply_pair_lookup(&context, lookup, &mut entries, scale);
-            }
+            crate::positioning::position(&self.font, plan, &mut entries, scale);
         }
+        let adjusts_offsets = !has_positioning && plan.shaped == Direction::LeftToRight;
         for entry in &mut entries {
             if glyph_properties(&self.font, entry) & MARK != 0 {
+                if adjusts_offsets {
+                    entry.horizontal_offset = entry.horizontal_offset.saturating_sub(entry.advance);
+                    entry.vertical_offset =
+                        entry.vertical_offset.saturating_sub(entry.vertical_advance);
+                }
                 entry.advance = 0;
+                entry.vertical_advance = 0;
             }
         }
         for entry in &mut entries {
             if entry.is_default_ignorable() {
                 entry.advance = 0;
+                entry.vertical_advance = 0;
+                entry.horizontal_offset = 0;
             }
         }
+        crate::positioning::finish_offsets(&mut entries, plan.shaped);
         if plan.shaped == Direction::RightToLeft {
             entries.reverse();
         }
@@ -439,6 +459,8 @@ impl RunShaper<'_, '_> {
             .map(|entry| ShapedGlyph {
                 face: self.face,
                 glyph: entry.glyph.to_u32(),
+                horizontal_offset: round_position(entry.horizontal_offset),
+                vertical_offset: round_position(entry.vertical_offset),
                 advance: round_position(entry.advance),
                 cluster: entry.cluster,
             })
@@ -533,153 +555,5 @@ fn scaler_advance(
         hinted
     } else {
         linear
-    }
-}
-
-/// The lookups of the `kern` feature of the plan's script in its default
-/// language system, sorted (`HarfBuzz` applies a stage's lookups in index
-/// order), each with its flags and mark filtering set.
-fn kern_lookups(font: &FontRef<'_>, plan: &Plan) -> Vec<(u16, u32)> {
-    let Ok(gpos) = font.gpos() else {
-        return Vec::new();
-    };
-    let (Ok(scripts), Ok(features), Ok(list)) =
-        (gpos.script_list(), gpos.feature_list(), gpos.lookup_list())
-    else {
-        return Vec::new();
-    };
-    let Some(language) = plan.language(&scripts) else {
-        return Vec::new();
-    };
-    let mut lookups: Vec<u16> = Vec::new();
-    for index in language.feature_indices() {
-        let Some(record) = features.feature_records().get(usize::from(index.get())) else {
-            continue;
-        };
-        if record.feature_tag() != KERN {
-            continue;
-        }
-        let Ok(feature) = record.feature(features.offset_data()) else {
-            continue;
-        };
-        lookups.extend(
-            feature
-                .lookup_list_indices()
-                .iter()
-                .map(skrifa::raw::types::BigEndian::get),
-        );
-    }
-    lookups.sort_unstable();
-    lookups.dedup();
-    lookups
-        .into_iter()
-        .filter_map(|index| {
-            let lookup = list.lookups().get(usize::from(index)).ok()?;
-            let flags = u32::from(lookup.lookup_flag().to_bits());
-            let set = lookup.mark_filtering_set().map_or(0, u32::from);
-            Some((index, flags | set.wrapping_shl(16)))
-        })
-        .collect()
-}
-
-/// `em_mult`: a value of the font's units in 16.16 positions.
-fn em_mult(value: i16, scale: i64) -> i32 {
-    i32::try_from((i64::from(value) * scale + 32_768) >> 16).unwrap_or_default()
-}
-
-/// The pair adjustment lookup `index` applied to `entries` forward, as
-/// `HarfBuzz` applies a lookup: at each glyph the lookup's flags keep, its
-/// subtables are tried in order with the next glyph it does not skip; one
-/// that matches moves to that glyph, or past it where it adjusts it.
-fn apply_pair_lookup(context: &Context<'_>, index: u16, entries: &mut [Entry], scale: i64) {
-    let Ok(gpos) = context.font.gpos() else {
-        return;
-    };
-    let Ok(lookups) = gpos.lookup_list() else {
-        return;
-    };
-    let Ok(lookup) = lookups.lookups().get(usize::from(index)) else {
-        return;
-    };
-    let Ok(PositionSubtables::Pair(subtables)) = lookup.subtables() else {
-        return;
-    };
-    let mut at = 0;
-    while let Some(first) = entries.get(at) {
-        let first_glyph = first.glyph;
-        let is_kept = context.has_mask(first) && context.keeps(first);
-        let second = context.next(entries, at, false, None).filter(|_| is_kept);
-        let Some(second) = second else {
-            at += 1;
-            continue;
-        };
-        let Some(second_glyph) = entries.get(second).map(|entry| entry.glyph) else {
-            break;
-        };
-        let mut applied = None;
-        for subtable in subtables.iter() {
-            let Ok(subtable) = subtable else {
-                continue;
-            };
-            applied = pair_values(&subtable, first_glyph, second_glyph);
-            if applied.is_some() {
-                break;
-            }
-        }
-        let Some((first_advance, second_advance, has_second)) = applied else {
-            at += 1;
-            continue;
-        };
-        if let Some(entry) = entries.get_mut(at) {
-            entry.advance = entry.advance.saturating_add(em_mult(first_advance, scale));
-        }
-        if let Some(entry) = entries.get_mut(second) {
-            entry.advance = entry.advance.saturating_add(em_mult(second_advance, scale));
-        }
-        at = second;
-        if has_second {
-            at += 1;
-        }
-    }
-}
-
-/// The `XAdvance`s a pair subtable gives `first` then `second`, and
-/// whether its second value format is not empty; `None` where it does
-/// not cover the pair.
-fn pair_values(
-    subtable: &PairPos<'_>,
-    first: GlyphId,
-    second: GlyphId,
-) -> Option<(i16, i16, bool)> {
-    match subtable {
-        PairPos::Format1(format) => {
-            let covered = format.coverage().ok()?.get(first)?;
-            let set = format.pair_sets().get(usize::from(covered)).ok()?;
-            let record = set
-                .pair_value_records()
-                .iter()
-                .filter_map(Result::ok)
-                .find(|record| GlyphId::from(record.second_glyph()) == second)?;
-            Some((
-                record.value_record1().x_advance().unwrap_or_default(),
-                record.value_record2().x_advance().unwrap_or_default(),
-                !format.value_format2().is_empty(),
-            ))
-        }
-        PairPos::Format2(format) => {
-            format.coverage().ok()?.get(first)?;
-            let first_class = format.class_def1().ok()?.get(first);
-            let second_class = format.class_def2().ok()?.get(second);
-            if first_class >= format.class1_count() || second_class >= format.class2_count() {
-                return None;
-            }
-            let row = format.class1_records().get(usize::from(first_class)).ok()?;
-            let cell = row.class2_records().get(usize::from(second_class)).ok()?;
-            Some((
-                cell.value_record1().x_advance().unwrap_or_default(),
-                cell.value_record2().x_advance().unwrap_or_default(),
-                !format.value_format2().is_empty(),
-            ))
-        }
     }
 }

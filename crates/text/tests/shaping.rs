@@ -154,3 +154,27 @@ fn hebrew_falls_back_to_noto_sans_hebrew() -> Result<(), String> {
     assert!(glyph(EUROPE, 'ד').is_err());
     Ok(())
 }
+
+/// Arabic in `EuropeExt` falls back to Noto Nastaliq Urdu, whose
+/// positioning moves glyphs off the baseline: its letters joined by
+/// cursive attachment step up the line from the last to the first, and
+/// its vowel marks take no advance and sit on their letters by offsets.
+#[test]
+fn nastaliq_positions_its_letters_and_marks() -> Result<(), String> {
+    let mut fonts = WebFonts::default();
+    let font = fonts.family("EuropeExt").ok_or("no EuropeExt")?;
+    let shaped = font.shape("بِسْمِ", 30.0, 0.0);
+    let glyphs: Vec<_> = shaped
+        .words
+        .iter()
+        .flat_map(|word| word.runs.iter().flatten())
+        .collect();
+    assert!(glyphs.iter().all(|glyph| glyph.face == 2));
+    assert!(glyphs.iter().any(|glyph| glyph.vertical_offset != 0));
+    assert!(
+        glyphs
+            .iter()
+            .any(|glyph| glyph.advance == 0 && glyph.horizontal_offset != 0)
+    );
+    Ok(())
+}

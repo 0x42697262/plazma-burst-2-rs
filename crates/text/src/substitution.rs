@@ -23,10 +23,17 @@
 //! N'Ko, Mongolian and the other scripts `HarfBuzz` shapes as Arabic, the
 //! Indic, Khmer, Myanmar, Hangul, Thai and Hebrew shapers), nor the
 //! Arabic shaper's fallback forms for a font without the forms' features
-//! (`arabic_fallback_shape`) and its stretching (`stch`). A ligature's skipped marks keep no
-//! ligature component, and none of the three fonts has a reverse chained
-//! lookup (type 8).
-use crate::layout::{Context, Entry, Mask, Table};
+//! (`arabic_fallback_shape`) and its stretching (`stch`), and none of
+//! the fonts has a reverse chained lookup (type 8).
+//!
+//! Ligatures keep `HarfBuzz`'s ligature properties, which the mark
+//! attachments read ([`crate::positioning`]): a ligature of more than a
+//! base and its marks takes a new ligature id and its components' count,
+//! the marks it passes over the component they belong to; the parts of a
+//! multiple substitution their component; an input glyph of a ligature
+//! or a context must not belong to another ligature's component than the
+//! first one's (`match_input`).
+use crate::layout::{BASE_GLYPH, Context, Entry, LIGATURE, MARK, Mask, Table, glyph_properties};
 use crate::script::{Direction, Plan, Shaper};
 use skrifa::raw::tables::gsub::{SubstitutionLookup, SubstitutionSubtables};
 use skrifa::raw::tables::layout::{
@@ -163,6 +170,7 @@ pub(crate) fn substitute(
     entries: &mut Vec<Entry>,
     is_spaced: bool,
 ) {
+    let mut serial = 0_u32;
     for stage in stages(plan, is_spaced) {
         for lookup in stage_lookups(font, plan, &stage) {
             let Some(found) = lookup_of(font, lookup.index) else {
@@ -179,7 +187,13 @@ pub(crate) fn substitute(
             while let Some(entry) = entries.get(at) {
                 let applies = context.has_mask(entry) && context.keeps(entry);
                 let next = if applies {
-                    apply_at(&context, lookup.index, entries, at, MAXIMUM_NESTING)
+                    apply_at(
+                        &context,
+                        lookup.index,
+                        (entries, &mut serial),
+                        at,
+                        MAXIMUM_NESTING,
+                    )
                 } else {
                     None
                 };
@@ -268,7 +282,7 @@ fn substituted(entry: Entry, glyph: GlyphId) -> Entry {
 fn apply_at(
     context: &Context<'_>,
     index: u16,
-    entries: &mut Vec<Entry>,
+    (entries, serial): (&mut Vec<Entry>, &mut u32),
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
@@ -297,10 +311,28 @@ fn apply_at(
                     continue;
                 };
                 let sequence = subtable.sequences().get(usize::from(covered)).ok()?;
-                let written: Vec<Entry> = sequence
-                    .substitute_glyph_ids()
+                let glyphs = sequence.substitute_glyph_ids();
+                if glyphs.len() == 1 {
+                    let only = glyphs.first()?;
+                    *entries.get_mut(at)? = substituted(entry, GlyphId::from(only.get()));
+                    return Some(at + 1);
+                }
+                let is_ligature = glyph_properties(font, &entry) & LIGATURE != 0;
+                let ligature_id = entry.ligature_id();
+                let written: Vec<Entry> = glyphs
                     .iter()
-                    .map(|id| substituted(entry, GlyphId::from(id.get())))
+                    .zip(0_u8..)
+                    .map(|(id, component)| {
+                        let mut part = substituted(entry, GlyphId::from(id.get()));
+                        if ligature_id == 0 {
+                            part.set_ligature_mark(0, component);
+                        }
+                        part.is_multiplied = true;
+                        if is_ligature {
+                            part.class_guess = Some(BASE_GLYPH);
+                        }
+                        part
+                    })
                     .collect();
                 let count = written.len();
                 entries.splice(at..=at, written);
@@ -334,13 +366,15 @@ fn apply_at(
                         .iter()
                         .map(|component| Match::Glyph(GlyphId::from(component.get())))
                         .collect();
-                    let Some(positions) = match_input(&context, entries, at, &wanted, false) else {
+                    let Some((positions, components)) = match_input(&context, entries, at, &wanted)
+                    else {
                         continue;
                     };
                     return ligate(
-                        entries,
+                        font,
+                        (entries, serial),
                         &positions,
-                        GlyphId::from(ligature.ligature_glyph()),
+                        (GlyphId::from(ligature.ligature_glyph()), components),
                     );
                 }
             }
@@ -349,7 +383,7 @@ fn apply_at(
         SubstitutionSubtables::Contextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = context_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(&context, &rules, entries, at, nesting) {
+                if let Some(end) = apply_rules(&context, &rules, (entries, serial), at, nesting) {
                     return Some(end);
                 }
             }
@@ -358,7 +392,7 @@ fn apply_at(
         SubstitutionSubtables::ChainContextual(subtables) => {
             for subtable in subtables.iter().filter_map(Result::ok) {
                 let rules = chain_rules(&subtable, glyph);
-                if let Some(end) = apply_rules(&context, &rules, entries, at, nesting) {
+                if let Some(end) = apply_rules(&context, &rules, (entries, serial), at, nesting) {
                     return Some(end);
                 }
             }
@@ -370,30 +404,88 @@ fn apply_at(
 
 /// `match_input`: the positions of the input's glyphs from `at` (the
 /// first glyph, then each of `wanted` found over the glyphs the lookup
-/// skips), matching a context where `is_context`; `None` where one is not
-/// found.
-fn match_input(
+/// skips, as its input iterator finds them, not as a context's), and the
+/// components they hold (`total_component_count`); `None` where one is
+/// not found, or where a component belongs to another ligature's
+/// component than the first glyph's (unless the first glyph's ligature
+/// is a glyph the lookup skips).
+pub(crate) fn match_input(
     context: &Context<'_>,
     entries: &[Entry],
     at: usize,
     wanted: &[Match<'_>],
-    is_context: bool,
-) -> Option<Vec<usize>> {
+) -> Option<(Vec<usize>, u8)> {
+    let first = entries.get(at)?;
+    let font = context.font;
     let mut positions = vec![at];
     let mut current = at;
+    let mut total: u8 = 0;
+    let first_id = first.ligature_id();
+    let first_component = first.ligature_component();
+    let mut may_skip_base: Option<bool> = None;
     for component in wanted {
         let accepts = |glyph: GlyphId| component.accepts(glyph);
-        current = context.next(entries, current, is_context, Some(&accepts))?;
+        current = context.next(entries, current, false, Some(&accepts))?;
         positions.push(current);
+        let found = entries.get(current)?;
+        let this_id = found.ligature_id();
+        let this_component = found.ligature_component();
+        if first_id != 0 && first_component != 0 {
+            if first_id != this_id || first_component != this_component {
+                let skips = *may_skip_base.get_or_insert_with(|| {
+                    let before = entries.get(..at).unwrap_or_default();
+                    let base = before
+                        .iter()
+                        .rev()
+                        .take_while(|entry| entry.ligature_id() == first_id)
+                        .find(|entry| entry.ligature_component() == 0);
+                    base.is_some_and(|entry| context.skips_surely(entry, false))
+                });
+                if !skips {
+                    return None;
+                }
+            }
+        } else if this_id != 0 && this_component != 0 && this_id != first_id {
+            return None;
+        }
+        total = total.wrapping_add(found.components_in_ligation(glyph_properties(font, found)));
     }
-    Some(positions)
+    total = total.wrapping_add(first.ligature_components(glyph_properties(font, first)));
+    Some((positions, total))
+}
+
+/// `_hb_allocate_lig_id`: the buffer's next serial in three bits, never
+/// 0.
+fn allocate_ligature_id(serial: &mut u32) -> u8 {
+    loop {
+        let next = *serial;
+        *serial = serial.wrapping_add(1);
+        let id = u8::try_from(next & 0x07).unwrap_or_default();
+        if id != 0 {
+            return id;
+        }
+    }
 }
 
 /// `ligate_input`: the ligature glyph in place of the first component,
 /// the other components removed and the glyphs skipped between them kept
 /// after it, every glyph of the match taking the smallest cluster of the
 /// match (`merge_clusters`); the position after the match.
-fn ligate(entries: &mut Vec<Entry>, positions: &[usize], ligature: GlyphId) -> Option<usize> {
+///
+/// Where the components are not a base with marks nor marks alone, the
+/// ligature takes a new ligature id and `components` components (a mark
+/// character's ligature counts as a letter), and each mark skipped
+/// between the components, then each mark after the match that belonged
+/// to the last component's ligature, is given that id and the component
+/// it now belongs to. The ligature is ligated (`LIGATED`, no longer
+/// `MULTIPLIED`) and, a ligature of components that are not a base with
+/// marks nor marks alone, guessed a ligature.
+fn ligate(
+    font: &FontRef<'_>,
+    (entries, serial): (&mut Vec<Entry>, &mut u32),
+    positions: &[usize],
+    (ligature, components): (GlyphId, u8),
+) -> Option<usize> {
     let start = *positions.first()?;
     let end = positions.last()? + 1;
     let cluster = entries
@@ -401,18 +493,78 @@ fn ligate(entries: &mut Vec<Entry>, positions: &[usize], ligature: GlyphId) -> O
         .iter()
         .map(|entry| entry.cluster)
         .min()?;
-    let first = *entries.get(start)?;
-    let mut written = vec![substituted(first, ligature)];
-    for (offset, entry) in entries.get(start..end)?.iter().enumerate() {
-        if !positions.contains(&(start + offset)) {
-            written.push(*entry);
-        }
-    }
-    for entry in &mut written {
+    for entry in entries.get_mut(start..end)? {
         entry.cluster = cluster;
     }
-    let count = written.len();
-    entries.splice(start..end, written);
+    let properties = |entry: &Entry| glyph_properties(font, entry);
+    let first = *entries.get(start)?;
+    let mut is_base_ligature = properties(&first) & BASE_GLYPH != 0;
+    let mut is_mark_ligature = properties(&first) & MARK != 0;
+    for position in positions.iter().skip(1) {
+        if properties(entries.get(*position)?) & MARK == 0 {
+            is_base_ligature = false;
+            is_mark_ligature = false;
+            break;
+        }
+    }
+    let is_ligature = !is_base_ligature && !is_mark_ligature;
+    let id = if is_ligature {
+        allocate_ligature_id(serial)
+    } else {
+        0
+    };
+    let mut last_id = first.ligature_id();
+    let mut last_components = first.ligature_components(properties(&first));
+    let mut so_far = last_components;
+    let mut written = substituted(first, ligature);
+    if is_ligature {
+        written.set_ligature(id, components);
+        written.is_mark_character = false;
+        written.class_guess = Some(LIGATURE);
+    }
+    written.is_ligated = true;
+    written.is_multiplied = false;
+    let mut kept = vec![written];
+    let mut cursor = start + 1;
+    for position in positions.iter().skip(1) {
+        while cursor < *position {
+            let mut skipped = *entries.get(cursor)?;
+            if is_ligature {
+                let mut this_component = skipped.ligature_component();
+                if this_component == 0 {
+                    this_component = last_components;
+                }
+                let component = so_far
+                    .wrapping_sub(last_components)
+                    .wrapping_add(this_component.min(last_components));
+                skipped.set_ligature_mark(id, component);
+            }
+            kept.push(skipped);
+            cursor += 1;
+        }
+        let component = entries.get(*position)?;
+        last_id = component.ligature_id();
+        last_components = component.components_in_ligation(properties(component));
+        so_far = so_far.wrapping_add(last_components);
+        cursor += 1;
+    }
+    let count = kept.len();
+    entries.splice(start..end, kept);
+    if !is_mark_ligature && last_id != 0 {
+        for entry in entries.get_mut(start + count..)? {
+            if entry.ligature_id() != last_id {
+                break;
+            }
+            let this_component = entry.ligature_component();
+            if this_component == 0 {
+                break;
+            }
+            let component = so_far
+                .wrapping_sub(last_components)
+                .wrapping_add(this_component.min(last_components));
+            entry.set_ligature_mark(id, component);
+        }
+    }
     Some(start + count)
 }
 
@@ -439,7 +591,7 @@ fn single(
 
 /// What a glyph of a rule must be.
 #[derive(Clone)]
-enum Match<'font> {
+pub(crate) enum Match<'font> {
     /// That glyph.
     Glyph(GlyphId),
     /// One of that class.
@@ -475,7 +627,7 @@ impl Match<'_> {
 /// input after its first glyph, the glyphs after it and the lookups it
 /// applies.
 #[derive(Debug, Clone)]
-struct Rule<'font> {
+pub(crate) struct Rule<'font> {
     /// The backtrack, nearest first.
     backtrack: Vec<Match<'font>>,
     /// The input after its first glyph.
@@ -483,7 +635,7 @@ struct Rule<'font> {
     /// The lookahead.
     lookahead: Vec<Match<'font>>,
     /// The lookups applied where it matches.
-    records: Vec<SequenceLookupRecord>,
+    pub(crate) records: Vec<SequenceLookupRecord>,
 }
 
 /// The glyphs of a sequence as matches.
@@ -509,7 +661,7 @@ fn class_matches<'font>(
 
 /// The rules of a chained context subtable to try at `glyph`, in order;
 /// none where it does not cover it.
-fn chain_rules<'font>(
+pub(crate) fn chain_rules<'font>(
     subtable: &ChainedSequenceContext<'font>,
     glyph: GlyphId,
 ) -> Vec<Rule<'font>> {
@@ -592,7 +744,10 @@ fn chain_rules<'font>(
 
 /// The rules of a context subtable to try at `glyph`, in order; none
 /// where it does not cover it.
-fn context_rules<'font>(subtable: &SequenceContext<'font>, glyph: GlyphId) -> Vec<Rule<'font>> {
+pub(crate) fn context_rules<'font>(
+    subtable: &SequenceContext<'font>,
+    glyph: GlyphId,
+) -> Vec<Rule<'font>> {
     match subtable {
         SequenceContext::Format1(format) => {
             let Some(covered) = format.coverage().ok().and_then(|table| table.get(glyph)) else {
@@ -669,7 +824,7 @@ fn context_rules<'font>(subtable: &SequenceContext<'font>, glyph: GlyphId) -> Ve
 fn apply_rules(
     context: &Context<'_>,
     rules: &[Rule<'_>],
-    entries: &mut Vec<Entry>,
+    (entries, serial): (&mut Vec<Entry>, &mut u32),
     at: usize,
     nesting: u8,
 ) -> Option<usize> {
@@ -692,7 +847,7 @@ fn apply_rules(
         if apply_at(
             context,
             record.lookup_list_index(),
-            entries,
+            (entries, serial),
             position,
             nesting - 1,
         )
@@ -745,13 +900,13 @@ fn apply_rules(
 /// (`match_input`, then `match_lookahead` from its last glyph and
 /// `match_backtrack` from `at`, each over the glyphs the lookup skips in
 /// a context); `None` where it does not.
-fn matches_at(
+pub(crate) fn matches_at(
     context: &Context<'_>,
     rule: &Rule<'_>,
     entries: &[Entry],
     at: usize,
 ) -> Option<Vec<usize>> {
-    let positions = match_input(context, entries, at, &rule.input, true)?;
+    let (positions, _) = match_input(context, entries, at, &rule.input)?;
     let mut current = *positions.last()?;
     for wanted in &rule.lookahead {
         let accepts = |glyph: GlyphId| wanted.accepts(glyph);

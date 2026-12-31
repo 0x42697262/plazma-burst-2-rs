@@ -103,8 +103,10 @@ enum LabelSource {
     /// Nothing: the field draws nothing.
     #[default]
     Unset,
-    /// The character's nick, at the spawn.
-    Nick,
+    /// The character's nick the spawn wrote (`txt1.text=mc.nick`),
+    /// `None` until the handler that spawned it ended
+    /// ([`CharacterLook::take_nicks`]).
+    Nick(Option<String>),
     /// A trigger's value.
     Value(pb2_game::level_variables::VariableValue),
 }
@@ -366,7 +368,7 @@ impl CharacterLook {
             }
             Event::SpawnDisplay(index, SpawnStep::Nick) => {
                 if let Some(clip) = self.clip_mut(*index) {
-                    clip.label.source = LabelSource::Nick;
+                    clip.label.source = LabelSource::Nick(None);
                 }
             }
             Event::UpdateTeamColor(index, color) => {
@@ -690,6 +692,22 @@ impl CharacterLook {
         })
     }
 
+    /// The nicks the spawns of the handler that just ended wrote into
+    /// their labels, taken from `game` as that handler left it: within a
+    /// handler a character's nick changes before its spawn (a match's
+    /// first sync, the level's load) or with a label change of its own
+    /// after it (case 52), so the nick now is the one the spawn read.
+    pub(crate) fn take_nicks(&mut self, game: &Game) {
+        for (at, clip) in &mut self.characters {
+            if clip.label.source != LabelSource::Nick(None) {
+                continue;
+            }
+            if let Some(record) = game.level.characters.get(*at) {
+                clip.label.source = LabelSource::Nick(Some(record.nickname.clone()));
+            }
+        }
+    }
+
     /// The labels the characters' clips draw in `game`.
     pub(crate) fn labels(&self, game: &Game) -> Vec<LabelKey> {
         self.characters
@@ -708,21 +726,17 @@ impl CharacterLook {
 }
 
 /// The text and color of character `at`'s label, `None` where its text
-/// was never set: the nick is the character's in `game` now, a trigger's
-/// value its `String(value)`.
-///
-/// # Incomplete
-/// The page sets the label's text to the character's nick when it spawns
-/// (`txt1.text=mc.nick`); here the nick is read when the label is drawn,
-/// which differs only where the nick changes without a new label (a
-/// match's first sync renaming a character that already spawned): the
-/// spawn's display event carries no nick, as the spawn has no level.
+/// was never set: the nick its spawn wrote (the character's in `game`
+/// before its handler ended), a trigger's value its `String(value)`.
 fn label_key(game: &Game, at: usize, label: &Label) -> Option<LabelKey> {
     use pb2_game::level_variables::VariableValue;
     let text = match &label.source {
         LabelSource::Unset => return None,
-        LabelSource::Nick => {
-            let nick = game.level.characters.get(at)?.nickname.clone();
+        LabelSource::Nick(taken) => {
+            let nick = match taken {
+                Some(nick) => nick.clone(),
+                None => game.level.characters.get(at)?.nickname.clone(),
+            };
             LabelText {
                 is_truthy: !nick.is_empty(),
                 text: nick,
