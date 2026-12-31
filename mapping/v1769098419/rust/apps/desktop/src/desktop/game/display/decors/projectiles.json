@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/projectiles.rs",
+  "items": [
+    {
+      "item": "PROJECTILE_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the clip's part",
+          "file": "game/_strings.js",
+          "lines": "1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GLOW_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the glow's part",
+          "file": "game/_strings.js",
+          "lines": "1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::add_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the glow and the clip",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1630–1636",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::remove_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onRemove",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1645–1662",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::projectile_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the frame logic of the clip's part",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1739–1741",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::projectile_glow",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the glow following the clip",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1632–1643",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

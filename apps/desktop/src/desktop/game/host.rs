@@ -178,6 +178,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn frame_handler_starts(&mut self, game: &Game) {
         self.decors.read_effect_samples(game);
+        self.decors.read_projectile_samples(game);
         self.frame_fps_now = game.state.fps_now;
         self.frame = Some((Box::new(game.clone()), Vec::new()));
     }
@@ -207,6 +208,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn draw(&mut self, game: &Game, time: f64) {
         self.decors.read_effect_samples(game);
+        self.decors.read_projectile_samples(game);
         self.drawn_at = Some(time);
         self.drawn_clock = (self.clock)();
     }
