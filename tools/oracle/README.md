@@ -1081,20 +1081,41 @@ every grant after the second; `PB2_LOBBY_THIRD_CLICK="<tick>:<x>,<y>"`
 moves its pointer there at that recorded tick, presses four ticks later
 and lets go the tick after.
 
-target/mp-spec-join2: the test map `duel` (Second creates it, Observer
+target/mp-spec-join3: the test map `duel` (Second creates it, Observer
 joins it), Third logs in and opens the match browser
 (`shot:c-start 370,280 name 300,320 login 105,362 wait:3000 shot:c-list`)
 and clicks the first row's spectate button at tick 40
-(`PB2_LOBBY_THIRD_CLICK=40:741,186`, `PB2_LOBBY_TICKS=110`,
-`PB2_SAMPLE_RANGE=0-109`, `PB2_LOBBY_LOG=1`): between ticks 46 and 47
+(`PB2_LOBBY_THIRD_CLICK=40:741,186`, `PB2_LOBBY_TICKS=200`,
+`PB2_SAMPLE_RANGE=0-199`, `PB2_LOBBY_LOG=1`): between ticks 46 and 47
 Observer receives Third's first state in slot 8, past the players, and
 makes its stand-in player (`placeholder_players`), which the states that
-follow give its ping, skill, reputation and time.
-`replay_spectator_join_network` replays its intervals (85, 0 differ; 23
-skipped where a game timer is due: the respawn search's 16 ms retries,
-ticks 15–35, and four timers 500 ms apart). 110 ticks keep the level's
-badge timer (a page timer, near tick 116) out of the samples: the
-replays of the time between two ticks do not run page timers.
+follow give its ping, skill, reputation and time; the respawn search's
+16 ms runs (ticks 14–36), the four guns timers after the respawn and the
+level badge's page timer (dispatch 117) run between ticks.
+`replay_spectator_join_network` replays all 198 intervals (0 differ, 0
+skipped). It replaces target/mp-spec-join2, which skipped the intervals
+with a game timer due and stopped before the badge.
+
+The game's own timers between ticks: the whole scope records
+`timeouts.calls` (function-samples.ts `timerCalls`): for each entry of
+the timer lists `timeouts` and `pause_timeouts`, the place its function
+is written (`[[FunctionLocation]]`, named by `mapping/<build>/places.json`
+`timeout.*`) and, for a run of the respawn point search, the closure
+variables of the queue's answer (read through `[[Scopes]]`). The replays
+load the list typed and run its due entries; a sample without it (older
+captures) skips an interval with an entry due.
+
+The page's timers between ticks: lobby.ts sets a breakpoint whose
+condition logs the run of each page timer it knows
+(`pageTimerPlaces`, now the level badge's, `page_timer.award_level_badge`)
+into `page-inputs.jsonl` (`type: "timer"`, the call, the dispatch count)
+and never pauses; the manifest lists them (`page_timers`). The replays
+run the logged timer at its dispatch; a capture that logs none leaves out
+the badge's writes where it gave the badge.
+
+The whole scope also records `cursor.lines`, each cursor line's own data
+`visible`, `alpha`, `scaleX` and `scaleY` (`["absent"]`, `["accessor"]`),
+and a sound source's `resource_name`, which a gun's `sou` holds.
 
 target/mp-spec1: Observer joins Second's match as a spectator (the
 spectate button 741,186 in its own steps); `replay_spectator_network`

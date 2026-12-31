@@ -847,9 +847,15 @@ const UNRUN_TASK_PATHS: [&str; 10] = [
     ".@keys_down",
 ];
 
+/// The cursor's lines as the page holds them, a JSON text compared parsed.
+const CURSOR_LINES: &str = "cursor.lines";
+
 /// The globals the level badge's timer (a page timeout of the level
 /// start) writes when it runs: the badge, its chat line (`str` and the
-/// chat clip) and sound (`last_channel`).
+/// chat clip) and sound (`last_channel`). A capture made before the page
+/// logged its timers (`timer` in `page-inputs.jsonl`) does not say when
+/// it ran: there these are left out where the badge was given; a
+/// capture that logs them runs it ([`run_page_timer`]).
 const BADGE_TIMER_PATHS: [&str; 8] = [
     ".badge_",
     ".@chat_clip.",
@@ -1022,6 +1028,8 @@ struct PageInput {
     /// The end of a sound: its name, the `ended` listeners the page's
     /// code held on its source, and whether the page had stopped it.
     sound_end: Option<SoundEnd>,
+    /// A page timer that ran (`timer`): the name of its call.
+    timer_call: Option<String>,
     /// The dispatches before it.
     counter: u64,
     /// `keyCode`.
@@ -1059,6 +1067,13 @@ struct SoundEnd {
 /// The type of a sound's end in `page-inputs.jsonl`.
 const SOUND_ENDED: &str = "ended";
 
+/// The type of a page timer's run in `page-inputs.jsonl`
+/// (tools/oracle/lobby.ts `pageTimerPlaces`).
+const PAGE_TIMER: &str = "timer";
+
+/// The call of the level badge's timer.
+const AWARD_LEVEL_BADGE: &str = "award_level_badge";
+
 /// The input events of a match capture, none where it logged none.
 fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
     let path = root.join("page-inputs.jsonl");
@@ -1073,8 +1088,15 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
             inputs.push(sound_end(&row)?);
             continue;
         }
+        if kind == PAGE_TIMER {
+            let mut timer = task_input(&row, PAGE_TIMER)?;
+            timer.timer_call = Some(field(&row, "call")?.as_str().ok_or("call")?.to_owned());
+            inputs.push(timer);
+            continue;
+        }
         inputs.push(PageInput {
             sound_end: None,
+            timer_call: None,
             kind: kind.to_owned(),
             counter: field(&row, "counter")?.as_u64().ok_or("counter")?,
             key_code: u32::try_from(row.get("keyCode").and_then(Value::as_u64).unwrap_or(0))?,
@@ -1098,13 +1120,22 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
 
 /// A sound's end of `page-inputs.jsonl`, which holds no input fields.
 fn sound_end(row: &Value) -> ReplayResult<PageInput> {
+    let mut end = task_input(row, SOUND_ENDED)?;
+    end.sound_end = Some(SoundEnd {
+        sound: field(row, "sound")?.as_str().map(str::to_owned),
+        listeners: field(row, "listeners")?.as_u64().ok_or("listeners")?,
+        stopped: field(row, "stopped")?.as_bool().ok_or("stopped")?,
+    });
+    Ok(end)
+}
+
+/// A page task of `page-inputs.jsonl` of type `kind`, which holds no
+/// input fields.
+fn task_input(row: &Value, kind: &str) -> ReplayResult<PageInput> {
     Ok(PageInput {
-        kind: SOUND_ENDED.to_owned(),
-        sound_end: Some(SoundEnd {
-            sound: field(row, "sound")?.as_str().map(str::to_owned),
-            listeners: field(row, "listeners")?.as_u64().ok_or("listeners")?,
-            stopped: field(row, "stopped")?.as_bool().ok_or("stopped")?,
-        }),
+        kind: kind.to_owned(),
+        sound_end: None,
+        timer_call: None,
         counter: field(row, "counter")?.as_u64().ok_or("counter")?,
         key_code: 0,
         key: None,
@@ -1294,6 +1325,27 @@ fn keep_pointer_place(page: &mut pb2_game::page::Page, inputs: &[PageInput], cou
     }
 }
 
+/// A page timer's task: the level badge's timer
+/// ([`pb2_game::badge::award_level_badge`]) as the page runs it, an
+/// exception reported and the page going on.
+fn run_page_timer(
+    page: &mut pb2_game::page::Page,
+    events: &mut Events,
+    call: &str,
+    clock: f64,
+) -> ReplayResult<()> {
+    if call != AWARD_LEVEL_BADGE {
+        return Err(format!("a page timer this replay does not run: {call}").into());
+    }
+    let state = &mut page.game.state;
+    if pb2_game::badge::award_level_badge(state, events, &|| clock).is_none()
+        && pb2_game::thrown::catch(state).is_none()
+    {
+        return Err("the level badge's timer stopped".into());
+    }
+    Ok(())
+}
+
 /// The input events of dispatch count `counter`, in order.
 fn run_inputs(
     page: &mut pb2_game::page::Page,
@@ -1305,6 +1357,10 @@ fn run_inputs(
     for input in inputs.iter().filter(|input| input.counter == counter) {
         if let Some(end) = &input.sound_end {
             run_sound_end(page, events, end).ok_or("the end of a sound stopped")?;
+            continue;
+        }
+        if let Some(call) = &input.timer_call {
+            run_page_timer(page, events, call, clock)?;
             continue;
         }
         let timeline = &mut page.game.state.main_timeline;
@@ -1518,7 +1574,8 @@ fn replay_between(
     let entry = object(field(field(after, "input")?, "globals")?)?;
     let tick = field(after, "tick")?.as_u64().ok_or("tick")?;
     let clock = number(field(after, "clock")?)?;
-    if has_due_game_timer(left, clock)? {
+    let names_timers = whole_frame::timers::has_calls(left);
+    if !names_timers && has_due_game_timer(left, clock)? {
         return Ok(None);
     }
     set_sent_requests(frames, tick);
@@ -1653,6 +1710,30 @@ fn replay_between(
         .map(|found| whole_frame::network::parsed(&found))
         .transpose()?;
     wanted.remove(whole_frame::network::NETWORK);
+    if names_timers {
+        actual_globals.insert(
+            whole_frame::timers::TIMEOUTS.to_owned(),
+            whole_frame::timers::dump_times(&game),
+        );
+    }
+    let mut text_differences = Vec::new();
+    for key in [whole_frame::timers::TIMER_CALLS, CURSOR_LINES] {
+        let (Some(actual_text), Some(wanted_text)) =
+            (actual_globals.remove(key), wanted.remove(key))
+        else {
+            continue;
+        };
+        let parsed = |text: &Value| -> ReplayResult<Value> {
+            Ok(serde_json::from_str(text.as_str().ok_or("not a text")?)?)
+        };
+        for difference in whole_frame::differences(
+            &parsed(&wanted_text)?,
+            &parsed(&actual_text)?,
+            DIFFERENCES_SHOWN,
+        ) {
+            text_differences.push(format!("{key}{difference}"));
+        }
+    }
     let wanted = Value::Object(wanted);
     let (mouse_horizontal, mouse_vertical) = stage_mouse;
     for (key, value) in [("mouseX", mouse_horizontal), ("mouseY", mouse_vertical)] {
@@ -1678,9 +1759,12 @@ fn replay_between(
             .into_iter()
             .filter(|difference| !is_drawn(difference))
             .collect();
-    let badge_given = differences
-        .iter()
-        .any(|difference| difference.starts_with(BADGE_GIVEN));
+    differences.extend(text_differences);
+    let logs_page_timers = inputs.iter().any(|input| input.kind == PAGE_TIMER);
+    let badge_given = !logs_page_timers
+        && differences
+            .iter()
+            .any(|difference| difference.starts_with(BADGE_GIVEN));
     if badge_given {
         differences.retain(|difference| {
             !BADGE_TIMER_PATHS
@@ -1936,16 +2020,16 @@ fn replay_spectator_network() -> ReplayResult<()> {
 
 /// The capture of a duel match on the test map `duel` the first client
 /// plays while a third client joins it as a spectator
-/// (`PB2_LOBBY_THIRD_CLICK=40:741,186`, 110 ticks): at tick 47 the server sends the
+/// (`PB2_LOBBY_THIRD_CLICK=40:741,186`, 200 ticks, the level badge's timer near tick 117): at tick 47 the server sends the
 /// spectator's first state, in a slot past the players, which the first
 /// client keeps as a stand-in player.
-const SPECTATOR_JOIN_ROOT: &str = "target/mp-spec-join2";
+const SPECTATOR_JOIN_ROOT: &str = "target/mp-spec-join3";
 
-/// [`replay_match_network`] on `target/mp-spec-join2`.
+/// [`replay_match_network`] on `target/mp-spec-join3`.
 ///
 /// Ignored by default: it reads the local capture. Run with `--ignored`.
 #[test]
-#[ignore = "reads the local match capture target/mp-spec-join2; run with --ignored"]
+#[ignore = "reads the local match capture target/mp-spec-join3; run with --ignored"]
 fn replay_spectator_join_network() -> ReplayResult<()> {
     replay_network(
         SPECTATOR_JOIN_ROOT,

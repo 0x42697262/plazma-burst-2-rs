@@ -51,6 +51,7 @@ fn scalar_slots<'game>(
         "mp_ping1" => vec![Slot::Number(&mut state.mp_ping1)],
         "mp_ping_last" => vec![Slot::Number(&mut state.mp_ping_last)],
         "@frame_guard" => vec![Slot::Flag(&mut level.frame_guard)],
+        "@load_count" => vec![Slot::Number(&mut level.load_count)],
         "mp_ping_rl" => vec![Slot::Number(&mut state.mp_ping_rl)],
         "mouse_x" => vec![Slot::Number(&mut state.mouse_x)],
         "mouse_y" => vec![Slot::Number(&mut state.mouse_y)],
@@ -645,6 +646,13 @@ pub(crate) fn load_global(
     if key == MP_GAMESTATE {
         return Ok(true);
     }
+    if key == crate::whole_frame::timers::TIMER_CALLS {
+        crate::whole_frame::timers::load_timers(game, input)?;
+        return Ok(true);
+    }
+    if key == objects::CURSOR_LINES {
+        return Ok(true);
+    }
     if key == CHARACTER_TEXT {
         load_character_text(&mut game.state, value)?;
         return Ok(true);
@@ -920,6 +928,12 @@ pub(crate) fn dump_global(
     }
     if key == MP_GAMESTATE {
         return Ok(Some(hex(game.state.mp_gamestate())));
+    }
+    if key == crate::whole_frame::timers::TIMER_CALLS {
+        return Ok(Some(crate::whole_frame::timers::dump_calls(game, after)?));
+    }
+    if key == objects::CURSOR_LINES {
+        return Ok(Some(objects::dump_cursor_lines(&game.state, before)?));
     }
     if key == ACTION_TIMES {
         return Ok(Some(dump_action_times(&game.state.action_times)));

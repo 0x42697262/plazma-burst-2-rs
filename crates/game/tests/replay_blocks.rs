@@ -695,9 +695,10 @@ fn character_json(
     Ok(produced)
 }
 
-/// A recorded gun's `sou`. The capture records a sound source without its
-/// `resource_name`; the source is the one the `onmade` script of the
-/// class of the gun's model gives, which an error says where it gives
+/// A recorded gun's `sou`: its recorded `resource_name` directly. A
+/// capture made before the samples recorded `resource_name` holds a
+/// source without it: there the source is the one the `onmade` script of
+/// the class of the gun's model gives, and an error says where it gives
 /// none.
 fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<FiringSound> {
     let Some(sound) = recorded else {
@@ -708,6 +709,9 @@ fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<
     }
     if is_undefined(sound) {
         return Ok(FiringSound::Undefined);
+    }
+    if let Some(name) = sound.get("resource_name").and_then(Value::as_str) {
+        return Ok(FiringSound::Defined(name.to_owned()));
     }
     let class = pb2_game::map_load::gun_class::class_of(model)
         .ok_or_else(|| format!("no class makes a gun of model {model}"))?;

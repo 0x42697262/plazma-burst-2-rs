@@ -40,6 +40,7 @@ mod server_positions;
 mod songs;
 pub(crate) mod sound;
 pub(crate) mod subjects;
+pub(crate) mod timers;
 pub(crate) mod trigger_sprites;
 mod triggers;
 mod values;
@@ -162,6 +163,9 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     crate::whole_frame::barrels::load_start_barrels(&mut game.level, input)?;
     crate::whole_frame::multiplayer::seed_coop_state(&mut game.state, input)?;
     crate::whole_frame::multiplayer::load_voice_stop_times(&mut game.level, input)?;
+    if let Some(lines) = input.get(objects::CURSOR_LINES) {
+        objects::load_cursor_lines(&mut game.state, lines)?;
+    }
     game.world.atom_hash.keys_hold_doubles = holds_doubles(input.get("atom_hash_keys"));
     Ok(kept)
 }

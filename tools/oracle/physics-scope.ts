@@ -263,6 +263,7 @@ const scopes = {
     // whose paths the server's partial updates write.
     extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
       "multiplayer.match_details.whole", "hud.coop_timer", "hud.team_buttons", "characters.voice_stop_time", "sounds.library",
+      "timeouts.calls", "cursor.lines",
       "multiplayer.pending_connection", "multiplayer.lobby_connection.ping", "multiplayer.network", "$I1ТеH0",
       "$1IHOН", ...objectPrototypeGlobals] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
@@ -280,8 +281,10 @@ const scopes = {
       // A voice's `_name`, which the sent skin (frame2.js:7394) reads, and
       // the weapon slots `_slot0`–`_slot9` the sent state's properties read
       // through the getters `slot0`–`slot9` (frame2.js:7477–7480).
+      // A sound source's `resource_name` (flash.js:87–124), the library's
+      // id its `play` starts: a gun's `sou` is one.
       [place("on_enter_frame")]: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
-        ...soundCallbackFields, "$T1c1lT", "$0AАеeA", "_name", ...weaponSlotProperties],
+        ...soundCallbackFields, "$T1c1lT", "$0AАеeA", "_name", ...weaponSlotProperties, "resource_name"],
       [placeOf("exec_trigger")]: [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields],

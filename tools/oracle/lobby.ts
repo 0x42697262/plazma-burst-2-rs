@@ -65,6 +65,7 @@ import { checkNames } from "#oracle/names";
 import { captureWindows } from "#oracle/windows";
 import { record } from "#oracle/trace";
 import { build } from "#oracle/source";
+import { place } from "#mapping/places";
 
 const output = process.argv[2];
 if (!output) throw Error("Supply new output directory");
@@ -139,6 +140,12 @@ const firstInputs: Record<string, unknown>[] = [];
 let firstCounter: number | null = null;
 /** Whether the first page's input log is installed: it is drained after every grant from then on. */
 let inputLogged = false;
+/**
+ * The first line of each page timer's function the replays run between
+ * ticks, by the name of its call: the level's badge (`setTimeout` of
+ * 2000 ms at the level's start, frame2.js:10597–10607).
+ */
+const pageTimerPlaces: [string, number][] = [["award_level_badge", place("page_timer.award_level_badge")]];
 /** The key of the first page's input log on its window: a symbol, which no game code enumerates. */
 const INPUT_LOG = "pb2.oracle.inputs";
 
@@ -637,6 +644,16 @@ try {
     if (logsInputs) {
       await page.evaluate(installInputLog, INPUT_LOG);
       inputLogged = true;
+      // The page's timers the replays run between ticks: a breakpoint
+      // whose condition logs the run (`type: "timer"`, the call, the
+      // dispatch count) and never pauses.
+      for (const [call, line] of pageTimerPlaces) {
+        const entry = `{ type: "timer", call: ${JSON.stringify(call)}, counter: Math.random.dispatches() }`;
+        await session.send("Debugger.setBreakpointByUrl", {
+          urlRegex: "/scripts/frame2[.]js", lineNumber: line - 1, columnNumber: 0,
+          condition: `(window[Symbol.for(${JSON.stringify(INPUT_LOG)})].push(${entry}), false)`,
+        });
+      }
     }
     const first = await readState(page);
     const snapshots = await captureWindows(session, output);
@@ -676,5 +693,5 @@ try {
   // walk the output folder. `rm` removes the links, not what they name.
   if (mapsFolder) await rm(resolve(output, "root"), { recursive: true, force: true });
   await writeFile(output + "/server.log", serverLog.join(""));
-  await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete, clock: onPageClock ? "page" : "wall" }, null, 2));
+  await writeFile(output + "/manifest.json", JSON.stringify({ build, steps, complete, clock: onPageClock ? "page" : "wall", page_timers: pageTimerPlaces.map(([call]) => call) }, null, 2));
 }

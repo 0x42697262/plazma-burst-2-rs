@@ -56,8 +56,8 @@ fn the_gun_sets_the_lines() {
     let spread = (0.3 - 0.1) * 4.0;
     assert_eq!(state.mc2, Some(Subject::Gun(0)));
     assert_eq!(state.crosshair.sprite.current_frame, 8.0);
-    assert!(!state.crosshair.lines[1].visible);
-    assert_eq!(state.crosshair.lines[1].alpha, 0.5 / (spread + 1.0));
+    assert_eq!(state.crosshair.lines[1].visible, Some(false));
+    assert_eq!(state.crosshair.lines[1].alpha, Some(0.5 / (spread + 1.0)));
     assert_eq!(state.crosshair.sprite.alpha, 0.5 / (spread + 1.0));
     let kept = if spread > 1.0 {
         1.0
@@ -65,8 +65,8 @@ fn the_gun_sets_the_lines() {
         spread
     };
     assert_eq!(state.xx, kept);
-    assert_eq!(state.crosshair.lines[3].scale_y, kept * kept + 0.5);
-    assert_eq!(state.crosshair.lines[0].scale_y, 1.0);
+    assert_eq!(state.crosshair.lines[3].scale_y, Some(kept * kept + 0.5));
+    assert_eq!(state.crosshair.lines[0].scale_y, None);
     assert_eq!(state.crosshair.sprite.scale_x, kept * kept + 0.5);
     assert_eq!(state.crosshair.sprite.scale_y, kept * kept + 0.5);
 }
@@ -78,9 +78,9 @@ fn no_gun_and_no_aim() {
     let (mut state, world) = aiming(-1.0);
     assert_eq!(update_crosshair(&mut state, &world), Some(true));
     assert_eq!(state.crosshair.sprite.current_frame, 7.0);
-    assert!(!state.crosshair.lines[1].visible);
+    assert_eq!(state.crosshair.lines[1].visible, Some(false));
     assert_eq!(state.crosshair.sprite.alpha, 1.0);
-    assert_eq!(state.crosshair.lines[1].scale_x, 0.5);
+    assert_eq!(state.crosshair.lines[1].scale_x, Some(0.5));
     let (mut idle, world) = aiming(0.0);
     idle.crosshair.current_frame = 1.0;
     assert_eq!(update_crosshair(&mut idle, &world), Some(false));

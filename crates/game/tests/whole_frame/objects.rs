@@ -601,30 +601,53 @@ pub(crate) fn dump_element<Item>(
 }
 
 /// A gun's `sou` after the frame: `null` where it has no sound; where it
-/// has one but the frame began with none, the `DefineSoundSource` object
-/// a trigger gave it, as the sampler records it: its `play` method and
-/// its `custom_volume` 1; else as recorded before.
-fn dump_gun_sound(has_sound: bool, element: &mut Value) {
+/// has one and the frame began with none, the `DefineSoundSource` object
+/// a trigger gave it, as the sampler records it: its `play` method, its
+/// `custom_volume` 1, and its `resource_name` where the capture records
+/// it; where it changed to another source, its recorded `resource_name`
+/// updated; else as recorded before.
+fn dump_gun_sound(sound: &FiringSound, element: &mut Value, after: Option<&Value>) {
     let Some(fields) = element.as_object_mut() else {
         return;
     };
     let was_sounding = fields
         .get("sou")
-        .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
-    if has_sound == was_sounding {
-        return;
-    }
-    let sound = if has_sound {
-        json!({"play": ["function"], "custom_volume": crate::whole_frame::values::hex(1.0)})
+        .is_some_and(|existing| !existing.is_null() && !is_undefined(existing));
+    if let Some(name) = sound.resource_name() {
+        if was_sounding {
+            if let Some(existing) = fields.get_mut("sou").and_then(Value::as_object_mut)
+                && existing.contains_key("resource_name")
+            {
+                existing.insert(String::from("resource_name"), json!(name));
+            }
+            return;
+        }
+        let mut created = Map::new();
+        created.insert(String::from("play"), json!(["function"]));
+        created.insert(
+            String::from("custom_volume"),
+            crate::whole_frame::values::hex(1.0),
+        );
+        let records_name = after
+            .and_then(|entry| entry.get("sou"))
+            .and_then(Value::as_object)
+            .is_some_and(|entry| entry.contains_key("resource_name"));
+        if records_name {
+            created.insert(String::from("resource_name"), json!(name));
+        }
+        fields.insert(String::from("sou"), Value::Object(created));
     } else {
-        Value::Null
-    };
-    fields.insert(String::from("sou"), sound);
+        if !was_sounding {
+            return;
+        }
+        fields.insert(String::from("sou"), Value::Null);
+    }
 }
 
-/// A recorded gun's `sou`. The capture records a sound source without its
-/// `resource_name`; the source is the one the `onmade` script of the
-/// class of the gun's model gives, which an error says where it gives
+/// A recorded gun's `sou`: its recorded `resource_name` directly. A
+/// capture made before the samples recorded `resource_name` holds a
+/// source without it: there the source is the one the `onmade` script of
+/// the class of the gun's model gives, and an error says where it gives
 /// none.
 fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<FiringSound> {
     let Some(sound) = recorded else {
@@ -635,6 +658,9 @@ fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<
     }
     if is_undefined(sound) {
         return Ok(FiringSound::Undefined);
+    }
+    if let Some(name) = sound.get("resource_name").and_then(Value::as_str) {
+        return Ok(FiringSound::Defined(name.to_owned()));
     }
     let class = pb2_game::map_load::gun_class::class_of(model)
         .ok_or_else(|| format!("no class makes a gun of model {model}"))?;
@@ -885,19 +911,27 @@ fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     crosshair.sprite.scale_y = number(field(sprite, "scale_y")?)?;
     let [_, second, third, fourth] = &mut crosshair.lines;
     let recorded = field(value, "ch2")?;
-    if let Some(found) = recorded.get("visible") {
-        second.visible = flag(found)?;
-    }
-    if let Some(found) = recorded.get("alpha") {
-        second.alpha = number(found)?;
-    }
-    if let Some(found) = recorded.get("scale_x") {
-        second.scale_x = number(found)?;
-    }
+    second.visible = recorded
+        .get("visible")
+        .map(optional_flag)
+        .transpose()?
+        .flatten();
+    second.alpha = recorded
+        .get("alpha")
+        .map(optional_number)
+        .transpose()?
+        .flatten();
+    second.scale_x = recorded
+        .get("scale_x")
+        .map(optional_number)
+        .transpose()?
+        .flatten();
     for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
-        if let Some(found) = field(value, name)?.get("scale_y") {
-            line.scale_y = number(found)?;
-        }
+        line.scale_y = field(value, name)?
+            .get("scale_y")
+            .map(optional_number)
+            .transpose()?
+            .flatten();
     }
     let text = field(field(value, "txt")?, "_htmlText")?;
     state.tooltip.text = text.as_str().map(str::to_owned);
@@ -925,35 +959,18 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     sprite.insert("scale_y".to_owned(), hex(crosshair.sprite.scale_y));
     fields.insert("_sprite".to_owned(), Value::Object(sprite));
     let [_, second, third, fourth] = &crosshair.lines;
-    let unwritten = pb2_game::crosshair::CrosshairLine::default();
     let mut part = object(field(recorded, "ch2")?)?.clone();
     put_line_field(
         &mut part,
         "visible",
-        json!(second.visible),
-        second.visible != unwritten.visible,
+        second.visible.map(|shown| json!(shown)),
     );
-    put_line_field(
-        &mut part,
-        "alpha",
-        hex(second.alpha),
-        second.alpha.to_bits() != unwritten.alpha.to_bits(),
-    );
-    put_line_field(
-        &mut part,
-        "scale_x",
-        hex(second.scale_x),
-        second.scale_x.to_bits() != unwritten.scale_x.to_bits(),
-    );
+    put_line_field(&mut part, "alpha", second.alpha.map(hex));
+    put_line_field(&mut part, "scale_x", second.scale_x.map(hex));
     fields.insert("ch2".to_owned(), Value::Object(part));
     for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
         let mut part = object(field(recorded, name)?)?.clone();
-        put_line_field(
-            &mut part,
-            "scale_y",
-            hex(line.scale_y),
-            line.scale_y.to_bits() != unwritten.scale_y.to_bits(),
-        );
+        put_line_field(&mut part, "scale_y", line.scale_y.map(hex));
         fields.insert(name.to_owned(), Value::Object(part));
     }
     let mut text = object(field(recorded, "txt")?)?.clone();
@@ -979,14 +996,126 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     Ok(Value::Object(fields))
 }
 
-/// A cursor line's property after the frame: the sampler records a
-/// display property only once the game wrote it (a clip that was never
-/// written holds no such key), so it is put where the line held it
-/// before the frame or where its value is no longer a new clip's.
-fn put_line_field(part: &mut Map<String, Value>, key: &str, value: Value, is_changed: bool) {
-    if part.contains_key(key) || is_changed {
-        part.insert(key.to_owned(), value);
+/// A cursor line's data property after the frame: its value, or for
+/// `undefined` (`None`) what the sample records of one: `["undefined"]`
+/// where the line holds the key, nothing where it does not.
+fn put_line_field(part: &mut Map<String, Value>, key: &str, value: Option<Value>) {
+    match value {
+        Some(found) => {
+            part.insert(key.to_owned(), found);
+        }
+        None => {
+            if part.contains_key(key) {
+                part.insert(key.to_owned(), json!(["undefined"]));
+            }
+        }
     }
+}
+
+/// A recorded boolean that may be `undefined` (`None`).
+fn optional_flag(value: &Value) -> ReplayResult<Option<bool>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(flag(value)?))
+}
+
+/// A recorded number that may be `undefined` (`None`).
+fn optional_number(value: &Value) -> ReplayResult<Option<f64>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(number(value)?))
+}
+
+/// The cursor's lines as `cursor.lines` records them
+/// (tools/oracle/function-samples.ts): per line its own data `visible`,
+/// `alpha`, `scaleX` and `scaleY`, `["absent"]` where it has none and
+/// `["accessor"]` where the property is an accessor.
+pub(crate) const CURSOR_LINES: &str = "cursor.lines";
+
+/// The data of one recorded line field: `None` for `["absent"]`,
+/// `["accessor"]` or `["undefined"]`.
+fn line_datum(value: &Value) -> Option<&Value> {
+    let is_marker = value
+        .as_array()
+        .and_then(|marker| marker.first())
+        .and_then(Value::as_str)
+        .is_some();
+    if is_marker {
+        return None;
+    }
+    Some(value)
+}
+
+/// The recorded lines' parsed text.
+fn cursor_lines(value: &Value) -> ReplayResult<Vec<Value>> {
+    let text = value.as_str().ok_or("cursor.lines is not a text")?;
+    let parsed: Value = serde_json::from_str(text)?;
+    Ok(parsed.as_array().ok_or("cursor.lines lines")?.clone())
+}
+
+/// A network-style number `{bits}`.
+fn line_bits(value: &Value) -> ReplayResult<f64> {
+    let text = value
+        .get("bits")
+        .and_then(Value::as_str)
+        .ok_or("a line's number")?;
+    Ok(f64::from_bits(u64::from_str_radix(text, 16)?))
+}
+
+/// `cursor.lines` into the lines the game writes: `ch2`'s `visible`,
+/// `alpha` and `scaleX`, and the `scaleY` of `ch3` and `ch4`.
+pub(crate) fn load_cursor_lines(state: &mut State, value: &Value) -> ReplayResult<()> {
+    let lines = cursor_lines(value)?;
+    let line = |index: usize, key: &str| {
+        lines
+            .get(index)
+            .and_then(|found| found.get(key))
+            .and_then(line_datum)
+    };
+    let crosshair = &mut state.crosshair;
+    crosshair.lines[1].visible = line(1, "visible").map(flag).transpose()?;
+    crosshair.lines[1].alpha = line(1, "alpha").map(line_bits).transpose()?;
+    crosshair.lines[1].scale_x = line(1, "scale_x").map(line_bits).transpose()?;
+    crosshair.lines[2].scale_y = line(2, "scale_y").map(line_bits).transpose()?;
+    crosshair.lines[3].scale_y = line(3, "scale_y").map(line_bits).transpose()?;
+    Ok(())
+}
+
+/// [`load_cursor_lines`] written back over the recorded lines: a field the
+/// game writes as its value, `["absent"]` where it is `undefined` and the
+/// line held no such key.
+pub(crate) fn dump_cursor_lines(state: &State, before: &Value) -> ReplayResult<Value> {
+    let mut lines = cursor_lines(before)?;
+    let crosshair = &state.crosshair;
+    let bits_of = |number: Option<f64>| {
+        number.map(|found| json!({"bits": format!("{:016x}", found.to_bits())}))
+    };
+    let written = [
+        (
+            1,
+            "visible",
+            crosshair.lines[1].visible.map(|shown| json!(shown)),
+        ),
+        (1, "alpha", bits_of(crosshair.lines[1].alpha)),
+        (1, "scale_x", bits_of(crosshair.lines[1].scale_x)),
+        (2, "scale_y", bits_of(crosshair.lines[2].scale_y)),
+        (3, "scale_y", bits_of(crosshair.lines[3].scale_y)),
+    ];
+    for (index, key, value) in written {
+        let Some(line) = lines.get_mut(index).and_then(Value::as_object_mut) else {
+            continue;
+        };
+        let held = line.get(key).cloned().unwrap_or_else(|| json!(["absent"]));
+        let datum = match value {
+            Some(found) => found,
+            None if line_datum(&held).is_some() => json!(["undefined"]),
+            None => held,
+        };
+        line.insert(key.to_owned(), datum);
+    }
+    Ok(Value::String(Value::Array(lines).to_string()))
 }
 
 /// The place of the cursor's text field `txt` from the cursor's: the
@@ -1978,7 +2107,8 @@ pub(crate) fn dump_object_global(
                     if let Some(plain) = gun.plain_object.as_ref() {
                         *element = plain_json(gun.io, plain);
                     } else {
-                        dump_gun_sound(gun.sou.is_set(), element);
+                        let expected_gun = after.as_array().and_then(|list| list.get(position));
+                        dump_gun_sound(&gun.sou, element, expected_gun);
                         if let Some(record) = game.level.guns.get(position) {
                             dump_gun_record(record, element);
                         }

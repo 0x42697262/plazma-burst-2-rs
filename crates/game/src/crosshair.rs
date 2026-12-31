@@ -89,29 +89,18 @@ impl CursorSprite {
 /// The data fields of one line object `ch1` to `ch4`. Only `ch2` is a
 /// plain object whose `visible`, `alpha` and `scaleX` are data; the
 /// others answer those through setters on the cursor's clip, and every
-/// line holds `scaleY` as data.
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// line holds `scaleY` as data. Each is `None` (`undefined`) until the
+/// game writes it: no code gives the lines these fields before.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct CrosshairLine {
     /// The line is shown, `visible`.
-    pub visible: bool,
+    pub visible: Option<bool>,
     /// Its opacity, `alpha`.
-    pub alpha: f64,
+    pub alpha: Option<f64>,
     /// Its `scaleX`.
-    pub scale_x: f64,
+    pub scale_x: Option<f64>,
     /// Its `scaleY`.
-    pub scale_y: f64,
-}
-
-impl Default for CrosshairLine {
-    /// A display object starts shown and opaque at its own size.
-    fn default() -> Self {
-        Self {
-            visible: true,
-            alpha: 1.0,
-            scale_x: 1.0,
-            scale_y: 1.0,
-        }
-    }
+    pub scale_y: Option<f64>,
 }
 
 /// The cursor clip as far as the game loop reads and writes it.
@@ -180,7 +169,7 @@ pub fn update_crosshair(state: &mut State, world: &World) -> Option<bool> {
     let crosshair = &mut state.crosshair;
     set_sprite_alpha(crosshair, alpha);
     set_sprite_alpha(crosshair, alpha);
-    crosshair.lines[1].alpha = alpha;
+    crosshair.lines[1].alpha = Some(alpha);
     set_sprite_alpha(crosshair, alpha);
     let (largest, least) = SIZE;
     if state.xx > largest {
@@ -188,11 +177,11 @@ pub fn update_crosshair(state: &mut State, world: &World) -> Option<bool> {
     }
     let size = state.xx * state.xx + least;
     let crosshair = &mut state.crosshair;
-    crosshair.lines[3].scale_y = size;
-    crosshair.lines[2].scale_y = size;
+    crosshair.lines[3].scale_y = Some(size);
+    crosshair.lines[2].scale_y = Some(size);
     set_sprite_scale(crosshair, size);
     set_sprite_scale(crosshair, size);
-    crosshair.lines[1].scale_x = size;
+    crosshair.lines[1].scale_x = Some(size);
     set_sprite_scale(crosshair, size);
     Some(true)
 }
@@ -204,14 +193,14 @@ fn show_lines(state: &mut State, kind: f64) {
     let (two_lines, third_line, fourth_line) = CURSOR_KINDS;
     let crosshair = &mut state.crosshair;
     if kind == two_lines {
-        crosshair.lines[1].visible = true;
+        crosshair.lines[1].visible = Some(true);
         show_line(crosshair, LINE_FRAMES.0, true);
         show_line(crosshair, LINE_FRAMES.2, false);
         show_line(crosshair, LINE_FRAMES.1, false);
     }
     if kind == third_line {
         show_line(crosshair, LINE_FRAMES.2, false);
-        crosshair.lines[1].visible = false;
+        crosshair.lines[1].visible = Some(false);
         show_line(crosshair, LINE_FRAMES.0, false);
         show_line(crosshair, LINE_FRAMES.1, true);
     }
@@ -224,7 +213,7 @@ fn show_lines(state: &mut State, kind: f64) {
 fn show_fourth_line(state: &mut State) {
     let crosshair = &mut state.crosshair;
     show_line(crosshair, LINE_FRAMES.1, false);
-    crosshair.lines[1].visible = false;
+    crosshair.lines[1].visible = Some(false);
     show_line(crosshair, LINE_FRAMES.0, false);
     show_line(crosshair, LINE_FRAMES.2, true);
 }

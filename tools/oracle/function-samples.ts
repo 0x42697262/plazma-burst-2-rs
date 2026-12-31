@@ -157,6 +157,28 @@ const accessorGlobals: Record<string, string> = {
     return JSON.stringify({ structure_loaded: structure, pending });
   })()`,
   /**
+   * The cursor's lines `ch1` to `ch4` (`myCursor.ch1`…) as the page holds
+   * them: for each (null where it is missing) its own `visible`, `alpha`,
+   * `scaleX` and `scaleY`, each its data value, `["accessor"]` for an
+   * accessor or `["absent"]` where the line has no such own property. One
+   * JSON text, numbers as the hex of their bits.
+   */
+  "cursor.lines": `(() => {
+    if (typeof myCursor === "undefined" || !myCursor) return undefined;
+    const hex = (number) => { if (typeof number !== "number") return number === undefined ? ["undefined"] : number; const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, number); let text = ""; for (let index = 0; index < 8; index++) text += view.getUint8(index).toString(16).padStart(2, "0"); return { bits: text }; };
+    return JSON.stringify(["ch1", "ch2", "ch3", "ch4"].map((name) => {
+      const line = myCursor[name];
+      if (!line) return null;
+      const data = (key) => {
+        const descriptor = Object.getOwnPropertyDescriptor(line, key);
+        if (!descriptor) return ["absent"];
+        if (!("value" in descriptor)) return ["accessor"];
+        return typeof descriptor.value === "boolean" ? descriptor.value : hex(descriptor.value);
+      };
+      return { visible: data("visible"), alpha: data("alpha"), scale_x: data("scaleX"), scale_y: data("scaleY") };
+    }));
+  })()`,
+  /**
    * Statics of the multiplayer class `$ММ`, a lexical binding the sampler
    * cannot reach as a global, that the frame's lag display reads
    * (frame2.js:38358): the match's details and the pending player-hosted
@@ -289,6 +311,94 @@ async function characterClosureValues(session: CDPSession, callFrameId: string, 
   return JSON.stringify(values);
 }
 
+/**
+ * The game's own timer lists `timeouts` (`$I1МTl`, frame2.js:42142) and
+ * `pause_timeouts` (`$TIcOрТ`), whose closures `f` a sample records as
+ * `["function"]`: `timeouts.calls` names each entry's function by the
+ * place where it is written (its `[[FunctionLocation]]`) and records the
+ * closure variables of a run of the respawn point search, the locals of
+ * the respawn queue's answer (frame2.js:42270–42320) each run reads and
+ * writes: the request's `load_count` (`$1MАТAО`), the answer's
+ * `Date.now()` (`$ееeМp`), the deadline (`$с0сoМe`), the level's width in
+ * cells (`$IA0eТе`), the points kept (`$TeTTOo`, each with its fields
+ * named by the weight the score gives them, frame2.js:42557–42565: 32
+ * `$OОHО1p`, 16 `$HeoH1Т`, 8 `$ОTeМIс`, 4 `$eOОMАо`, 4 `$НM0eMp`, 2
+ * `$HTOМо0`, 1 `$ОlАoIН`, 0.25 `$Оp1Мce`), the hashes drawn (`$сAHMlc`, a Set) and the three counters
+ * (`$1eHeMO`, `$сНpАO0`, `$АHAHIН`). One JSON text: per list, per entry,
+ * `{ kind, file, line, locals }`, numbers as the hex of their bits.
+ */
+const timerKinds: Record<string, string> = {
+  ["frame2.js:" + place("timeout.grenade_refill")]: "grenade_refill",
+  ["frame2.js:" + place("timeout.respawn_search_first")]: "respawn_search",
+  ["frame2.js:" + place("timeout.respawn_search_again")]: "respawn_search",
+  ["frame2.js:" + place("timeout.spawn_guns_later_1")]: "spawn_guns_later",
+  ["frame2.js:" + place("timeout.spawn_guns_later_2")]: "spawn_guns_later",
+  ["frame2.js:" + place("timeout.spawn_guns_later_3")]: "spawn_guns_later",
+  ["frame2.js:" + place("timeout.spawn_guns_later_4")]: "spawn_guns_later",
+};
+const searchLocals = ["$1MАТAО", "$ееeМp", "$с0сoМe", "$IA0eТе", "$TeTTOo", "$сAHMlc", "$1eHeMO", "$сНpАO0", "$АHAHIН"];
+const searchSerializers: Record<string, string> = {
+  "$TeTTOo": `function () {
+    const hex = (number) => { if (number === undefined) return ["undefined"]; const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, number); let text = ""; for (let index = 0; index < 8; index++) text += view.getUint8(index).toString(16).padStart(2, "0"); return { bits: text }; };
+    return this.map((point) => ({
+      x: hex(point[$eТоM]), y: hex(point[$рHОМ]), score: hex(point.$АlМ0еМ), time: hex(point.time), hash: hex(point.hash),
+      blocked_above: hex(point.$OОHО1p), unsupported: hex(point.$HeoH1Т), near_water: hex(point.$ОTeМIс),
+      near_harmful_water: hex(point.$eOОMАо), near_pusher: hex(point.$НM0eMp), projectile_exposure: hex(point.$HTOМо0),
+      enemy_exposure: hex(point.$ОlАoIН), near_recent: hex(point.$Оp1Мce),
+      keys: Object.keys(point),
+    }));
+  }`,
+  "$сAHMlc": `function () {
+    const hex = (number) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, number); let text = ""; for (let index = 0; index < 8; index++) text += view.getUint8(index).toString(16).padStart(2, "0"); return { bits: text }; };
+    return [...this].map(hex);
+  }`,
+};
+const searchNames: Record<string, string> = {
+  "$1MАТAО": "load_count", "$ееeМp": "started", "$с0сoМe": "deadline", "$IA0eТе": "columns", "$TeTTOo": "kept",
+  "$сAHMlc": "hashes", "$1eHeMO": "scored", "$сНpАO0": "rescored", "$АHAHIН": "dropped",
+};
+
+/** The `timeouts.calls` text of the paused frame; `scripts` maps a script id to its file name. */
+async function timerCalls(session: CDPSession, callFrameId: string, scripts: Map<string, string>) {
+  const lists: unknown[] = [];
+  for (const list of ["$I1МTl", "$TIcOрТ"]) {
+    const length = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId, expression: `(typeof ${list} === "undefined" || !Array.isArray(${list}) ? -1 : ${list}.length)`, throwOnSideEffect: true, returnByValue: true,
+    });
+    const count = Number(length.result.value);
+    if (count < 0) { lists.push(null); continue; }
+    const entries: unknown[] = [];
+    for (let index = 0; index < count; index++) {
+      const owner = `(${list}[${index}] ? ${list}[${index}].f : undefined)`;
+      const group = "timer-calls";
+      let file: string | null = null;
+      let line: number | null = null;
+      try {
+        const fn = await session.send("Debugger.evaluateOnCallFrame", { callFrameId, expression: owner, throwOnSideEffect: true, objectGroup: group });
+        if (fn.result.objectId) {
+          const own = await session.send("Runtime.getProperties", { objectId: fn.result.objectId, ownProperties: true });
+          const location = own.internalProperties?.find((property) => property.name === "[[FunctionLocation]]")?.value?.value;
+          if (location) {
+            file = scripts.get(location.scriptId) ?? null;
+            line = location.lineNumber + 1;
+          }
+        }
+      } finally {
+        await session.send("Runtime.releaseObjectGroup", { objectGroup: group });
+      }
+      const kind = timerKinds[file + ":" + line] ?? null;
+      let locals: Record<string, unknown> | null = null;
+      if (kind === "respawn_search") {
+        const found = await closureValues(session, callFrameId, owner, searchLocals, searchSerializers);
+        locals = Object.fromEntries(Object.entries(found).map(([name, value]) => [searchNames[name], value]));
+      }
+      entries.push({ kind, file, line, locals });
+    }
+    lists.push(entries);
+  }
+  return JSON.stringify(lists);
+}
+
 /** A closure variable as the snapshots encode it: a number as the hex of its bits. */
 function encodeRemote(remote: { type: string; value?: unknown; unserializableValue?: string }) {
   if (remote.type === "undefined") return ["undefined"];
@@ -377,6 +487,8 @@ export async function watchFunctions(session: CDPSession, output: string, option
   const inherited = ["player", "whole", "trigger"].includes(scopeName());
   // A block may start where another ends: one breakpoint serves both.
   const located = new Map<string, string>();
+  /** The file name of each script a breakpoint was set in, by script id (`timeouts.calls`). */
+  const scriptFiles = new Map<string, string>();
   async function stopAt(line: number, column: number, plan, entry: boolean) {
     const where = plan.file + ":" + line + ":" + column;
     let breakpointId = located.get(where);
@@ -387,6 +499,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
       if (point.locations.length !== 1) throw Error("Missing breakpoint at " + where);
       // V8 moves a breakpoint to the next location it can break at.
       if (point.locations[0].lineNumber !== line - 1) throw Error("Moved breakpoint at " + where);
+      scriptFiles.set(point.locations[0].scriptId, plan.file);
       breakpointId = point.breakpointId;
       located.set(where, breakpointId);
       active.set(breakpointId, []);
@@ -415,6 +528,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
     if (point.locations.length !== 1) throw Error("Missing entry " + plan.key);
     active.set(point.breakpointId, [{ plan, entry: true }]);
     const start = point.locations[0];
+    scriptFiles.set(start.scriptId, plan.file);
     const { locations } = await session.send("Debugger.getPossibleBreakpoints", {
       start, end: { scriptId: start.scriptId, lineNumber: plan.end },
       restrictToFunction: true,
@@ -522,6 +636,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
       if (closure) closures[name] = closure.build(JSON.stringify(await closureValues(session, frame.callFrameId, closure.owner, closure.names, closure.serialize)));
       const perCharacter = characterClosureGlobals[name];
       if (perCharacter) closures[name] = JSON.stringify(await characterClosureValues(session, frame.callFrameId, perCharacter));
+      if (name === "timeouts.calls") closures[name] = JSON.stringify(await timerCalls(session, frame.callFrameId, scriptFiles));
     }
     const globals = plan.globals.map(name => closures[name] ?? accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);

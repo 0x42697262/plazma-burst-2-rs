@@ -194,16 +194,6 @@
       ]
     },
     {
-      "item": "<CrosshairLine as Default>::default",
-      "kind": "fn",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "A display object starts shown and opaque at its own size\n(game/scripts/flash.js:666, 695)."
-      ]
-    },
-    {
       "item": "Crosshair::current_frame",
       "kind": "field",
       "original": [],

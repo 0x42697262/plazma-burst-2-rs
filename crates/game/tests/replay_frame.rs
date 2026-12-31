@@ -2107,20 +2107,33 @@ fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     crosshair.sprite.scale_x = number(field(sprite, "scale_x")?)?;
     crosshair.sprite.scale_y = number(field(sprite, "scale_y")?)?;
     let second = field(value, "ch2")?;
-    if let Some(found) = second.get("visible") {
-        crosshair.lines[1].visible = flag(found)?;
-    }
-    if let Some(found) = second.get("alpha") {
-        crosshair.lines[1].alpha = number(found)?;
-    }
-    if let Some(found) = second.get("scale_x") {
-        crosshair.lines[1].scale_x = number(found)?;
-    }
+    let maybe_number = |found: &Value| -> ReplayResult<Option<f64>> {
+        if found
+            .as_array()
+            .is_some_and(|marker| marker.first() == Some(&json!("undefined")))
+        {
+            return Ok(None);
+        }
+        Ok(Some(number(found)?))
+    };
+    crosshair.lines[1].visible = second
+        .get("visible")
+        .filter(|found| found.is_boolean())
+        .map(flag)
+        .transpose()?;
+    crosshair.lines[1].alpha = second.get("alpha").map(maybe_number).transpose()?.flatten();
+    crosshair.lines[1].scale_x = second
+        .get("scale_x")
+        .map(maybe_number)
+        .transpose()?
+        .flatten();
     let [_, _, third, fourth] = &mut crosshair.lines;
     for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
-        if let Some(found) = field(value, name)?.get("scale_y") {
-            line.scale_y = number(found)?;
-        }
+        line.scale_y = field(value, name)?
+            .get("scale_y")
+            .map(maybe_number)
+            .transpose()?
+            .flatten();
     }
     let text = field(field(value, "txt")?, "_htmlText")?;
     state.tooltip.text = text.as_str().map(str::to_owned);
@@ -2148,14 +2161,18 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     sprite.insert("scale_y".to_owned(), hex(crosshair.sprite.scale_y));
     fields.insert("_sprite".to_owned(), Value::Object(sprite));
     let mut second = object(field(recorded, "ch2")?)?.clone();
-    second.insert("visible".to_owned(), json!(crosshair.lines[1].visible));
-    second.insert("alpha".to_owned(), hex(crosshair.lines[1].alpha));
-    second.insert("scale_x".to_owned(), hex(crosshair.lines[1].scale_x));
+    put_line(
+        &mut second,
+        "visible",
+        crosshair.lines[1].visible.map(|shown| json!(shown)),
+    );
+    put_line(&mut second, "alpha", crosshair.lines[1].alpha.map(hex));
+    put_line(&mut second, "scale_x", crosshair.lines[1].scale_x.map(hex));
     fields.insert("ch2".to_owned(), Value::Object(second));
     let [_, _, third, fourth] = &crosshair.lines;
     for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
         let mut part = object(field(recorded, name)?)?.clone();
-        part.insert("scale_y".to_owned(), hex(line.scale_y));
+        put_line(&mut part, "scale_y", line.scale_y.map(hex));
         fields.insert(name.to_owned(), Value::Object(part));
     }
     let mut text = object(field(recorded, "txt")?)?.clone();
@@ -2169,6 +2186,22 @@ fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     );
     fields.insert("txt".to_owned(), Value::Object(text));
     Ok(Value::Object(fields))
+}
+
+/// A cursor line's data property after the frame: its value, or for
+/// `undefined` (`None`) `["undefined"]` where the line holds the key and
+/// nothing where it does not.
+fn put_line(part: &mut serde_json::Map<String, Value>, key: &str, value: Option<Value>) {
+    match value {
+        Some(found) => {
+            part.insert(key.to_owned(), found);
+        }
+        None => {
+            if part.contains_key(key) {
+                part.insert(key.to_owned(), json!(["undefined"]));
+            }
+        }
+    }
 }
 
 /// The chat clip's lines `item0` to `item10`.
