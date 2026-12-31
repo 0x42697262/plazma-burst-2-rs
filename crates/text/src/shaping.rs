@@ -31,10 +31,25 @@
 //! cursive attachment, `curs`, nor the Arabic shaper's reordering of
 //! modifier combining marks); `HarfBuzz`'s normalization (the
 //! decomposition and composition of characters the font lacks, its
-//! fallback widths of the spaces of U+2000 to U+200A) is not applied; a
-//! character none of the page's fonts has is drawn by the browser from a
-//! system font (`FontFallbackIterator`), and here as the font's
-//! `.notdef`.
+//! fallback widths of the spaces of U+2000 to U+200A) is not applied. A
+//! character neither the web font nor a bundled fallback font holds
+//! (only Hebrew and Arabic are bundled) is the web font's `.notdef`,
+//! where the browser would find a system font for it.
+//!
+//! The characters of a run the web font lacks (whose cluster shaped to
+//! `.notdef`) are shaped again, as `HarfBuzzShaper` does with the next
+//! font of its `FontFallbackIterator`: each range of such clusters in
+//! the fallback font the browser takes for the range's first character
+//! (the first of [`FALLBACK_FONTS`] holding it, its fontconfig order),
+//! with the run's characters around it as context; what that font lacks
+//! goes on to the next font found that way, unless none is left. Each
+//! range shaped in one font is a run of its own, in visual order. Hebrew
+//! falls back to Noto Sans Hebrew, which matches the browser's to the
+//! pixel; Arabic in a font without it falls back to Noto Nastaliq Urdu,
+//! whose cursive attachment and mark positions are not applied (above),
+//! so its widths match the browser's and its ink does not.
+//!
+//! [`FALLBACK_FONTS`]: crate::Font
 use crate::arabic::forms;
 use crate::layout::{Context, Entry, MARK, Mask, Table, glyph_properties};
 use crate::prepare::items;
@@ -58,6 +73,9 @@ const KERN: Tag = Tag::new(b"kern");
 /// One shaped glyph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShapedGlyph {
+    /// The face of the font the glyph is of: 0 for the web font, `n`
+    /// for the `n`th fallback font.
+    pub face: usize,
     /// The glyph.
     pub glyph: u32,
     /// Its advance in `HarfBuzz`'s 16.16 positions.
@@ -145,6 +163,8 @@ fn round_position(position: i32) -> i32 {
 
 /// What a run is shaped with.
 struct RunShaper<'font, 'instance> {
+    /// The font's face, 0 for the web font.
+    face: usize,
     /// The font.
     font: FontRef<'font>,
     /// The size in pixels.
@@ -157,26 +177,39 @@ struct RunShaper<'font, 'instance> {
     is_spaced: bool,
 }
 
-/// The shaping of `text` in `font` at `size` pixels, hinted by
-/// `instance`, with `letter_spacing` pixels of letter spacing.
+/// A font and the hinting instance of the size it is shaped at.
+pub(crate) type HintedFont<'font, 'instance> = (
+    FontRef<'font>,
+    Option<&'instance skrifa::outline::HintingInstance>,
+);
+
+/// The shaping of `text` in the first of `fonts` (the web font, the
+/// fallback fonts after it) at `size` pixels, each hinted by its
+/// instance, with `letter_spacing` pixels of letter spacing.
 pub(crate) fn shape(
-    font: &FontRef<'_>,
+    fonts: &[HintedFont<'_, '_>],
     (text, size, letter_spacing): (&str, f32, f32),
-    instance: Option<&skrifa::outline::HintingInstance>,
 ) -> Shaped {
-    let scale = font
-        .head()
-        .ok()
-        .map(|head| head.units_per_em())
-        .filter(|units| *units != 0)
-        .map(|units| (i64::from(float_to_position(size)) << 16) / i64::from(units));
-    let shaper = RunShaper {
-        font: font.clone(),
-        size,
-        instance,
-        scale,
-        is_spaced: letter_spacing != 0.0,
-    };
+    let shapers: Vec<RunShaper<'_, '_>> = fonts
+        .iter()
+        .enumerate()
+        .map(|(face, (font, instance))| {
+            let scale = font
+                .head()
+                .ok()
+                .map(|head| head.units_per_em())
+                .filter(|units| *units != 0)
+                .map(|units| (i64::from(float_to_position(size)) << 16) / i64::from(units));
+            RunShaper {
+                face,
+                font: font.clone(),
+                size,
+                instance: *instance,
+                scale,
+                is_spaced: letter_spacing != 0.0,
+            }
+        })
+        .collect();
     let words = items(text)
         .into_iter()
         .map(|item| {
@@ -185,9 +218,16 @@ pub(crate) fn shape(
                 .filter_map(|(start, end, script)| {
                     let characters = item.characters.get(start..end)?;
                     let plan = Plan::new(characters, script, item.is_right_to_left);
-                    let glyphs = shaper.shape_run(&item.characters, (start, end), &plan);
-                    Some((glyphs, plan.is_cursive))
+                    let shaped =
+                        shape_with_fallback(&shapers, &item.characters, (start, end), &plan);
+                    Some(
+                        shaped
+                            .into_iter()
+                            .map(|glyphs| (glyphs, plan.is_cursive))
+                            .collect::<Vec<_>>(),
+                    )
                 })
+                .flatten()
                 .collect();
             if item.is_right_to_left {
                 item_runs.reverse();
@@ -201,6 +241,92 @@ pub(crate) fn shape(
         })
         .collect();
     Shaped { words }
+}
+
+/// The run of `word`'s characters from `start` to `end` shaped by
+/// `plan` in the first of `shapers`, its clusters that came out
+/// `.notdef` shaped again in the fallback fonts (`HarfBuzzShaper`'s
+/// holes): the runs of each font's ranges, in visual order.
+fn shape_with_fallback(
+    shapers: &[RunShaper<'_, '_>],
+    word: &[char],
+    (start, end): (usize, usize),
+    plan: &Plan,
+) -> Vec<Vec<ShapedGlyph>> {
+    let mut done: Vec<(usize, Vec<ShapedGlyph>)> = Vec::new();
+    let mut queue: Vec<(usize, usize, usize)> = vec![(0, start, end)];
+    let mut tried: Vec<usize> = Vec::new();
+    while let Some((face, from, to)) = queue.pop() {
+        let Some(shaper) = shapers.get(face) else {
+            continue;
+        };
+        let glyphs = shaper.shape_run(word, (from, to), plan);
+        for (range_start, range_end, is_missing) in cluster_ranges(&glyphs, (from, to)) {
+            let kept: Vec<ShapedGlyph> = glyphs
+                .iter()
+                .filter(|glyph| (range_start..range_end).contains(&glyph.cluster))
+                .copied()
+                .collect();
+            if !is_missing {
+                done.push((range_start, kept));
+                continue;
+            }
+            if !tried.contains(&face) {
+                tried.push(face);
+            }
+            let next = word.get(range_start).and_then(|hint| {
+                shapers
+                    .iter()
+                    .skip(1)
+                    .find(|candidate| {
+                        !tried.contains(&candidate.face) && candidate.glyph_of(*hint).is_some()
+                    })
+                    .map(|candidate| candidate.face)
+            });
+            match next {
+                Some(next) => queue.push((next, range_start, range_end)),
+                None => done.push((range_start, kept)),
+            }
+        }
+    }
+    done.sort_by_key(|(range_start, _)| *range_start);
+    if plan.shaped == Direction::RightToLeft {
+        done.reverse();
+    }
+    done.into_iter()
+        .map(|(_, glyphs)| glyphs)
+        .filter(|glyphs| !glyphs.is_empty())
+        .collect()
+}
+
+/// The ranges of characters from `from` to `to` in logical order, each
+/// with whether its clusters hold a `.notdef` glyph among `glyphs`: a
+/// character belongs to the cluster of the greatest cluster start not
+/// after it.
+fn cluster_ranges(glyphs: &[ShapedGlyph], (from, to): (usize, usize)) -> Vec<(usize, usize, bool)> {
+    let mut starts: Vec<usize> = glyphs.iter().map(|glyph| glyph.cluster).collect();
+    starts.sort_unstable();
+    starts.dedup();
+    let is_missing = |cluster: usize| {
+        glyphs
+            .iter()
+            .any(|glyph| glyph.cluster == cluster && glyph.glyph == GlyphId::NOTDEF.to_u32())
+    };
+    let mut ranges: Vec<(usize, usize, bool)> = Vec::new();
+    for at in from..to {
+        let cluster = starts
+            .iter()
+            .copied()
+            .filter(|cluster| *cluster <= at)
+            .max()
+            .unwrap_or(from);
+        let missing = is_missing(cluster);
+        match ranges.last_mut() {
+            Some((_, range_end, last_missing)) if *last_missing == missing => *range_end = at + 1,
+            _ => ranges.push((at, at + 1, missing)),
+        }
+    }
+    ranges
 }
 
 impl RunShaper<'_, '_> {
@@ -311,6 +437,7 @@ impl RunShaper<'_, '_> {
         entries
             .into_iter()
             .map(|entry| ShapedGlyph {
+                face: self.face,
                 glyph: entry.glyph.to_u32(),
                 advance: round_position(entry.advance),
                 cluster: entry.cluster,

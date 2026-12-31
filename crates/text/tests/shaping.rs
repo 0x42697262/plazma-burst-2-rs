@@ -115,3 +115,42 @@ fn arabic_letters_join() -> Result<(), String> {
     assert_eq!(ligature.first().map(Vec::len), Some(1), "{ligature:?}");
     Ok(())
 }
+
+/// Noto Sans Hebrew, the browser's fallback font for Hebrew.
+const HEBREW: &[u8] = include_bytes!("../../../assets/fallback-fonts/NotoSansHebrew-Regular.ttf");
+
+/// The characters a web font lacks are shaped in the fallback font, as
+/// a run of their own: `Proxy דוד` in `EuropeExt` is `Proxy` in face 0,
+/// the space item in face 0, and `דוד` in face 1 in visual order (right
+/// to left), where the web font alone would give `.notdef`.
+#[test]
+fn hebrew_falls_back_to_noto_sans_hebrew() -> Result<(), String> {
+    let mut fonts = WebFonts::default();
+    let font = fonts.family("EuropeExt").ok_or("no EuropeExt")?;
+    let shaped = font.shape("Proxy דוד", 30.0, 0.0);
+    let faces: Vec<Vec<usize>> = shaped
+        .words
+        .iter()
+        .map(|word| word.runs.iter().flatten().map(|glyph| glyph.face).collect())
+        .collect();
+    let last = shaped.words.last().ok_or("no words")?;
+    let hebrew: Vec<u32> = last
+        .runs
+        .iter()
+        .flatten()
+        .map(|glyph| glyph.glyph)
+        .collect();
+    let dalet = glyph(HEBREW, 'ד')?;
+    let vav = glyph(HEBREW, 'ו')?;
+    assert_eq!(hebrew, vec![dalet, vav, dalet]);
+    assert_eq!(faces.last(), Some(&vec![1, 1, 1]));
+    assert!(
+        faces
+            .iter()
+            .take(faces.len() - 1)
+            .flatten()
+            .all(|face| *face == 0)
+    );
+    assert!(glyph(EUROPE, 'ד').is_err());
+    Ok(())
+}

@@ -351,7 +351,9 @@ fn read_cases(folder: &Path) -> Result<Vec<Case>, String> {
 }
 
 /// The fields of `cases.json` (the small blurs, the TrueType fonts, the
-/// decorations' and the HUD's sizes) measure as the browser's
+/// decorations' and the HUD's sizes, default ignorables, right to left
+/// text, and Hebrew, which every font of the page lacks, drawn from the
+/// fallback font) measure as the browser's
 /// `measureText` and their precached canvases equal the browser's
 /// (`case-<index>.png`) within [`TEXT_TOLERANCE`]. Ignored: it needs the
 /// browser's drawings.

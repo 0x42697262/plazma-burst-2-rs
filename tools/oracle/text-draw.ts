@@ -24,8 +24,8 @@
  *   (deviations under 2), the two TrueType fonts and the sizes the
  *   decorations' text frames (spritesheets.js:1031–1060) and the HUD use,
  *   and the hex colors with alpha the HUD gives its texts, short forms,
- *   black and a text that is no color; then `IGNORABLE_CASES` and
- *   `RIGHT_TO_LEFT_CASES`.
+ *   black and a text that is no color; then `IGNORABLE_CASES`,
+ *   `RIGHT_TO_LEFT_CASES` and `FALLBACK_CASES`.
  *
  * The fonts are the game's `fonts/`, loaded as web fonts (`FontFace`), as
  * the page's `@font-face` rules load them.
@@ -109,6 +109,21 @@ export const RIGHT_TO_LEFT_CASES: Case[] = [
   { ...ROBOTO_FONT, size: 30, text: "ب\u200cب ب\u200dا بب", color: "#ffffff", shadows: [] },
 ];
 
+/**
+ * Characters the page's fonts lack, which the browser draws from a
+ * system font (`assets/fallback-fonts`, `tools/oracle/font-fallback.ts`):
+ * Hebrew names in each font, alone and among Latin and Arabic. (Arabic in
+ * the labels' font, which has none, falls back to Noto Nastaliq Urdu,
+ * whose cursive attachment and mark positions `pb2_text` does not apply
+ * yet: its cases are left out until it does.)
+ */
+export const FALLBACK_CASES: Case[] = [
+  { ...LABEL_FONT, size: 30, text: "דוד כהן", color: "#ffffff", shadows: [] },
+  { ...LABEL_FONT, size: 30, text: "Proxy דוד", color: "#aaffaa", shadows: [[0, 0, 3, "#0000007f"], [1.5, 1.5, 0, BLACK]] },
+  { ...MONO_FONT, size: 21, text: "chat: שלום!", color: "#ffffff", shadows: [] },
+  { ...ROBOTO_FONT, size: 30, text: "שלום مرحبا", color: "#ffffff", shadows: [] },
+];
+
 /** The fields compared beyond the labels. */
 export const CASES: Case[] = [
   { ...LABEL_FONT, size: 30, text: "Observer", color: "#ffffff", shadows: [[0, 0, 0.5, BLACK]] },
@@ -148,6 +163,7 @@ export const CASES: Case[] = [
   { ...LABEL_FONT, size: 24, text: "Wide", color: "#ffffff", shadows: [[0, 0, 3, "#0000007f"]], letterSpacing: 2.5 },
   ...IGNORABLE_CASES,
   ...RIGHT_TO_LEFT_CASES,
+  ...FALLBACK_CASES,
 ];
 
 const [output] = process.argv.slice(2);
