@@ -201,6 +201,36 @@
       ]
     },
     {
+      "item": "BEEP_SOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "15672",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "played",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "15693–15696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "stop_beep",
       "kind": "fn",
       "original": [

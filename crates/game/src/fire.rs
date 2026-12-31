@@ -294,7 +294,7 @@ fn shoot(
             events,
             horizontal,
             vertical,
-            crate::positioned_sound::Listing::Listed,
+            (crate::positioned_sound::Listing::Listed, None),
         )?;
         events.push(Event::PlayGunSound(
             crate::atom::index_value(weapon)?,

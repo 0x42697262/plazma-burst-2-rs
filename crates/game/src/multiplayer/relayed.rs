@@ -188,7 +188,7 @@ pub(crate) fn projectile_create(
                     events,
                     horizontal,
                     vertical,
-                    crate::positioned_sound::Listing::Listed,
+                    (crate::positioned_sound::Listing::Listed, None),
                 )
                 .ok_or(callee)?;
                 events.push(Event::PlayGunSound(

@@ -188,7 +188,10 @@ fn die(
         events,
         walker.position_horizontal,
         walker.position_vertical,
-        crate::positioned_sound::Listing::Listed,
+        (
+            crate::positioned_sound::Listing::Listed,
+            Some(VehicleSound::WalkerDie.library_name()),
+        ),
     )?;
     events.push(Event::PlayVehicleSound(
         VehicleSound::WalkerDie,

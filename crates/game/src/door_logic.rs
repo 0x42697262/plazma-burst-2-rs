@@ -15,6 +15,9 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Event, Events, State};
 use crate::map_load::level::Level;
 use crate::physics::{dist2_d, math_abs};
+
+/// The library's id of a door's stop sound, `t_door1_stop`.
+const DOOR_STOP_SOUND: &str = "t_door1_stop";
 use crate::script_value::read;
 
 /// A door stops when its target is no farther than its speed plus this.
@@ -106,7 +109,10 @@ pub fn door_logic(
                             events,
                             current.position_horizontal + current.width / 2.0,
                             current.position_vertical + current.height / 2.0,
-                            crate::positioned_sound::Listing::Listed,
+                            (
+                                crate::positioned_sound::Listing::Listed,
+                                Some(DOOR_STOP_SOUND),
+                            ),
                         )?;
                         events.push(Event::DoorStopSound(
                             index,

@@ -725,6 +725,9 @@ pub(crate) fn load_global(
     if crate::whole_frame::multiplayer::load_multiplayer_global(game, key, value)? {
         return Ok(true);
     }
+    if crate::whole_frame::sound::load_sound_library(&mut game.state, key, value)? {
+        return Ok(true);
+    }
     objects::load_object_global(game, key, value, input)
 }
 
@@ -982,6 +985,12 @@ pub(crate) fn dump_global(
         crate::whole_frame::multiplayer::dump_multiplayer_global(game, key, before, events)?
     {
         return Ok(Some(found));
+    }
+    if key == crate::whole_frame::sound::SOUND_LIBRARY {
+        return Ok(Some(crate::whole_frame::sound::sound_library_text(
+            &game.state,
+            before,
+        )));
     }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
     if key == GLOBAL_THIS || key == ROOT {

@@ -171,6 +171,36 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "VOICE_SOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the sounds of `voices`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "voice_line_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "6877",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

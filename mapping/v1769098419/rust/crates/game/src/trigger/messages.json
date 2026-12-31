@@ -242,9 +242,30 @@
       "notes": []
     },
     {
+      "item": "DENIED_SOUND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "43713",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "dialog_talk",
       "kind": "fn",
       "original": [
+        {
+          "description": "`$TОIAM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43689–43716",
+          "note": ""
+        },
         {
           "description": "`$TОIAM`",
           "file": "game/scripts/frame2.js",

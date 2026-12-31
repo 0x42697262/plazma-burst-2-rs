@@ -149,3 +149,19 @@ fn a_silent_channel_has_nothing_to_end() {
         assert!(events.0.is_empty());
     }
 }
+
+/// Where the low health beep's sound has no decoded data, its `play`
+/// gives no channel: `hpbeepch` is `null` and holds no listener, so no
+/// end of its sound runs `handle_hp_beep`.
+#[test]
+fn a_beep_whose_sound_is_not_decoded_gives_no_channel() {
+    let (mut state, world) = level(10.0, BeepChannel::Playing(BeepEnd::HandlesHpBeep));
+    state.sound_library.pending.insert(String::from("hp_warn"));
+    let mut events = Events::default();
+    assert_eq!(end_beep(&mut state, &world, &mut events), Some(()));
+    assert_eq!(state.hurt_feedback.beep_channel, BeepChannel::Null);
+    assert_eq!(beeps(&events), vec![HpBeep::Stop, HpBeep::LowHealth]);
+    let mut later = Events::default();
+    assert_eq!(end_beep(&mut state, &world, &mut later), Some(()));
+    assert!(beeps(&later).is_empty());
+}

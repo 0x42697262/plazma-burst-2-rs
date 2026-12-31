@@ -107,13 +107,21 @@ pub fn listing_of(name: Option<&str>) -> Listing {
 /// the event that says how ([`Event::SoundOnStrandedChannel`],
 /// [`Event::SoundThrew`]) and the exception recorded; else the caller
 /// sends the sound's own event. With sound off or the game hidden it does
-/// nothing.
+/// nothing. `sound` is the library's id of the sound, which decides
+/// whether its `play` gives a channel
+/// ([`crate::sound_library::SoundLibrary::plays`]): only then does a
+/// volume that is not finite throw in the audio player's update callback.
+///
+/// # Incomplete
+/// A sound whose id this crate does not keep (`None`: a gun's firing
+/// sound) stops (`None` with no exception recorded) where the volume is
+/// not finite.
 pub fn place_sound(
     state: &mut State,
     events: &mut Events,
     horizontal: f64,
     vertical: f64,
-    listing: Listing,
+    (listing, sound): (Listing, Option<&str>),
 ) -> Option<()> {
     if !state.sound_mix.nonmute || !state.main_timeline.game_visible {
         return Some(());
@@ -145,7 +153,7 @@ pub fn place_sound(
     let Some(line) = gain_throw_line(state, horizontal, vertical) else {
         return Some(());
     };
-    if !state.sound_mix.sound_plays {
+    if !state.sound_library.plays(sound?) {
         return Some(());
     }
     state.sound_mix.stranded_callback = true;
@@ -163,7 +171,13 @@ pub(crate) fn play_sound(
     horizontal: f64,
     vertical: f64,
 ) -> Option<()> {
-    place_sound(state, events, horizontal, vertical, Listing::Listed)?;
+    place_sound(
+        state,
+        events,
+        horizontal,
+        vertical,
+        (Listing::Listed, Some(sound.library_name())),
+    )?;
     events.play_sound(sound, horizontal, vertical);
     Some(())
 }
@@ -310,7 +324,13 @@ pub(crate) fn say(
     let Some(throw_line) = gain_throw_line(state, at.0, at.1) else {
         return Some(());
     };
-    if !state.sound_mix.sound_plays {
+    let voice = match world.mens.get(crate::atom::slot(index)?)?.voice_held {
+        crate::map_load::voices::VoiceHeld::Table(name) => name?,
+        crate::map_load::voices::VoiceHeld::Undefined
+        | crate::map_load::voices::VoiceHeld::Inherited(_) => return None,
+    };
+    let sound = crate::map_load::voices::voice_line_sound(voice, list, line)?;
+    if !state.sound_library.plays(sound) {
         return Some(());
     }
     crate::thrown::throw(state, throw_line)

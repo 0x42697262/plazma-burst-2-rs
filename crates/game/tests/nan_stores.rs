@@ -65,7 +65,8 @@ fn heard() -> State {
 
 /// With sound on and the game shown, a NaN place throws and strands the
 /// channel; a finite or infinite one does not; with sound off or the
-/// game hidden nothing throws.
+/// game hidden nothing throws, nor does a sound whose data the audio
+/// player has not decoded (its `play` gives no channel).
 #[test]
 fn a_sound_at_a_nan_place_throws() {
     let mut events = Events::default();
@@ -77,7 +78,7 @@ fn a_sound_at_a_nan_place_throws() {
                 &mut events,
                 horizontal,
                 vertical,
-                Listing::Listed
+                (Listing::Listed, Some("chat"))
             )
             .is_some()
         );
@@ -91,7 +92,7 @@ fn a_sound_at_a_nan_place_throws() {
                 &mut events,
                 horizontal,
                 vertical,
-                Listing::Listed
+                (Listing::Listed, Some("chat"))
             )
             .is_none()
         );
@@ -100,10 +101,41 @@ fn a_sound_at_a_nan_place_throws() {
     }
     let mut state = heard();
     state.sound_mix.nonmute = false;
-    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_some());
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            f64::NAN,
+            0.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_some()
+    );
     let mut state = heard();
     state.main_timeline.game_visible = false;
-    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_some());
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            f64::NAN,
+            0.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_some()
+    );
+    let mut state = heard();
+    state.sound_library.pending.insert(String::from("chat"));
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            f64::NAN,
+            0.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_some()
+    );
+    assert!(!state.sound_mix.stranded_callback);
 }
 
 /// After a sound strands the channel, a sound at a finite place and a
@@ -113,8 +145,26 @@ fn a_sound_at_a_nan_place_throws() {
 fn every_sound_after_a_stranded_channel_throws() {
     let mut events = Events::default();
     let mut state = heard();
-    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_none());
-    assert!(place_sound(&mut state, &mut events, 300.0, -80.0, Listing::Listed).is_none());
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            f64::NAN,
+            0.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_none()
+    );
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            300.0,
+            -80.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_none()
+    );
     assert_eq!(
         events.0.last(),
         Some(&Event::SoundOnStrandedChannel(300.0, -80.0))
@@ -122,8 +172,26 @@ fn every_sound_after_a_stranded_channel_throws() {
     assert!(play_sound_full(&mut state, &mut events, Sound::Chat).is_none());
     assert_eq!(events.0.last(), Some(&Event::FullSoundOnStrandedChannel));
     let mut state = heard();
-    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Unlisted).is_none());
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            f64::NAN,
+            0.0,
+            (Listing::Unlisted, Some("no_such_sound"))
+        )
+        .is_none()
+    );
     assert!(!state.sound_mix.stranded_callback);
-    assert!(place_sound(&mut state, &mut events, 300.0, -80.0, Listing::Listed).is_some());
+    assert!(
+        place_sound(
+            &mut state,
+            &mut events,
+            300.0,
+            -80.0,
+            (Listing::Listed, Some("chat"))
+        )
+        .is_some()
+    );
     assert!(play_sound_full(&mut state, &mut events, Sound::Chat).is_some());
 }

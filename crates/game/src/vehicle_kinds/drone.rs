@@ -350,7 +350,10 @@ fn destroy(
         events,
         flier.position_horizontal,
         flier.position_vertical,
-        crate::positioned_sound::Listing::Listed,
+        (
+            crate::positioned_sound::Listing::Listed,
+            Some(sound.library_name()),
+        ),
     )?;
     events.push(Event::PlayVehicleSound(
         sound,

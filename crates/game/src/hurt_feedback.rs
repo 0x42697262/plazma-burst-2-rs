@@ -121,7 +121,8 @@ pub fn hurt_my_player(
             if !state.mp_spectator {
                 if feedback.beep_on_death {
                     events.push(Event::HpBeep(HpBeep::Death));
-                    feedback.beep_channel = BeepChannel::Playing(BeepEnd::Disposes);
+                    feedback.beep_channel =
+                        played(&state.sound_library, BEEP_SOUNDS.1, BeepEnd::Disposes);
                 }
             }
         }
@@ -135,8 +136,11 @@ pub fn hurt_my_player(
                         if state.global_regen_speed != 0.0 {
                             if state.global_regen_delay < BEEP_REGEN_DELAY {
                                 events.push(Event::HpBeep(HpBeep::LowHealth));
-                                feedback.beep_channel =
-                                    BeepChannel::Playing(BeepEnd::HandlesHpBeep);
+                                feedback.beep_channel = played(
+                                    &state.sound_library,
+                                    BEEP_SOUNDS.0,
+                                    BeepEnd::HandlesHpBeep,
+                                );
                             }
                         }
                     }
@@ -145,6 +149,20 @@ pub fn hurt_my_player(
         }
     }
     Some(())
+}
+
+/// The library's ids of the low health beep and the death beep.
+const BEEP_SOUNDS: (&str, &str) = ("hp_warn", "hp_dead");
+
+/// `hpbeepch = sound.play(...)`: the channel where the sound's data is
+/// decoded ([`crate::sound_library::SoundLibrary::plays`]), with `end`
+/// (the low health beep's channel gets its listener only then); else
+/// `null`.
+fn played(library: &crate::sound_library::SoundLibrary, sound: &str, end: BeepEnd) -> BeepChannel {
+    if library.plays(sound) {
+        return BeepChannel::Playing(end);
+    }
+    BeepChannel::Null
 }
 
 /// `if(hpbeepch!=null){hpbeepch.stop();hpbeepch=null;}`.
@@ -203,7 +221,8 @@ fn handle_hp_beep(state: &mut State, world: &World, events: &mut Events) -> Opti
             if state.global_regen_speed != 0.0 {
                 if state.global_regen_delay < BEEP_REGEN_DELAY {
                     events.push(Event::HpBeep(HpBeep::LowHealth));
-                    state.hurt_feedback.beep_channel = BeepChannel::Playing(BeepEnd::HandlesHpBeep);
+                    state.hurt_feedback.beep_channel =
+                        played(&state.sound_library, BEEP_SOUNDS.0, BeepEnd::HandlesHpBeep);
                 }
             }
         }

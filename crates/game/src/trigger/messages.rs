@@ -143,12 +143,43 @@ const SWITCH_REGION: f64 = 1.0;
 /// The state a lit switch takes.
 const LIT_SWITCH: f64 = 3.0;
 
-/// `dialog_talk(name)`: with sound on, the voice line `name` plays; the
-/// voice channel it writes is sound only.
+/// The sound `dialog_talk` plays where the line's `try` threw.
+const DENIED_SOUND: &str = "t_switch_denied";
+
+/// `dialog_talk(name)`: with sound on, in a `try`, the talker's channel
+/// `talkerch` stops (which throws where it is `null` or `undefined`) and
+/// takes the play of the library's sound `name`
+/// ([`TriggerEvent::Voice`]): a channel where its data is decoded, `null`
+/// where it is not or the sound list is not read yet; a name the list
+/// does not hold throws once it is read, and a member of
+/// `Object.prototype` (no sound object) always. The `catch` reports the error
+/// ([`TriggerEvent::TalkError`]) and the channel takes the play of
+/// `t_switch_denied` instead.
 fn dialog_talk(game: &mut Game, name: String) {
-    if game.state.sound_mix.nonmute {
-        game.events.push(Event::Trigger(TriggerEvent::Voice(name)));
+    use crate::sound_library::TalkerChannel;
+    if !game.state.sound_mix.nonmute {
+        return;
     }
+    let library = &game.state.sound_library;
+    let stops = matches!(
+        game.state.talkerch,
+        TalkerChannel::Silent | TalkerChannel::Playing
+    );
+    let is_listed = crate::sound_library::is_library_sound(&name);
+    let is_member = crate::sound_library::is_prototype_member(&name);
+    let throws = !stops || is_member || (library.structure_loaded && !is_listed);
+    if !throws {
+        let channel = TalkerChannel::played(library, &name);
+        game.events.push(Event::Trigger(TriggerEvent::Voice(name)));
+        game.state.talkerch = channel;
+        return;
+    }
+    game.events.push(Event::Trigger(TriggerEvent::TalkError));
+    game.state.talkerch = TalkerChannel::played(&game.state.sound_library, DENIED_SOUND);
+    game.events
+        .push(Event::Trigger(TriggerEvent::Voice(String::from(
+            DENIED_SOUND,
+        ))));
 }
 
 /// Case 41: the voice line A plays; on level 41 of the campaign, the line

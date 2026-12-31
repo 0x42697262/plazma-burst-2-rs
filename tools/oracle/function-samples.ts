@@ -144,6 +144,19 @@ const accessorGlobals: Record<string, string> = {
   currentFrameLabel: frameLabel,
   currentLabel: frameLabel,
   /**
+   * The loading of the sound library (libs/audio.js:87–190): whether the
+   * sound list has been read (`library_sounds_structure_loaded`) and the
+   * sounds of `library_sounds` whose `data` is still `null` (the fetch or
+   * the decoding pending, or failed), whose `play` gives no channel
+   * (`_play`, 105–112). One JSON text, the names sorted.
+   */
+  "sounds.library": `(() => {
+    if (typeof library_sounds === "undefined") return undefined;
+    const pending = Object.keys(library_sounds).filter((name) => !library_sounds[name].data).sort();
+    const structure = typeof library_sounds_structure_loaded !== "undefined" && library_sounds_structure_loaded === true;
+    return JSON.stringify({ structure_loaded: structure, pending });
+  })()`,
+  /**
    * Statics of the multiplayer class `$ММ`, a lexical binding the sampler
    * cannot reach as a global, that the frame's lag display reads
    * (frame2.js:38358): the match's details and the pending player-hosted

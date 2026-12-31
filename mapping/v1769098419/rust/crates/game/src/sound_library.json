@@ -26,6 +26,66 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "SoundLibrary",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`library_sounds` and its loading",
+          "file": "game/scripts/graphics.js",
+          "lines": "6–7",
+          "note": "game/scripts/libs/audio.js:87–190"
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SoundLibrary::plays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`_play` and `StartSoundPlayback`",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "105–112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TalkerChannel",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`talkerch`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43524",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TalkerChannel::played",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "43705",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

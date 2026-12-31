@@ -46,7 +46,7 @@ fn object_prototype_gives_its_methods_and_itself() {
 
 #[test]
 fn only_a_voice_of_the_table_has_lists() {
-    assert!(VoiceHeld::Table.has_lists());
+    assert!(VoiceHeld::Table(None).has_lists());
     assert!(!VoiceHeld::Undefined.has_lists());
     assert!(!VoiceHeld::Inherited(InheritedVoice::Method).has_lists());
     assert!(!VoiceHeld::Inherited(InheritedVoice::Prototype).has_lists());

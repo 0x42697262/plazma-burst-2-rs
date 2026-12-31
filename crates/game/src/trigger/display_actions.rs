@@ -180,6 +180,9 @@ pub(crate) fn fill_from_decor_image() -> Result<(), Stop> {
 /// The text case 483 compares A with.
 const FALSE_TEXT: &str = "false";
 
+/// The library's ids of the base ambience and the wind.
+const AMBIENCE_SOUNDS: (&str, &str) = ("am_base", "am_wind");
+
 /// Case 483: `trigger_flag` becomes whether A loosely equals `"false"`;
 /// then, in a `try` whose `catch` does nothing, the ambient sounds start
 /// again (`am_base` and `am_wind` play on their transforms, a new channel
@@ -201,7 +204,14 @@ pub(crate) fn switch_ambience(game: &mut Game, targets: &(TargetValue, TargetVal
             };
             game.events
                 .push(Event::LoopSound(sound, LoopSoundAction::Play(transform)));
-            if !game.state.sound_mix.sound_plays {
+            let name = match sound {
+                LoopSound::AmbientBase => AMBIENCE_SOUNDS.0,
+                LoopSound::AmbientWind
+                | LoopSound::Gravitator
+                | LoopSound::Music
+                | LoopSound::MainSong => AMBIENCE_SOUNDS.1,
+            };
+            if !game.state.sound_library.plays(name) {
                 return;
             }
             let mix = &mut game.state.sound_mix;
