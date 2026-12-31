@@ -7,6 +7,7 @@
 //! own property or `undefined`, and stops on a name the object inherits
 //! from `Object.prototype`, whose value no variable models.
 use crate::level_variables::{VariableValue, read_variable, write_variable};
+use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::region::UseTarget;
 use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read};
@@ -958,9 +959,12 @@ pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop>
 enum Speaker {
     /// Neither holds one: `undefined`.
     Nobody,
-    /// The stand-in of a multiplayer slot, or another value that has no
-    /// login or name.
-    StandIn,
+    /// The stand-in player of this multiplayer slot, whose login and name
+    /// are its own properties.
+    StandIn(usize),
+    /// A value that has no login or name: a number or an object every
+    /// array inherits.
+    Nameless,
     /// The character at this slot.
     Character(usize),
 }
@@ -980,8 +984,8 @@ fn speaker(game: &Game) -> Speaker {
     );
     match key {
         ArrayKey::Index(at) => {
-            if placeholders.get(at).copied().unwrap_or(false) {
-                return Speaker::StandIn;
+            if placeholders.get(at).is_some_and(Option::is_some) {
+                return Speaker::StandIn(at);
             }
             if game.world.mens.get(at).is_some() {
                 return Speaker::Character(at);
@@ -991,7 +995,7 @@ fn speaker(game: &Game) -> Speaker {
         ArrayKey::Length if placeholders.is_empty() && game.world.mens.is_empty() => {
             Speaker::Nobody
         }
-        ArrayKey::Length | ArrayKey::Inherited => Speaker::StandIn,
+        ArrayKey::Length | ArrayKey::Inherited => Speaker::Nameless,
         ArrayKey::Missing => Speaker::Nobody,
     }
 }
@@ -1009,9 +1013,14 @@ const SPEAKER_LOGIN_CASE: u32 = 157;
 
 /// Cases 157 and 158: variable A takes the login `login_name` (157) or
 /// the name `nick` (158) of who said the line that ran the chat trigger,
-/// `user_says_id`: the stand-in of its slot, which has neither
-/// (`undefined`), or the character; with neither, `.nobody` (157) or
-/// `Empty` (158). `player` is a `let` local of the case.
+/// `user_says_id`: the stand-in of its slot (its own `login` or
+/// `nickname`, `undefined` where the server named none), or the character;
+/// with neither, `.nobody` (157) or `Empty` (158). `player` is a `let`
+/// local of the case.
+///
+/// # Incomplete
+/// A stand-in's login or name of another type than a number or a text
+/// (the server's first state can give any) stops.
 pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let is_login = case == SPEAKER_LOGIN_CASE;
     let line = if is_login {
@@ -1028,7 +1037,32 @@ pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Re
             };
             VariableValue::Text(String::from(text))
         }
-        Speaker::StandIn => VariableValue::Undefined,
+        Speaker::Nameless => VariableValue::Undefined,
+        Speaker::StandIn(at) => {
+            let key = if is_login {
+                crate::placeholder_player::LOGIN_KEY
+            } else {
+                crate::placeholder_player::NICKNAME_KEY
+            };
+            let held = game
+                .state
+                .main_timeline
+                .level_start
+                .placeholder_players
+                .get(at)
+                .and_then(Option::as_ref)
+                .and_then(|stand_in| stand_in.get(key))
+                .ok_or(Stop::Untranslated(line))?;
+            match held {
+                SkinValue::Undefined => VariableValue::Undefined,
+                SkinValue::Number(number) => VariableValue::Number(number),
+                SkinValue::Text(text) => VariableValue::Text(text),
+                SkinValue::Null
+                | SkinValue::Boolean(_)
+                | SkinValue::Array(_)
+                | SkinValue::Object(_) => return Err(Stop::Untranslated(line)),
+            }
+        }
         Speaker::Character(at) => {
             let record = game
                 .level

@@ -13,8 +13,9 @@ use pb2_game::map_load::first_pass::skin_properties::SkinValue;
 use pb2_game::map_load::level::TimedEntry;
 use pb2_game::multiplayer::connection::Connection;
 use pb2_game::multiplayer::{MatchDetails, Peer, PendingConnection};
+use pb2_game::placeholder_player::PlaceholderPlayer;
 use pb2_game::script_value::ScriptValue;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 /// The recorded key of the match's details.
 const MATCH_DETAILS: &str = "multiplayer.match_details";
@@ -338,6 +339,47 @@ const PEER: &str = "peer";
 const CONNECTED: &str = "connected";
 const CONNECTING: &str = "_connecting";
 
+/// The keys of a stand-in player the build names by its own identifiers.
+const STAND_IN_IDENTIFIERS: [&str; 4] = [
+    pb2_game::original_names::LIST_ONLY_KEY,
+    pb2_game::original_names::DEAD_KEY,
+    pb2_game::original_names::IS_PLAYER_KEY,
+    pb2_game::original_names::ALIVE_PING_KEY,
+];
+
+/// A recorded element of `placeholder_players`: `None` for a hole, else
+/// the stand-in's properties, each key as the game names it (the readable
+/// name the sample gives an identifier back to the identifier).
+fn placeholder_entry(recorded: &Value) -> ReplayResult<Option<PlaceholderPlayer>> {
+    if recorded.is_null() || is_undefined(recorded) {
+        return Ok(None);
+    }
+    let fields = recorded.as_object().ok_or("a stand-in player")?;
+    let mut properties = Vec::new();
+    for (key, value) in fields {
+        let mut original = key.clone();
+        for identifier in STAND_IN_IDENTIFIERS {
+            if crate::names::name_of(identifier)? == *key {
+                identifier.clone_into(&mut original);
+            }
+        }
+        properties.push((original, listed_value(value)?));
+    }
+    Ok(Some(PlaceholderPlayer { properties }))
+}
+
+/// [`placeholder_entry`] written back.
+fn placeholder_json(entry: Option<&PlaceholderPlayer>) -> ReplayResult<Value> {
+    let Some(stand_in) = entry else {
+        return Ok(json!(["undefined"]));
+    };
+    let mut fields = Map::new();
+    for (key, value) in &stand_in.properties {
+        fields.insert(crate::names::name_of(key)?, listed_json(value));
+    }
+    Ok(Value::Object(fields))
+}
+
 /// A recorded property or `undefined` where the record lacks it.
 fn property(recorded: &Value, key: &str) -> ReplayResult<ScriptValue> {
     recorded
@@ -427,8 +469,7 @@ pub(crate) fn load_multiplayer_global(
             })?;
         }
         PLACEHOLDERS => {
-            state.main_timeline.level_start.placeholder_players =
-                list(value, |entry| Ok(!entry.is_null() && !is_undefined(entry)))?;
+            state.main_timeline.level_start.placeholder_players = list(value, placeholder_entry)?;
         }
         TIMED_ENTRIES => {
             game.level.timed_entries = list(value, |entry| {
@@ -477,6 +518,15 @@ pub(crate) fn dump_multiplayer_global(
         COOP_TIMER if before.is_string() => Value::String(coop_timer_text(state)),
         TEAM_BUTTONS if before.is_string() => Value::String(team_buttons_text(state)),
         VOICE_STOP_TIMES if before.is_string() => voice_stop_times_text(&game.level, before)?,
+        PLACEHOLDERS if before.is_array() => Value::Array(
+            state
+                .main_timeline
+                .level_start
+                .placeholder_players
+                .iter()
+                .map(|entry| placeholder_json(entry.as_ref()))
+                .collect::<ReplayResult<_>>()?,
+        ),
         COOP_TIMER | TEAM_BUTTONS | VOICE_STOP_TIMES | PENDING_CONNECTION | PLACEHOLDERS => {
             before.clone()
         }

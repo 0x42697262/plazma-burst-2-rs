@@ -1934,6 +1934,26 @@ fn replay_spectator_network() -> ReplayResult<()> {
     replay_network(SPECTATOR_ROOT, "replay_spectator_network", Stops::Fail)
 }
 
+/// The capture of a duel match on the test map `duel` the first client
+/// plays while a third client joins it as a spectator
+/// (`PB2_LOBBY_THIRD_CLICK=40:741,186`, 110 ticks): at tick 47 the server sends the
+/// spectator's first state, in a slot past the players, which the first
+/// client keeps as a stand-in player.
+const SPECTATOR_JOIN_ROOT: &str = "target/mp-spec-join2";
+
+/// [`replay_match_network`] on `target/mp-spec-join2`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-spec-join2; run with --ignored"]
+fn replay_spectator_join_network() -> ReplayResult<()> {
+    replay_network(
+        SPECTATOR_JOIN_ROOT,
+        "replay_spectator_join_network",
+        Stops::Fail,
+    )
+}
+
 /// The capture of a match on the test map `use_region` (served by
 /// `PB2_LOBBY_MAPS`): both players stand in a region whose trigger runs
 /// as they enter it; each client queues the trigger's message for the

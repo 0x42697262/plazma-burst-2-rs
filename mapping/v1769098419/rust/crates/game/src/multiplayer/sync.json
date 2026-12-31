@@ -3,6 +3,21 @@
   "file": "crates/game/src/multiplayer/sync.rs",
   "items": [
     {
+      "item": "set_on_stand_in",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the stand-in's ratings and time",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1295–1297",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "handle_sync",
       "kind": "fn",
       "original": [

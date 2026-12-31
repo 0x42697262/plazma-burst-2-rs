@@ -5,11 +5,13 @@
 //! players, their position and body.
 use crate::atom::{World, slot};
 use crate::contact::{Events, State};
+use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::codec::{
     Escapes, FIELD_SEPARATOR, PART_SEPARATOR, decode_number, unescape,
 };
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
+use crate::placeholder_player::{PING_KEY, PlaceholderPlayer, REPUTATION_KEY, SKILL_KEY};
 use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -28,6 +30,24 @@ const SECOND: f64 = 1000.0;
 /// The divisor of the skill the server sends.
 const SKILL_SCALE: f64 = 100.0;
 
+/// `player[key]=number` on the stand-in at `placeholder_players[at]`.
+fn set_on_stand_in(
+    state: &mut State,
+    at: usize,
+    key: &str,
+    number: f64,
+) -> Result<(), NetworkStop> {
+    state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get_mut(at)
+        .and_then(Option::as_mut)
+        .ok_or(NetworkStop::new(StopKind::Callee, Site::SyncPlayer))?
+        .set(key, SkinValue::Number(number))
+        .map_err(|_| NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer))
+}
+
 /// The handler of an unreliable state `data` on a client, connection
 /// `index`. `Date.now()` is read first, then `mp_ping1` takes
 /// `getTimer()`.
@@ -36,9 +56,14 @@ const SKILL_SCALE: f64 = 100.0;
 /// [`NetworkStop`] where the original throws (a field read past the
 /// state's end) or the translation ends.
 ///
+/// A spectator's slot past the players holds its stand-in player
+/// ([`crate::placeholder_player::PlaceholderPlayer`]), which takes its
+/// ping, skill, reputation and the time of the state.
+///
 /// # Incomplete
 /// Not translated, so this stops where the original runs them: the
-/// server's branch, a placeholder slot, a player's projectiles and the
+/// server's branch, a stand-in the server made no longer list-only, a
+/// stand-in's body, a player's projectiles and the
 /// scoreboard's refresh. Another player's health and return to life
 /// ([`other_health`]) and a player's body
 /// ([`crate::multiplayer::remote_body::apply_remote_body`]) are
@@ -133,18 +158,39 @@ pub fn handle_sync(
             extra.push(next(&mut pointer));
             extra_index += 1.0;
         }
-        let is_placeholder = slot(player_slot)
-            .and_then(|found| {
-                state
-                    .main_timeline
-                    .level_start
-                    .placeholder_players
-                    .get(found)
-                    .copied()
-            })
-            .unwrap_or(false);
-        if is_placeholder {
-            return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+        let stand_in = slot(player_slot).filter(|found| {
+            state
+                .main_timeline
+                .level_start
+                .placeholder_players
+                .get(*found)
+                .is_some_and(Option::is_some)
+        });
+        if let Some(at) = stand_in {
+            let rating = |index: usize| decode_field(ratings.get(index).copied());
+            let ping = rating(0)?;
+            set_on_stand_in(state, at, PING_KEY, ping)?;
+            let skill = rating(1)? / SKILL_SCALE;
+            set_on_stand_in(state, at, SKILL_KEY, skill)?;
+            let reputation = rating(2)?;
+            set_on_stand_in(state, at, REPUTATION_KEY, reputation)?;
+            let is_other = player_slot != state.mp_myid || state.mp_spectator;
+            let is_list_only = state
+                .main_timeline
+                .level_start
+                .placeholder_players
+                .get(at)
+                .and_then(Option::as_ref)
+                .is_some_and(PlaceholderPlayer::is_list_only);
+            if is_other && !is_list_only {
+                return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+            }
+            let timer = clock.timer();
+            set_on_stand_in(state, at, crate::original_names::ALIVE_PING_KEY, timer)?;
+            if !extra.is_empty() {
+                return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+            }
+            continue;
         }
         let Some(player_index) = slot(player_slot).filter(|found| *found < world.mens.len()) else {
             continue;

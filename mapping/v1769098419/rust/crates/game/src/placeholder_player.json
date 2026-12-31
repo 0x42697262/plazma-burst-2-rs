@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/placeholder_player.rs",
+  "items": [
+    {
+      "item": "SPECTATOR_TEAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`multiplayer.TEAM_SPECTATOR`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNKNOWN_REPUTATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the stand-in's reputation",
+          "file": "game/scripts/frame2.js",
+          "lines": "8252",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`get_placeholder_player`'s object",
+          "file": "game/scripts/frame2.js",
+          "lines": "8243–8254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer::new",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`get_placeholder_player`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8243–8254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer::get",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player[prop]`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer::set",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player[prop]=obj[prop]`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3472",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer::is_list_only",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player.list_only`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3482",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaceholderPlayer::is_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`player.isplayer`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3453",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

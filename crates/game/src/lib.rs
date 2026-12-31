@@ -281,6 +281,9 @@ pub mod phys_hit;
 pub mod physics;
 
 #[cfg(feature = "physics")]
+pub mod placeholder_player;
+
+#[cfg(feature = "physics")]
 pub mod player_logic;
 
 #[cfg(feature = "physics")]

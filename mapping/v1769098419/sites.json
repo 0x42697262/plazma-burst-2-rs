@@ -2443,7 +2443,7 @@
       "script": "multiplayer",
       "line": 3440,
       "rust": "crates/game/src/multiplayer/first_sync.rs",
-      "description": "In `handle_message`: a first state of a slot past the players, a stand-in spectator (`placeholder_players`), which is not translated"
+      "description": "In `handle_message`: a first state of a slot past the players, a stand-in spectator (`placeholder_players`), whose slot is no array index or cannot be held"
     },
     "FirstSyncPlayer": {
       "script": "multiplayer",
@@ -2456,6 +2456,18 @@
       "line": 3463,
       "rust": "crates/game/src/multiplayer/first_sync.rs",
       "description": "In `handle_message`: a property of a first state this crate keeps no field of (which throws where the character has none), or a value of another type than its field"
+    },
+    "FirstSyncSkinSetter": {
+      "script": "multiplayer",
+      "line": 3470,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `first_sync_response`: the skin setter of a stand-in player, a plain object without the method, throws"
+    },
+    "FirstSyncStandInSpawn": {
+      "script": "multiplayer",
+      "line": 3476,
+      "rust": "crates/game/src/multiplayer/first_sync.rs",
+      "description": "In `first_sync_response`: `spawn_player_immediately` of a stand-in player the server's state made no longer list-only, whose clip methods a plain object does not have"
     },
     "FirstSyncTrigger": {
       "script": "multiplayer",

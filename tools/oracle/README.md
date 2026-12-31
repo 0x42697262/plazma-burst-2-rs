@@ -1075,6 +1075,31 @@ captions and texts of each kind; `crates/text/tests/fixtures/
 chrome-measures.json` is its output, which `pb2_text` matches to the
 bit (558 measures).
 
+A third client: `PB2_LOBBY_THIRD="<step> …"` plays its steps after the
+second's (nickname `Third`, its frames in `frames-third.jsonl`) and gets
+every grant after the second; `PB2_LOBBY_THIRD_CLICK="<tick>:<x>,<y>"`
+moves its pointer there at that recorded tick, presses four ticks later
+and lets go the tick after.
+
+target/mp-spec-join2: the test map `duel` (Second creates it, Observer
+joins it), Third logs in and opens the match browser
+(`shot:c-start 370,280 name 300,320 login 105,362 wait:3000 shot:c-list`)
+and clicks the first row's spectate button at tick 40
+(`PB2_LOBBY_THIRD_CLICK=40:741,186`, `PB2_LOBBY_TICKS=110`,
+`PB2_SAMPLE_RANGE=0-109`, `PB2_LOBBY_LOG=1`): between ticks 46 and 47
+Observer receives Third's first state in slot 8, past the players, and
+makes its stand-in player (`placeholder_players`), which the states that
+follow give its ping, skill, reputation and time.
+`replay_spectator_join_network` replays its intervals (85, 0 differ; 23
+skipped where a game timer is due: the respawn search's 16 ms retries,
+ticks 15–35, and four timers 500 ms apart). 110 ticks keep the level's
+badge timer (a page timer, near tick 116) out of the samples: the
+replays of the time between two ticks do not run page timers.
+
+target/mp-spec1: Observer joins Second's match as a spectator (the
+spectate button 741,186 in its own steps); `replay_spectator_network`
+replays its intervals (118, 0 differ).
+
 Own maps: `PB2_LOBBY_MAPS=<folder>` makes the server play the `<id>.xml`
 maps of that folder. The server reads its maps from `data/maps` of the
 checkout its code lives in and has no option for it, so lobby.ts runs it

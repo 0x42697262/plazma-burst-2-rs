@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 /// Each generated constant: its Rust name, the readable name the names
 /// table gives the identifier, and its doc comment.
-const OBSERVABLE: [(&str, &str, &str); 2] = [
+const OBSERVABLE: [(&str, &str, &str); 6] = [
     (
         "TAG_KEY",
         "tag_key",
@@ -21,6 +21,29 @@ const OBSERVABLE: [(&str, &str, &str); 2] = [
         "hea",
         "The key of a relayed barrel message's health in the multiplayer log: the identifier \
          the build gives the property `hea`, which the handler uses as the detail's key.",
+    ),
+    (
+        "LIST_ONLY_KEY",
+        "list_only",
+        "The key of a stand-in player's `list_only`, the identifier the build gives the \
+         property: the server's first state of a spectator can name any key of the stand-in.",
+    ),
+    (
+        "DEAD_KEY",
+        "dead",
+        "The key of a stand-in player's `dead`, the identifier the build gives the property.",
+    ),
+    (
+        "ALIVE_PING_KEY",
+        "mp_aliveping",
+        "The key of a stand-in player's `mp_aliveping`, the identifier the build gives the \
+         property, which the received state writes.",
+    ),
+    (
+        "IS_PLAYER_KEY",
+        "isplayer",
+        "The key of a stand-in player's `isplayer`, the identifier the build gives the \
+         property.",
     ),
 ];
 

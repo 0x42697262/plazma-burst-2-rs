@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/multiplayer/first_sync.rs::placeholder_player",
+  "function_checked": "replay_spectator_join_network (target/mp-spec-join2, the stand-in made at tick 47)"
+}

@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 60618 of 93111 (65.1%) |
-| Functions checked against the original | 104 of 3694 |
+| Original lines translated (all game scripts) | 60639 of 93111 (65.1%) |
+| Functions checked against the original | 105 of 3694 |
 
 ## Milestones
 
@@ -99,10 +99,10 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 34856 | 44717 | 77.9% |
+| frame2.js | 34876 | 44717 | 78.0% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 6295 | 6506 | 96.8% |
-| libs/flash.js | 2598 | 7555 | 34.4% |
+| libs/flash.js | 2599 | 7555 | 34.4% |
 | flash.js | 1676 | 4274 | 39.2% |
 | screens/GameScene.js | 1206 | 1235 | 97.7% |
 | frame18.js | 1037 | 1794 | 57.8% |
@@ -154,6 +154,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `re_connect` | `$loсАТ` frame2.js:7191–7209 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), 48 constraints joined anew |
 | `create_player` | `$cНе0I` frame2.js:7283–8238 | replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map) |
 | `redraw_character` | `$OМoMА` frame2.js:7891–8119 | replay_on_enter_frame (the redraw's places of gui, legs, toe, body, arms and head in 936 whole-frame samples) |
+| `?` | `$OHlIlA` frame2.js:8239–8258 | replay_spectator_join_network (target/mp-spec-join2, the stand-in made at tick 47) |
 | `destroy_gun` | `$oОHМp` frame2.js:8269–8295 | gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out) |
 | `?` | `` frame2.js:8868–8981 | gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded) |
 | `?` | `$орООр` frame2.js:9062–9075 | replay_guns (81 snapshots of the gun loop) |
