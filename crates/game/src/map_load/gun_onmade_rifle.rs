@@ -21,8 +21,7 @@ pub(crate) fn onmade_gun_rifle(state: &State, gun: &mut Gun, record: &mut GunRec
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rifle");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -70,8 +69,7 @@ pub(crate) fn onmade_gun_rifle_b(state: &State, gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rifle");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -119,8 +117,7 @@ pub(crate) fn onmade_gun_real_rifle(state: &State, gun: &mut Gun, record: &mut G
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_rifle");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -167,8 +164,7 @@ pub(crate) fn onmade_gun_oicw(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(26.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_rifle");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -196,8 +192,7 @@ pub(crate) fn onmade_gun_m4a1(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(15.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_rifle");
     gun.clip.stat_cursor = 0.0;
     gun.clip.maxbullets = 30.0;
     gun.clip.curbullets = 30.0;
@@ -227,8 +222,7 @@ pub(crate) fn onmade_gun_pixel_rifle(state: &State, gun: &mut Gun, record: &mut 
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(27.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_real_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_real_rifle");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 14.0;
@@ -273,8 +267,7 @@ pub(crate) fn onmade_gun_rayrifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(6.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "s_gun_rayrifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("s_gun_rayrifle");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 16.0;
@@ -302,8 +295,7 @@ pub(crate) fn onmade_gun_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.015;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_mingun2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_mingun2");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 48.0;
@@ -329,8 +321,7 @@ pub(crate) fn onmade_gun_invisgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(6.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "s_gun_rayrifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("s_gun_rayrifle");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 5.0;
@@ -360,8 +351,7 @@ pub(crate) fn onmade_gun_glock(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(15.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_pistol2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_pistol2");
     gun.clip.stat_cursor = 0.0;
     gun.clip.maxbullets = 10.0;
     gun.clip.curbullets = 10.0;
@@ -391,8 +381,7 @@ pub(crate) fn onmade_gun_pistol_b(state: &State, gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(16.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_pistol";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_pistol");
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;

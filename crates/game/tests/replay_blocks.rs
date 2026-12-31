@@ -18,6 +18,7 @@ mod scripts;
 use pb2_game::antigravity::Separation;
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
+use pb2_game::firing_sound::FiringSound;
 use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
 use pb2_game::last_shot_by_gun::LastShotByGun;
@@ -694,14 +695,41 @@ fn character_json(
     Ok(produced)
 }
 
-/// A recorded gun: its plain fields, whether its `sou` is set and the
+/// A recorded gun's `sou`. The capture records a sound source without its
+/// `resource_name`; the source is the one the `onmade` script of the
+/// class of the gun's model gives, which an error says where it gives
+/// none.
+fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<FiringSound> {
+    let Some(sound) = recorded else {
+        return Ok(FiringSound::Undefined);
+    };
+    if sound.is_null() {
+        return Ok(FiringSound::Null);
+    }
+    if is_undefined(sound) {
+        return Ok(FiringSound::Undefined);
+    }
+    let class = pb2_game::map_load::gun_class::class_of(model)
+        .ok_or_else(|| format!("no class makes a gun of model {model}"))?;
+    let mut scratch = Gun::default();
+    let mut record = pb2_game::map_load::gun::GunRecord {
+        class,
+        ..pb2_game::map_load::gun::GunRecord::default()
+    };
+    pb2_game::map_load::gun_onmade::onmade_unlisted(&State::default(), &mut scratch, &mut record)
+        .map_err(|error| format!("onmade of {class}: {error:?}"))?;
+    if !scratch.sou.is_set() {
+        return Err(format!("the recorded sou of a {model} has no source in its class").into());
+    }
+    Ok(scratch.sou)
+}
+
+/// A recorded gun: its plain fields, its `sou` and the
 /// `CanShoot` script of its model when it has one.
 fn load_gun(label: &str, recorded: &Value) -> ReplayResult<Gun> {
     let mut gun = Gun::default();
     load_slots(label, &without(recorded, &GUN_ASIDE)?, gun_slots(&mut gun))?;
-    if let Some(sound) = recorded.get("sou") {
-        gun.has_sound = !sound.is_null() && !is_undefined(sound);
-    }
+    gun.sou = recorded_firing_sound(&gun.model, recorded.get("sou"))?;
     if recorded.get("can_shoot") == Some(&json!(["function"])) {
         gun.can_shoot = Some(match gun.model.as_str() {
             "lazyrain_alien_laser_rifle" => CanShootScript::LazyrainAlienLaserRifle,

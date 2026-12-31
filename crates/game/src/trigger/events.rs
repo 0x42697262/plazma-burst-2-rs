@@ -117,8 +117,7 @@ pub enum TriggerEvent {
     DecorShapes(f64),
     /// `guns[index].sou` becomes `null` (`None`) or
     /// `DefineSoundSource(name)`: the sound this gun plays when it
-    /// fires, which the simulation reads only as
-    /// [`crate::integration::Gun::has_sound`].
+    /// fires, kept as [`crate::integration::Gun::sou`].
     GunSound(f64, Option<String>),
     /// `multiplayer.Event(RELIABLE_RESSURECT, x, y, health)`: the local
     /// player, dead before case 59 gave it health, tells the match it is

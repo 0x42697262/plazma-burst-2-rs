@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/firing_sound.rs",
+  "items": [
+    {
+      "item": "FiringSound",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "a gun's `$оТlс0`, read by the shot",
+          "file": "game/scripts/frame2.js",
+          "lines": "35729–35730",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::Null",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "case 260",
+          "file": "game/scripts/actions.js",
+          "lines": "3494",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::Library",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "the root's sound sources the sound list defines",
+          "file": "game/scripts/sounds.js",
+          "lines": "440–461",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::Defined",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "case 260",
+          "file": "game/scripts/actions.js",
+          "lines": "3504",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::is_set",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оТlс0!=null`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::resource_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`DefineSoundSource`",
+          "file": "game/scripts/flash.js",
+          "lines": "87–124",
+          "note": ""
+        },
+        {
+          "description": "`DefineSoundSource`",
+          "file": "game/scripts/flash.js",
+          "lines": "87–124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

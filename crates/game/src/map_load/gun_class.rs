@@ -464,7 +464,8 @@ pub(crate) const CLASS_FRAMES: [(&str, f64); 100] = [
 /// The class `make_gun_by_class` makes the clip of a gun of `model`
 /// from: the class of the first test that names it; `None` for a model
 /// no test names, whose constructor returns `null`.
-pub(crate) fn class_of(model: &str) -> Option<&'static str> {
+#[must_use]
+pub fn class_of(model: &str) -> Option<&'static str> {
     CLASS_TESTS
         .iter()
         .find(|(models, _, _)| models.contains(&model))

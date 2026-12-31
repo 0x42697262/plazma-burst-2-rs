@@ -3,6 +3,7 @@
 //! firing sound and projectile scale. A gun that does not exist throws
 //! where its property is written.
 use crate::contact::{Event, Subject};
+use crate::firing_sound::FiringSound;
 use crate::integration::Gun;
 use crate::level_variables::{VariableValue, read_variable};
 use crate::site::Site;
@@ -476,17 +477,17 @@ pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop
     Ok(())
 }
 
-/// Case 260: gun A fires with no sound where B is the text `null`, else
-/// with the sound named B, `DefineSoundSource(B)`. A is converted and not
-/// written back. The simulation reads only whether the gun has a sound
-/// ([`crate::integration::Gun::has_sound`]); the name goes to the sound
-/// as [`TriggerEvent::GunSound`].
+/// Case 260: gun A fires with no sound, `null`, where B is the text
+/// `null`, else with a new source of the sound named B,
+/// `DefineSoundSource(B)` ([`FiringSound::Defined`]), which its shot plays
+/// ([`crate::integration::Gun::sou`]); the sound hears of it as
+/// [`TriggerEvent::GunSound`]. A is converted and not written back.
 pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, Site::SetSound1)?;
     let is_silent = matches!(&second, TargetValue::Text(text) if text == NO_SOUND);
     if is_silent {
         let first = read(game.level, action, Side::First, Site::SetSound2)?.parse_integer();
-        gun_mut(game, &first, Site::SetSound2)?.has_sound = false;
+        gun_mut(game, &first, Site::SetSound2)?.sou = FiringSound::Null;
         game.events.push(Event::Trigger(TriggerEvent::GunSound(
             first.to_number(),
             None,
@@ -497,7 +498,7 @@ pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
         let name = second
             .to_text()
             .ok_or(Stop::Untranslated(Site::SetSound3))?;
-        gun_mut(game, &first, Site::SetSound3)?.has_sound = true;
+        gun_mut(game, &first, Site::SetSound3)?.sou = FiringSound::Defined(name.clone());
         game.events.push(Event::Trigger(TriggerEvent::GunSound(
             first.to_number(),
             Some(name),

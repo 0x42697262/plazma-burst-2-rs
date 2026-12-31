@@ -21,8 +21,7 @@ pub(crate) fn onmade_moonhawk_phantom(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -48,8 +47,7 @@ pub(crate) fn onmade_moonhawk_phantom2(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -75,8 +73,7 @@ pub(crate) fn onmade_moonhawk_smg(state: &State, gun: &mut Gun, record: &mut Gun
     gun.clip.stat_averange_substract = 0.03;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(33.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_moonhawk_smg2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_moonhawk_smg2");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -124,8 +121,7 @@ pub(crate) fn onmade_moonhawk_crossfire(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.004;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(37.0);
     gun.stat_class = 5.0;
-    gun.has_sound = true;
-    record.sou = "wea_crossfire2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_crossfire2");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -153,8 +149,7 @@ pub(crate) fn onmade_moonhawk_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(40.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_moonhawk_railgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_moonhawk_railgun");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -182,8 +177,7 @@ pub(crate) fn onmade_moonhawk_railgun2(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(40.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_moonhawk_railgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_moonhawk_railgun");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -211,8 +205,7 @@ pub(crate) fn onmade_roxxar_marksman_rifle(gun: &mut Gun, record: &mut GunRecord
     gun.clip.stat_averange_substract = 0.004;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(36.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_railgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_railgun");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -240,8 +233,7 @@ pub(crate) fn onmade_roxxar_pistol(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.006;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(35.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_vehminigun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_vehminigun");
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
@@ -271,8 +263,7 @@ pub(crate) fn onmade_roxxar_rifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(34.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_roxxar_rifle";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_roxxar_rifle");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -300,8 +291,7 @@ pub(crate) fn onmade_roxxar_shotgun(state: &State, gun: &mut Gun, record: &mut G
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(45.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_shotgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_shotgun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -347,8 +337,7 @@ pub(crate) fn onmade_roxxar_android_railgun(state: &State, gun: &mut Gun, record
     gun.clip.stat_averange_substract = 0.004;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_android_railgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_android_railgun");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;

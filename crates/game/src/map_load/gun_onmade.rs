@@ -66,12 +66,12 @@ pub(crate) fn onmade(
 /// The `onmade` script of a clip that no element of `guns` holds, the one
 /// a trigger makes from the plain object a thrown grenade leaves: the
 /// class's statements, `create_gun(this)` and `this.gotoAndStop(2)`,
-/// whose frame has no script in any class
-/// ([`crate::gun_frame::goto_and_stop_unlisted`]).
+/// whose frame has no script in any class.
 ///
 /// # Errors
-/// As [`onmade`].
-pub(crate) fn onmade_unlisted(
+/// [`LoadError::Untranslated`] for a class whose script is not translated;
+/// [`LoadError::Thrown`] where going to frame 2 throws.
+pub fn onmade_unlisted(
     state: &State,
     gun: &mut Gun,
     record: &mut GunRecord,
@@ -404,8 +404,7 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.0;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 7.0;
-    gun.has_sound = true;
-    record.sou = "wea_defibrillator";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_defibrillator");
     gun.clip.stat_cursor = 2.0;
     record.cost = 500.0;
     record.costupg = 0.0;
@@ -438,8 +437,7 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(8.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_gl";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_gl");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 15.0;
@@ -482,8 +480,7 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_pistol";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_pistol");
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
@@ -529,8 +526,7 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_pistol2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_pistol2");
     gun.clip.stat_cursor = 0.0;
     record.cost = 750.0;
     record.costupg = 125.0;
@@ -576,8 +572,7 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.015;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(12.0);
     gun.stat_class = 5.0;
-    gun.has_sound = true;
-    record.sou = "wea_plasmagun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_plasmagun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -623,8 +618,7 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(7.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_rocket_launch";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rocket_launch");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -670,8 +664,7 @@ fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(2.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_shotgun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_shotgun");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 15.0;

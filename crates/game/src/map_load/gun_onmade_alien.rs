@@ -21,8 +21,7 @@ pub(crate) fn onmade_gun_apistol(state: &State, gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_apistol";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_apistol");
     gun.clip.stat_cursor = 2.0;
     record.cost = 600.0;
     record.costupg = 250.0;
@@ -68,8 +67,7 @@ pub(crate) fn onmade_gun_arifle(state: &State, gun: &mut Gun, record: &mut GunRe
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_rifle_alt";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rifle_alt");
     gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
         if gun.clip.upg.loosely_equals_number(0.0) {
@@ -115,8 +113,7 @@ pub(crate) fn onmade_gun_arifle2(state: &State, gun: &mut Gun, record: &mut GunR
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_shotgun_alt";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_shotgun_alt");
     gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
         if gun.clip.upg.loosely_equals_number(0.0) {
@@ -162,8 +159,7 @@ pub(crate) fn onmade_gun_vgun(state: &State, gun: &mut Gun, record: &mut GunReco
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(14.0);
     gun.stat_class = 6.0;
-    gun.has_sound = true;
-    record.sou = "robo_bug_launch";
+    gun.sou = crate::firing_sound::FiringSound::Library("robo_bug_launch");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -205,8 +201,7 @@ pub(crate) fn onmade_gun_bfg(state: &State, gun: &mut Gun, record: &mut GunRecor
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(10.0);
     gun.stat_class = 5.0;
-    gun.has_sound = true;
-    record.sou = "wea_evil_shot";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_evil_shot");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -252,8 +247,7 @@ pub(crate) fn onmade_gun_plasmacannon(state: &State, gun: &mut Gun, record: &mut
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(6.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_energy";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_energy");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -302,9 +296,7 @@ pub(crate) fn onmade_gun_sharkgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(3.0);
     gun.stat_class = 0.0;
-    gun.has_sound = false;
-    record.sou = "";
-    record.is_sound_null = true;
+    gun.sou = crate::firing_sound::FiringSound::Null;
     gun.clip.stat_cursor = 0.0;
     record.cost = 500.0;
     record.costupg = 0.0;

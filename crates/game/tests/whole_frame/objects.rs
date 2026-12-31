@@ -12,6 +12,7 @@ use pb2_game::atom::{AtomPosition, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Events, LevelEnd, Player, State, StrValue};
+use pb2_game::firing_sound::FiringSound;
 use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::{Gun, PlainObject};
@@ -619,6 +620,35 @@ fn dump_gun_sound(has_sound: bool, element: &mut Value) {
         Value::Null
     };
     fields.insert(String::from("sou"), sound);
+}
+
+/// A recorded gun's `sou`. The capture records a sound source without its
+/// `resource_name`; the source is the one the `onmade` script of the
+/// class of the gun's model gives, which an error says where it gives
+/// none.
+fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<FiringSound> {
+    let Some(sound) = recorded else {
+        return Ok(FiringSound::Undefined);
+    };
+    if sound.is_null() {
+        return Ok(FiringSound::Null);
+    }
+    if is_undefined(sound) {
+        return Ok(FiringSound::Undefined);
+    }
+    let class = pb2_game::map_load::gun_class::class_of(model)
+        .ok_or_else(|| format!("no class makes a gun of model {model}"))?;
+    let mut scratch = Gun::default();
+    let mut record = pb2_game::map_load::gun::GunRecord {
+        class,
+        ..pb2_game::map_load::gun::GunRecord::default()
+    };
+    pb2_game::map_load::gun_onmade::onmade_unlisted(&State::default(), &mut scratch, &mut record)
+        .map_err(|error| format!("onmade of {class}: {error:?}"))?;
+    if !scratch.sou.is_set() {
+        return Err(format!("the recorded sou of a {model} has no source in its class").into());
+    }
+    Ok(scratch.sou)
 }
 
 /// The guns whose clip the frame made anew (`make_gun_by_class`,
@@ -1618,9 +1648,7 @@ pub(crate) fn load_object_global(
         "guns" => {
             world.guns = load_elements(value, gun_slot)?;
             for (gun, recorded) in world.guns.iter_mut().zip(value.as_array().ok_or("guns")?) {
-                gun.has_sound = recorded
-                    .get("sou")
-                    .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
+                gun.sou = recorded_firing_sound(&gun.model, recorded.get("sou"))?;
                 gun.plain_object = plain_object(recorded)?;
             }
             game.level.guns = list(value, gun_record)?;
@@ -1919,7 +1947,7 @@ pub(crate) fn dump_object_global(
                     if let Some(plain) = gun.plain_object.as_ref() {
                         *element = plain_json(gun.io, plain);
                     } else {
-                        dump_gun_sound(gun.has_sound, element);
+                        dump_gun_sound(gun.sou.is_set(), element);
                         if let Some(record) = game.level.guns.get(position) {
                             dump_gun_record(record, element);
                         }

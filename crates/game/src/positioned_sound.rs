@@ -111,11 +111,8 @@ pub fn listing_of(name: Option<&str>) -> Listing {
 /// whether its `play` gives a channel
 /// ([`crate::sound_library::SoundLibrary::plays`]): only then does a
 /// volume that is not finite throw in the audio player's update callback.
-///
-/// # Incomplete
-/// A sound whose id this crate does not keep (`None`: a gun's firing
-/// sound) stops (`None` with no exception recorded) where the volume is
-/// not finite.
+/// `sound` is `None` only for a trigger's name that is no text, whose
+/// listing is [`Listing::Unlisted`] and throws first.
 pub fn place_sound(
     state: &mut State,
     events: &mut Events,

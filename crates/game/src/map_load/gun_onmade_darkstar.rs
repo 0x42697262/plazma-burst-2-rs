@@ -25,8 +25,7 @@ pub(crate) fn onmade_darkstar_1_assault_rifle(
     gun.clip.stat_averange_substract = 0.04;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(1.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_mingun";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_mingun");
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
@@ -78,8 +77,7 @@ pub(crate) fn onmade_darkstar_1_gauss_rifle(state: &State, gun: &mut Gun, record
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(37.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_rail_alt";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rail_alt");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 57.0;
@@ -127,8 +125,7 @@ pub(crate) fn onmade_darkstar_1_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.015;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_lmg";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_lmg");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 51.0;
@@ -154,8 +151,7 @@ pub(crate) fn onmade_darkstar_1_phanx_rifle(state: &State, gun: &mut Gun, record
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_phanx";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_phanx");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 38.0;
@@ -200,8 +196,7 @@ pub(crate) fn onmade_darkstar_1_usniper(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "charged_explosion";
+    gun.sou = crate::firing_sound::FiringSound::Library("charged_explosion");
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -238,8 +233,7 @@ pub(crate) fn onmade_darkstar_1_cs_ragequit(gun: &mut Gun, record: &mut GunRecor
     gun.clip.stat_averange_substract = 0.1;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_sniper";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_sniper");
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
@@ -278,8 +272,7 @@ pub(crate) fn onmade_darkstar_1_owo_rl(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.005;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(44.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_m202";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_m202");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 18.0;
@@ -307,8 +300,7 @@ pub(crate) fn onmade_darkstar_1_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_rail_toxic2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rail_toxic2");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -336,8 +328,7 @@ pub(crate) fn onmade_darkstar_1_railgun2(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(48.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_rail_toxic2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rail_toxic2");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 20.0;
@@ -365,8 +356,7 @@ pub(crate) fn onmade_darkstar_1_alien_rail_sg(gun: &mut Gun, record: &mut GunRec
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(4.0);
     gun.stat_class = 2.0;
-    gun.has_sound = true;
-    record.sou = "wea_alien_rail_sg";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_alien_rail_sg");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 10.0;
@@ -396,8 +386,7 @@ pub(crate) fn onmade_darkstar_1_nade_c9(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(49.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_rifle_nade";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rifle_nade");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 35.0;
@@ -427,8 +416,7 @@ pub(crate) fn onmade_darkstar_1_nade_c9b(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_averange_substract = 0.003;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(55.0);
     gun.stat_class = 4.0;
-    gun.has_sound = true;
-    record.sou = "wea_rifle_nade";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_rifle_nade");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 35.0;
@@ -456,8 +444,7 @@ pub(crate) fn onmade_darkstar_1_rl(state: &State, gun: &mut Gun, record: &mut Gu
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(50.0);
     gun.stat_class = 1.0;
-    gun.has_sound = true;
-    record.sou = "wea_darkstar_rl3";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_darkstar_rl3");
     gun.clip.stat_cursor = 2.0;
     gun.len1 = 0.0;
     gun.len2 = 25.0;
@@ -503,8 +490,7 @@ pub(crate) fn onmade_darkstar_1_bison(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.015;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_bison";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_bison");
     gun.clip.stat_cursor = 0.0;
     gun.len1 = 0.0;
     gun.len2 = 43.0;
@@ -530,8 +516,7 @@ pub(crate) fn onmade_darkstar_1_auto_sg(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_averange_substract = 0.01;
     gun.stat_bullets = crate::level_variables::VariableValue::Number(5.0);
     gun.stat_class = 0.0;
-    gun.has_sound = true;
-    record.sou = "wea_auto_sg2";
+    gun.sou = crate::firing_sound::FiringSound::Library("wea_auto_sg2");
     gun.clip.stat_cursor = 1.0;
     gun.len1 = 0.0;
     gun.len2 = 42.0;

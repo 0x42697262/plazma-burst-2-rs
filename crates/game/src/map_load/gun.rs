@@ -53,12 +53,6 @@ pub struct GunRecord {
     pub cost: f64,
     /// `costupg`: the price of an upgrade.
     pub costupg: f64,
-    /// `sou`: the class of the firing sound.
-    pub sou: &'static str,
-    /// The script wrote `sou = null` (`gun_sharkgun`) rather than leaving
-    /// it `undefined`; both read as no sound
-    /// ([`crate::integration::Gun::has_sound`]).
-    pub is_sound_null: bool,
     /// Horizontal position, `x`, of the `riflestatus` child clip that an
     /// `onmade` script adds
     /// (`this.riflestatus=this.addChild(new MovieClip())`, for example);
