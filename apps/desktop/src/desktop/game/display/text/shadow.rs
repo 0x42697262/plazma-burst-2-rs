@@ -19,12 +19,17 @@
 //! `256 - alpha` over 256, saturated).
 //!
 //! # Incomplete
-//! A deviation whose window reaches 255 (above 135, which
+//! A deviation whose window reaches 255 (above 135.37, which
 //! `FilterResult::Builder::blur` draws through a smaller copy of the
 //! image, `FilterResult::rescale`) is drawn unblurred. No filter of the
 //! page reaches it: every `DropShadowFilter` and `BlurFilter` it makes
-//! has a constant blur of 8 or less (the labels' 3, 4.5 and 6, the
-//! equipment's 8, the menus' 5, the blur filter's 0.55).
+//! has a constant blur of 8 or less (the labels' 3, 4 and 6, the
+//! equipment's 1 and 8, the menus' 5, the blur filter's 0.55), the
+//! triggers make only color matrix filters whatever the map's values, and
+//! no other text of the page writes a blur
+//! (`tools/oracle/filter-blurs.test.ts` reads every construction from the
+//! game's scripts; `the_largest_blur_is_below_the_rescale` pins the
+//! threshold here).
 use num_traits::ToPrimitive;
 
 /// A premultiplied picture: its width and height and its pixels, red,
@@ -76,11 +81,11 @@ fn lanes(first: [u32; 4], second: [u32; 4], operation: fn(u32, u32) -> u32) -> [
 /// `IsEffectivelyIdentity`.
 const IDENTITY_SIGMA: f32 = 0.03;
 
-/// The largest window of the three box blurs.
-const MAXIMUM_WINDOW: i32 = 255;
+/// The window from which the blur rescales the image.
+pub(crate) const MAXIMUM_WINDOW: i32 = 255;
 
 /// `BoxBlurWindow`.
-fn box_window(sigma: f32) -> i32 {
+pub(crate) fn box_window(sigma: f32) -> i32 {
     let window = (sigma * 3.0 * (2.0 * core::f32::consts::PI).sqrt() / 4.0 + 0.5)
         .floor()
         .to_i32()

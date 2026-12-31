@@ -558,3 +558,18 @@ fn the_fonts_lookups_skip_no_glyph() -> Result<(), String> {
     assert!(reached_any > 0);
     Ok(())
 }
+
+/// The largest deviation of a filter the page makes, a drop shadow's 8
+/// (`tools/oracle/filter-blurs.test.ts` reads every one from the game).
+const LARGEST_PAGE_BLUR: f32 = 8.0;
+
+/// The box blur's window reaches the one Skia rescales the image from
+/// (255) only above a deviation of 135.37, and the page's largest blur
+/// stays far below it, so the unported rescaling never applies.
+#[test]
+fn the_largest_blur_is_below_the_rescale() {
+    use crate::desktop::game::display::text::shadow::{MAXIMUM_WINDOW, box_window};
+    assert_eq!(box_window(135.37), MAXIMUM_WINDOW - 1);
+    assert_eq!(box_window(135.38), MAXIMUM_WINDOW);
+    assert!(box_window(LARGEST_PAGE_BLUR) < MAXIMUM_WINDOW);
+}

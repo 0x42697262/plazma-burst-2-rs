@@ -40,6 +40,7 @@ export const EXTRA_INPUTS: [string, string[]][] = [
 export const NODE_TESTS = [
   "tools/oracle/function-samples.test.ts",
   "tools/oracle/gun-scripts.test.ts",
+  "tools/oracle/filter-blurs.test.ts",
   "tools/oracle/sprite-frames.test.ts",
   "tools/oracle/test.ts",
   "tools/oracle/recording.test.ts",
