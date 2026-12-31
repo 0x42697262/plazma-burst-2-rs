@@ -3,6 +3,21 @@
   "file": "crates/game/src/multiplayer/relayed.rs",
   "items": [
     {
+      "item": "HEALTH_DETAIL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the string table's `hea`",
+          "file": "game/_strings.js",
+          "lines": "1",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "projectile_remove",
       "kind": "fn",
       "original": [

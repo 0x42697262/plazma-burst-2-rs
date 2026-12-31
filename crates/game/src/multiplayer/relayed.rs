@@ -12,6 +12,11 @@ use crate::script_value::ScriptValue;
 use crate::site::Site;
 use alloc::string::String;
 
+/// The key of a health in the logged message's details, `hea`: the
+/// handlers key it by the string table's text, not by an identifier of
+/// the build.
+const HEALTH_DETAIL: &str = "hea";
+
 /// The network rules from which projectiles are synced.
 const PROJECTILE_NETCODE: f64 = 3.0;
 
@@ -884,11 +889,7 @@ pub(crate) fn barrel(
     }
     let (id_key, player_key, horizontal_key, vertical_key) = BARREL_DETAILS;
     crate::multiplayer::log_detail(state, id_key, SkinValue::Number(index));
-    crate::multiplayer::log_detail(
-        state,
-        crate::original_names::HEALTH_KEY,
-        SkinValue::Number(health),
-    );
+    crate::multiplayer::log_detail(state, HEALTH_DETAIL, SkinValue::Number(health));
     crate::multiplayer::log_detail(state, player_key, SkinValue::Boolean(by_player));
     crate::multiplayer::log_detail(state, horizontal_key, SkinValue::Number(horizontal));
     crate::multiplayer::log_detail(state, vertical_key, SkinValue::Number(vertical));
@@ -1118,11 +1119,7 @@ pub(crate) fn bot_state(
                 .ok_or_else(|| thrown_or(state, callee))?;
         }
     }
-    crate::multiplayer::log_detail(
-        state,
-        crate::original_names::HEALTH_KEY,
-        SkinValue::Number(health),
-    );
+    crate::multiplayer::log_detail(state, HEALTH_DETAIL, SkinValue::Number(health));
     if health > 0.0 {
         let bot = world.mens.get(at).ok_or(callee)?;
         let logged = [
