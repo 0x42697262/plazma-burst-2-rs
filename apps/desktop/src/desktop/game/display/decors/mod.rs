@@ -54,6 +54,7 @@
 //! A custom image's bitmap is not drawn, and the occlusion test takes
 //! the bitmap as 30 by 30 whether or not it holds a custom image.
 pub(crate) mod effects;
+pub(crate) mod guns;
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
@@ -326,6 +327,9 @@ pub(crate) enum GameChild {
     /// The clip of effect slot `at`
     /// ([`crate::desktop::game::display::decors::effects`]).
     Effect(usize),
+    /// The clip of gun `at`
+    /// ([`crate::desktop::game::display::decors::guns`]).
+    Gun(usize),
 }
 
 /// The decorations' clips and their sprites, as the page's events make
@@ -530,6 +534,11 @@ impl DecorLook {
                         self.remove_effect(at);
                     }
                 }
+                Event::RemoveGunClip(index) => {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        self.game_layer.retain(|child| *child != GameChild::Gun(at));
+                    }
+                }
                 Event::InterpolateEffect(index, time) => {
                     if let Some(at) = pb2_game::atom::slot(*index) {
                         self.sample_effect(at, *time);
@@ -604,6 +613,9 @@ impl DecorLook {
             }
             MapEvent::ClipMade(ClipRef::Character(at)) => {
                 self.game_layer.push(GameChild::Character(*at));
+            }
+            MapEvent::ClipMade(ClipRef::Gun(at)) => {
+                self.game_layer.push(GameChild::Gun(*at));
             }
             _ => {}
         }
@@ -1002,6 +1014,9 @@ impl DecorLook {
                 GameChild::Ship(at) => ship_clip(*at),
                 GameChild::Character(at) => character_clip(*at),
                 GameChild::Effect(at) => effect_child(*at),
+                GameChild::Gun(at) => {
+                    crate::desktop::game::display::decors::guns::gun_clip(game, *at, &part_of)
+                }
             })
             .collect();
         let mut front = (Vec::new(), Vec::new());

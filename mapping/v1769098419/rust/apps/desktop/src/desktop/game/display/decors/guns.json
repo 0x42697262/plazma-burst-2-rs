@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/guns.rs",
+  "items": [
+    {
+      "item": "gun_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`AssembleGunMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1744–1792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -20,7 +20,8 @@ pub fn part_frames(name: &str) -> Option<f64> {
 
 /// `SpriteSheets.symbol_frames[resource]`: the part a resource's clip
 /// shows; `None` where it is `undefined`.
-pub(crate) fn resource_part(resource: &str) -> Option<&'static str> {
+#[must_use]
+pub fn resource_part(resource: &str) -> Option<&'static str> {
     RESOURCE_PARTS
         .iter()
         .find(|(name, _)| *name == resource)

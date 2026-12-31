@@ -37,7 +37,7 @@ const BLENDINGS: [(f64, Blending); 4] = [
 ];
 
 /// The part a clip's frame logic shows, by its name.
-type PartOf<'parts> = dyn Fn(&str) -> Option<&'parts Part> + 'parts;
+pub(crate) type PartOf<'parts> = dyn Fn(&str) -> Option<&'parts Part> + 'parts;
 
 /// Whether a clip of `class` is added to `game` (else to
 /// `graphics_3d_front`).

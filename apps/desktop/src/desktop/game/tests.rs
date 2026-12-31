@@ -876,6 +876,27 @@ fn the_blood_matches_the_oracle_screenshot() -> Result<(), String> {
 /// drops, above the death message, which is not drawn yet.
 const BLOOD_AREA: [Area; 1] = [(330, 340, 470, 410)];
 
+/// The fire map after the blade sequence: the player has picked up the
+/// pistol (`gun_pistol`, upgrade 3) and holds it, its clip placed from its
+/// atoms at the drawing's moment; the player and the pistol match the
+/// oracle's screenshot (`target/screens/fire`) within [`SKY_TOLERANCE`]
+/// (measured 3). Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_held_gun_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("fire", "screens/fire", Frames::Recorded)?;
+    let (largest, mean, above) = difference_inside(&app, &original, &HELD_GUN_AREA);
+    eprintln!(
+        "held gun: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// Where the fire map's screenshot shows the player and the held pistol,
+/// above the crosshair, which is not drawn yet.
+const HELD_GUN_AREA: [Area; 1] = [(370, 250, 440, 298)];
+
 /// What campaign level 24's screenshot shows over its boxes from the
 /// `game` layer, which the stage does not draw: the shotgun's tooltip,
 /// the barrels standing on the box to its right and the shotgun in the

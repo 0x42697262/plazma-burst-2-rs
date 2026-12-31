@@ -1,6 +1,6 @@
 //! Draw the game's state: the stage's display list (the sky and the
-//! walls), then in shapes the water, every atom and constraint, guns and
-//! the cursor, placed by the `game` clip's position and zoom the camera code
+//! walls, and the guns), then in shapes the water, every atom and
+//! constraint and the cursor, placed by the `game` clip's position and zoom the camera code
 //! writes (`game.x`, `game.y`, `game.scaleX`), on the stage where the
 //! page's layout puts it in the window ([`View`]).
 //!
@@ -15,12 +15,8 @@ use pb2_game::contact::State;
 use pb2_game::page::Game;
 use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform};
 
-/// Length of a gun's stroke, in world units.
-const GUN_LENGTH: f32 = 24.0;
 /// Size of the cursor's cross, in stage pixels.
 const CURSOR_SIZE: f32 = 6.0;
-/// Degrees in half a turn.
-const HALF_TURN: f32 = 180.0;
 /// Width of the strokes, in stage pixels.
 const LINE_WIDTH: f32 = 1.5;
 
@@ -154,7 +150,7 @@ fn draw_level(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
 }
 
 /// Draw each live constraint as a line and each live atom as a circle,
-/// colored by its owner, then each gun in use along its rotation.
+/// colored by its owner.
 fn draw_bodies(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
     let (state, world) = (&game.state, &game.world);
     let transform = camera(state, view)?;
@@ -204,28 +200,6 @@ fn draw_bodies(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
                 transform,
                 None,
             );
-        }
-    }
-    let gun_paint = color(180, 255, 180, 255);
-    for gun in world.guns.iter().filter(|gun| gun.io && gun.clip.visible) {
-        let (Some(horizontal), Some(vertical), Some(rotation)) = (
-            gun.position_horizontal.to_f32(),
-            gun.position_vertical.to_f32(),
-            gun.rotation
-                .to_number(&state.level_variables.arrays)
-                .to_f32(),
-        ) else {
-            continue;
-        };
-        let angle = rotation * core::f32::consts::PI / HALF_TURN;
-        let mut path = PathBuilder::new();
-        path.move_to(horizontal, vertical);
-        path.line_to(
-            horizontal + angle.cos() * GUN_LENGTH,
-            vertical + angle.sin() * GUN_LENGTH,
-        );
-        if let Some(line) = path.finish() {
-            frame.stroke_path(&line, &gun_paint, &stroke, transform, None);
         }
     }
     Some(())
