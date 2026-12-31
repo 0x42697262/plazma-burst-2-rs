@@ -174,3 +174,29 @@ fn the_display_keeps_the_values_the_page_took() {
     assert_eq!(kept.scales, Some((-2.0, 2.0)));
     assert_eq!(kept.skin, Some((0.0, colors)));
 }
+
+/// A spawn's label shows the nick the character had when the spawn's
+/// handler ended, not the one it has when drawn later.
+#[test]
+fn a_spawned_label_keeps_the_nick_of_its_spawn() {
+    let mut look = made();
+    let mut game = game();
+    game.level.characters = vec![pb2_game::map_load::character::CharacterRecord {
+        nickname: String::from("Proxy"),
+        ..Default::default()
+    }];
+    look.follow(&Events(vec![Event::SpawnDisplay(
+        0.0,
+        pb2_game::contact::SpawnStep::Nick,
+    )]));
+    look.take_nicks(&game);
+    if let Some(record) = game.level.characters.first_mut() {
+        record.nickname = String::from("Renamed");
+    }
+    let texts: Vec<String> = look
+        .labels(&game)
+        .into_iter()
+        .map(|(text, _)| text.text)
+        .collect();
+    assert_eq!(texts, vec![String::from("Proxy")]);
+}
