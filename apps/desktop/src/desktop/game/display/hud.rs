@@ -11,8 +11,8 @@
 //! The shares, the health box's frame (frame 2, a damage over time,
 //! draws both of its bars in greens) and the energy bar's visibility come
 //! from the bars `pb2_game` tracks ([`pb2_game::hud::Hud`]); the vehicle
-//! bar's visibility, the energy bar's switch by the triggers and the
-//! HUD's opacity from the page's events ([`HudLook::follow`]).
+//! bar's visibility and the HUD's opacity from the page's events
+//! ([`HudLook::follow`]).
 //!
 //! Under the bars, each box holds two text fields of `EuropeExt` scaled
 //! to a third, with three pixels of letter spacing: its caption at
@@ -22,10 +22,7 @@
 //!
 //! # Incomplete
 //! A value field shows no text until the loop first writes it; here it
-//! shows the state's number (0) before. The energy bar's visibility is the triggers'
-//! switch and the state's flag together, where the page has one flag: a
-//! trigger that shows the bar again in a match shows it here only once
-//! the state's flag is set.
+//! shows the state's number (0) before.
 use crate::desktop::game::display::{Clip, DrawImage, Operation, ShapeRectangle};
 use pb2_game::contact::{Event, Events};
 use pb2_game::main_timeline::events::ScreenEvent;
@@ -141,8 +138,6 @@ pub(crate) struct HudLook {
     created: bool,
     /// `vehhp.visible`.
     vehicle_shown: bool,
-    /// The energy bar's visibility as the triggers set it.
-    energy_shown: bool,
     /// The opacity `set_hud_alpha` gave the bars.
     alpha: f64,
 }
@@ -152,7 +147,6 @@ impl Default for HudLook {
         Self {
             created: false,
             vehicle_shown: true,
-            energy_shown: true,
             alpha: 1.0,
         }
     }
@@ -172,7 +166,6 @@ impl HudLook {
                 }
                 Event::Screen(ScreenEvent::HideVehicleBar) => self.vehicle_shown = false,
                 Event::VehicleHealthShown(shown) => self.vehicle_shown = *shown,
-                Event::Trigger(TriggerEvent::EnergyBarShown(shown)) => self.energy_shown = *shown,
                 Event::Trigger(TriggerEvent::HudAlpha(alpha)) => self.alpha = *alpha,
                 _ => {}
             }
@@ -251,11 +244,7 @@ impl HudLook {
         let vehicle = self.bar_clip(vehicle_place, self.vehicle_shown, vehicle_children);
         let mut energy_children = fields_of(&energy_texts);
         energy_children.push(bar_clip(ENERGY_COLORS, hud.energy_scale));
-        let energy = self.bar_clip(
-            energy_place,
-            self.energy_shown && hud.energy_visible,
-            energy_children,
-        );
+        let energy = self.bar_clip(energy_place, hud.energy_visible, energy_children);
         vec![energy, vehicle, health]
     }
 

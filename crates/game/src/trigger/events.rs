@@ -173,7 +173,8 @@ pub enum TriggerEvent {
     /// holds now (case 408), which the event carries; display only.
     DecorColorFilter(f64, crate::trigger::filters::ColorFilter),
     /// `nrg.visible`: the time shift energy bar shows or hides (cases 261
-    /// and 262); display only.
+    /// and 262), as `hud.energy_visible` keeps it for the loop; the
+    /// display follows it.
     EnergyBarShown(bool),
     /// `mens[index].gui.alpha=alpha`: the character's label and bars fade;
     /// display only.
