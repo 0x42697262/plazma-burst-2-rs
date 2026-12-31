@@ -14,6 +14,9 @@
 //! bar's visibility and the HUD's opacity from the page's events
 //! ([`HudLook::follow`]).
 //!
+//! Before them the stage holds the death screen `darkness`
+//! ([`HudLook::darkness`]).
+//!
 //! Under the bars, each box holds two text fields of `EuropeExt` scaled
 //! to a third, with three pixels of letter spacing: its caption at
 //! `(7, 13)`, left aligned, 27 pixels, and its value at `(276.25, 13)`,
@@ -35,6 +38,10 @@ const BOX: (f64, f64, f64, f64) = (0.0, 0.0, 296.0, 20.0);
 
 /// The box's fill, `#000000d9`.
 const BOX_COLOR: [u8; 4] = [0, 0, 0, 0xD9];
+
+/// The death screen's rectangle, `(x, y, w, h)` with the defaults 0, 0,
+/// 800 and 400.
+const DARKNESS: (f64, f64, f64, f64) = (0.0, 0.0, 800.0, 400.0);
 
 /// Black, `#000000`.
 const BLACK: [u8; 4] = [0, 0, 0, 0xFF];
@@ -140,6 +147,8 @@ pub(crate) struct HudLook {
     vehicle_shown: bool,
     /// The opacity `set_hud_alpha` gave the bars.
     alpha: f64,
+    /// The death screen's `scaleX` and `scaleY`, 1 as it is made.
+    darkness_scale: f64,
 }
 
 impl Default for HudLook {
@@ -148,6 +157,7 @@ impl Default for HudLook {
             created: false,
             vehicle_shown: true,
             alpha: 1.0,
+            darkness_scale: 1.0,
         }
     }
 }
@@ -161,14 +171,36 @@ impl HudLook {
                 Event::Screen(ScreenEvent::CreateGameHud) => {
                     *self = Self {
                         created: true,
+                        darkness_scale: self.darkness_scale,
                         ..Self::default()
                     };
                 }
+                Event::Screen(ScreenEvent::DarknessFullSize) => self.darkness_scale = 1.0,
+                Event::Screen(ScreenEvent::DarknessShrunk) => self.darkness_scale = 0.0,
                 Event::Screen(ScreenEvent::HideVehicleBar) => self.vehicle_shown = false,
                 Event::VehicleHealthShown(shown) => self.vehicle_shown = *shown,
                 Event::Trigger(TriggerEvent::HudAlpha(alpha)) => self.alpha = *alpha,
                 _ => {}
             }
+        }
+    }
+
+    /// The death screen `darkness`, the stage's child after
+    /// `graphics_3d_front`: a black rectangle over the stage
+    /// (`HUD.make_rect`, a graphics that does not precache), shown and
+    /// faded as the state holds it, scaled as the events set it.
+    pub(crate) fn darkness(&self, game: &Game) -> Clip {
+        Clip {
+            scale_x: self.darkness_scale,
+            scale_y: self.darkness_scale,
+            alpha: game.state.darkness_alpha,
+            visible: game.state.darkness_visible,
+            graphics: Some(vec![Operation::Shape(ShapeRectangle {
+                rectangle: DARKNESS,
+                fill: BLACK,
+                stroke: None,
+            })]),
+            ..Clip::default()
         }
     }
 

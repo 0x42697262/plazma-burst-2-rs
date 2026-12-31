@@ -470,6 +470,32 @@ pub fn assembled_total_frames(class: EffectClass) -> Option<f64> {
     }
 }
 
+/// The resolution `AssembleEffectMovieClip` gives the frame logic of a
+/// clip, and of the explosions' clips.
+const PART_RESOLUTIONS: (f64, f64) = (1.0, 4.0);
+
+/// The sprite sheet part a new clip of `class` shows and the resolution
+/// its frame logic draws it at (`AssembleEffectMovieClip`): the
+/// underwater explosion's own part at 4, every other explosion the fire
+/// explosion's at 4, the others their own at 1. `None` for the
+/// bloodless blood (a cross of lines), the spawn text and a resource
+/// without a part, whose clips show no part.
+#[must_use]
+pub fn assembled_part(class: EffectClass) -> Option<(&'static str, f64)> {
+    let mut resource = resource_name(class)?;
+    let (plain, explosion) = PART_RESOLUTIONS;
+    let mut resolution = plain;
+    if resource == ALT_BLOOD_RESOURCE {
+        return None;
+    } else if resource == UNDERWATER_EXPLOSION_RESOURCE {
+        resolution = explosion;
+    } else if resource.starts_with(EXPLOSION_PREFIX) {
+        resource = FIRE_EXPLOSION_RESOURCE;
+        resolution = explosion;
+    }
+    resource_part(resource).map(|part| (part, resolution))
+}
+
 /// `Blending.NORMAL` and `Blending.ADDITIVE`.
 const BLENDINGS: (f64, f64) = (1.0, 2.0);
 

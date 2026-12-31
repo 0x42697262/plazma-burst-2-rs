@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/effects.rs",
+  "items": [
+    {
+      "item": "BLENDINGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Blending`",
+          "file": "game/scripts/flash.js",
+          "lines": "543–550",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_in_game",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the layer each class's clip is added to",
+          "file": "game/scripts/frame2.js",
+          "lines": "6150–6590",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::place_effect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`ef[nextef]=layer.addChild(new class)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::remove_effect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`release_effect`'s removal",
+          "file": "game/scripts/frame2.js",
+          "lines": "32986–32993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::sample_effect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`ef[i].SetMCInterpolationData(time)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::read_effect_samples",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`SetMCInterpolationData`",
+          "file": "game/scripts/flash.js",
+          "lines": "793–870",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DecorLook::effect_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the clip's frame logic and its drawing",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "457–544",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "blending_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the blending's switch of the render",
+          "file": "game/scripts/flash.js",
+          "lines": "1345–1365",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

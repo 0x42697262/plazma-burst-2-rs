@@ -1292,6 +1292,36 @@
       ]
     },
     {
+      "item": "PART_RESOLUTIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НсМHHН` of `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "466–535",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "assembled_part",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "457–544",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "BLENDINGS",
       "kind": "const",
       "original": [
