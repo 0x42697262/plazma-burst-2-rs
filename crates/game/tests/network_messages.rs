@@ -521,3 +521,86 @@ fn hosted_chat_from_a_spectator_keeps_raw_and_escaped_text_separate() {
     );
     assert!(events.0.iter().any(|event| matches!(event, Event::ChatLineText(_, text) if text.contains("[Team Chat](Spectator) &lt;A&gt;"))));
 }
+
+/// The legacy reply sets a flag. Each frame reads the clock and throws
+/// before the handler that would clear it, even in single player.
+#[test]
+fn a_pending_legacy_reply_throws_before_mouse_or_simulation_updates() {
+    use pb2_game::frame::{FrameInput, start_frame};
+    let mut state = State {
+        mp_get_done_hap: true,
+        mouse_x: 3.0,
+        c_sim_rt: 4.0,
+        ..State::default()
+    };
+    let input = FrameInput {
+        stage_mouse: (15.0, 12.0),
+    };
+    let mut reads = 0;
+    for multiplayer in [false, true] {
+        state.mp_mode = multiplayer;
+        let result = start_frame(
+            &mut state,
+            &World::default(),
+            &Level::default(),
+            &mut Events::default(),
+            input,
+            &mut || {
+                reads += 1;
+                10.0
+            },
+        );
+        assert_eq!(result, Some(None));
+        assert!(state.mp_get_done_hap);
+        assert!(state.allow_unlag_fps);
+        assert_eq!(state.mouse_x, 3.0);
+        assert_eq!(state.c_sim_rt, 4.0);
+    }
+    assert_eq!(reads, 2);
+}
+
+/// The peer drops immediately; the lobby is released by the server's
+/// reply, which also sends the peer disconnect notice once more.
+#[test]
+fn leaving_a_hosted_match_waits_for_the_main_server_reply() {
+    let mut state = hosted_client();
+    state.multiplayer.main_connection = Some(0);
+    let mut events = Events::default();
+    pb2_game::multiplayer::leave::close_connection(&mut state, &mut events, &mut Still(7.0))
+        .unwrap();
+    assert!(state.multiplayer.sync_paused);
+    assert!(state.multiplayer.pending_connection.is_none());
+    assert!(state.multiplayer.connections[1].closed);
+    assert_eq!(state.multiplayer.connections[1].peer_connected, None);
+    assert_eq!(state.multiplayer.lobby_connection, Some(0));
+    let main = &state.multiplayer.connections[0];
+    assert_eq!(main.callbacks, vec![(100.0, ReplyCallback::LeaveMatch)]);
+    assert_eq!(main.outgoing[0].data, data(MessageType::P2pDisconnect, &[]));
+    let id = encode_number(100.0, false);
+    assert_eq!(
+        main.outgoing[1].data,
+        data(MessageType::JoinMatch, &["-1", &id, "-1", "", ""])
+    );
+    let reply = Message {
+        uid: 0.0,
+        time: 8.0,
+        data: data(MessageType::Response, &[&id, "ok", "", "-1"]),
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &reply,
+        0,
+        &mut Still(8.0),
+    )
+    .unwrap();
+    assert_eq!(state.multiplayer.lobby_connection, None);
+    assert_eq!(state.multiplayer.main_connection, Some(0));
+    assert!(state.multiplayer.connections[0].callbacks.is_empty());
+    assert_eq!(
+        state.multiplayer.connections[0].outgoing[2].data,
+        data(MessageType::P2pDisconnect, &[])
+    );
+}

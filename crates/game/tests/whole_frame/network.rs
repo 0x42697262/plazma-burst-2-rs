@@ -176,6 +176,12 @@ fn callback_of(number: f64, outgoing: &[Message], load_count: f64) -> ReplayResu
         if carries && kind.to_bits() == MessageType::EnterRespawnQueue.number().to_bits() {
             return Ok(ReplyCallback::RespawnQueue { load_count });
         }
+        let is_leave = kind.to_bits() == MessageType::JoinMatch.number().to_bits()
+            && fields.get(1) == Some(&"-1")
+            && fields.get(2) == Some(&wanted.as_str());
+        if is_leave {
+            return Ok(ReplyCallback::LeaveMatch);
+        }
         let is_report = fields.get(1).is_some_and(|field| *field == wanted)
             && kind.to_bits() == MessageType::DamagePlayersViaExplosion.number().to_bits();
         if is_report {

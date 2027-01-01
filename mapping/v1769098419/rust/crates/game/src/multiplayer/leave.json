@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/multiplayer/leave.rs",
+  "items": [
+    {
+      "item": "close_connection",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Client leaves a match",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5128–5148",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "answer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Leave callback",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5136–5147",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "drop_peers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "No host information",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "5199–5212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "disconnect_peer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Client closing a peer on its own request",
+          "file": "game/scripts/connection.js",
+          "lines": "117–184",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Only the client-initiated disconnect of a local peer is handled here. On this path the callback, socket, server match, and error reason are all null, and the peer is not the main server."
+      ]
+    }
+  ]
+}

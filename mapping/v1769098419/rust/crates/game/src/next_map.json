@@ -108,6 +108,96 @@
       "notes": []
     },
     {
+      "item": "NOT_PUBLISHED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "unpublished map marker",
+          "file": "game/scripts/frame2.js",
+          "lines": "20049",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RETRY_TRACE_START",
+      "kind": "const",
+      "original": [
+        {
+          "description": "map retry trace prefix",
+          "file": "game/scripts/frame2.js",
+          "lines": "20016",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RETRY_TRACE_TRY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "map retry trace suffix",
+          "file": "game/scripts/frame2.js",
+          "lines": "20016",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CACHED_FALLBACK_TRACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "cached fallback trace",
+          "file": "game/scripts/frame2.js",
+          "lines": "20025",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CACHE_FALLBACK_TRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "retry threshold before cache check",
+          "file": "game/scripts/frame2.js",
+          "lines": "20019",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAX_LOAD_TRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "maximum map load retries",
+          "file": "game/scripts/frame2.js",
+          "lines": "20031",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "is_array_property",
       "kind": "fn",
       "original": [
@@ -149,12 +239,67 @@
         }
       ],
       "flash": [],
-      "incomplete": [
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_map_failed",
+      "kind": "fn",
+      "original": [
         {
+          "description": "map download failure handler",
           "file": "game/scripts/frame2.js",
-          "lines": "20000–20001"
+          "lines": "20006–20041",
+          "note": ""
         }
       ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_map_complete",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "map download completion handler",
+          "file": "game/scripts/frame2.js",
+          "lines": "20042–20067",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispatch_map_answer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Shared loader listeners",
+          "file": "game/scripts/frame2.js",
+          "lines": "20000–20009",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "confirm_map_not_published",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Confirmation reads the current name",
+          "file": "game/scripts/frame2.js",
+          "lines": "20057",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
       "notes": []
     },
     {

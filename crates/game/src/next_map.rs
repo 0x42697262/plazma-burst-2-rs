@@ -32,6 +32,26 @@ const FULL_DARKNESS: f64 = 1.0;
 /// The trace of a requested map with `debug_mode`, before its name.
 const FORCED_TRACE: &str = "Forced to change map to ";
 
+/// The answer the server sends when a requested map is not published.
+const NOT_PUBLISHED: &str = "<not_published />";
+
+/// The trace prefix of a failed map download retry with `debug_mode`.
+const RETRY_TRACE_START: &str = "Loading map ";
+
+/// The trace suffix of a failed map download retry with `debug_mode`.
+const RETRY_TRACE_TRY: &str = "... try";
+
+/// The trace when a failed map download falls back to a cached copy.
+const CACHED_FALLBACK_TRACE: &str = "this map is cached! Loading from cache...";
+
+/// The retry count below which a failed map download retries before
+/// checking the cache.
+const CACHE_FALLBACK_TRIES: f64 = 3.0;
+
+/// The retry count at which a failed map download stops retrying and
+/// hides the loading banner.
+const MAX_LOAD_TRIES: f64 = 15.0;
+
 /// The own property every array has besides its elements.
 const LENGTH_NAME: &str = "length";
 
@@ -102,16 +122,12 @@ fn cached_map(state: &State, name: &str) -> Option<String> {
 /// the campaign level's number), `next_map_temp` and `cur_loading` take
 /// `name`, the loading banner shows and plays from its start; a map the
 /// page holds under `name` is taken ([`use_loaded_map_data`]), any other
-/// is requested with the saved login ([`Event::MapRequest`]).
+/// is requested with the saved login ([`Event::MapRequest`]). The
+/// request's completion runs [`goto_map_complete`] and its failure runs
+/// [`goto_map_failed`].
 ///
 /// `None` where the name reads a property of the array (a number or a
 /// function would become the map), or where taking the map stops.
-///
-/// # Incomplete
-/// The request's answer is a task of the page that is not translated:
-/// its completion (the map taken, or the "Map is not published" alert)
-/// and its failure (`goto_map_failed`, which tries again up to 15
-/// times); a requested map never arrives.
 pub fn goto_map(
     state: &mut State,
     world: &mut World,
@@ -145,7 +161,121 @@ pub fn goto_map(
         line.push_str(name);
         events.push(Event::Trace(line));
     }
+    state.main_timeline.map_request_listening = true;
     events.push(Event::MapRequest(String::from(name)));
+    Some(())
+}
+
+/// Failure handler of a map download request (`goto_map_failed`): on the
+/// difficulty or menu screen, logs the attempt when `debug_mode` is set,
+/// increments the retry counter, retries immediately before three tries,
+/// falls back to a cached map from three tries onward, retries up to
+/// fifteen tries, and otherwise hides and rewinds the loading banner.
+///
+/// `None` where a retry or cache lookup stops.
+pub fn goto_map_failed(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &mut dyn FnMut() -> f64,
+) -> Option<()> {
+    state.main_timeline.map_request_listening = false;
+    let label = FrameLabel::from_frame(state.main_timeline_frame);
+    if matches!(label, Some(FrameLabel::Difficulty | FrameLabel::Menu)) {
+        if state.debug_mode {
+            let mut line = String::from(RETRY_TRACE_START);
+            line.push_str(&state.main_timeline.load_input.cur_loading);
+            line.push_str(RETRY_TRACE_TRY);
+            line.push(' ');
+            line.push_str(&number_to_string(
+                state.main_timeline.load_input.map_load_tries,
+            ));
+            events.push(Event::Trace(line));
+        }
+        state.main_timeline.load_input.map_load_tries += 1.0;
+        let tries = state.main_timeline.load_input.map_load_tries;
+        let next = state
+            .next_map_temp
+            .clone()
+            .unwrap_or_else(|| String::from("undefined"));
+        if tries < CACHE_FALLBACK_TRIES {
+            return goto_map(state, world, level, events, &next, clock);
+        }
+        let loading = state.main_timeline.load_input.cur_loading.clone();
+        if is_array_property(&loading) {
+            return None;
+        }
+        if let Some(text) = cached_map(state, &loading) {
+            events.push(Event::Trace(String::from(CACHED_FALLBACK_TRACE)));
+            return use_loaded_map_data(state, world, level, events, text, clock);
+        }
+        if tries < MAX_LOAD_TRIES {
+            return goto_map(state, world, level, events, &next, clock);
+        }
+        events.push(Event::Screen(ScreenEvent::HideLevelTitle));
+        events.push(Event::Screen(ScreenEvent::RewindLevelTitle));
+    }
+    Some(())
+}
+
+/// Completion handler of a map download request (`goto_map_complete`):
+/// when the response is `<not_published />`, goes to the custom map
+/// screen and opens the alert restoring the requested map name;
+/// otherwise passes the response text to [`use_loaded_map_data`].
+///
+/// `None` where the screen change stops.
+pub fn goto_map_complete(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    response: &str,
+    clock: &mut dyn FnMut() -> f64,
+) -> Option<()> {
+    state.main_timeline.map_request_listening = false;
+    if response == NOT_PUBLISHED {
+        crate::main_timeline::go_to_and_stop(
+            state,
+            world,
+            level,
+            events,
+            FrameLabel::Custom,
+            &mut || clock(),
+        )?;
+        events.push(Event::Screen(ScreenEvent::MapNotPublishedAlert));
+        return Some(());
+    }
+    use_loaded_map_data(state, world, level, events, String::from(response), clock)
+}
+
+/// The map loader dispatches one of its two events. Both callbacks
+/// unregister both listeners before they handle the result. A retry can
+/// register them again; an event without listeners changes nothing.
+/// `None` as the response represents an I/O failure.
+pub fn dispatch_map_answer(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    response: Option<&str>,
+    clock: &mut dyn FnMut() -> f64,
+) -> Option<()> {
+    if !state.main_timeline.map_request_listening {
+        return Some(());
+    }
+    match response {
+        Some(text) => goto_map_complete(state, world, level, events, text, clock),
+        None => goto_map_failed(state, world, level, events, clock),
+    }
+}
+
+/// The confirmation callback of the unpublished-map alert. It reads the
+/// requested name at confirmation time, not when the alert opens. `None`
+/// if the custom map field has already been disposed of.
+pub fn confirm_map_not_published(state: &mut State) -> Option<()> {
+    let input = state.main_timeline.custom_map_input.as_mut()?;
+    input.clone_from(&state.main_timeline.load_input.cur_loading);
     Some(())
 }
 

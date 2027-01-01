@@ -44,6 +44,16 @@ pub enum ScreenEvent {
     CreateCreditsScreen,
     /// `HUD.DisposeCreditsScreen()`: its clip leaves the stage.
     DisposeCreditsScreen,
+    /// The display part of `HUD.CreateCustomMapScreen()`: the backdrop,
+    /// caption, input field and buttons with their listeners.
+    CreateCustomMapScreen,
+    /// `HUD.DisposeCustomMapScreen()`: its clip leaves the stage, any
+    /// open dropdown closes, and the map input field reference clears.
+    DisposeCustomMapScreen,
+    /// `HUD.CreateAlertScreen("Map is not published", …)`: the alert
+    /// shown when a requested map is not published, whose confirmation
+    /// restores the requested map name in the custom map input field.
+    MapNotPublishedAlert,
     /// `custom_songs[index].channel.stop()` where that entry and its
     /// channel exist; sound only.
     StopCustomSong(f64),

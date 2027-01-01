@@ -1707,6 +1707,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         queued_messages: 0,
         has_connection: false,
         force_player_health: None,
+        map_load_tries: 0.0,
     };
     Ok((state, world, level, input))
 }

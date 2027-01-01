@@ -299,7 +299,8 @@ fn run_frame(
 ///
 /// # Quirk
 /// `mp_get_done(mp_get_done_str)` follows `throw new Error()` and never
-/// runs: it is not translated. The reconnect check sits inside
+/// runs. `a_pending_legacy_reply_throws_before_mouse_or_simulation_updates`
+/// pins the early throw and the unchanged flag. The reconnect check sits inside
 /// `if(false)` and is translated behind [`RECONNECT_CHECK`].
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn start_frame(

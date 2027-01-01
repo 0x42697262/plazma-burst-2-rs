@@ -162,6 +162,35 @@ pub fn create_credits_screen(
     crate::gravitator_sound::update_gravitator_vol(state, world, level, events, clock)
 }
 
+/// `HUD.CreateCustomMapScreen()`: the custom map screen is built, the
+/// death screen hides, volumes reset, looping sounds mix, stage quality
+/// becomes high, level time clears and custom-map mode turns on. `None`
+/// where `update_gravitator_vol` returns `None`.
+pub fn create_custom_map_screen(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
+    events.push(Event::Screen(ScreenEvent::CreateCustomMapScreen));
+    state.darkness_visible = false;
+    state.darkness_alpha = 0.0;
+    reset_vol(state);
+    crate::gravitator_sound::update_gravitator_vol(state, world, level, events, clock)?;
+    events.push(Event::Screen(ScreenEvent::StageQualityHigh));
+    state.fun_time_spend = 0.0;
+    state.force_custom_map = true;
+    state.main_timeline.custom_map_input = Some(
+        state
+            .main_timeline
+            .custom_map_parameter
+            .clone()
+            .unwrap_or_default(),
+    );
+    Some(())
+}
+
 /// The sound transforms take the volume settings, while sound is on.
 pub fn reset_vol(state: &mut State) {
     if state.sound_mix.nonmute {

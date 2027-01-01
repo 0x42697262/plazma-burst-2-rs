@@ -7,7 +7,7 @@ use crate::campaign::{add_item_to_hero1, add_item_to_hero2, update_cur_gun};
 use crate::contact::{Event, LevelEnd, Sound};
 use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
-use crate::trigger::target::{Side, TargetValue, parse_integer, read};
+use crate::trigger::target::{Side, parse_integer, read};
 use crate::trigger::{Action, Game, Stop};
 use pb2_js_number::js_ceil;
 
@@ -357,25 +357,34 @@ pub(crate) fn leave_level(game: &mut Game, leaver: Leaver) {
 /// `mp_fps` while the next map loads.
 const NEXT_MAP_FPS: f64 = 1.0;
 
-/// Case 50: the next map is a custom map (`force_custom_map`), the
-/// frame rate drops to 1, the mission sound plays and the map named A
-/// loads ([`crate::next_map::goto_map`]).
-///
-/// # Incomplete
-/// In a match the connection closes first (`multiplayer.close_connection`,
-/// not translated): it stops. A name that is no text (a number, or the
-/// index a `#` name decodes to) stops, as `cur_loading` holds a text.
+/// Case 50: the next map is a custom map (`force_custom_map`); in a
+/// match its connection closes ([`TriggerEvent::Disconnect`]) and
+/// `MP_mode` turns off; then the frame rate drops to 1, the mission
+/// sound plays and the map named A loads ([`crate::next_map::goto_map`]).
 pub(crate) fn load_next_map(game: &mut Game, action: Action) -> Result<(), Stop> {
     game.state.force_custom_map = true;
     if game.state.mp_mode {
-        return Err(Stop::Untranslated(Site::LoadNextMap1));
+        let mut now = || (game.clock.0)();
+        crate::multiplayer::leave::close_connection(
+            game.state,
+            game.events,
+            &mut crate::multiplayer::SendClock(&mut now),
+        )
+        .map_err(|stop| match stop.kind {
+            crate::multiplayer::StopKind::Throws => Stop::Thrown(stop.site),
+            crate::multiplayer::StopKind::Untranslated | crate::multiplayer::StopKind::Callee => {
+                Stop::Untranslated(Site::LoadNextMap1)
+            }
+        })?;
+        game.events.push(Event::Trigger(TriggerEvent::Disconnect));
+        game.state.mp_mode = false;
     }
     game.state.frame_rate.mp_fps = NEXT_MAP_FPS;
     crate::positioned_sound::play_sound_full(game.state, game.events, Sound::MissionDone)
         .ok_or(Stop::Thrown(Site::LoadNextMap2))?;
-    let TargetValue::Text(name) = read(game.level, action, Side::First, Site::LoadNextMap3)? else {
-        return Err(Stop::Untranslated(Site::LoadNextMap3));
-    };
+    let name = read(game.level, action, Side::First, Site::LoadNextMap3)?
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::LoadNextMap3))?;
     let clock = game.clock.0;
     crate::next_map::goto_map(
         game.state,

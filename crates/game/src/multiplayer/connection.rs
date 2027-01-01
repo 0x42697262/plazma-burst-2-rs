@@ -91,6 +91,8 @@ pub enum ReplyCallback {
     Nothing,
     /// The answer to a report of explosion damage: the next may be sent.
     NetworkReport,
+    /// The answer to the join of match -1, which leaves the current match.
+    LeaveMatch,
 }
 
 /// A socket connection's state the page reads.

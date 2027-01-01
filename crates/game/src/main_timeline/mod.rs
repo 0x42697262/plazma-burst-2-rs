@@ -8,6 +8,7 @@ use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::map_load::level::Level;
+use alloc::string::String;
 use alloc::vec::Vec;
 
 pub mod campaign_screen;
@@ -364,6 +365,12 @@ pub struct MainTimeline {
     /// The globals `LoadMap` reads that no other field holds, which the
     /// level start passes it.
     pub load_input: crate::map_load::LoadInput,
+    /// Whether the shared map loader has its completion and failure listeners.
+    pub map_request_listening: bool,
+    /// The optional map name in the page's loader parameters.
+    pub custom_map_parameter: Option<String>,
+    /// The map field of the current custom map screen, absent after disposal.
+    pub custom_map_input: Option<String>,
     /// `globalThis.camp_score.visible`, the campaign screen's score panel
     /// (Flash `camp_score`), which the keys Escape, Space, Enter and R
     /// read: `None` while the global is `undefined`, before the first
@@ -402,6 +409,9 @@ impl Default for MainTimeline {
             page_guard_started_at: 0.0,
             level_start: crate::main_timeline::level_start::LevelStart::default(),
             load_input: crate::map_load::LoadInput::default(),
+            map_request_listening: false,
+            custom_map_parameter: None,
+            custom_map_input: None,
             camp_score_shown: None,
             has_char1: false,
             skin_color_head: Vec::new(),
@@ -444,10 +454,10 @@ pub fn go_to_and_stop(
 /// - on entering `startup`, `onFrame1`;
 /// - on entering `gaming`, the parts of `StartGame`
 ///   [`crate::main_timeline::start_game::start_game`] does not translate;
-/// - on entering `difch`, `custom`, `eq`, `eq2`, `achiv`, `name_prompt`,
+/// - on entering `difch`, `eq`, `eq2`, `achiv`, `name_prompt`,
 ///   `menu`, `options`, `MPLobby` or `MPCreateMatch`, its
 ///   `HUD.Create…Screen` or `HUD.CreateSettings`;
-/// - on leaving `custom`, `menu`, `options`, `MPLobby` or `MPCreateMatch`,
+/// - on leaving `menu`, `options`, `MPLobby` or `MPCreateMatch`,
 ///   its `HUD.Dispose…Screen` or `HUD.DisposeSettings`, which close the
 ///   alert screen, save the settings or remove listeners;
 /// - on entering `loginform`, `nologinform` or `controls`,
@@ -511,6 +521,15 @@ pub fn on_frame_changed(
         if previous == PreviousLabel::Label(FrameLabel::Main) {
             events.push(Event::Screen(ScreenEvent::DisposeMissionFailedScreen));
         }
+        if current == Some(FrameLabel::Custom) {
+            crate::main_timeline::screens::create_custom_map_screen(
+                state, world, level, events, clock,
+            )?;
+        }
+        if previous == PreviousLabel::Label(FrameLabel::Custom) {
+            events.push(Event::Screen(ScreenEvent::DisposeCustomMapScreen));
+            state.main_timeline.custom_map_input = None;
+        }
         change_menu_screens(events, current, previous)?;
         if current == Some(FrameLabel::Credits) {
             crate::main_timeline::screens::create_credits_screen(
@@ -534,19 +553,13 @@ pub fn on_frame_changed(
     Some(())
 }
 
-/// The screens of the labels `custom` to `MPCreateMatch`, between the
-/// mission failed screen and the credits.
+/// The screens of the labels `eq` to `MPCreateMatch`, between the
+/// custom map screen and the credits.
 fn change_menu_screens(
     events: &mut Events,
     current: Option<FrameLabel>,
     previous: PreviousLabel,
 ) -> Option<()> {
-    if current == Some(FrameLabel::Custom) {
-        return None;
-    }
-    if previous == PreviousLabel::Label(FrameLabel::Custom) {
-        return None;
-    }
     if current == Some(FrameLabel::Equipment) {
         return None;
     }

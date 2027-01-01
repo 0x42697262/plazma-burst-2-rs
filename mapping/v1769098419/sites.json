@@ -3495,6 +3495,18 @@
       "rust": "crates/game/tests/replay_physics.rs",
       "description": "A call of `Math.random` in `effect` or `flow_at` that the bullets reach after physics in the same tick (`crates/game/tests/replay_physics.rs`)."
     },
+    "LeaveError": {
+      "script": "multiplayer",
+      "line": 5145,
+      "rust": "crates/game/src/multiplayer/leave.rs",
+      "description": "A failed leave reply without a chat message"
+    },
+    "LeaveRedirect": {
+      "script": "multiplayer",
+      "line": 5140,
+      "rust": "crates/game/src/multiplayer/leave.rs",
+      "description": "A join redirect rather than the empty host information of a leave reply"
+    },
     "LeftGain": {
       "script": "audio",
       "line": 41,
@@ -3715,7 +3727,7 @@
       "script": "triggers",
       "line": 1418,
       "rust": "crates/game/src/trigger/level_end.rs",
-      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): in a match, where the connection closes (not translated)."
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): in a match, where closing the connection stopped."
     },
     "LoadNextMap2": {
       "script": "triggers",
@@ -5888,6 +5900,12 @@
       "line": 9039,
       "rust": "crates/game/src/map_load/gun_class.rs",
       "description": "`ONMADE_LINE` (`crates/game/src/map_load/gun_class.rs`): The line where `make_gun_by_class` calls the class's `onmade` script, at which a class whose script is not translated stops."
+    },
+    "PeerDisconnect": {
+      "script": "multiplayer",
+      "line": 5206,
+      "rust": "crates/game/src/multiplayer/leave.rs",
+      "description": "Disconnecting a hosted peer while leaving"
     },
     "PhysicsStart": {
       "script": "game",

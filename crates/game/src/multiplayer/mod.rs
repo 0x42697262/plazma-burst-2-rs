@@ -7,6 +7,7 @@
 pub mod codec;
 pub mod connection;
 pub mod first_sync;
+pub mod leave;
 pub mod match_update;
 pub mod outgoing;
 pub mod player_dies;
@@ -566,8 +567,8 @@ pub fn request(
 /// Where a connection stops, or the anti-tamper checks stop.
 ///
 /// # Incomplete
-/// Disconnecting a connection is not translated: one that asks for it
-/// stops.
+/// A connection that needs a transport disconnect, rather than removal
+/// after the game already closed it, stops.
 pub fn run_connections(
     state: &mut State,
     world: &mut World,
@@ -583,10 +584,14 @@ pub fn run_connections(
     let mut index = 0;
     while index < state.multiplayer.connections.len() {
         if connection::run(state, world, level, events, index, time, clock)? {
-            return Err(NetworkStop::new(
-                StopKind::Untranslated,
-                Site::RunConnections,
-            ));
+            if !connection::connection_mut(state, index)?.closed {
+                return Err(NetworkStop::new(
+                    StopKind::Untranslated,
+                    Site::RunConnections,
+                ));
+            }
+            remove_closed(&mut state.multiplayer, index);
+            continue;
         }
         index += 1;
     }
@@ -595,6 +600,33 @@ pub fn run_connections(
             .ok_or(NetworkStop::new(StopKind::Callee, Site::RunConnections))?;
     }
     Ok(())
+}
+
+/// Removing a closed connection shifts every later index, not the
+/// identity of the connection a pending request or queued message uses.
+fn remove_closed(multiplayer: &mut Multiplayer, index: usize) {
+    multiplayer.connections.remove(index);
+    let shift = |found: &mut usize| {
+        if *found > index {
+            *found -= 1;
+        }
+    };
+    for found in [
+        multiplayer.lobby_connection.as_mut(),
+        multiplayer.main_connection.as_mut(),
+        multiplayer
+            .pending_connection
+            .as_mut()
+            .and_then(|pending| pending.index.as_mut()),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        shift(found);
+    }
+    for (_, found) in &mut multiplayer.queued_messages {
+        shift(found);
+    }
 }
 
 /// `match_details`, the details of the match joined: the object the

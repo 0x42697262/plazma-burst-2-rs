@@ -139,7 +139,7 @@ pub fn handle_message(
             if let Some(at) = found {
                 let (_, callback) = connection.callbacks.remove(at);
                 let args: Vec<String> = parts.get(2..).map(<[String]>::to_vec).unwrap_or_default();
-                run_callback(state, level, callback, &args, clock);
+                run_callback(state, level, events, callback, &args, clock)?;
             }
             Ok(())
         }
@@ -237,11 +237,13 @@ pub fn handle_message(
 fn run_callback(
     state: &mut State,
     level: &mut Level,
+    events: &mut Events,
     callback: ReplyCallback,
     args: &[String],
     clock: &mut impl NetworkClock,
-) {
+) -> Result<(), NetworkStop> {
     match callback {
+        ReplyCallback::LeaveMatch => crate::multiplayer::leave::answer(state, events, args, clock)?,
         ReplyCallback::RespawnQueue { load_count } => {
             crate::respawn::queue::answer_respawn_queue(
                 state,
@@ -256,6 +258,7 @@ fn run_callback(
             state.main_timeline.level_start.network_report_allowed = true;
         }
     }
+    Ok(())
 }
 
 /// The sender's part of a relayed message: `parts.splice(1,1)[0]`, or

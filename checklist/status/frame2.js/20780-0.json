@@ -1,3 +1,3 @@
 {
-  "dead_candidate": "The only call in the supplied scripts (frame2.js:38309) follows an unconditional throw at 38308. The legacy receiver at 1998–1999 only writes pending data and the flag; the frame loop handles the flag rather than running the unreachable handler."
+  "dead_candidate": "The only call in the supplied scripts (frame2.js:38309) follows an unconditional throw at 38308. The legacy receiver at 1998–1999 only writes pending data and the flag; the frame loop handles the flag rather than running the unreachable handler. network_messages::a_pending_legacy_reply_throws_before_mouse_or_simulation_updates pins the unchanged flag and the single clock read in both modes."
 }

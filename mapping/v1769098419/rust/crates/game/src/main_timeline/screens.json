@@ -187,6 +187,27 @@
       "notes": []
     },
     {
+      "item": "create_custom_map_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateCustomMapScreen",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "7–78",
+          "note": ""
+        },
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "90–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "reset_vol",
       "kind": "fn",
       "original": [

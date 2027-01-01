@@ -148,6 +148,8 @@ pub struct LoadInput {
     pub armor_b: f64,
     /// `cur_loading`: the name of the level being loaded.
     pub cur_loading: alloc::string::String,
+    /// The count of failed download attempts for the map being loaded.
+    pub map_load_tries: f64,
     /// `match_settings`: the match settings, comma-separated
     /// `key=value` entries the server sends, read by the `gun` element
     /// in a server's match.
