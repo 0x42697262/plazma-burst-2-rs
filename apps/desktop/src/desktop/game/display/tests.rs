@@ -49,6 +49,16 @@ fn a_clip_moves_then_turns_then_scales() {
     assert!(close(matrix, expected));
 }
 
+/// A full turn takes the same fixed-point filter as no turn. A larger
+/// residual angle must keep its skew and use affine sampling.
+#[test]
+fn a_full_turn_does_not_change_the_image_filter() {
+    const RESIDUAL: f64 = 1.0 / 32_768.0;
+    let full = core::f64::consts::TAU;
+    assert_eq!(Matrix::IDENTITY.rotate(full), Matrix::IDENTITY);
+    assert_ne!(Matrix::IDENTITY.rotate(full + RESIDUAL), Matrix::IDENTITY);
+}
+
 /// A clip that asks for a rounded position moves by the rounded one,
 /// halves up.
 #[test]

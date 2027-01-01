@@ -9,7 +9,7 @@
 //! (frame 3) in `#ffffffcc` with its first seven characters replaced by
 //! the map's seven-character color text, with overlay blending.
 use crate::desktop::game::display::decors::{InterpolationSample, add_sample, interpolated};
-use crate::desktop::game::display::{Blending, Clip, Operation, RectangleFill};
+use crate::desktop::game::display::{Blending, Clip, Operation, ShapeRectangle};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::level::{TextureClip, WaterClipState};
 use std::collections::BTreeMap;
@@ -81,9 +81,10 @@ pub(crate) fn water_clip(record: &WaterClipState) -> Option<Clip> {
         scale_x: look.scale_x,
         scale_y: look.scale_y,
         blending,
-        graphics: Some(vec![Operation::Fill(RectangleFill {
+        graphics: Some(vec![Operation::Shape(ShapeRectangle {
             rectangle: (0.0, 0.0, WATER_SIDE, WATER_SIDE),
-            color,
+            fill: color,
+            stroke: None,
         })]),
         ..Clip::default()
     })

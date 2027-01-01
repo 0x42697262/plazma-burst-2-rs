@@ -65,3 +65,12 @@ their SIL Open Font License 1.1 text and a README saying how the browser
 picks them): Noto Sans Hebrew 3.001 (Hebrew, in every web font) and Noto
 Nastaliq Urdu 4.000 (Arabic, in `EuropeExt`). They are not the game's;
 `tools/assets/convert.ts` keeps the folder as it is.
+
+## Desktop image decoders
+
+The desktop app calls `djpeg` from libjpeg-turbo for JPEG files. Blink's
+`JPEGImageReader` (Chromium 156.0.8078.4, `jpeg_image_decoder.cc:546–550`)
+selects `JDCT_ISLOW` and fancy chroma upsampling. `djpeg -dct int -rgb -ppm`
+uses that transform and leaves fancy upsampling on. The app reads its RGB
+triplets directly, with no second color conversion. Other images still use
+FFmpeg. Install both with `sh tools/setup.sh`'s system package instructions.

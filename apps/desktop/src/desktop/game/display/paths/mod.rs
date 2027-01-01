@@ -27,10 +27,10 @@
 pub(crate) mod gui;
 pub(crate) mod hairline;
 
-use crate::desktop::game::display::Matrix;
 use crate::desktop::game::display::sampling::coverage::{
     Alphas, Blitting, Shape, path_coverage, polygon_coverage,
 };
+use crate::desktop::game::display::{Blending, Matrix};
 use num_traits::ToPrimitive;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
@@ -629,6 +629,14 @@ fn paint_alphas(
         Paint::Translucent(color) => Some(*color),
         Paint::Black | Paint::Solid(_) | Paint::Linear(_) => None,
     };
+    let composite = match (target.blending, paint) {
+        (Blending::Overlay | Blending::Multiply, Paint::Solid([red, green, blue])) => {
+            Some([*red, *green, *blue, FULL])
+        }
+        (Blending::Overlay | Blending::Multiply, Paint::Translucent(color)) => Some(*color),
+        (Blending::Overlay | Blending::Multiply, Paint::Black) => Some([0, 0, 0, FULL]),
+        _ => None,
+    };
     let opacity = target.alpha.to_f32()?;
     for row in alphas.top..alphas.top + alphas.height {
         for column in alphas.left..alphas.left + alphas.width {
@@ -637,6 +645,10 @@ fn paint_alphas(
                 coverage = multiply_rounded(coverage, mask.alphas.at(column, row));
             }
             if coverage == 0 {
+                continue;
+            }
+            if let Some(source) = composite {
+                blend_composite(target, (column, row), coverage, source)?;
                 continue;
             }
             match (solid, translucent) {
@@ -652,6 +664,52 @@ fn paint_alphas(
             }
         }
     }
+    Some(())
+}
+
+/// Skia's low-precision multiply and overlay blend stages for solid fills.
+/// Apply edge coverage to the result rather than scaling the source.
+/// Only the selected overlay term is evaluated: the other can overflow
+/// a 16-bit lane, even when both inputs are opaque.
+fn blend_composite(
+    target: &mut Target<'_>,
+    (column, row): (i32, i32),
+    coverage: u8,
+    [red, green, blue, alpha]: [u8; 4],
+) -> Option<()> {
+    const TOP: u16 = 255;
+    const DOUBLE: u16 = 2;
+    let index = pixel_index(target.canvas, column, row)?;
+    let pixel = target.canvas.pixels_mut().get_mut(index)?;
+    let source_alpha = u16::from(alpha);
+    let destination_alpha = u16::from(pixel.alpha());
+    let amount = u16::from(coverage);
+    let mix = |under: u16, result: u16| {
+        u8::try_from(divide_quickly(under * (TOP - amount) + result * amount)).ok()
+    };
+    let channel = |value: u8, under: u8| {
+        let source = u16::from(multiply_rounded(value, alpha));
+        let destination = u16::from(under);
+        let product = match target.blending {
+            Blending::Multiply => source * destination,
+            _ if DOUBLE * destination <= destination_alpha => DOUBLE * source * destination,
+            _ => {
+                source_alpha * destination_alpha
+                    - DOUBLE * (source_alpha - source) * (destination_alpha - destination)
+            }
+        };
+        let blended = divide_quickly(
+            source * (TOP - destination_alpha) + destination * (TOP - source_alpha) + product,
+        );
+        mix(destination, blended)
+    };
+    let opacity = source_alpha + divide_quickly(destination_alpha * (TOP - source_alpha));
+    *pixel = PremultipliedColorU8::from_rgba(
+        channel(red, pixel.red())?,
+        channel(green, pixel.green())?,
+        channel(blue, pixel.blue())?,
+        mix(destination_alpha, opacity)?,
+    )?;
     Some(())
 }
 

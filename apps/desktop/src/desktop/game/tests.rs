@@ -1643,9 +1643,8 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
 
 /// Largest difference allowed on the world clips screenshots (barrels,
 /// flares, switches, vehicles, water and moving door surface links):
-/// rotated vehicle bodies and additive lens flares over the JPEG sky
-/// widen its difference of 4 by up to 2.
-const WORLD_CLIPS_TOLERANCE: u8 = 6;
+/// use the same bound as the other sprite comparisons.
+const WORLD_CLIPS_TOLERANCE: u8 = 5;
 
 /// What `vehicles_view` shows that the stage does not draw yet: the HUD
 /// counters, achievement line, top-right buttons, and the crosshair with
