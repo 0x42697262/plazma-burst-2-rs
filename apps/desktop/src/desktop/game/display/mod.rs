@@ -128,9 +128,25 @@ impl Matrix {
         })
     }
 
-    /// `rotate(angle)`, in radians.
+    /// The canvas records a rotation in single-precision degrees. The
+    /// raster matrix converts them back to radians and snaps sine and
+    /// cosine near zero before selecting the image sampling path.
     pub(crate) fn rotate(self, angle: f64) -> Self {
-        let (sine, cosine) = angle.sin_cos();
+        const SIN_COS_NEARLY_ZERO: f32 = 1.0 / 65_536.0;
+        const RADIANS_PER_DEGREE: f32 = core::f32::consts::PI / 180.0;
+        fn snap(value: f32) -> f64 {
+            if value.abs() <= SIN_COS_NEARLY_ZERO {
+                0.0
+            } else {
+                f64::from(value)
+            }
+        }
+        let degrees = angle
+            .to_degrees()
+            .clamp(f64::from(f32::MIN), f64::from(f32::MAX));
+        let radians = degrees.to_f32().unwrap_or_default() * RADIANS_PER_DEGREE;
+        let sine = snap(radians.sin());
+        let cosine = snap(radians.cos());
         self.multiply(Self {
             scale_x: cosine,
             skew_y: sine,
