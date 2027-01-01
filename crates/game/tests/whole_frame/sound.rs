@@ -58,6 +58,7 @@ pub(crate) fn apply_sounds(
                 | Event::SoundThrew(..)
                 | Event::SoundOnStrandedChannel(..)
                 | Event::FullSoundOnStrandedChannel
+                | Event::FullSoundThrew(..)
                 | Event::PlayVehicleSound(..)
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
@@ -151,6 +152,10 @@ pub(crate) fn apply_sounds(
             }
             Event::FullSoundOnStrandedChannel if is_full_heard => {
                 channel_mixes.push((channel, ChannelMix::Volume));
+                continue;
+            }
+            Event::FullSoundThrew(_) if is_full_heard => {
+                channel_mixes.push((channel, ChannelMix::Full));
                 continue;
             }
             Event::Trigger(TriggerEvent::NamedSound(_, horizontal, vertical))

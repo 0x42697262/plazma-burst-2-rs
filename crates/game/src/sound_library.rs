@@ -477,6 +477,92 @@ const PROTOTYPE_MEMBERS: [&str; 12] = [
     "__lookupSetter__",
 ];
 
+/// The default `custom_volume` of a sound source created by
+/// `DefineSoundSource`.
+pub const DEFAULT_CUSTOM_VOLUME: f64 = 1.0;
+
+/// The library sound sources whose `custom_volume` differs from
+/// [`DEFAULT_CUSTOM_VOLUME`], in the order the sound declarations set them.
+const CUSTOM_VOLUMES: [(&str, f64); 65] = [
+    ("shnade_offline", 0.5),
+    ("wea_roxxar_rifle", 4.0),
+    ("beam1", 2.0),
+    ("beam5", 2.0),
+    ("beam1_recharge", 2.0),
+    ("beam1_rechargeB", 2.0),
+    ("beam5_recharge", 2.0),
+    ("beam5_rechargeB", 2.0),
+    ("hexagon_welcome1", 4.0),
+    ("hexagon_welcome2", 4.0),
+    ("hexagon_welcome3", 4.0),
+    ("hexagon_death1", 4.0),
+    ("hexagon_death2", 4.0),
+    ("hexagon_pain1", 4.0),
+    ("hexagon_pain2", 4.0),
+    ("hexagon_pain3", 4.0),
+    ("hexagon_pain4", 4.0),
+    ("reakhohsha_welcome1", 2.0),
+    ("reakhohsha_welcome2", 2.0),
+    ("reakhohsha_hurt1", 2.0),
+    ("reakhohsha_hurt2", 2.0),
+    ("reakhohsha_hurt3", 2.0),
+    ("reakhohsha_death3", 2.0),
+    ("exp_level", 4.0),
+    ("exp_event_stop", 4.0),
+    ("bounce_bullet", 1.5),
+    ("wea_rail_alt2", 4.0),
+    ("wea_android_sniper", 2.5),
+    ("wea_android_shotgun", 3.0),
+    ("wea_crossfire2", 2.0),
+    ("wea_incompetence_archetype_27xx_fire", 3.0),
+    ("wea_thetoppestkek_shotgun_nxs25", 2.0),
+    ("wea_moonhawk_railgun", 8.0),
+    ("dart4", 5.0),
+    ("wea_glhf", 4.0),
+    ("wea_lazyrain_gravy_rl", 8.0),
+    ("wea_m202", 2.75),
+    ("wea_plasma_shotgun", 3.0),
+    ("wea_ph01", 3.0),
+    ("wea_rail_toxic2", 1.6),
+    ("wea_auto_sg2", 2.0),
+    ("wea_darkstar_rl3", 3.0),
+    ("wea_alien_rail_sg", 2.0),
+    ("wea_bison", 1.8),
+    ("wea_phanx", 1.3),
+    ("wea_rifle_nade", 3.0),
+    ("wea_revolver5", 2.0),
+    ("wea_android_railgun", 4.0),
+    ("wea_plasma_smg", 1.5),
+    ("wea_acid_gl3", 3.5),
+    ("grenade_wet", 3.0),
+    ("hit_dmg", 3.0),
+    ("hit_dmg2", 5.0),
+    ("hit_dmg3", 7.0),
+    ("hit_frag", 6.0),
+    ("wea_lmg", 3.0),
+    ("wea_ditzy_energy_rifle", 4.0),
+    ("wea_ditzy_cs_ik2", 1.5),
+    ("sd_death", 2.0),
+    ("sd_hurt1", 2.0),
+    ("sd_hurt2", 2.0),
+    ("sd_welcome2", 2.0),
+    ("android2_die", 2.0),
+    ("android2_hurt", 2.0),
+    ("android2_welcome2", 4.0),
+];
+
+/// The `custom_volume` of the declared sound source for library id `name`,
+/// or [`DEFAULT_CUSTOM_VOLUME`] where none was set.
+#[must_use]
+pub fn library_custom_volume(name: &str) -> f64 {
+    for (sound, volume) in CUSTOM_VOLUMES {
+        if sound == name {
+            return volume;
+        }
+    }
+    DEFAULT_CUSTOM_VOLUME
+}
+
 /// Whether `library_sounds[name]` reads a member of `Object.prototype`.
 #[must_use]
 pub fn is_prototype_member(name: &str) -> bool {

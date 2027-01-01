@@ -34,7 +34,7 @@ export async function record(
   rate: number,
   lite: boolean,
   scene: string,
-  map?: { name: string; hash: string; campaign?: boolean },
+  map?: { name: string; hash: string; campaign?: boolean; advanceDuringFetches?: boolean },
   loaded?: Awaited<ReturnType<typeof boundary>>,
   snapshots?: { beforeTick?(index: number): Promise<void>; afterTick?(): Promise<void> },
 ) {
@@ -82,7 +82,7 @@ export async function record(
   let leftPlay = false;
   // blade_quicksave is blade's button with F5 and F9 (input.ts).
   const isBlade = scene === "blade" || scene === "blade_quicksave";
-  const policy = map ? "pauseIfNetworkFetchesPending" : "advance";
+  const policy = map && !map.advanceDuringFetches ? "pauseIfNetworkFetchesPending" : "advance";
   for (let poll = 0; ticks.length - neutralTicks < count; poll++) {
     if (poll > count * 100) throw Error("Clock stalled at tick " + ticks.length + " of the scene " + (ticks.length - neutralTicks));
     if (budget === 0) await snapshots?.beforeTick?.(ticks.length);

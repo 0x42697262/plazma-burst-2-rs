@@ -423,6 +423,12 @@ impl Sound {
             Self::PortnadeExplode => "portnade_explode",
         }
     }
+
+    /// The declared `custom_volume` of this sound source.
+    #[must_use]
+    pub fn custom_volume(self) -> f64 {
+        crate::sound_library::library_custom_volume(self.library_name())
+    }
 }
 
 /// A display change of `hurt_nopain` to the part clips of a broken or
@@ -506,6 +512,10 @@ pub enum Event {
     /// A `play_sound_full` on that slot: it stopped the slot's channel and
     /// threw when it wrote the master volume.
     FullSoundOnStrandedChannel,
+    /// A `play_sound_full` that wrote the slot's transform and then threw
+    /// in the play (an unlisted sound or a volume that is not a finite
+    /// single-precision float): the channel does not move on.
+    FullSoundThrew(crate::positioned_sound::SoundThrow),
     /// A call of the trigger runner.
     Trigger(crate::trigger::events::TriggerEvent),
     /// A hit of `hurt_my_player`: horizontal and vertical direction and

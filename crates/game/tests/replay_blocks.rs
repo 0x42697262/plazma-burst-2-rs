@@ -711,7 +711,11 @@ fn recorded_firing_sound(model: &str, recorded: Option<&Value>) -> ReplayResult<
         return Ok(FiringSound::Undefined);
     }
     if let Some(name) = sound.get("resource_name").and_then(Value::as_str) {
-        return Ok(FiringSound::Defined(name.to_owned()));
+        let custom_volume = match sound.get("custom_volume") {
+            Some(volume) => number(volume)?,
+            None => pb2_game::sound_library::DEFAULT_CUSTOM_VOLUME,
+        };
+        return Ok(FiringSound::Defined(name.to_owned(), custom_volume));
     }
     let class = pb2_game::map_load::gun_class::class_of(model)
         .ok_or_else(|| format!("no class makes a gun of model {model}"))?;

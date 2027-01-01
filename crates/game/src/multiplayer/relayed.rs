@@ -188,7 +188,7 @@ pub(crate) fn projectile_create(
             let found = world.guns.get(weapon).ok_or(callee)?;
             if let Some(sound) = found.sou.resource_name() {
                 let (horizontal, vertical) = (found.position_horizontal, found.position_vertical);
-                crate::positioned_sound::place_sound(
+                crate::positioned_sound::place_sound_with_volume(
                     state,
                     events,
                     horizontal,
@@ -197,6 +197,7 @@ pub(crate) fn projectile_create(
                         crate::positioned_sound::listing_of(Some(sound)),
                         Some(sound),
                     ),
+                    found.sou.custom_volume(),
                 )
                 .ok_or(callee)?;
                 events.push(Event::PlayGunSound(

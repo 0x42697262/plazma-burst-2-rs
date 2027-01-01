@@ -498,7 +498,7 @@ pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
         let name = second
             .to_text()
             .ok_or(Stop::Untranslated(Site::SetSound3))?;
-        gun_mut(game, &first, Site::SetSound3)?.sou = FiringSound::Defined(name.clone());
+        gun_mut(game, &first, Site::SetSound3)?.sou = FiringSound::defined(name.clone());
         game.events.push(Event::Trigger(TriggerEvent::GunSound(
             first.to_number(),
             Some(name),

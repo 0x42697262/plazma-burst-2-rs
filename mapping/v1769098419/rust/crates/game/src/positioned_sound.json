@@ -15,6 +15,36 @@
       ]
     },
     {
+      "item": "SAY_VOLUME_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in say",
+          "file": "game/scripts/frame2.js",
+          "lines": "6868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "scaled_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "DefineSoundSource.play custom_volume clone and scale",
+          "file": "game/scripts/flash.js",
+          "lines": "96–115",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "SCREEN_MIDDLE",
       "kind": "const",
       "original": [
@@ -200,6 +230,21 @@
       "notes": []
     },
     {
+      "item": "place_sound_with_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in play_sound",
+          "file": "game/scripts/frame2.js",
+          "lines": "3651–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "play_sound",
       "kind": "fn",
       "original": [
@@ -207,6 +252,21 @@
           "description": "block in `$оp0Нc`",
           "file": "game/scripts/frame2.js",
           "lines": "3654–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_full_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in play_sound_full",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3765",
           "note": ""
         }
       ],

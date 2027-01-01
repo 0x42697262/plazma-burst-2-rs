@@ -37,6 +37,36 @@ use crate::contact::{Event, Events, Sound, State, VoiceList};
 use crate::explosion::dist3_dm;
 use crate::script_value::ScriptValue;
 use crate::site::Site;
+use crate::sound_library::DEFAULT_CUSTOM_VOLUME;
+
+/// The smallest magnitude of an `f64` that rounds to infinity as an IEEE
+/// 754 single-precision float (`2^128 - 2^103`, half an ulp above
+/// `f32::MAX`): Web Audio's gain setters reject values of this magnitude
+/// or larger, and NaN, with a `TypeError`.
+const FLOAT32_OVERFLOW: f64 = f64::from_bits(0x47ef_ffff_f000_0000);
+
+/// The volume multiplier `say` applies to its new transform before
+/// `play`.
+const SAY_VOLUME_FACTOR: f64 = 1.5;
+
+/// Whether `value` converts to a finite IEEE 754 single-precision float
+/// for a Web Audio `AudioParam` gain setter.
+fn is_finite_float32(value: f64) -> bool {
+    value.is_finite() && value.abs() < FLOAT32_OVERFLOW
+}
+
+/// The volume `DefineSoundSource.play` passes to the audio player:
+/// `master * custom_volume` on a cloned transform when `custom_volume`
+/// differs from 1, else `master` on the caller's transform itself.
+fn scaled_volume(master: f64, custom_volume: f64) -> (f64, bool) {
+    let is_cloned = custom_volume != DEFAULT_CUSTOM_VOLUME;
+    let volume = if is_cloned {
+        master * custom_volume
+    } else {
+        master
+    };
+    (volume, is_cloned)
+}
 
 /// The middle of the screen, horizontally.
 const SCREEN_MIDDLE: f64 = 400.0;
@@ -118,7 +148,31 @@ pub fn place_sound(
     events: &mut Events,
     horizontal: f64,
     vertical: f64,
+    source: (Listing, Option<&str>),
+) -> Option<()> {
+    place_sound_with_volume(
+        state,
+        events,
+        horizontal,
+        vertical,
+        source,
+        DEFAULT_CUSTOM_VOLUME,
+    )
+}
+
+/// [`place_sound`] for a sound source whose `custom_volume` may differ
+/// from 1: when `custom_volume` is not 1, `DefineSoundSource.play`
+/// clones the slot's `SoundTransform` and scales its volume by
+/// `custom_volume`, so a gain throw can trigger on an overflowed
+/// single-precision float and leaves the callback on the discarded clone
+/// rather than stranding the slot's transform.
+pub fn place_sound_with_volume(
+    state: &mut State,
+    events: &mut Events,
+    horizontal: f64,
+    vertical: f64,
     (listing, sound): (Listing, Option<&str>),
+    custom_volume: f64,
 ) -> Option<()> {
     if !state.sound_mix.nonmute || !state.main_timeline.game_visible {
         return Some(());
@@ -131,6 +185,9 @@ pub fn place_sound(
     match listing {
         Listing::Listed => {}
         Listing::Unlisted => {
+            if !state.sound_library.structure_loaded {
+                return Some(());
+            }
             events.push(Event::SoundThrew(
                 horizontal,
                 vertical,
@@ -147,20 +204,23 @@ pub fn place_sound(
             return crate::thrown::throw(state, NO_SOUND_LINE);
         }
     }
-    let Some(line) = gain_throw_line(state, horizontal, vertical) else {
+    let (volume, is_cloned) = scaled_volume(state.sound_mix.master_volume, custom_volume);
+    let Some(line) = gain_throw_line(state, horizontal, vertical, volume) else {
         return Some(());
     };
     if !state.sound_library.plays(sound?) {
         return Some(());
     }
-    state.sound_mix.stranded_callback = true;
+    if !is_cloned {
+        state.sound_mix.stranded_callback = true;
+    }
     events.push(Event::SoundThrew(horizontal, vertical, SoundThrow::Volumes));
     crate::thrown::throw(state, line)
 }
 
 /// `play_sound(src, x, y)` of a sound of the game's own code: `None`
-/// where it throws ([`place_sound`]), else [`Event::PlaySound`], whose
-/// channel is the sound's own.
+/// where it throws ([`place_sound_with_volume`]), else
+/// [`Event::PlaySound`], whose channel is the sound's own.
 pub(crate) fn play_sound(
     state: &mut State,
     events: &mut Events,
@@ -168,29 +228,81 @@ pub(crate) fn play_sound(
     horizontal: f64,
     vertical: f64,
 ) -> Option<()> {
-    place_sound(
+    place_sound_with_volume(
         state,
         events,
         horizontal,
         vertical,
         (Listing::Listed, Some(sound.library_name())),
+        sound.custom_volume(),
     )?;
     events.play_sound(sound, horizontal, vertical);
     Some(())
 }
 
-/// `play_sound_full(src)`: with sound on and the game shown or the main
-/// timeline away from `gaming`, it stops the slot's channel and writes
-/// the master volume into the slot's transform first, which throws on a
-/// stranded callback ([`Event::FullSoundOnStrandedChannel`]); else
-/// [`Event::PlaySoundFull`]. Its ear volumes are 1.
-pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> Option<()> {
+/// The checks `play_sound_full` makes before moving `last_channel` on:
+/// with sound on and the game shown or the main timeline away from
+/// `gaming`, a stranded slot throws on its volume write, an unlisted
+/// sound throws once the list is read, and a decoded sound whose scaled
+/// gain is not a finite single-precision float throws in the update
+/// callback (stranding the slot only when `custom_volume` is 1).
+fn check_full_sound(
+    state: &mut State,
+    events: &mut Events,
+    (listing, sound): (Listing, Option<&str>),
+    custom_volume: f64,
+) -> Option<()> {
     let is_heard =
         state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible);
-    if is_heard && state.sound_mix.stranded_callback {
+    if !is_heard {
+        return Some(());
+    }
+    if state.sound_mix.stranded_callback {
         events.push(Event::FullSoundOnStrandedChannel);
         return crate::thrown::throw(state, FULL_VOLUME_LINE);
     }
+    match listing {
+        Listing::Listed => {}
+        Listing::Unlisted => {
+            if !state.sound_library.structure_loaded {
+                return Some(());
+            }
+            events.push(Event::FullSoundThrew(SoundThrow::Unlisted));
+            return crate::thrown::throw(state, UNLISTED_LINE);
+        }
+        Listing::NoSound => {
+            events.push(Event::FullSoundThrew(SoundThrow::Unlisted));
+            return crate::thrown::throw(state, NO_SOUND_LINE);
+        }
+    }
+    let (volume, is_cloned) = scaled_volume(state.sound_mix.master_volume, custom_volume);
+    if is_finite_float32(volume) {
+        return Some(());
+    }
+    if !state.sound_library.plays(sound?) {
+        return Some(());
+    }
+    if !is_cloned {
+        state.sound_mix.stranded_callback = true;
+    }
+    events.push(Event::FullSoundThrew(SoundThrow::Volumes));
+    crate::thrown::throw(state, GAIN_LINE)
+}
+
+/// `play_sound_full(src)`: with sound on and the game shown or the main
+/// timeline away from `gaming`, it stops the slot's channel and writes
+/// the master volume into the slot's transform first, which throws on a
+/// stranded callback ([`Event::FullSoundOnStrandedChannel`]) or on a
+/// scaled gain that is not a finite single-precision float
+/// ([`Event::FullSoundThrew`]); else [`Event::PlaySoundFull`]. Its ear
+/// volumes are 1.
+pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> Option<()> {
+    check_full_sound(
+        state,
+        events,
+        (Listing::Listed, Some(sound.library_name())),
+        sound.custom_volume(),
+    )?;
     events.push(Event::PlaySoundFull(sound));
     Some(())
 }
@@ -198,19 +310,19 @@ pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> 
 /// `play_sound_full(DefineSoundSource(name))` with its `custom_volume`
 /// set: as [`play_sound_full`], the sound the library names
 /// ([`Event::PlaySoundSourceFull`], `None` for no name), its transform a
-/// copy at that volume.
+/// copy at that volume when `custom_volume` differs from 1.
 pub fn play_sound_source_full(
     state: &mut State,
     events: &mut Events,
     name: Option<alloc::string::String>,
     custom_volume: f64,
 ) -> Option<()> {
-    let is_heard =
-        state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible);
-    if is_heard && state.sound_mix.stranded_callback {
-        events.push(Event::FullSoundOnStrandedChannel);
-        return crate::thrown::throw(state, FULL_VOLUME_LINE);
-    }
+    check_full_sound(
+        state,
+        events,
+        (listing_of(name.as_deref()), name.as_deref()),
+        custom_volume,
+    )?;
     events.push(Event::PlaySoundSourceFull(name, custom_volume));
     Some(())
 }
@@ -250,18 +362,19 @@ fn ears(state: &State, horizontal: f64, vertical: f64) -> (f64, f64) {
 }
 
 /// Where the update callback throws for a sound at `horizontal`,
-/// `vertical`: the first of the master volume `vol.volume`, the left
-/// ear's `smod2` and the right ear's `smod` that is not finite, in the
-/// order it sets them; `None` where all are finite.
-fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<Site> {
+/// `vertical` with transform volume `volume`: the first of `volume`,
+/// the left ear's `smod2` and the right ear's `smod` that is not a
+/// finite single-precision float, in the order it sets them; `None`
+/// where all are finite.
+fn gain_throw_line(state: &State, horizontal: f64, vertical: f64, volume: f64) -> Option<Site> {
     let (right, left) = ears(state, horizontal, vertical);
-    if !state.sound_mix.master_volume.is_finite() {
+    if !is_finite_float32(volume) {
         return Some(GAIN_LINE);
     }
-    if !left.is_finite() {
+    if !is_finite_float32(left) {
         return Some(LEFT_GAIN_LINE);
     }
-    if !right.is_finite() {
+    if !is_finite_float32(right) {
         return Some(RIGHT_GAIN_LINE);
     }
     None
@@ -318,15 +431,25 @@ pub(crate) fn say(
     };
     events.push(event);
     place_ears(state, at.0, at.1);
-    let Some(throw_line) = gain_throw_line(state, at.0, at.1) else {
+    let voice_held = world.mens.get(crate::atom::slot(index)?)?.voice_held;
+    let voice_sound = match voice_held {
+        crate::map_load::voices::VoiceHeld::Table(Some(name)) => {
+            crate::map_load::voices::voice_line_sound(name, list, line)
+        }
+        crate::map_load::voices::VoiceHeld::Table(None)
+        | crate::map_load::voices::VoiceHeld::Undefined
+        | crate::map_load::voices::VoiceHeld::Inherited(_) => None,
+    };
+    let custom_volume = voice_sound.map_or(
+        DEFAULT_CUSTOM_VOLUME,
+        crate::sound_library::library_custom_volume,
+    );
+    let base_volume = state.sound_mix.master_volume * custom_volume * SAY_VOLUME_FACTOR;
+    let (volume, _) = scaled_volume(base_volume, custom_volume);
+    let Some(throw_line) = gain_throw_line(state, at.0, at.1, volume) else {
         return Some(());
     };
-    let voice = match world.mens.get(crate::atom::slot(index)?)?.voice_held {
-        crate::map_load::voices::VoiceHeld::Table(name) => name?,
-        crate::map_load::voices::VoiceHeld::Undefined
-        | crate::map_load::voices::VoiceHeld::Inherited(_) => return None,
-    };
-    let sound = crate::map_load::voices::voice_line_sound(voice, list, line)?;
+    let sound = voice_sound?;
     if !state.sound_library.plays(sound) {
         return Some(());
     }

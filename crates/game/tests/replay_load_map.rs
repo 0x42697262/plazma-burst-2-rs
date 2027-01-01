@@ -1539,7 +1539,7 @@ fn onmade_fields(
     put("@curbullets", hex(gun.clip.curbullets));
     put("@maxbullets", hex(gun.clip.maxbullets));
     match gun.sou {
-        FiringSound::Library(_) | FiringSound::Defined(_) => {
+        FiringSound::Library(_) | FiringSound::Defined(_, _) => {
             put("sou", json!({"play": ["function"]}));
         }
         FiringSound::Null => put("sou", Value::Null),

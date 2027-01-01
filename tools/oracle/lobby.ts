@@ -121,6 +121,28 @@ const secondChat = (() => {
 const failedPaths = (process.env.PB2_LOBBY_FAIL ?? "").split(",").filter(Boolean);
 /** The requests `PB2_LOBBY_FAIL` failed, for `failed.json`. */
 const failedRequests: string[] = [];
+/**
+ * `PB2_LOBBY_DELAY="<path>:<tick>,…"`: the first page's request of a game
+ * file whose path ends with `<path>` is held without answering until
+ * `ticksRecorded >= tick`, while virtual time advances without pausing for
+ * pending fetches (`advanceDuringFetches`), so the sound stays without data
+ * until after that tick and then arrives and decodes mid-match.
+ */
+const delayedPaths = (process.env.PB2_LOBBY_DELAY ?? "")
+  .split(",")
+  .filter(Boolean)
+  .map((entry) => {
+    const colon = entry.lastIndexOf(":");
+    if (colon <= 0) throw Error("Invalid PB2_LOBBY_DELAY entry: " + entry);
+    const releaseTick = Number(entry.slice(colon + 1));
+    if (!Number.isInteger(releaseTick) || releaseTick < 0)
+      throw Error("Invalid PB2_LOBBY_DELAY tick: " + entry);
+    return { path: entry.slice(0, colon), releaseTick };
+  });
+/** The held requests waiting to be released at their target tick. */
+const heldRequests: Array<{ path: string; releaseTick: number; released: boolean; release: () => void }> = [];
+/** The requests `PB2_LOBBY_DELAY` held, with their requested and released ticks, for `delayed.json`. */
+const delayedRequests: Array<{ path: string; requestedAtTick: number; releasedAtTick?: number }> = [];
 /** The ticks a duel's press lasts. */
 const duelPress = 4;
 const pressed = new Set<string>();
@@ -390,6 +412,32 @@ try {
     if (url.origin === origin && failedPaths.some((path) => url.pathname.endsWith(path))) {
       failedRequests.push(url.pathname);
       return route.abort("connectionfailed");
+    }
+    const delayed = url.origin === origin
+      ? delayedPaths.find((entry) => url.pathname.endsWith(entry.path))
+      : undefined;
+    if (delayed) {
+      const recordEntry: { path: string; requestedAtTick: number; releasedAtTick?: number } = {
+        path: url.pathname,
+        requestedAtTick: ticksRecorded,
+      };
+      delayedRequests.push(recordEntry);
+      await new Promise<void>((resolveRelease) => {
+        heldRequests.push({
+          path: url.pathname,
+          releaseTick: delayed.releaseTick,
+          released: false,
+          release: () => {
+            recordEntry.releasedAtTick = ticksRecorded;
+            resolveRelease();
+          },
+        });
+      });
+      try {
+        return await route.continue();
+      } catch {
+        return;
+      }
     }
     if (url.origin === origin || url.hostname === lobbyHost) return route.continue();
     blocked.push(url.origin + url.pathname);
@@ -661,10 +709,16 @@ try {
       beforeTick: (index: number) => snapshots.beforeTick(index),
       afterTick: async () => {
         ticksRecorded++;
+        for (const held of heldRequests) {
+          if (!held.released && ticksRecorded >= held.releaseTick) {
+            held.released = true;
+            held.release();
+          }
+        }
       },
     };
     const trace = await record(page, session, tickCount, first.rate, first.lite, process.env.PB2_LOBBY_SCENE ?? "entry",
-      { name: "lobby", hash: "", campaign: true }, undefined, counted);
+      { name: "lobby", hash: "", campaign: true, advanceDuringFetches: delayedPaths.length > 0 }, undefined, counted);
     await snapshots.finish();
     if (inputLogged) {
       const taken = await page.evaluate(drainInputLog, INPUT_LOG);
@@ -676,11 +730,18 @@ try {
   }
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
   if (failedPaths.length > 0) await writeFile(output + "/failed.json", JSON.stringify(failedRequests, null, 1));
+  if (delayedPaths.length > 0) await writeFile(output + "/delayed.json", JSON.stringify(delayedRequests, null, 1));
   complete = true;
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
 } finally {
+  for (const held of heldRequests) {
+    if (!held.released) {
+      held.released = true;
+      held.release();
+    }
+  }
   await browser?.close();
   server.close();
   if (lobby.connected) lobby.disconnect();

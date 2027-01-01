@@ -1088,6 +1088,21 @@
       "notes": []
     },
     {
+      "item": "Sound::custom_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "declared sound custom_volume",
+          "file": "game/scripts/sounds.js",
+          "lines": "116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "LimbChange",
       "kind": "enum",
       "original": [],

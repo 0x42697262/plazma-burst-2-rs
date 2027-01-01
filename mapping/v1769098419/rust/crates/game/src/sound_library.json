@@ -86,6 +86,51 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "DEFAULT_CUSTOM_VOLUME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default custom_volume in DefineSoundSource",
+          "file": "game/scripts/flash.js",
+          "lines": "93",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_VOLUMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declared sound custom_volume values",
+          "file": "game/scripts/sounds.js",
+          "lines": "116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "library_custom_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "declared sound custom_volume lookup",
+          "file": "game/scripts/sounds.js",
+          "lines": "193–269",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

@@ -289,7 +289,7 @@ fn shoot(
     let gun = world.guns.get(weapon)?;
     if let Some(sound) = gun.sou.resource_name() {
         let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
-        crate::positioned_sound::place_sound(
+        crate::positioned_sound::place_sound_with_volume(
             state,
             events,
             horizontal,
@@ -298,6 +298,7 @@ fn shoot(
                 crate::positioned_sound::listing_of(Some(sound)),
                 Some(sound),
             ),
+            gun.sou.custom_volume(),
         )?;
         events.push(Event::PlayGunSound(
             crate::atom::index_value(weapon)?,

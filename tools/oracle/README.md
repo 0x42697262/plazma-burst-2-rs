@@ -1020,9 +1020,21 @@ library's loading.
 `PB2_LOBBY_FAIL="<path>,…"` fails the first page's request of each game
 file whose path ends with a `<path>` (`failed.json` lists them): a sound
 failed so never gets its data, and every `play` of it gives no channel,
-as a sound still loading does. Holding the request until a tick instead
-does not work: the recorded ticks advance virtual time only while no
-fetch is pending, so a held fetch stalls the capture.
+as a sound still loading does.
+
+`PB2_LOBBY_DELAY="<path>:<tick>,…"` holds the first page's request of
+each game file whose path ends with `<path>` until `tick` recorded ticks
+have passed (`delayed.json` lists each request and its release tick) and
+advances virtual time with policy `"advance"` (`advanceDuringFetches` in
+trace.ts) so pending fetches do not stall the clock: the sound stays
+pending in `sounds.library` until after `tick`, then arrives and decodes
+mid-match.
+
+target/mp-late-sound3: a 45-tick match on `duel` with
+`PB2_LOBBY_DELAY=/audio_overrides/am_wind.ogg:15` (`PB2_LOBBY_LOG=1`,
+`PB2_SAMPLE_RANGE=0-44`): `am_wind` stays pending in ticks 0–16, the
+request is released at tick 15, and it decodes between ticks 16 and 17.
+`replay_late_sound_network` replays its intervals.
 
 target/mp-beep-failed1: mp-beep2's steps with
 `PB2_LOBBY_FAIL=/sounds/hp_warn.mp3`: `hp_warn` is pending in every

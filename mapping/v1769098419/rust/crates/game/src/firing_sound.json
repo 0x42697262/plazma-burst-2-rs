@@ -63,6 +63,21 @@
       "notes": []
     },
     {
+      "item": "FiringSound::defined",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "DefineSoundSource(name)",
+          "file": "game/scripts/flash.js",
+          "lines": "87–95",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "FiringSound::is_set",
       "kind": "fn",
       "original": [
@@ -91,6 +106,21 @@
           "description": "`DefineSoundSource`",
           "file": "game/scripts/flash.js",
           "lines": "87–124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FiringSound::custom_volume",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "DefineSoundSource custom_volume",
+          "file": "game/scripts/flash.js",
+          "lines": "93–114",
           "note": ""
         }
       ],

@@ -179,8 +179,10 @@ fn replay_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcom
     let left = game.state.draws.len();
     let mut wanted = expected.clone();
     wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
+    let mut actual_globals = whole_frame::dump(&mut game, input, expected, &events)?;
+    let text_differences = json_text_differences(&mut actual_globals, &mut wanted)?;
     let wanted = Value::Object(wanted);
-    let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
+    let mut actual = Value::Object(actual_globals);
     whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::hud::apply_trail(&game.state, &mut actual);
@@ -190,6 +192,7 @@ fn replay_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcom
     whole_frame::riders::apply_riders(&game.world, &mut actual);
     log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
+    found.extend(text_differences);
     found.extend(whole_frame::sound::stranded_difference(
         &game.state,
         expected,
@@ -850,6 +853,33 @@ const UNRUN_TASK_PATHS: [&str; 10] = [
 /// The cursor's lines as the page holds them, a JSON text compared parsed.
 const CURSOR_LINES: &str = "cursor.lines";
 
+/// Remove the recorded JSON-text globals (`timeouts.calls`,
+/// `cursor.lines`) from `actual` and `wanted` and compare their parsed
+/// JSON values, independent of key serialization order.
+fn json_text_differences(
+    actual: &mut serde_json::Map<String, Value>,
+    wanted: &mut serde_json::Map<String, Value>,
+) -> ReplayResult<Vec<String>> {
+    let mut found = Vec::new();
+    for key in [whole_frame::timers::TIMER_CALLS, CURSOR_LINES] {
+        let (Some(actual_text), Some(wanted_text)) = (actual.remove(key), wanted.remove(key))
+        else {
+            continue;
+        };
+        let parsed = |text: &Value| -> ReplayResult<Value> {
+            Ok(serde_json::from_str(text.as_str().ok_or("not a text")?)?)
+        };
+        for difference in whole_frame::differences(
+            &parsed(&wanted_text)?,
+            &parsed(&actual_text)?,
+            DIFFERENCES_SHOWN,
+        ) {
+            found.push(format!("{key}{difference}"));
+        }
+    }
+    Ok(found)
+}
+
 /// The globals the level badge's timer (a page timeout of the level
 /// start) writes when it runs: the badge, its chat line (`str` and the
 /// chat clip) and sound (`last_channel`). A capture made before the page
@@ -885,8 +915,8 @@ const DRAWN_GUN_FIELDS: [&str; 4] = [
 ];
 
 /// The prefixes the samples reach a gun's clip by: the list `guns`, the
-/// vehicles' list and the last gun placed, `mc`.
-const DRAWN_GUN_OWNERS: [&str; 7] = [
+/// vehicles' list and the last guns referenced, `mc` and `mc2`.
+const DRAWN_GUN_OWNERS: [&str; 10] = [
     ".vehicles[",
     ".guns[",
     ".globalThis.guns[",
@@ -894,6 +924,9 @@ const DRAWN_GUN_OWNERS: [&str; 7] = [
     ".mc.",
     ".globalThis.mc.",
     ".root.mc.",
+    ".mc2.",
+    ".globalThis.mc2.",
+    ".root.mc2.",
 ];
 
 /// The clips of a character's parts, whose place and turn the drawing
@@ -1716,24 +1749,7 @@ fn replay_between(
             whole_frame::timers::dump_times(&game),
         );
     }
-    let mut text_differences = Vec::new();
-    for key in [whole_frame::timers::TIMER_CALLS, CURSOR_LINES] {
-        let (Some(actual_text), Some(wanted_text)) =
-            (actual_globals.remove(key), wanted.remove(key))
-        else {
-            continue;
-        };
-        let parsed = |text: &Value| -> ReplayResult<Value> {
-            Ok(serde_json::from_str(text.as_str().ok_or("not a text")?)?)
-        };
-        for difference in whole_frame::differences(
-            &parsed(&wanted_text)?,
-            &parsed(&actual_text)?,
-            DIFFERENCES_SHOWN,
-        ) {
-            text_differences.push(format!("{key}{difference}"));
-        }
-    }
+    let text_differences = json_text_differences(&mut actual_globals, &mut wanted)?;
     let wanted = Value::Object(wanted);
     let (mouse_horizontal, mouse_vertical) = stage_mouse;
     for (key, value) in [("mouseX", mouse_horizontal), ("mouseY", mouse_vertical)] {
@@ -2002,6 +2018,22 @@ fn replay_low_health_beep_pending_network() -> ReplayResult<()> {
         "replay_low_health_beep_pending_network",
         Stops::Fail,
     )
+}
+
+/// The capture of a match on `duel` with `/audio_overrides/am_wind.ogg`
+/// held until tick 15 (`PB2_LOBBY_DELAY`) while virtual time advances
+/// without pausing for pending fetches: `am_wind` stays pending across
+/// ticks 0 to 16 and decodes between ticks 16 and 17.
+const LATE_SOUND_ROOT: &str = "target/mp-late-sound3";
+
+/// [`replay_match_network`] on `target/mp-late-sound3`: a sound whose
+/// fetch is held and arrives mid-match.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-late-sound3; run with --ignored"]
+fn replay_late_sound_network() -> ReplayResult<()> {
+    replay_network(LATE_SOUND_ROOT, "replay_late_sound_network", Stops::Fail)
 }
 
 /// The capture of a match the first client joins as a spectator (the
