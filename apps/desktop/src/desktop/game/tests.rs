@@ -255,19 +255,14 @@ const SETTLED_SKY_ROWS: (u32, u32) = (160, 290);
 /// the cursor cover, left out of the comparison.
 const PLAYER_COLUMNS: (u32, u32) = (350, 480);
 
-/// The largest difference of a channel between the app's sky and the
-/// oracle's. The pictures are JPEG files, which `ffmpeg` decodes with
-/// another IDCT and chroma upsampling than Chrome's libjpeg-turbo, and
-/// both pipelines resample twice (to the sheets' resolution, then the
-/// canvas to the window), each rounding to 8 bits. Measured on the floor
-/// map's 157,450 channel samples: 8% equal, 74% off by 1, 15% by 2, 2.7%
-/// by 3, 0.02% by 4, none more.
-const SKY_TOLERANCE: u8 = 4;
+/// JPEG uses the browser's integer transform and fancy upsampling. The
+/// two resampling steps (sheet resolution and window) still round to
+/// bytes. Measured 2 on the sky-only rows, 1 on the far background.
+const SKY_TOLERANCE: u8 = 2;
 
-/// [`SKY_TOLERANCE`] through a color transform: the tint multiplies the
-/// decoders' differences by its largest multiplier, here up to 1.506,
-/// before the window's resampling rounds again: `ceil(4 * 1.506) + 1`.
-const TINTED_SKY_TOLERANCE: u8 = 8;
+/// The tint runs between the resampling steps. Both the color and the
+/// numeric-text transform measured 2 after shrinking to the window.
+const TINTED_SKY_TOLERANCE: u8 = 2;
 
 /// Each channel's largest and mean difference between `app` and
 /// `original` over `rows` outside `PLAYER_COLUMNS`.
@@ -780,13 +775,10 @@ fn difference_where(
     (largest, mean, above)
 }
 
-/// The largest difference of a channel between the app's walls and the
-/// oracle's: the walls map draws `panel_bottom.jpg`, which `ffmpeg` and
-/// the pinned Chrome decode up to 13 apart (tools/oracle/image-decode.ts:
-/// 398 of its 5,760 channel values differ by more than 4, 63 by more
-/// than 8; `grass2.png` at most 1, the sky's file at most 6), and the
-/// canvas is resampled twice to the window, each rounding to 8 bits.
-const WALLS_TOLERANCE: u8 = 15;
+/// The JPEG panels now use the same transform as the browser. The edge
+/// sprite is first precached, then enlarged and shrunk with the stage.
+/// Both walls and floor measured 3 after those sampling steps.
+const WALLS_TOLERANCE: u8 = 3;
 
 /// The walls the stage draws (the boxes' black textures in
 /// `graphics_3d`, the box edge sprite's precached fills of `grass2`,
@@ -807,12 +799,10 @@ fn the_walls_match_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The largest difference of a channel between the app's backgrounds and
-/// the oracle's: `ffmpeg` and the pinned Chrome decode the drawn files up
-/// to 35 apart (`tools/oracle/image-decode.ts`: `panel3_tile.jpg` 35,
-/// `panel4_tile.jpg` 16, which the tint `#ff8000` doubles in red, the
-/// others at most 7).
-const BACKGROUNDS_TOLERANCE: u8 = 35;
+/// The background tiles use the same JPEG transform as the browser.
+/// Both precached fills and door sprites, composited with the light map
+/// and resampled to the window, measured 3.
+const BACKGROUNDS_TOLERANCE: u8 = 3;
 
 /// The backgrounds map's fills in the shared background sprites (twelve
 /// library bitmaps, two tinted, one tiled from an offset, one in front),
@@ -882,15 +872,14 @@ fn a_far_background_stops_the_drawing_as_in_the_oracle_screenshot() -> Result<()
 
 /// The floor map's grass edge and black box after the screenshot's
 /// frames match the oracle's screenshot (`target/screens/floor`) outside
-/// what the stage does not draw yet, within [`SKY_TOLERANCE`]: `grass2`
-/// is a PNG, which both decode alike but for 1.
+/// what the stage does not draw yet, within [`WALLS_TOLERANCE`].
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) = stage_and_screenshot("floor", "screens/floor", Frames::Recorded)?;
     let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!("floor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
-    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
 
@@ -930,7 +919,7 @@ const HUD_TOLERANCE: u8 = 1;
 /// the oracle's screenshot (`target/screens/floor`) within
 /// [`HUD_TOLERANCE`] outside the texts, and within [`LABELS_TOLERANCE`]
 /// with them (their canvases drawn at two thirds of their size, as the
-/// labels'; measured 3). Ignored: it needs the local screenshot.
+/// labels'; measured 2). Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_hud_bars_match_the_oracle_screenshot() -> Result<(), String> {
@@ -975,7 +964,7 @@ fn the_partial_hud_bar_matches_the_oracle_screenshot() -> Result<(), String> {
 /// blood clip and the stumps in the blood color) and the blood drops
 /// (`eff_blood` clips at the top of `game`), under the death screen,
 /// match the oracle's screenshot (`target/screens/death`, 61 dispatches)
-/// within [`SKY_TOLERANCE`] (measured 3). Ignored: it needs the local
+/// within [`HUD_TOLERANCE`] (measured 1). Ignored: it needs the local
 /// screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -983,7 +972,7 @@ fn the_blood_matches_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) = stage_and_screenshot("death", "screens/death", Frames::Recorded)?;
     let (largest, mean, above) = difference_inside(&app, &original, &BLOOD_AREA);
     eprintln!("blood: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
-    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    assert!(largest <= HUD_TOLERANCE, "largest difference {largest}");
     Ok(())
 }
 
@@ -994,7 +983,7 @@ const BLOOD_AREA: [Area; 1] = [(330, 340, 470, 410)];
 /// The fire map after the blade sequence: the player has picked up the
 /// pistol (`gun_pistol`, upgrade 3) and holds it, its clip placed from its
 /// atoms at the drawing's moment; the player and the pistol match the
-/// oracle's screenshot (`target/screens/fire`) within [`SKY_TOLERANCE`]
+/// oracle's screenshot (`target/screens/fire`) within [`PROJECTILES_TOLERANCE`]
 /// (measured 3). Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -1004,7 +993,10 @@ fn the_held_gun_matches_the_oracle_screenshot() -> Result<(), String> {
     eprintln!(
         "held gun: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
-    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    assert!(
+        largest <= PROJECTILES_TOLERANCE,
+        "largest difference {largest}"
+    );
     Ok(())
 }
 
@@ -1025,11 +1017,15 @@ const C24A_OBJECTS: [Area; 3] = [
 /// The rows of the screenshot the stage covers.
 const STAGE_ROWS: (u32, u32) = (100, 500);
 
+/// Opaque black in the campaign composite, after lighting, occlusion
+/// and window resampling. The largest remaining channel measured 4.
+const BOX_BLACK_TOLERANCE: u8 = 4;
+
 /// Campaign level 24's boxes: every pixel of the stage the app paints
 /// opaque black (the boxes' `texture_front0` clips and the textures
 /// around the map) is black in the oracle's screenshot
 /// (`target/screens/c24a`) outside what the stage does not draw yet, to
-/// [`SKY_TOLERANCE`]. The level's backgrounds, lights and darkness are
+/// [`BOX_BLACK_TOLERANCE`]. The level's backgrounds, lights and darkness are
 /// not drawn yet, so its other pixels are not compared. Ignored: it
 /// needs the local screenshot.
 #[test]
@@ -1061,7 +1057,10 @@ fn the_boxes_of_campaign_level_24_match_the_oracle_screenshot() -> Result<(), St
         }
     }
     eprintln!("c24a: {count} black pixels, largest channel there {largest}");
-    assert!(count > 0 && largest <= SKY_TOLERANCE, "largest {largest}");
+    assert!(
+        count > 0 && largest <= BOX_BLACK_TOLERANCE,
+        "largest {largest}"
+    );
     Ok(())
 }
 
@@ -1075,8 +1074,9 @@ const LIGHT_MAP_TOLERANCE: u8 = 11;
 /// The largest difference of a channel between the app's stage and the
 /// oracle's over the lights map: the light map's edge pixels
 /// ([`LIGHT_MAP_TOLERANCE`]) enlarged twenty times over the darkened
-/// textures, measured 8 (255 values above 4, none above 8).
-const LIGHTS_TOLERANCE: u8 = 8;
+/// textures. With matched JPEG transforms only five channel values
+/// exceed 4; all five measured 5. The raw light map is unchanged.
+const LIGHTS_TOLERANCE: u8 = 5;
 
 /// The largest difference of the alpha of `app` and `original`, of the
 /// same size.
@@ -1127,17 +1127,10 @@ fn the_light_map_matches_the_oracle_screenshot() -> Result<(), String> {
     Ok(())
 }
 
-/// The largest difference of a channel between the app's decorations and
-/// the oracle's: the sheet drawables agree to 1
-/// (`the_sheet_drawables_match_the_browsers`), the frames drawn off the
-/// pixel grid, scaled, mirrored and turned to 1
-/// (`the_fractional_draws_match_the_browsers`,
-/// `the_transformed_draws_match_the_browsers`), the shrinking of the
-/// canvas to the window to 1 (`tools/oracle/canvas-scale.ts`); the sky's
-/// JPEG decodes up to [`SKY_TOLERANCE`] apart, and the window's
-/// shrinking adds 1: measured 5 on the window (five values), 5 on the
-/// game canvas.
-const DECORATIONS_TOLERANCE: u8 = 5;
+/// The sheet drawables and transformed draws agree to 1 individually.
+/// Composited over the sky and shrunk to the window, all five decoration
+/// maps and the character maps measured 3.
+const DECORATIONS_TOLERANCE: u8 = 3;
 
 /// The decorations map's decorations (fifteen models of `decor copy` at
 /// depths 0, 1 and 2, turned, scaled and mirrored, one tinted by case 232
@@ -1263,13 +1256,10 @@ fn the_decoration_on_a_falling_gun_matches_the_oracle_screenshot() -> Result<(),
 /// The player's label, in [`NOT_DRAWN`].
 const PLAYER_LABEL: Area = (365, 185, 440, 204);
 
-/// The largest difference of a channel between the app's labels and the
-/// oracle's on the window: the labels' precached canvases equal the
-/// browser's (`the_text_fields_match_the_browsers`); the canvas drawn at
-/// two thirds of its size over the scene, whose sky decodes up to
-/// [`SKY_TOLERANCE`] apart, and shrunk to the window rounds again.
-/// Measured 3 on the character states map, 4 on the others.
-const LABELS_TOLERANCE: u8 = 4;
+/// The text canvases are drawn at two thirds of their size over the
+/// scene, then shrunk with it. All character labels measured 3, and
+/// the HUD with captions measured 2 at full opacity and 3 faded.
+const LABELS_TOLERANCE: u8 = 3;
 
 /// The largest difference of a channel between `app` and `original`
 /// inside `areas` outside `excluded` (what the stage does not draw yet
@@ -1468,8 +1458,9 @@ fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<
 }
 
 /// The largest difference of a channel between the app's projectiles in
-/// flight and the oracle's.
-const PROJECTILES_TOLERANCE: u8 = SKY_TOLERANCE;
+/// flight and the oracle's: the sampled gun and effect layers over the
+/// sky measured 3 on each fire, plasma and laser scene.
+const PROJECTILES_TOLERANCE: u8 = 3;
 
 /// What the screenshots of the fire maps with input show that the stage
 /// does not draw yet: the HUD's counters and the achievement line
@@ -1526,7 +1517,7 @@ const GROUND_GUNS_NOT_DRAWN: [Area; 4] = [
 /// `gun_shotgun`, `gun_rl` and `gun_plasmagun` at upgrades 0 to 3, left
 /// and right of the player) match the oracle's screenshot
 /// (`target/screens-input/ground_guns`) outside what the stage does not
-/// draw yet, within [`SKY_TOLERANCE`]. Ignored: it needs the local
+/// draw yet, within [`PROJECTILES_TOLERANCE`]. Ignored: it needs the local
 /// screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -1537,7 +1528,10 @@ fn the_guns_on_the_ground_match_the_oracle_screenshot() -> Result<(), String> {
     eprintln!(
         "ground guns: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
-    assert!(largest <= SKY_TOLERANCE, "largest difference {largest}");
+    assert!(
+        largest <= PROJECTILES_TOLERANCE,
+        "largest difference {largest}"
+    );
     Ok(())
 }
 
@@ -1602,13 +1596,16 @@ fn the_plasma_explosion_and_gun_laser_match_the_oracle_screenshots() -> Result<(
     Ok(())
 }
 
+/// The overlay flash changes the whole scene after composition. With
+/// the matched JPEG decoder, the flashed scene measured 4.
+const FLASH_TOLERANCE: u8 = 4;
+
 /// With `violence` off in the save (`plays: 1`, `violence: false`), hits
 /// on the enemy of `violence_off` (`fire_shots.json`) spawn `altblood`
 /// crosses instead of blood and flash `whitness` (`Blending::Overlay`)
 /// over the stage; the screenshot (`target/screens-input/violence_off`,
 /// captured with `PB2_VIOLENCE=0`) matches the oracle outside what the
-/// stage does not draw yet within [`DECORATIONS_TOLERANCE`] (the sky's
-/// JPEG difference of 4 widened to 5 by the white overlay), and the
+/// stage does not draw yet within [`FLASH_TOLERANCE`], and the
 /// crosses over the black wall within 1. Ignored: it needs the local
 /// screenshot.
 #[test]
@@ -1628,10 +1625,7 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
     eprintln!(
         "violence_off: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
-    assert!(
-        largest <= DECORATIONS_TOLERANCE,
-        "largest difference {largest}"
-    );
+    assert!(largest <= FLASH_TOLERANCE, "largest difference {largest}");
     let (cross_largest, _, _) = difference_inside(&app, &original, &[(485, 240, 512, 320)]);
     eprintln!("violence_off cross on black wall: largest difference {cross_largest}");
     assert!(
@@ -1643,8 +1637,9 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
 
 /// Largest difference allowed on the world clips screenshots (barrels,
 /// flares, switches, vehicles, water and moving door surface links):
-/// use the same bound as the other sprite comparisons.
-const WORLD_CLIPS_TOLERANCE: u8 = 5;
+/// the layered water blends measured 4 and the other views 3 after
+/// matching the JPEG transform and rotation snapping.
+const WORLD_CLIPS_TOLERANCE: u8 = 4;
 
 /// What `vehicles_view` shows that the stage does not draw yet: the HUD
 /// counters, achievement line, top-right buttons, and the crosshair with
