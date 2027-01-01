@@ -473,6 +473,16 @@ fn stage_and_screenshot_of(
     folder: &str,
     frames: Frames,
 ) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
+    stage_and_screenshot_with_save(path, folder, frames, SaveData::new())
+}
+
+/// [`stage_and_screenshot_of`] started with `save`.
+fn stage_and_screenshot_with_save(
+    path: &str,
+    folder: &str,
+    frames: Frames,
+    save: SaveData,
+) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../target")
         .join(folder);
@@ -490,7 +500,7 @@ fn stage_and_screenshot_of(
     let mut host = Host::new(|| time.get(), draws);
     let mut page = crate::desktop::game::start::load_named(
         map(path)?,
-        (SaveData::new(), ORACLE_NICKNAME),
+        (save, ORACLE_NICKNAME),
         (
             f64::from(SCREENSHOT_WINDOW.0),
             f64::from(SCREENSHOT_WINDOW.1),
@@ -1594,5 +1604,44 @@ fn the_plasma_explosion_and_gun_laser_match_the_oracle_screenshots() -> Result<(
         }
     }
     assert!(failed.is_empty(), "largest differences {failed:?}");
+    Ok(())
+}
+
+/// With `violence` off in the save (`plays: 1`, `violence: false`), hits
+/// on the enemy of `violence_off` (`fire_shots.json`) spawn `altblood`
+/// crosses instead of blood and flash `whitness` (`Blending::Overlay`)
+/// over the stage; the screenshot (`target/screens-input/violence_off`,
+/// captured with `PB2_VIOLENCE=0`) matches the oracle outside what the
+/// stage does not draw yet within [`DECORATIONS_TOLERANCE`] (the sky's
+/// JPEG difference of 4 widened to 5 by the white overlay), and the
+/// crosses over the black wall within 1. Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> {
+    use pb2_game::page::settings::SaveValue;
+    let mut save = SaveData::new();
+    save.insert(String::from("plays"), SaveValue::Number(1.0));
+    save.insert(String::from("violence"), SaveValue::Boolean(false));
+    let (app, original) = stage_and_screenshot_with_save(
+        "test/violence_off.xml",
+        "screens-input/violence_off",
+        Frames::Recorded,
+        save,
+    )?;
+    let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+    eprintln!(
+        "violence_off: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= DECORATIONS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    let (cross_largest, _, _) = difference_inside(&app, &original, &[(485, 240, 512, 320)]);
+    eprintln!("violence_off cross on black wall: largest difference {cross_largest}");
+    assert!(
+        cross_largest <= HUD_TOLERANCE,
+        "cross difference {cross_largest}"
+    );
     Ok(())
 }

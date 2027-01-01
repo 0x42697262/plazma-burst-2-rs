@@ -19,14 +19,19 @@
 //! extra filter (a saturation and a hue rotation), unless the effect loop
 //! tinted the clip, which replaces the transform.
 //!
+//! The bloodless blood (`altblood`, shown when `violence` is off) adds a
+//! child `cross` of four diagonal white strokes (`0.4` units wide, from
+//! `4.7` to `10` in each quadrant) whose scale grows from 1 to 1.83 and
+//! whose opacity fades from 1 to 0.5 across its 10 frames.
+//!
 //! # Incomplete
-//! The bloodless blood's cross and the spawn text are not drawn.
+//! The spawn text is not drawn.
 use crate::desktop::game::display::color::{ColorFunction, ColorTransform, ExtraFilter};
 use crate::desktop::game::display::decors::{
     DecorLook, FrontChild, GameChild, InterpolationSample, add_sample, interpolated,
 };
 use crate::desktop::game::display::sheet::Part;
-use crate::desktop::game::display::{Blending, Clip};
+use crate::desktop::game::display::{Blending, Clip, Operation, StrokeSegments};
 use pb2_game::effect::{EffectClass, EffectClip, assembled_part};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::page::Game;
@@ -42,6 +47,24 @@ const BLENDINGS: [(f64, Blending); 4] = [
 
 /// The multipliers of the explosions' color transform.
 const EXPLOSION_MULTIPLIERS: [f64; 3] = [2.0, 2.0, 2.0];
+
+/// `altblood`'s cross stroke width, `setStokeStyle(0.4, '#ffffff')`.
+const ALT_BLOOD_WIDTH: f64 = 0.4;
+
+/// `altblood`'s cross stroke color, `#ffffff`.
+const ALT_BLOOD_COLOR: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
+
+/// `altblood`'s four diagonal arms: `x*(4.7), y*(4.7)` to
+/// `x*(4.7+5.3), y*(4.7+5.3)` for `x, y` in `{-1, 1}`.
+const ALT_BLOOD_SEGMENTS: [crate::desktop::game::display::Segment; 4] = [
+    ((-4.7, -4.7), (-(4.7 + 5.3), -(4.7 + 5.3))),
+    ((-4.7, 4.7), (-(4.7 + 5.3), 4.7 + 5.3)),
+    ((4.7, -4.7), (4.7 + 5.3, -(4.7 + 5.3))),
+    ((4.7, 4.7), (4.7 + 5.3, 4.7 + 5.3)),
+];
+
+/// How much `altblood`'s `cross` grows and fades across its frames.
+const ALT_BLOOD_FRAME_DELTA: (f64, f64) = (0.83, 0.5);
 
 /// `explosion_plasma_bar`'s extra filter.
 const PLASMA_BAR_FILTER: ExtraFilter = ExtraFilter {
@@ -225,6 +248,11 @@ impl DecorLook {
                 &VariableValue::Number(clip.rotation),
             ),
         );
+        let children = if clip.class == EffectClass::AltBlood {
+            vec![alt_blood_cross(clip)]
+        } else {
+            Vec::new()
+        };
         Some(Clip {
             horizontal,
             vertical,
@@ -239,8 +267,30 @@ impl DecorLook {
                 .tint
                 .map(ColorTransform::of_numbers)
                 .or_else(|| assembled_transform(clip.class)),
+            children,
             ..Clip::default()
         })
+    }
+}
+
+/// The `cross` child `AssembleEffectMovieClip` adds to `altblood`: four
+/// white diagonal segments scaled and faded by `currentFrame` across
+/// `totalFrames`.
+fn alt_blood_cross(clip: &EffectClip) -> Clip {
+    let progress = (clip.current_frame - 1.0) / (clip.total_frames - 1.0);
+    let (scale_growth, alpha_drop) = ALT_BLOOD_FRAME_DELTA;
+    let scale = 1.0 + progress * scale_growth;
+    let alpha = 1.0 - progress * alpha_drop;
+    Clip {
+        scale_x: scale,
+        scale_y: scale,
+        alpha,
+        graphics: Some(vec![Operation::Segments(StrokeSegments {
+            width: ALT_BLOOD_WIDTH,
+            color: ALT_BLOOD_COLOR,
+            segments: &ALT_BLOOD_SEGMENTS,
+        })]),
+        ..Clip::default()
     }
 }
 

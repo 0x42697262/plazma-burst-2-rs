@@ -235,6 +235,23 @@ pub(crate) enum Operation {
     Bar(BarFill),
     /// A rectangle filled and stroked as the page's shapes are.
     Shape(ShapeRectangle),
+    /// Open line segments stroked as the page's shapes are.
+    Segments(StrokeSegments),
+}
+
+/// One open line segment in user coordinates, `(start, end)`.
+pub(crate) type Segment = ((f64, f64), (f64, f64));
+
+/// `setStokeStyle(width, color)`, `moveTo`/`lineTo` pairs and `stroke()`
+/// in a graphics that does not precache.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct StrokeSegments {
+    /// `lineWidth`.
+    pub(crate) width: f64,
+    /// The stroke color, red, green, blue and alpha.
+    pub(crate) color: [u8; 4],
+    /// Each segment `(start, end)`.
+    pub(crate) segments: &'static [Segment],
 }
 
 /// `setStokeStyle(width, stroke)` where there is a stroke, then
@@ -360,6 +377,19 @@ pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
                 Operation::Image(image) => rectangle_corners(image.destination),
                 Operation::Fill(fill) => rectangle_corners(fill.rectangle),
                 Operation::Shape(shape) => rectangle_corners(shape.rectangle),
+                Operation::Segments(lines) => {
+                    return lines.segments.iter().fold(
+                        (left, top, right, bottom),
+                        |(left, top, right, bottom), (start, end)| {
+                            (
+                                left.min(start.0).min(end.0),
+                                top.min(start.1).min(end.1),
+                                right.max(start.0).max(end.0),
+                                bottom.max(start.1).max(end.1),
+                            )
+                        },
+                    );
+                }
                 Operation::Bitmap(fill) => fill.corners,
                 Operation::Bar(fill) => rectangle_corners(
                     crate::desktop::game::display::paths::gui::bar_rectangle(fill.share),
@@ -515,6 +545,9 @@ pub(crate) fn render_recording(
                     Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
                     Operation::Shape(shape) => {
                         let _ = draw_shape(surface.canvas, inside, shape);
+                    }
+                    Operation::Segments(lines) => {
+                        let _ = draw_segments(surface.canvas, inside, lines);
                     }
                     Operation::Bitmap(fill) => {
                         fill_bitmap(surface.canvas, inside, fill, surface.textures);
@@ -859,6 +892,27 @@ fn draw_shape(canvas: &mut Pixmap, context: Context, shape: &ShapeRectangle) -> 
         )?;
     }
     Some(())
+}
+
+/// [`StrokeSegments`] drawn under `context`.
+fn draw_segments(canvas: &mut Pixmap, context: Context, lines: &StrokeSegments) -> Option<()> {
+    use crate::desktop::game::display::paths::{Segment as PathSegment, Target, stroke_segments};
+    let single: Option<Vec<PathSegment>> = lines
+        .segments
+        .iter()
+        .map(|(start, end)| {
+            Some((
+                (start.0.to_f32()?, start.1.to_f32()?),
+                (end.0.to_f32()?, end.1.to_f32()?),
+            ))
+        })
+        .collect();
+    let mut target = Target {
+        canvas,
+        matrix: context.matrix,
+        alpha: context.alpha,
+    };
+    stroke_segments(&mut target, &single?, lines.width.to_f32()?, lines.color)
 }
 
 /// `rect` then `fill` of one color under `context`, smoothed at the

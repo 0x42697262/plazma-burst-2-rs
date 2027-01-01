@@ -174,6 +174,7 @@ export const maps = [
   "hud_fade",
   "plasma_explosion",
   "gun_laser",
+  "violence_off",
 ];
 
 /**

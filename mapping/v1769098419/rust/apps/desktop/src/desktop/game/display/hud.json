@@ -318,6 +318,21 @@
       "notes": []
     },
     {
+      "item": "HudLook::whitness",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the white overlay flash on stage",
+          "file": "game/scripts/ui.js",
+          "lines": "664–668",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "HudLook::clips",
       "kind": "fn",
       "original": [

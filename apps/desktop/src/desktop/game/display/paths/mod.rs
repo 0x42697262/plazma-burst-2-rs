@@ -115,6 +115,24 @@ impl Affine {
         }
     }
 
+    /// `SkMatrix::getMaxScale` for an affine matrix without perspective:
+    /// the largest singular value of its 2 by 2 linear part.
+    fn max_scale(&self) -> f32 {
+        match self.kind() {
+            Kind::Identity | Kind::Translate => 1.0,
+            Kind::ScaleTranslate => self.scale_x.abs().max(self.scale_y.abs()),
+            Kind::Affine => {
+                let first = self.scale_x * self.scale_x + self.skew_y * self.skew_y;
+                let second = self.skew_x * self.skew_x + self.scale_y * self.scale_y;
+                let cross = self.scale_x * self.skew_x + self.skew_y * self.scale_y;
+                let half_sum = 0.5 * (first + second);
+                let half_diff = 0.5 * (first - second);
+                let radius = (half_diff * half_diff + cross * cross).sqrt();
+                (half_sum + radius).max(0.0).sqrt()
+            }
+        }
+    }
+
     /// `invert`, `None` where the transform has no finite inverse.
     fn invert(&self) -> Option<Self> {
         match self.kind() {
@@ -844,6 +862,77 @@ pub(crate) fn stroke_hairline(target: &mut Target<'_>, points: &[(f32, f32)]) ->
         }
     }
     Some(())
+}
+
+/// One open line segment in single precision, `(start, end)`.
+pub(crate) type Segment = ((f32, f32), (f32, f32));
+
+/// `stroke()` of open line segments `segments` of `width` units in
+/// `color` (red, green, blue and alpha, not premultiplied), butt caps,
+/// as Skia strokes them (`SkDraw::drawPath`): a hairline with its
+/// opacity scaled by `width * maxScale` where that is below 1 pixel
+/// (`SkDrawTreatAAStrokeAsHairline`), else each segment expanded in user
+/// space by half its width and filled.
+pub(crate) fn stroke_segments(
+    target: &mut Target<'_>,
+    segments: &[Segment],
+    width: f32,
+    color: [u8; 4],
+) -> Option<()> {
+    if width <= 0.0 || segments.is_empty() {
+        return Some(());
+    }
+    let affine = Affine::of(target.matrix)?;
+    let device_width = width * affine.max_scale();
+    if device_width < 1.0 {
+        let Some(paint) = color_paint(color, target.alpha * f64::from(device_width)) else {
+            return Some(());
+        };
+        for (start, end) in segments {
+            let (mapped_start, mapped_end) = (affine.map(*start), affine.map(*end));
+            for (column, row, alpha) in hairline::hairline(mapped_start, mapped_end)? {
+                if alpha == 0 {
+                    continue;
+                }
+                match paint {
+                    Paint::Black => {
+                        let _ = blend(target, (column, row), alpha, (None, 1.0));
+                    }
+                    Paint::Solid(rgb) => {
+                        let _ = blend_solid(target, (column, row), alpha, (rgb, false));
+                    }
+                    Paint::Translucent(rgba) => {
+                        let _ = blend_translucent(target, (column, row), alpha, (rgba, false));
+                    }
+                    Paint::Linear(_) => {}
+                }
+            }
+        }
+        return Some(());
+    }
+    let Some(paint) = color_paint(color, target.alpha) else {
+        return Some(());
+    };
+    let radius = width * 0.5;
+    let mut contours = Vec::with_capacity(segments.len());
+    for (start, end) in segments {
+        let (delta_x, delta_y) = (end.0 - start.0, end.1 - start.1);
+        let length = (delta_x * delta_x + delta_y * delta_y).sqrt();
+        if length <= 0.0 {
+            continue;
+        }
+        let normal = (-delta_y / length * radius, delta_x / length * radius);
+        contours.push(vec![
+            (start.0 + normal.0, start.1 + normal.1),
+            (end.0 + normal.0, end.1 + normal.1),
+            (end.0 - normal.0, end.1 - normal.1),
+            (start.0 - normal.0, start.1 - normal.1),
+        ]);
+    }
+    if contours.is_empty() {
+        return Some(());
+    }
+    fill_contours(target, &contours, &paint)
 }
 
 #[cfg(test)]

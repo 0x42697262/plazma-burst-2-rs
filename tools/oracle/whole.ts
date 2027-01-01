@@ -61,9 +61,11 @@ if (
   throw Error("Invalid settings");
 let complete = false;
 const actions = ["370,280", "name", "300,320", "102,339"];
+const violenceOff = process.env.PB2_VIOLENCE === "0";
 if (lite) actions.push("506,214");
+actions.push(String(505 + (rate - 1) * 53) + ",235");
+if (violenceOff) actions.push("360,160", "226,260");
 actions.push(
-  String(505 + (rate - 1) * 53) + ",235",
   "104,475",
   "94,290",
   "42,188",
@@ -278,6 +280,8 @@ try {
     await session.send("Debugger.setPauseOnExceptions", { state: "all" });
   }
   if (map && process.env.PB2_SCREENSHOT) {
+    if (violenceOff && (await page.evaluate(() => Boolean(globalThis.VIOLENCE))))
+      throw Error("PB2_VIOLENCE=0 did not turn VIOLENCE off");
     // PB2_SCREENSHOT_DISPATCHES: the dispatch whose end the screenshot
     // shows, 61 by default.
     const dispatches = Number(process.env.PB2_SCREENSHOT_DISPATCHES ?? 61);

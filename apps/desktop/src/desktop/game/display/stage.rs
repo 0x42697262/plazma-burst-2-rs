@@ -632,6 +632,7 @@ impl Stage {
             layers.game,
             layers.front,
             view.hud.darkness(view.game),
+            crate::desktop::game::display::hud::HudLook::whitness(view.game),
         ];
         children.extend(view.hud.clips(view.game, &self.hud_texts));
         Clip {

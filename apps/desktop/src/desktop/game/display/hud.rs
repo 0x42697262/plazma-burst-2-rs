@@ -26,7 +26,9 @@
 //! # Incomplete
 //! A value field shows no text until the loop first writes it; here it
 //! shows the state's number (0) before.
-use crate::desktop::game::display::{Clip, DrawImage, Operation, ShapeRectangle};
+use crate::desktop::game::display::{
+    Blending, Clip, DrawImage, Operation, RectangleFill, ShapeRectangle,
+};
 use pb2_game::contact::{Event, Events};
 use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::page::Game;
@@ -45,6 +47,9 @@ const DARKNESS: (f64, f64, f64, f64) = (0.0, 0.0, 800.0, 400.0);
 
 /// Black, `#000000`.
 const BLACK: [u8; 4] = [0, 0, 0, 0xFF];
+
+/// White, `#ffffff`, for the hit marker flash `whitness`.
+const WHITE: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
 
 /// The bar's place `(x, y)` in its box and its height.
 const BAR_PLACE: (f64, f64, f64) = (58.0, 8.0, 4.0);
@@ -213,6 +218,22 @@ impl HudLook {
                 rectangle: DARKNESS,
                 fill: BLACK,
                 stroke: None,
+            })]),
+            ..Clip::default()
+        }
+    }
+
+    /// The hit marker screen flash `whitness`, right after `darkness`: a
+    /// white rectangle over the stage blended with `Blending::Overlay`,
+    /// shown and faded as the state holds it.
+    pub(crate) fn whitness(game: &Game) -> Clip {
+        Clip {
+            alpha: game.state.whitness_alpha,
+            visible: game.state.whitness_visible,
+            blending: Blending::Overlay,
+            graphics: Some(vec![Operation::Fill(RectangleFill {
+                rectangle: DARKNESS,
+                color: WHITE,
             })]),
             ..Clip::default()
         }

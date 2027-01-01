@@ -123,6 +123,21 @@
       "notes": []
     },
     {
+      "item": "alt_blood_cross",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the cross child of altblood and its frame change scaling and alpha",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "468–496",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "blending_of",
       "kind": "fn",
       "original": [
