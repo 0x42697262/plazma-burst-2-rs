@@ -379,6 +379,10 @@ pub(crate) struct DecorLook {
     flares: crate::desktop::game::display::decors::flares::FlareLooks,
     /// Shown water clips in `graphics_3d_front` order (after `shadowbmp`).
     waters: Vec<usize>,
+    /// Snow drift sprites added to the snow layer at the top of
+    /// `graphics_3d`: each entry is one drift's `(left, top, radius)`
+    /// circles.
+    snow_drifts: Vec<Vec<(f64, f64, f64)>>,
     /// Interpolation samples of the visible doors' surface links.
     surface_links: crate::desktop::game::display::decors::water::SurfaceLinkSamples,
     /// `fps_now` when the last frame handler started, for vehicle `gui`.
@@ -945,9 +949,17 @@ impl DecorLook {
                 self.game_layer.push(GameChild::Gun(*at));
                 self.gun_children.remove(at);
             }
+            MapEvent::Light(pb2_game::map_load::lighting::LightEvent::Snow(rects)) => {
+                self.snow_drifts.push(rects.clone());
+            }
             MapEvent::Simulation(event) => self.follow_event(event),
             _ => {}
         }
+    }
+
+    /// Snow drift circles collected during `LoadMap`.
+    pub(crate) fn snow_drifts(&self) -> &[Vec<(f64, f64, f64)>] {
+        &self.snow_drifts
     }
 
     /// Read all pending barrel, vehicle, flare and surface link
@@ -1271,8 +1283,14 @@ impl DecorLook {
         let state = &game.state;
         let is_interpolated = state.unlimited_screen_refresh_rate && state.system_non_stop;
         let part_of = |name: &str| parts.sheets.and_then(|sheets| sheets.loaded(name));
-        let effect_child =
-            |at: usize| self.effect_clip(game, at, (&part_of, moment, is_interpolated));
+        let effect_child = |at: usize| {
+            self.effect_clip(
+                game,
+                at,
+                (&part_of, parts.spawn_texts),
+                (moment, is_interpolated),
+            )
+        };
         let decor_child = |at: usize| {
             let stored = game.level.decors.get(at)?;
             let mut moved = None;
@@ -1487,6 +1505,10 @@ pub(crate) struct DecorParts<'parts> {
         crate::desktop::game::display::decors::vehicles::VehicleGuiAssets<'parts>,
     /// The six lens flare textures `flare_1` to `flare_6`.
     pub(crate) flares: [Option<crate::desktop::game::display::decors::flares::FlareTexture>; 6],
+    /// Precached spawn text fields (`EffectClass::SpawnText`).
+    pub(crate) spawn_texts: Option<
+        &'parts BTreeMap<String, crate::desktop::game::display::decors::effects::SpawnTextImage>,
+    >,
 }
 
 /// What the text field of a decoration at text frame `frame` draws: its

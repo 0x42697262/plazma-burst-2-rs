@@ -209,6 +209,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
 
     fn draw(&mut self, game: &Game, time: f64) {
         self.characters.take_nicks(game);
+        self.hud.sync_game(game);
         self.decors.read_effect_samples(game);
         self.decors.read_projectile_samples(game);
         self.decors.read_world_samples(game);
@@ -226,8 +227,18 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
         self.hud.follow(&events);
     }
 
+    fn timeout_ended(&mut self, events: Events) {
+        for event in &events.0 {
+            if matches!(event, Event::SaveGame) {
+                self.wants_save = true;
+            }
+        }
+        self.frame_change_ended(events);
+    }
+
     fn display_frame_listeners(&mut self, game: &Game) {
         self.characters.take_nicks(game);
+        self.hud.sync_game(game);
         self.decors.animate(game);
     }
 }

@@ -28,7 +28,8 @@ pub(crate) mod gui;
 pub(crate) mod hairline;
 
 use crate::desktop::game::display::sampling::coverage::{
-    Alphas, Blitting, Shape, path_coverage, polygon_coverage,
+    Alphas, Blitting, Segment as CoverageSegment, Shape, path_coverage, polygon_coverage,
+    segments_coverage,
 };
 use crate::desktop::game::display::{Blending, Matrix};
 use num_traits::ToPrimitive;
@@ -289,6 +290,18 @@ pub(crate) struct LinearGradient {
     pub(crate) colors: [[u8; 3]; 2],
 }
 
+/// `createLinearGradient(x0, y0, x1, y1)` with two translucent stops at
+/// 0 and 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct AlphaLinearGradient {
+    /// `(x0, y0)`.
+    pub(crate) start: (f32, f32),
+    /// `(x1, y1)`.
+    pub(crate) end: (f32, f32),
+    /// The colors at 0 and 1, red, green, blue and alpha.
+    pub(crate) colors: [[u8; 4]; 2],
+}
+
 /// What fills or strokes a path.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Paint {
@@ -299,8 +312,10 @@ pub(crate) enum Paint {
     /// A color neither opaque nor transparent, red, green, blue and alpha
     /// (not premultiplied).
     Translucent([u8; 4]),
-    /// A linear gradient.
+    /// A linear gradient of opaque stops.
     Linear(LinearGradient),
+    /// A linear gradient of translucent stops.
+    AlphaLinear(AlphaLinearGradient),
 }
 
 /// `pts_to_unit_matrix`: the gradient's line to the unit line on x.
@@ -368,6 +383,42 @@ impl Shader {
             if let (Some(slot), Some(base)) = (factor.get_mut(channel), bias.get_mut(channel)) {
                 *slot = unit(*second) - unit(*first);
                 *base = unit(*first);
+            }
+        }
+        Some(Self {
+            total,
+            factor,
+            bias,
+        })
+    }
+
+    /// The shader of a translucent two-stop gradient under `device`,
+    /// `None` where the transform has no inverse.
+    fn new_alpha(gradient: &AlphaLinearGradient, device: Affine) -> Option<Self> {
+        let inverse = device.invert()?;
+        let total = Affine::concat(points_to_unit((gradient.start, gradient.end)), inverse);
+        let premultiplied = |[red, green, blue, alpha]: [u8; 4]| {
+            let alpha_unit = f32::from(alpha) / CHANNEL_TOP;
+            [
+                f32::from(red) / CHANNEL_TOP * alpha_unit,
+                f32::from(green) / CHANNEL_TOP * alpha_unit,
+                f32::from(blue) / CHANNEL_TOP * alpha_unit,
+                alpha_unit,
+            ]
+        };
+        let left = premultiplied(gradient.colors[0]);
+        let right = premultiplied(gradient.colors[1]);
+        let mut factor = [0.0; 4];
+        let mut bias = [0.0; 4];
+        for channel in 0..4 {
+            if let (Some(slot), Some(base), Some(first), Some(second)) = (
+                factor.get_mut(channel),
+                bias.get_mut(channel),
+                left.get(channel),
+                right.get(channel),
+            ) {
+                *slot = *second - *first;
+                *base = *first;
             }
         }
         Some(Self {
@@ -609,6 +660,190 @@ pub(crate) fn fill_contours(
     paint_alphas(target, &alphas, None, paint)
 }
 
+/// Quarter-circle conic weight (`sqrt(2) / 2`).
+const QUARTER_CIRCLE_WEIGHT: f32 = core::f32::consts::FRAC_1_SQRT_2;
+
+/// Subdivide a conic `(start, control, end)` with `weight` into
+/// `2^depth` quadratic segments (`SkConic::chop` + `chopIntoQuadsPOW2`).
+fn push_conic_quads(
+    (start, control, end): ((f32, f32), (f32, f32), (f32, f32)),
+    weight: f32,
+    depth: u32,
+    out: &mut Vec<CoverageSegment>,
+) {
+    if depth == 0 {
+        out.push(CoverageSegment::Quadratic([start, control, end]));
+        return;
+    }
+    let scale = 1.0 / (1.0 + weight);
+    let left_control = (
+        (start.0 + weight * control.0) * scale,
+        (start.1 + weight * control.1) * scale,
+    );
+    let right_control = (
+        (weight * control.0 + end.0) * scale,
+        (weight * control.1 + end.1) * scale,
+    );
+    let middle = (
+        (left_control.0 + right_control.0) * 0.5,
+        (left_control.1 + right_control.1) * 0.5,
+    );
+    let half_weight = ((1.0 + weight) * 0.5).sqrt();
+    push_conic_quads((start, left_control, middle), half_weight, depth - 1, out);
+    push_conic_quads((middle, right_control, end), half_weight, depth - 1, out);
+}
+
+/// Subdivision depth (`pow2`) for a quarter-circle conic of radius
+/// `corner` (`SkConic::computeQuadPOW2` at `tol = 0.25`, at least 1).
+fn round_rect_quad_depth(corner: f32) -> u32 {
+    const TOLERANCE: f32 = 0.25;
+    const MAX_DEPTH: u32 = 5;
+    let factor = (QUARTER_CIRCLE_WEIGHT - 1.0) / (4.0 * (1.0 + QUARTER_CIRCLE_WEIGHT));
+    let mut error = (factor * corner).abs() * core::f32::consts::SQRT_2;
+    let mut depth = 1_u32;
+    error *= 0.25;
+    while depth < MAX_DEPTH && error > TOLERANCE {
+        error *= 0.25;
+        depth += 1;
+    }
+    depth
+}
+
+/// `roundRect` then `fill()` with `paint` on `target`: four straight
+/// sides and four quarter-circle corners decomposed into Skia's conic
+/// quadratics (`SkConic::chopIntoQuadsPOW2`), with the radius clamped
+/// to half the smaller side.
+pub(crate) fn fill_round_rect(
+    target: &mut Target<'_>,
+    (left, top, width, height): (f32, f32, f32, f32),
+    radius: f32,
+    paint: &Paint,
+) -> Option<()> {
+    if width <= 0.0 || height <= 0.0 {
+        return Some(());
+    }
+    let right = left + width;
+    let bottom = top + height;
+    let corner = radius.max(0.0).min(width * 0.5).min(height * 0.5);
+    if corner == 0.0 {
+        return fill_polygon(
+            target,
+            &[(left, top), (right, top), (right, bottom), (left, bottom)],
+            None,
+            paint,
+        );
+    }
+    let affine = Affine::of(target.matrix)?;
+    let map = |point: (f32, f32)| affine.map(point);
+    let depth = round_rect_quad_depth(corner * affine.max_scale());
+    let mut segments = Vec::with_capacity(20);
+    if left + corner < right - corner {
+        segments.push(CoverageSegment::Line([
+            map((left + corner, top)),
+            map((right - corner, top)),
+        ]));
+    }
+    push_conic_quads(
+        (
+            map((right - corner, top)),
+            map((right, top)),
+            map((right, top + corner)),
+        ),
+        QUARTER_CIRCLE_WEIGHT,
+        depth,
+        &mut segments,
+    );
+    if top + corner < bottom - corner {
+        segments.push(CoverageSegment::Line([
+            map((right, top + corner)),
+            map((right, bottom - corner)),
+        ]));
+    }
+    push_conic_quads(
+        (
+            map((right, bottom - corner)),
+            map((right, bottom)),
+            map((right - corner, bottom)),
+        ),
+        QUARTER_CIRCLE_WEIGHT,
+        depth,
+        &mut segments,
+    );
+    if left + corner < right - corner {
+        segments.push(CoverageSegment::Line([
+            map((right - corner, bottom)),
+            map((left + corner, bottom)),
+        ]));
+    }
+    push_conic_quads(
+        (
+            map((left + corner, bottom)),
+            map((left, bottom)),
+            map((left, bottom - corner)),
+        ),
+        QUARTER_CIRCLE_WEIGHT,
+        depth,
+        &mut segments,
+    );
+    if top + corner < bottom - corner {
+        segments.push(CoverageSegment::Line([
+            map((left, bottom - corner)),
+            map((left, top + corner)),
+        ]));
+    }
+    push_conic_quads(
+        (
+            map((left, top + corner)),
+            map((left, top)),
+            map((left + corner, top)),
+        ),
+        QUARTER_CIRCLE_WEIGHT,
+        depth,
+        &mut segments,
+    );
+    let mut bounds = (
+        f32::INFINITY,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+        f32::NEG_INFINITY,
+    );
+    let mut point_count = 0_usize;
+    let mut grow = |point: (f32, f32)| {
+        bounds.0 = bounds.0.min(point.0);
+        bounds.1 = bounds.1.min(point.1);
+        bounds.2 = bounds.2.max(point.0);
+        bounds.3 = bounds.3.max(point.1);
+        point_count += 1;
+    };
+    for segment in &segments {
+        match segment {
+            CoverageSegment::Line(points) => {
+                for point in points {
+                    grow(*point);
+                }
+            }
+            CoverageSegment::Quadratic(points) => {
+                for point in points {
+                    grow(*point);
+                }
+            }
+            CoverageSegment::Cubic(points) => {
+                for point in points {
+                    grow(*point);
+                }
+            }
+        }
+    }
+    let clip = canvas_bounds(target.canvas)?;
+    let alphas = segments_coverage(
+        &segments,
+        (point_count, bounds),
+        (clip, None),
+        Shape::Concave,
+    )?;
+    paint_alphas(target, &alphas, None, paint)
+}
+
 /// The coverage `alphas`, under `clip` where one is set, painted with
 /// `paint` onto `target`.
 fn paint_alphas(
@@ -620,14 +855,17 @@ fn paint_alphas(
     let shader = match paint {
         Paint::Black | Paint::Solid(_) | Paint::Translucent(_) => None,
         Paint::Linear(gradient) => Some(Shader::new(gradient, Affine::of(target.matrix)?)?),
+        Paint::AlphaLinear(gradient) => {
+            Some(Shader::new_alpha(gradient, Affine::of(target.matrix)?)?)
+        }
     };
     let solid = match paint {
         Paint::Solid(color) => Some((*color, alphas.is_mask())),
-        Paint::Black | Paint::Linear(_) | Paint::Translucent(_) => None,
+        Paint::Black | Paint::Linear(_) | Paint::AlphaLinear(_) | Paint::Translucent(_) => None,
     };
     let translucent = match paint {
         Paint::Translucent(color) => Some(*color),
-        Paint::Black | Paint::Solid(_) | Paint::Linear(_) => None,
+        Paint::Black | Paint::Solid(_) | Paint::Linear(_) | Paint::AlphaLinear(_) => None,
     };
     let composite = match (target.blending, paint) {
         (Blending::Overlay | Blending::Multiply, Paint::Solid([red, green, blue])) => {
@@ -989,7 +1227,7 @@ pub(crate) fn stroke_segments(
                     Paint::Translucent(rgba) => {
                         let _ = blend_translucent(target, (column, row), alpha, (rgba, false));
                     }
-                    Paint::Linear(_) => {}
+                    Paint::Linear(_) | Paint::AlphaLinear(_) => {}
                 }
             }
         }

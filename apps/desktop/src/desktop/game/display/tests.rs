@@ -402,6 +402,7 @@ fn the_walls_layers_follow_the_loader() {
         ((400.0, 215.0), 0.0),
         (None, no_decors, &no_links),
         (made, None),
+        (&[], None),
     );
     let (back, front) = (made_layers.back, made_layers.front);
     for layer in [&back, &front, &made_layers.game] {
@@ -752,5 +753,164 @@ fn the_transformed_draws_match_the_browsers() -> Result<(), String> {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
+    Ok(())
+}
+
+/// Rounded rectangles leave their cut corners transparent while filling
+/// their interior, and polygons fill their enclosed triangle.
+#[test]
+fn round_rect_and_polygon_fill_inside_their_shapes() -> Result<(), String> {
+    use crate::desktop::game::display::{ShapePolygon, ShapeRoundRect};
+    use tiny_skia::PremultipliedColorU8;
+    const TRIANGLE: [(f64, f64); 3] = [(10.0, 20.0), (20.0, 20.0), (15.0, 28.0)];
+    let mut canvas = Pixmap::new(32, 32).ok_or("no canvas")?;
+    let clip = Clip {
+        graphics: Some(vec![
+            Operation::RoundRect(ShapeRoundRect {
+                rectangle: (4.0, 4.0, 20.0, 14.0),
+                radius: 5.0,
+                fill: [0x20, 0x40, 0x80, 0xFF],
+            }),
+            Operation::Polygon(ShapePolygon {
+                points: &TRIANGLE,
+                fill: [0xFF, 0x10, 0x20, 0xFF],
+            }),
+        ]),
+        ..Clip::default()
+    };
+    let _ = render_recursively(&clip, Context::default(), &mut canvas, &[]);
+    assert_eq!(
+        canvas.pixel(14, 10).map(PremultipliedColorU8::alpha),
+        Some(0xFF)
+    );
+    assert_eq!(canvas.pixel(4, 4).map(PremultipliedColorU8::alpha), Some(0));
+    assert_eq!(
+        canvas.pixel(15, 22).map(PremultipliedColorU8::red),
+        Some(0xFF)
+    );
+    assert_eq!(
+        canvas.pixel(10, 27).map(PremultipliedColorU8::alpha),
+        Some(0)
+    );
+    Ok(())
+}
+
+/// Precached snow drifts and falling snow flakes take their original
+/// layer order: back flakes reversed at the bottom of `graphics_3d`,
+/// drifts at the top of `graphics_3d`, front flakes in
+/// `graphics_3d_front`.
+#[test]
+fn snow_drifts_and_flakes_take_their_layers() -> Result<(), String> {
+    use crate::desktop::game::display::backgrounds::{BackgroundPlaces, backgrounds};
+    use crate::desktop::game::display::precache::precache_snow;
+    use crate::desktop::game::display::walls::{SNOW_COLOR, layers};
+    let precached = precache_snow(&[(10.0, -5.0, 10.0)], SNOW_COLOR).ok_or("no snow drift")?;
+    assert!(
+        precached
+            .canvas
+            .pixels()
+            .iter()
+            .any(|pixel| pixel.alpha() > 0)
+    );
+    let drift_image = DrawImage {
+        texture: 0,
+        source: (0.0, 0.0, 10.0, 10.0),
+        destination: (10.0, -5.0, 10.0, 10.0),
+    };
+    let mut game = pb2_game::page::Game::default();
+    game.state.flakes.flakes.push(pb2_game::flakes::Flake {
+        front: false,
+        position_horizontal: 11.0,
+        visible: true,
+        alpha: 0.5,
+        ..pb2_game::flakes::Flake::default()
+    });
+    game.state.flakes.flakes.push(pb2_game::flakes::Flake {
+        front: false,
+        position_horizontal: 22.0,
+        visible: true,
+        alpha: 0.5,
+        ..pb2_game::flakes::Flake::default()
+    });
+    game.state.flakes.flakes.push(pb2_game::flakes::Flake {
+        front: true,
+        position_horizontal: 33.0,
+        visible: true,
+        alpha: 0.5,
+        ..pb2_game::flakes::Flake::default()
+    });
+    let none = |_: pb2_game::map_load::level::BackgroundImage, _: Option<[f64; 3]>| None;
+    let made = backgrounds(
+        &game.level,
+        (&BackgroundPlaces::default(), (None, None)),
+        ((0.0, 0.0), 1.0),
+        &none,
+    );
+    let no_decors = crate::desktop::game::display::decors::DecorClips {
+        game_layer: Vec::new(),
+        waters: Vec::new(),
+        front: (Vec::new(), Vec::new()),
+    };
+    let no_links = crate::desktop::game::display::decors::water::SurfaceLinkSamples::default();
+    let built = layers(
+        &game,
+        ((0.0, 0.0), 0.0),
+        (None, no_decors, &no_links),
+        (made, None),
+        (&[drift_image], None),
+    );
+    assert_eq!(
+        built.back.children.first().map(|clip| clip.horizontal),
+        Some(22.0)
+    );
+    assert_eq!(
+        built.back.children.get(1).map(|clip| clip.horizontal),
+        Some(11.0)
+    );
+    let last_back = built
+        .back
+        .children
+        .last()
+        .ok_or("no snow drift container")?;
+    assert_eq!(last_back.children.len(), 1);
+    assert_eq!(
+        built.front.children.last().map(|clip| clip.horizontal),
+        Some(33.0)
+    );
+    Ok(())
+}
+
+/// Colored `htmlText` precaches green and white spans and sizes a
+/// `SpawnText` bubble around its right bound.
+#[test]
+fn html_text_parses_font_color_and_bounds() -> Result<(), String> {
+    use crate::desktop::game::display::text::Font;
+    use crate::desktop::game::display::text::field::{Align, HtmlField, precache_html};
+    let root = crate::desktop::settings::default_assets();
+    let bytes =
+        std::fs::read(root.join("fonts").join("Roboto.ttf")).map_err(|error| error.to_string())?;
+    let mut font = Font::from_bytes(bytes).ok_or("no font")?;
+    let field = HtmlField {
+        html: "<font color='#00FF00'>Hi</font> there",
+        size: 33.0,
+        align: Align::Left,
+        color: [0xFF, 0xFF, 0xFF, 0xFF],
+        shadows: &[],
+        letter_spacing: 0.0,
+        scale: 1.0 / 3.0,
+        custom_antialias: false,
+    };
+    let precached = precache_html(&mut font, &field).ok_or("no precache")?;
+    assert!(precached.bounds.2 > 0.0);
+    let (canvas, _) = precached.canvas.ok_or("empty canvas")?;
+    let has_green = canvas
+        .pixels()
+        .iter()
+        .any(|pixel| pixel.green() > 150 && pixel.red() < 20);
+    let has_white = canvas
+        .pixels()
+        .iter()
+        .any(|pixel| pixel.red() > 150 && pixel.green() > 150 && pixel.blue() > 150);
+    assert!(has_green && has_white);
     Ok(())
 }

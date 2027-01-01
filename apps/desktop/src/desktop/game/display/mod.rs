@@ -251,8 +251,51 @@ pub(crate) enum Operation {
     Bar(BarFill),
     /// A rectangle filled and stroked as the page's shapes are.
     Shape(ShapeRectangle),
+    /// A convex polygon filled as the page's shapes are.
+    Polygon(ShapePolygon),
+    /// A rounded rectangle filled as the page's shapes are.
+    RoundRect(ShapeRoundRect),
+    /// A rectangle filled with a two-stop translucent linear gradient.
+    Gradient(ShapeGradient),
     /// Open line segments stroked as the page's shapes are.
     Segments(StrokeSegments),
+}
+
+/// `beginFill(fill)`, a closed convex polygon and `endFill()` in a
+/// graphics that does not precache.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ShapePolygon {
+    /// Vertices in user coordinates.
+    pub(crate) points: &'static [(f64, f64)],
+    /// The fill color, red, green, blue and alpha.
+    pub(crate) fill: [u8; 4],
+}
+
+/// `beginFill(fill)`, `drawRoundRect(x, y, width, height, radius)` and
+/// `endFill()` in a graphics that does not precache.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ShapeRoundRect {
+    /// `x`, `y`, `width`, `height`.
+    pub(crate) rectangle: (f64, f64, f64, f64),
+    /// Corner radius.
+    pub(crate) radius: f64,
+    /// The fill color, red, green, blue and alpha.
+    pub(crate) fill: [u8; 4],
+}
+
+/// `createLinearGradient(x0, y0, x1, y1, [0, 1], colors)`,
+/// `drawRect(x, y, width, height)` and `endFill()` in a graphics that
+/// does not precache.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct ShapeGradient {
+    /// `x`, `y`, `width`, `height`.
+    pub(crate) rectangle: (f64, f64, f64, f64),
+    /// Gradient start `(x0, y0)`.
+    pub(crate) start: (f64, f64),
+    /// Gradient end `(x1, y1)`.
+    pub(crate) end: (f64, f64),
+    /// Colors at stops 0 and 1, red, green, blue and alpha.
+    pub(crate) colors: [[u8; 4]; 2],
 }
 
 /// One open line segment in user coordinates, `(start, end)`.
@@ -353,6 +396,9 @@ pub(crate) struct Clip {
     pub(crate) color_filter: Option<ColorFilter>,
     /// `context2d_prerender_callback`, a far background's fill.
     pub(crate) prerender: Option<FarFill>,
+    /// Axis-aligned mask rectangle `(x, y, width, height)` applied to this
+    /// clip's graphics and children (`ctx.rect(...); ctx.clip()`).
+    pub(crate) mask_rect: Option<(f64, f64, f64, f64)>,
     /// `onOcclusionTest`: the key its result is recorded under as
     /// `last_occlusion_result`, and the result the test gives at this
     /// drawing; a clip whose test fails draws nothing, its children
@@ -378,6 +424,7 @@ impl Default for Clip {
             color_transform: None,
             color_filter: None,
             prerender: None,
+            mask_rect: None,
             occlusion: None,
             children: Vec::new(),
         }
@@ -395,6 +442,21 @@ pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
                 Operation::Image(image) => rectangle_corners(image.destination),
                 Operation::Fill(fill) => rectangle_corners(fill.rectangle),
                 Operation::Shape(shape) => rectangle_corners(shape.rectangle),
+                Operation::RoundRect(round) => rectangle_corners(round.rectangle),
+                Operation::Gradient(gradient) => rectangle_corners(gradient.rectangle),
+                Operation::Polygon(polygon) => {
+                    return polygon.points.iter().fold(
+                        (left, top, right, bottom),
+                        |(left, top, right, bottom), (horizontal, vertical)| {
+                            (
+                                left.min(*horizontal),
+                                top.min(*vertical),
+                                right.max(*horizontal),
+                                bottom.max(*vertical),
+                            )
+                        },
+                    );
+                }
                 Operation::Segments(lines) => {
                     return lines.segments.iter().fold(
                         (left, top, right, bottom),
@@ -541,6 +603,98 @@ pub(crate) fn render_recording(
         }
     }
     let inside = enter(context, clip);
+    if let Some(rect) = clip.mask_rect {
+        return render_clipped(clip, inside, rect, surface, occlusions);
+    }
+    render_body(clip, inside, surface, occlusions)
+}
+
+/// Render `clip`'s graphics and children inside an axis-aligned clip
+/// rectangle `(x, y, width, height)` in `inside`'s user space.
+fn render_clipped(
+    clip: &Clip,
+    inside: Context,
+    (left, top, width, height): (f64, f64, f64, f64),
+    surface: &mut Surface<'_>,
+    occlusions: &mut Vec<(usize, bool)>,
+) -> ControlFlow<()> {
+    let corners =
+        rectangle_corners((left, top, width, height)).map(|corner| apply(inside.matrix, corner));
+    let (min_x, min_y, max_x, max_y) = corners.iter().fold(
+        (
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ),
+        |(min_x, min_y, max_x, max_y), (horizontal, vertical)| {
+            (
+                min_x.min(*horizontal),
+                min_y.min(*vertical),
+                max_x.max(*horizontal),
+                max_y.max(*vertical),
+            )
+        },
+    );
+    let canvas_width = usize::try_from(surface.canvas.width()).unwrap_or(0);
+    let canvas_height = usize::try_from(surface.canvas.height()).unwrap_or(0);
+    let start_x = min_x
+        .floor()
+        .max(0.0)
+        .to_usize()
+        .unwrap_or(0)
+        .min(canvas_width);
+    let start_y = min_y
+        .floor()
+        .max(0.0)
+        .to_usize()
+        .unwrap_or(0)
+        .min(canvas_height);
+    let end_x = max_x
+        .ceil()
+        .max(0.0)
+        .to_usize()
+        .unwrap_or(0)
+        .min(canvas_width);
+    let end_y = max_y
+        .ceil()
+        .max(0.0)
+        .to_usize()
+        .unwrap_or(0)
+        .min(canvas_height);
+    let mut scratch = surface.canvas.clone();
+    let mut inner = Surface {
+        canvas: &mut scratch,
+        textures: surface.textures,
+        arrays: surface.arrays,
+        cache: surface.cache,
+        time: surface.time,
+    };
+    let flow = render_body(clip, inside, &mut inner, occlusions);
+    if start_x < end_x && start_y < end_y {
+        let dest_pixels = surface.canvas.pixels_mut();
+        let src_pixels = scratch.pixels();
+        for row in start_y..end_y {
+            let row_start = row * canvas_width;
+            if let (Some(dest_row), Some(src_row)) = (
+                dest_pixels.get_mut(row_start + start_x..row_start + end_x),
+                src_pixels.get(row_start + start_x..row_start + end_x),
+            ) {
+                dest_row.copy_from_slice(src_row);
+            }
+        }
+    }
+    flow
+}
+
+/// Render `clip`'s prerender callback, graphics and children onto
+/// `surface` with `inside`.
+fn render_body(
+    clip: &Clip,
+    inside: Context,
+    surface: &mut Surface<'_>,
+    occlusions: &mut Vec<(usize, bool)>,
+) -> ControlFlow<()> {
     if let Some(far) = &clip.prerender {
         far_fill(surface.canvas, inside, far, surface.textures)?;
     }
@@ -563,6 +717,15 @@ pub(crate) fn render_recording(
                     Operation::Fill(fill) => fill_rectangle(surface.canvas, inside, fill),
                     Operation::Shape(shape) => {
                         let _ = draw_shape(surface.canvas, inside, shape);
+                    }
+                    Operation::Polygon(polygon) => {
+                        let _ = draw_polygon(surface.canvas, inside, polygon);
+                    }
+                    Operation::RoundRect(round) => {
+                        let _ = draw_round_rect(surface.canvas, inside, round);
+                    }
+                    Operation::Gradient(gradient) => {
+                        let _ = draw_gradient(surface.canvas, inside, gradient);
                     }
                     Operation::Segments(lines) => {
                         let _ = draw_segments(surface.canvas, inside, lines);
@@ -911,6 +1074,80 @@ fn draw_shape(canvas: &mut Pixmap, context: Context, shape: &ShapeRectangle) -> 
         )?;
     }
     Some(())
+}
+
+/// [`ShapePolygon`] drawn under `context`.
+fn draw_polygon(canvas: &mut Pixmap, context: Context, shape: &ShapePolygon) -> Option<()> {
+    use crate::desktop::game::display::paths::{Target, color_paint, fill_polygon};
+    let points: Option<Vec<(f32, f32)>> = shape
+        .points
+        .iter()
+        .map(|(horizontal, vertical)| Some((horizontal.to_f32()?, vertical.to_f32()?)))
+        .collect();
+    let mut target = Target {
+        canvas,
+        matrix: context.matrix,
+        alpha: context.alpha,
+        blending: context.blending,
+    };
+    if let Some(paint) = color_paint(shape.fill, context.alpha) {
+        fill_polygon(&mut target, &points?, None, &paint)?;
+    }
+    Some(())
+}
+
+/// [`ShapeRoundRect`] drawn under `context`.
+fn draw_round_rect(canvas: &mut Pixmap, context: Context, shape: &ShapeRoundRect) -> Option<()> {
+    use crate::desktop::game::display::paths::{Target, color_paint, fill_round_rect};
+    let (left, top, width, height) = shape.rectangle;
+    let rectangle = (
+        left.to_f32()?,
+        top.to_f32()?,
+        width.to_f32()?,
+        height.to_f32()?,
+    );
+    let mut target = Target {
+        canvas,
+        matrix: context.matrix,
+        alpha: context.alpha,
+        blending: context.blending,
+    };
+    if let Some(paint) = color_paint(shape.fill, context.alpha) {
+        fill_round_rect(&mut target, rectangle, shape.radius.to_f32()?, &paint)?;
+    }
+    Some(())
+}
+
+/// [`ShapeGradient`] drawn under `context`.
+fn draw_gradient(canvas: &mut Pixmap, context: Context, shape: &ShapeGradient) -> Option<()> {
+    use crate::desktop::game::display::paths::{
+        AlphaLinearGradient, Paint as PathPaint, Target, fill_polygon,
+    };
+    let (left, top, width, height) = shape.rectangle;
+    let (left, top, width, height) = (
+        left.to_f32()?,
+        top.to_f32()?,
+        width.to_f32()?,
+        height.to_f32()?,
+    );
+    let (right, bottom) = (left + width, top + height);
+    let gradient = AlphaLinearGradient {
+        start: (shape.start.0.to_f32()?, shape.start.1.to_f32()?),
+        end: (shape.end.0.to_f32()?, shape.end.1.to_f32()?),
+        colors: shape.colors,
+    };
+    let mut target = Target {
+        canvas,
+        matrix: context.matrix,
+        alpha: context.alpha,
+        blending: context.blending,
+    };
+    fill_polygon(
+        &mut target,
+        &[(left, top), (right, top), (right, bottom), (left, bottom)],
+        None,
+        &PathPaint::AlphaLinear(gradient),
+    )
 }
 
 /// [`StrokeSegments`] drawn under `context`.
