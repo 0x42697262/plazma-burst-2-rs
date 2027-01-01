@@ -267,6 +267,10 @@ pub(crate) struct Stage {
     snow_drifts: Vec<Vec<(f64, f64, f64)>>,
     /// Precached snow drift canvases (`snow_front` children).
     snow_images: Vec<DrawImage>,
+    /// Last custom-image store version uploaded into [`Stage::custom_images`].
+    custom_images_version: u64,
+    /// Uploaded custom-image decoration bitmaps keyed by numeric id.
+    custom_images: BTreeMap<u64, DrawImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -361,6 +365,8 @@ impl Stage {
             spawn_texts: BTreeMap::new(),
             snow_drifts: Vec::new(),
             snow_images: Vec::new(),
+            custom_images_version: 0,
+            custom_images: BTreeMap::new(),
         })
     }
 
@@ -811,6 +817,32 @@ impl Stage {
         }
     }
 
+    /// Upload newly loaded custom-image bitmaps from `store` into the
+    /// stage's texture table.
+    fn update_custom_images(
+        &mut self,
+        store: &crate::desktop::game::display::decors::custom_images::CustomImageStore,
+    ) {
+        if self.custom_images_version == store.version() {
+            return;
+        }
+        self.custom_images.clear();
+        for (key, pixmap) in store.loaded_bitmaps() {
+            let size = (f64::from(pixmap.width()), f64::from(pixmap.height()));
+            self.textures.push(Some(pixmap.clone()));
+            let texture = self.textures.len() - 1;
+            self.custom_images.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (0.0, 0.0, size.0, size.1),
+                },
+            );
+        }
+        self.custom_images_version = store.version();
+    }
+
     /// Precache the snow drift sprites where they changed.
     fn update_snow_drifts(&mut self, drifts: &[Vec<(f64, f64, f64)>]) {
         if self.snow_drifts == drifts {
@@ -937,6 +969,7 @@ impl Stage {
             },
             flares: self.flare_textures,
             spawn_texts: Some(&self.spawn_texts),
+            custom_images: Some(&self.custom_images),
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
@@ -1004,6 +1037,7 @@ impl Stage {
         }
         self.update_edges(&view.game.level.edge_panels);
         self.update_snow_drifts(view.decors.snow_drifts());
+        self.update_custom_images(view.decors.custom_images());
         self.load_backgrounds(&view.game.level.background_fills);
         self.update_shared_backgrounds(&view.game.level);
         self.update_light_map(view.lights);
