@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/integrity.rs",
+  "items": [
+    {
+      "item": "AUTHOR_BASE64",
+      "kind": "const",
+      "original": [
+        {
+          "description": "base64 author login check",
+          "file": "game/scripts/main.js",
+          "lines": "945",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIVE_URL_SUBSTRING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "live path substring check",
+          "file": "game/scripts/main.js",
+          "lines": "946",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NATIVE_CODE_MARKER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "native function filter marker",
+          "file": "game/scripts/main.js",
+          "lines": "1074",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPECTED_PATH_MARKER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "path marker check",
+          "file": "game/scripts/main.js",
+          "lines": "1048",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCAN_INTERVAL_MS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "integrity scan interval",
+          "file": "game/scripts/main.js",
+          "lines": "956",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TAMPER_RELOAD_DELAY_MS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "reload timeout after tamper report",
+          "file": "game/scripts/main.js",
+          "lines": "1045",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOURCE_PREVIEW_UNITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "function source preview length",
+          "file": "game/scripts/main.js",
+          "lines": "991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TAMPER_REASONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "tamper reason codes 1, 2, 3",
+          "file": "game/scripts/main.js",
+          "lines": "978–1026",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_TAMPER_DETAIL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "initial tamper detail value",
+          "file": "game/scripts/main.js",
+          "lines": "960",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WatchedReference",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "23 watched array references",
+          "file": "game/scripts/main.js",
+          "lines": "1113–1135",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageGuard::on_load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "window.onload integrity setup",
+          "file": "game/scripts/main.js",
+          "lines": "1140–1144",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageGuard::setup",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "integrity guard setup",
+          "file": "game/scripts/main.js",
+          "lines": "903–1138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageGuard::close_protected_arrays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "close_protected_arrays",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "140–155",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageGuard::step_protected_arrays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "protected array scan step",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "160–186",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PageGuard::scan",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "periodic integrity scan",
+          "file": "game/scripts/main.js",
+          "lines": "939–1060",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -26,7 +26,7 @@ use pb2_js_number::js_ceil;
 
 /// The delays between two packets of a socket and of a peer connection,
 /// in milliseconds.
-const SEND_DELAY: (f64, f64) = (16.0, 4.0);
+pub(crate) const SEND_DELAY: (f64, f64) = (16.0, 4.0);
 
 /// The bytes a socket and a peer connection may send per millisecond.
 const BUDGET_RATE: (f64, f64) = (30.0, 120.0);

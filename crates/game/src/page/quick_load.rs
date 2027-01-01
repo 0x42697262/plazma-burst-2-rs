@@ -146,9 +146,14 @@ fn load_save(page: &mut Page, host: &mut impl PageHost, events: &mut Events) -> 
     page.layout
         .resize(game.state.render_resolution, inner_width, inner_height);
     crate::chat_message::chat_new_message(&mut game.state, events, text::LOADED)?;
-    restart_page_guard(&mut game.state, &mut game.level, events, &mut || {
-        host.date_now()
-    })
+    restart_page_guard(
+        &mut game.state,
+        &mut game.level,
+        &mut page.guard,
+        page.window.as_ref(),
+        events,
+        &mut || host.date_now(),
+    )
 }
 
 /// `restart_page_guard()` of the page: in single player the page's
@@ -157,13 +162,11 @@ fn load_save(page: &mut Page, host: &mut impl PageHost, events: &mut Events) -> 
 /// `null`), then the protected arrays close. `None` where `Restart` is
 /// `null`: a save made after an earlier load holds that function, and
 /// calling it throws.
-///
-/// # Incomplete
-/// What the guard keeps, the list of the page's functions and protected
-/// arrays its scan compares, is not translated: the scan itself is not.
 fn restart_page_guard(
     state: &mut crate::contact::State,
     level: &mut Level,
+    guard: &mut crate::page::integrity::PageGuard,
+    window: Option<&crate::page::Window>,
     events: &mut Events,
     date_now: &mut impl FnMut() -> f64,
 ) -> Option<()> {
@@ -173,17 +176,27 @@ fn restart_page_guard(
     if state.main_timeline.page_guard_restarted {
         return crate::thrown::throw(state, Site::QuickLoadRestart);
     }
-    state.main_timeline.page_guard_started_at = date_now();
+    let started_at = date_now();
+    state.main_timeline.page_guard_started_at = started_at;
     state.main_timeline.page_guard_restarted = true;
-    close_protected_arrays(level, events);
+    if let Some(window) = window {
+        guard.setup(guard.is_compiled, window.view.as_ref(), started_at);
+    } else {
+        guard.can_setup = false;
+        guard.scan_index = 0;
+        guard.last_scan = started_at;
+        guard.is_live_site = None;
+    }
+    close_protected_arrays(level, guard, events);
     Some(())
 }
 
 /// `close_protected_arrays()`: where they are open, the protected arrays
 /// close and the integrity check copies them ([`Event::TamperSnapshot`]).
-fn close_protected_arrays(level: &mut Level, events: &mut Events) {
-    if level.protected_arrays_open {
-        level.protected_arrays_open = false;
-        events.push(Event::TamperSnapshot);
-    }
+fn close_protected_arrays(
+    level: &mut Level,
+    guard: &mut crate::page::integrity::PageGuard,
+    events: &mut Events,
+) {
+    guard.close_protected_arrays(level, events);
 }

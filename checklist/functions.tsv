@@ -57,35 +57,35 @@ game/scripts/connection.js	1250	11	1255	constructor
 game/scripts/connection.js	1259	11	1268	constructor							
 game/scripts/flash.js	19	22	19								
 game/scripts/flash.js	23	25	23								
-game/scripts/flash.js	25	15	40								
+game/scripts/flash.js	25	15	40				crates/game/src/page/stage_api.rs::OnceLogger::trace_once				
 game/scripts/flash.js	29	6	39								
-game/scripts/flash.js	41	15	58								
+game/scripts/flash.js	41	15	58				crates/game/src/page/stage_api.rs::OnceLogger::throw_once				
 game/scripts/flash.js	45	6	57								
-game/scripts/flash.js	71	11	76	constructor							
-game/scripts/flash.js	77	16	81	addEventListener							
-game/scripts/flash.js	82	4	84	stop							
+game/scripts/flash.js	71	11	76	constructor			crates/game/src/page/stage_api.rs::PlaybackInstance::new				
+game/scripts/flash.js	77	16	81	addEventListener			crates/game/src/page/stage_api.rs::PlaybackInstance::add_event_listener				
+game/scripts/flash.js	82	4	84	stop			crates/game/src/page/stage_api.rs::PlaybackInstance::stop				
 game/scripts/flash.js	87	22	124	DefineSoundSource							
 game/scripts/flash.js	95	5	118	play							
 game/scripts/flash.js	125	28	303	DefineSpriteSourceClass							
 game/scripts/flash.js	140	33	298	SpawnAssumedChildren							
-game/scripts/flash.js	148	20	185	onFrameChanged							
-game/scripts/flash.js	320	11	339	constructor							
-game/scripts/flash.js	340	5	347	clone							
-game/scripts/flash.js	348	9	369	color							
-game/scripts/flash.js	370	11	380	toSVGFilter							
-game/scripts/flash.js	381	11	399	toCSSFilter							
-game/scripts/flash.js	403	11	407	constructor							
-game/scripts/flash.js	408	5	414	clone							
-game/scripts/flash.js	415	18	419	colorTransform							
-game/scripts/flash.js	420	18	423	colorTransform							
+game/scripts/flash.js	148	20	185	onFrameChanged			crates/game/src/page/stage_api.rs::water_frame_style				
+game/scripts/flash.js	320	11	339	constructor			crates/game/src/page/stage_api.rs::ColorTransform				
+game/scripts/flash.js	340	5	347	clone			crates/game/src/page/stage_api.rs::ColorTransform				
+game/scripts/flash.js	348	9	369	color			crates/game/src/page/stage_api.rs::ColorTransform				
+game/scripts/flash.js	370	11	380	toSVGFilter			crates/game/src/page/stage_api.rs::ColorTransform				
+game/scripts/flash.js	381	11	399	toCSSFilter			crates/game/src/page/stage_api.rs::ColorTransform				
+game/scripts/flash.js	403	11	407	constructor			crates/game/src/page/stage_api.rs::DisplayTransform				
+game/scripts/flash.js	408	5	414	clone			crates/game/src/page/stage_api.rs::DisplayTransform				
+game/scripts/flash.js	415	18	419	colorTransform			crates/game/src/page/stage_api.rs::DisplayTransform				
+game/scripts/flash.js	420	18	423	colorTransform			crates/game/src/page/stage_api.rs::DisplayTransform				
 game/scripts/flash.js	427	11	430	constructor							
 game/scripts/flash.js	431	5	438	clone							
 game/scripts/flash.js	439	18	442	getBoundsExtension							
-game/scripts/flash.js	446	11	454	constructor							
-game/scripts/flash.js	455	11	472	toCSSFilter							
-game/scripts/flash.js	476	11	482	constructor							
-game/scripts/flash.js	483	11	486	toCSSFilter							
-game/scripts/flash.js	487	18	490	getBoundsExtension							
+game/scripts/flash.js	446	11	454	constructor			crates/game/src/page/stage_api.rs::AdjustColorFilter				
+game/scripts/flash.js	455	11	472	toCSSFilter			crates/game/src/page/stage_api.rs::AdjustColorFilter				
+game/scripts/flash.js	476	11	482	constructor			crates/game/src/page/stage_api.rs::BlurFilter				
+game/scripts/flash.js	483	11	486	toCSSFilter			crates/game/src/page/stage_api.rs::BlurFilter				
+game/scripts/flash.js	487	18	490	getBoundsExtension			crates/game/src/page/stage_api.rs::BlurFilter				
 game/scripts/flash.js	494	11	502	constructor							
 game/scripts/flash.js	503	11	506	toCSSFilter							
 game/scripts/flash.js	507	18	510	getBoundsExtension							
@@ -140,29 +140,29 @@ game/scripts/flash.js	1756	23	1770	getListenersByEventType
 game/scripts/flash.js	1771	16	1777	setEventListener							
 game/scripts/flash.js	1778	16	1821	addEventListener							
 game/scripts/flash.js	1822	19	1834	removeEventListener							
-game/scripts/flash.js	1840	17	1863	init_class							
-game/scripts/flash.js	1864	17	1872	AsHexColor							
-game/scripts/flash.js	1873	22	1899	is6DigitHexCode							
+game/scripts/flash.js	1840	17	1863	init_class			crates/game/src/page/text_field.rs::STICKER_WIDTHS				
+game/scripts/flash.js	1864	17	1872	AsHexColor			crates/game/src/page/text_field.rs::as_hex_color				
+game/scripts/flash.js	1873	22	1899	is6DigitHexCode			crates/game/src/page/text_field.rs::is_six_digit_hex_code				
 game/scripts/flash.js	1875	0	1878	isHexadecimalDigit							
-game/scripts/flash.js	1900	27	1924	QuickReplaceMyEmojis							
+game/scripts/flash.js	1900	27	1924	QuickReplaceMyEmojis			crates/game/src/page/text_field.rs::quick_replace_my_emojis				
 game/scripts/flash.js	1925	11	1947	constructor							
 game/scripts/flash.js	1949	13	1961	textColor							
 game/scripts/flash.js	1962	13	1965	textColor							
-game/scripts/flash.js	1967	8	1978	text							
-game/scripts/flash.js	1979	8	1982	text							
-game/scripts/flash.js	1985	12	2152	htmlText							
+game/scripts/flash.js	1967	8	1978	text			crates/game/src/page/text_field.rs::TextField::set_text				
+game/scripts/flash.js	1979	8	1982	text			crates/game/src/page/text_field.rs::TextField::text				
+game/scripts/flash.js	1985	12	2152	htmlText			crates/game/src/page/text_field.rs::TextField::set_html_text				
 game/scripts/flash.js	2007	0	2010	InfinityIfNotFound							
-game/scripts/flash.js	2012	0	2015	RestoreSpecialCharacters							
-game/scripts/flash.js	2153	12	2156	htmlText							
+game/scripts/flash.js	2012	0	2015	RestoreSpecialCharacters			crates/game/src/page/text_field.rs::restore_special_characters				
+game/scripts/flash.js	2153	12	2156	htmlText			crates/game/src/page/text_field.rs::TextField::html_text				
 game/scripts/flash.js	2158	13	2161	setTextFormat							
 game/scripts/flash.js	2163	8	2166	font							
-game/scripts/flash.js	2167	8	2178	font							
-game/scripts/flash.js	2179	14	2263	UpdateGraphics							
+game/scripts/flash.js	2167	8	2178	font			crates/game/src/page/text_field.rs::TextField::set_font				
+game/scripts/flash.js	2179	14	2263	UpdateGraphics			crates/game/src/page/text_field.rs::TextField::update_graphics				
 game/scripts/flash.js	2271	11	2276	constructor							
 game/scripts/flash.js	2280	11	2291	constructor							
 game/scripts/flash.js	2292	14	2301	bitmapData							
 game/scripts/flash.js	2302	14	2305	bitmapData							
-game/scripts/flash.js	2310	11	2316	constructor							
+game/scripts/flash.js	2310	11	2316	constructor			crates/game/src/page/stage_api.rs::Rectangle				
 game/scripts/flash.js	2321	17	2324	init_class							
 game/scripts/flash.js	2325	32	2336	GetMissingImageBitmapData							
 game/scripts/flash.js	2337	11	2361	constructor							
@@ -170,14 +170,14 @@ game/scripts/flash.js	2362	28	2381	ResetBitmapPatternFillCaches
 game/scripts/flash.js	2382	4	2384	lock							
 game/scripts/flash.js	2385	6	2387	unlock							
 game/scripts/flash.js	2388	8	2397	fillRect							
-game/scripts/flash.js	2398	7	2402	dispose							
+game/scripts/flash.js	2398	7	2402	dispose			crates/game/src/page/stage_api.rs::BitmapData::dispose				
 game/scripts/flash.js	2403	5	2408	clone							
-game/scripts/flash.js	2409	18	2432	replaceContentWith							
-game/scripts/flash.js	2433	8	2436	rect							
+game/scripts/flash.js	2409	18	2432	replaceContentWith			crates/game/src/page/stage_api.rs::BitmapData::replace_content_with				
+game/scripts/flash.js	2433	8	2436	rect			crates/game/src/page/stage_api.rs::BitmapData::rect				
 game/scripts/flash.js	2437	15	2437	drawWithQuality							
 game/scripts/flash.js	2438	4	2494	draw							
-game/scripts/flash.js	2495	14	2541	colorTransform							
-game/scripts/flash.js	2546	0	2551	GetResourceName							
+game/scripts/flash.js	2495	14	2541	colorTransform			crates/game/src/page/stage_api.rs::BitmapData::apply_color_transform				
+game/scripts/flash.js	2546	0	2551	GetResourceName			crates/game/src/page/stage_api.rs::ResourceNamer::next_name				
 game/scripts/flash.js	2552	0	2586	GetBitmapPattern							
 game/scripts/flash.js	2589	11	2646	constructor							
 game/scripts/flash.js	2628	38	2632								
@@ -237,64 +237,64 @@ game/scripts/flash.js	3569	16	3569	removeChild
 game/scripts/flash.js	3570	16	3570	gotoAndStop							
 game/scripts/flash.js	3571	21	3571	addEventListener							
 game/scripts/flash.js	3572	24	3572	removeEventListener							
-game/scripts/flash.js	3576	17	3580	init_class							
+game/scripts/flash.js	3576	17	3580	init_class			crates/game/src/page/stage_api.rs::MouseCursor				
 game/scripts/flash.js	3581	16	3589	debug							
 game/scripts/flash.js	3590	11	3597	show							
 game/scripts/flash.js	3598	11	3608	hide							
 game/scripts/flash.js	3609	13	3621	SetCSS							
 game/scripts/flash.js	3625	13	3625	getTimer							
 game/scripts/flash.js	3628	8	3630	stopAll							
-game/scripts/flash.js	3635	11	3646	constructor							
-game/scripts/flash.js	3648	20	3653	_UpdateProxiedObject							
+game/scripts/flash.js	3635	11	3646	constructor			crates/game/src/page/stage_api.rs::SoundTransformProxy::new				
+game/scripts/flash.js	3648	20	3653	_UpdateProxiedObject			crates/game/src/page/stage_api.rs::SoundTransformProxy::update_proxied_object				
 game/scripts/flash.js	3655	10	3655	volume							
-game/scripts/flash.js	3656	10	3656	volume							
+game/scripts/flash.js	3656	10	3656	volume			crates/game/src/page/stage_api.rs::SoundTransformProxy::set_volume				
 game/scripts/flash.js	3658	14	3658	leftToLeft							
 game/scripts/flash.js	3659	15	3659	leftToRight							
 game/scripts/flash.js	3661	15	3661	rightToLeft							
 game/scripts/flash.js	3662	16	3662	rightToRight							
-game/scripts/flash.js	3664	14	3664	leftToLeft							
-game/scripts/flash.js	3665	15	3665	leftToRight							
-game/scripts/flash.js	3667	15	3667	rightToLeft							
-game/scripts/flash.js	3668	16	3668	rightToRight							
-game/scripts/flash.js	3670	5	3680	clone							
+game/scripts/flash.js	3664	14	3664	leftToLeft			crates/game/src/page/stage_api.rs::SoundTransformProxy::set_left_to_left				
+game/scripts/flash.js	3665	15	3665	leftToRight			crates/game/src/page/stage_api.rs::SoundTransformProxy::set_left_to_right				
+game/scripts/flash.js	3667	15	3667	rightToLeft			crates/game/src/page/stage_api.rs::SoundTransformProxy::set_right_to_left				
+game/scripts/flash.js	3668	16	3668	rightToRight			crates/game/src/page/stage_api.rs::SoundTransformProxy::set_right_to_right				
+game/scripts/flash.js	3670	5	3680	clone			crates/game/src/page/stage_api.rs::SoundTransformProxy::duplicate				
 game/scripts/flash.js	3685	11	3687	constructor							
 game/scripts/flash.js	3689	16	3691	addEventListener							
 game/scripts/flash.js	3692	13	3695	writeUTFBytes							
 game/scripts/flash.js	3696	5	3699	flush							
-game/scripts/flash.js	3703	17	3709	init_class							
-game/scripts/flash.js	3710	32	3713	GiveUpOnPreviousLoadGroup							
-game/scripts/flash.js	3714	11	3721	constructor							
+game/scripts/flash.js	3703	17	3709	init_class			crates/game/src/page/stage_api.rs::UrlLoaderPool				
+game/scripts/flash.js	3710	32	3713	GiveUpOnPreviousLoadGroup			crates/game/src/page/stage_api.rs::UrlLoaderPool				
+game/scripts/flash.js	3714	11	3721	constructor			crates/game/src/page/url_loader.rs::UrlLoader				
 game/scripts/flash.js	3723	14	3752	AttemptCaching							
-game/scripts/flash.js	3754	16	3767	HandleData							
+game/scripts/flash.js	3754	16	3767	HandleData			crates/game/src/page/url_loader.rs::UrlLoader::handle_data				
 game/scripts/flash.js	3768	10	3823	load							
-game/scripts/flash.js	3787	11	3797								
-game/scripts/flash.js	3824	9	3829	runEvents							
+game/scripts/flash.js	3787	11	3797				crates/game/src/page/url_loader.rs::UrlLoader::retry				
+game/scripts/flash.js	3824	9	3829	runEvents			crates/game/src/page/url_loader.rs::UrlLoader::run_events				
 game/scripts/flash.js	3830	23	3844	getListenersByEventType							
-game/scripts/flash.js	3845	16	3875	addEventListener							
-game/scripts/flash.js	3876	19	3884	removeEventListener							
+game/scripts/flash.js	3845	16	3875	addEventListener			crates/game/src/page/url_loader.rs::UrlLoader::add_event_listener				
+game/scripts/flash.js	3876	19	3884	removeEventListener			crates/game/src/page/url_loader.rs::UrlLoader::remove_event_listener				
 game/scripts/flash.js	3899	11	3933	IDToString							
 game/scripts/flash.js	3906	11	3923	Lookup							
 game/scripts/flash.js	3974	31	3974	pauseForGCIfCollectionImminent							
-game/scripts/flash.js	3985	18	3998	navigateToURL							
+game/scripts/flash.js	3985	18	3998	navigateToURL			crates/game/src/page/stage_api.rs::validate_navigate_url				
 game/scripts/flash.js	4003	11	4006	constructor							
 game/scripts/flash.js	4007	4	4009	stop							
 game/scripts/flash.js	4010	16	4013	addEventListener							
 game/scripts/flash.js	4014	19	4017	removeEventListener							
-game/scripts/flash.js	4021	11	4025	constructor							
+game/scripts/flash.js	4021	11	4025	constructor			crates/game/src/page/stage_api.rs::UrlRequest				
 game/scripts/flash.js	4032	10	4034	fscommand							
 game/scripts/flash.js	4039	12	4041	allowDomain							
 game/scripts/flash.js	4042	15	4044	loadPolicyFile							
-game/scripts/flash.js	4048	9	4071	getLocal							
-game/scripts/flash.js	4057	6	4059	flush							
-game/scripts/flash.js	4060	6	4064	clear							
+game/scripts/flash.js	4048	9	4071	getLocal			crates/game/src/page/stage_api.rs::SharedObject::get_local				
+game/scripts/flash.js	4057	6	4059	flush			crates/game/src/page/stage_api.rs::SharedObject::flush				
+game/scripts/flash.js	4060	6	4064	clear			crates/game/src/page/stage_api.rs::SharedObject::clear				
 game/scripts/flash.js	4075	5	4078	init							
 game/scripts/flash.js	4084	8	4090	AdLoader							
-game/scripts/flash.js	4098	11	4106	constructor							
-game/scripts/flash.js	4107	9	4111	translate							
-game/scripts/flash.js	4112	5	4116	scale							
+game/scripts/flash.js	4098	11	4106	constructor			crates/game/src/page/stage_api.rs::Matrix				
+game/scripts/flash.js	4107	9	4111	translate			crates/game/src/page/stage_api.rs::Matrix				
+game/scripts/flash.js	4112	5	4116	scale			crates/game/src/page/stage_api.rs::Matrix				
 game/scripts/flash.js	4125	12	4128	addCallback							
 game/scripts/flash.js	4131	9	4131	stop							
-game/scripts/flash.js	4135	11	4139	constructor							
+game/scripts/flash.js	4135	11	4139	constructor			crates/game/src/page/stage_api.rs::Point				
 game/scripts/flash.js	4144	11	4161	constructor							
 game/scripts/flash.js	4152	17	4155	addEventListener							
 game/scripts/flash.js	4156	20	4159	removeEventListener							
@@ -306,7 +306,7 @@ game/scripts/flash.js	4199	8	4203
 game/scripts/flash.js	4203	9	4206								
 game/scripts/flash.js	4235	11	4241	constructor							
 game/scripts/flash.js	4242	4	4246	load							
-game/scripts/flash.js	4250	11	4253	constructor							
+game/scripts/flash.js	4250	11	4253	constructor			crates/game/src/page/stage_api.rs::TextFormat				
 game/scripts/flash.js	4274	40	4274								
 game/scripts/flash.js	4274	50	4274								
 game/scripts/frame1.js	47	0	136	$рHТpМ							
@@ -2945,11 +2945,11 @@ game/scripts/libs/xml.js	141	8	144	children
 game/scripts/libs/xml.js	151	0	160	$HМ1OТТ							
 game/scripts/libs/xml.js	161	0	169	$oНоeH1							
 game/scripts/libs/xml.js	171	0	178	$сOAМpO			crates/game/src/map_xml/unpack.rs::unpack		replay_map_xml (c24a, packed)		
-game/scripts/main.js	9	19	12	$AОНОOT							
-game/scripts/main.js	19	12	37	$рeеАеТ							
-game/scripts/main.js	80	12	176	$T0MМAT							
-game/scripts/main.js	177	12	189	$lI00AМ							
-game/scripts/main.js	347	12	367	$A0eAcM							
+game/scripts/main.js	9	19	12	$AОНОOT			crates/game/src/page/startup.rs::BenchmarkStats::reset				
+game/scripts/main.js	19	12	37	$рeеАеТ			crates/game/src/page/startup.rs::parse_hash_params				
+game/scripts/main.js	80	12	176	$T0MМAT			crates/game/src/page/main_loop.rs::dispatch				
+game/scripts/main.js	177	12	189	$lI00AМ			crates/game/src/page/main_loop.rs::render_frame				
+game/scripts/main.js	347	12	367	$A0eAcM			crates/game/src/page/startup.rs::DebugLines::add				
 game/scripts/main.js	354	13	366								
 game/scripts/main.js	370	12	857	$lOН01М							
 game/scripts/main.js	565	0	572	$НАHApe							
@@ -2957,9 +2957,9 @@ game/scripts/main.js	587	0	593	$1pMеОН
 game/scripts/main.js	639	0	645	$рlе1Al							
 game/scripts/main.js	859	16	898	onresize							
 game/scripts/main.js	902	19	902	$сMlcА1							
-game/scripts/main.js	903	19	1138	$HHOеоH							
+game/scripts/main.js	903	19	1138	$HHOеоH			crates/game/src/page/integrity.rs::PageGuard::setup				
 game/scripts/main.js	927	19	937	$AН0MMе			crates/game/src/page/quick_load.rs::restart_page_guard				
-game/scripts/main.js	939	19	1060	$сMlcА1							
+game/scripts/main.js	939	19	1060	$сMlcА1			crates/game/src/page/integrity.rs::PageGuard::scan				
 game/scripts/main.js	1041	11	1045								
 game/scripts/main.js	1104	12	1110	$HpolеМ							
 game/scripts/main.js	1113	15	1113								
@@ -2985,25 +2985,25 @@ game/scripts/main.js	1132	15	1132
 game/scripts/main.js	1133	15	1133								
 game/scripts/main.js	1134	15	1134								
 game/scripts/main.js	1135	15	1135								
-game/scripts/main.js	1140	14	1144	onload							
+game/scripts/main.js	1140	14	1144	onload			crates/game/src/page/integrity.rs::PageGuard::on_load				
 game/scripts/main.js	1181	0	1661	$НHpIМp							
-game/scripts/main.js	1193	24	1223								
-game/scripts/main.js	1251	28	1258	oncontextmenu							
-game/scripts/main.js	1261	12	1274	$IMее1Н							
-game/scripts/main.js	1278	12	1290	$0HОTHо							
+game/scripts/main.js	1193	24	1223				crates/game/src/page/startup.rs::loading_progress				
+game/scripts/main.js	1251	28	1258	oncontextmenu			crates/game/src/page/startup.rs::should_prevent_context_menu				
+game/scripts/main.js	1261	12	1274	$IMее1Н			crates/game/src/page/main_loop.rs::catch_up_timer				
+game/scripts/main.js	1278	12	1290	$0HОTHо			crates/game/src/page/main_loop.rs::tick_frame				
 game/scripts/main.js	1297	19	1329	$HpcIAA							
-game/scripts/main.js	1343	0	1372								
-game/scripts/main.js	1386	21	1477	onkeydown							
-game/scripts/main.js	1478	19	1481	onkeyup							
-game/scripts/main.js	1482	23	1539	onmousedown							
+game/scripts/main.js	1343	0	1372				crates/game/src/page/input.rs::pointer_motion				
+game/scripts/main.js	1386	21	1477	onkeydown			crates/game/src/page/input.rs::keyboard_event				
+game/scripts/main.js	1478	19	1481	onkeyup			crates/game/src/page/input.rs::key_up				
+game/scripts/main.js	1482	23	1539	onmousedown			crates/game/src/page/input.rs::window_mouse_down				
 game/scripts/main.js	1502	17	1502	preventDefault							
-game/scripts/main.js	1521	0	1525	$НАHApe							
-game/scripts/main.js	1540	21	1549	onmouseup							
-game/scripts/main.js	1552	19	1555	onwheel							
-game/scripts/main.js	1556	33	1556								
-game/scripts/main.js	1558	22	1565	onfocus							
-game/scripts/main.js	1567	21	1574	onblur							
-game/scripts/main.js	1579	20	1582	onhashchange							
+game/scripts/main.js	1521	0	1525	$НАHApe			crates/game/src/page/input.rs::debug_teleport_local_player				
+game/scripts/main.js	1540	21	1549	onmouseup			crates/game/src/page/input.rs::window_mouse_up				
+game/scripts/main.js	1552	19	1555	onwheel			crates/game/src/page/input.rs::wheel				
+game/scripts/main.js	1556	33	1556				crates/game/src/page/input.rs::wheel				
+game/scripts/main.js	1558	22	1565	onfocus			crates/game/src/page/input.rs::focus_change				
+game/scripts/main.js	1567	21	1574	onblur			crates/game/src/page/input.rs::focus_change				
+game/scripts/main.js	1579	20	1582	onhashchange			crates/game/src/page/startup.rs::hash_changed				
 game/scripts/quicksave.js	13	17	33	init_class							
 game/scripts/quicksave.js	36	14	39	$cAН0еO							
 game/scripts/quicksave.js	41	14	60	$сА0Мр1							

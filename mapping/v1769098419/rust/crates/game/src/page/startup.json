@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/startup.rs",
+  "items": [
+    {
+      "item": "PAGE_HASH_MARKER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "page hash marker",
+          "file": "game/scripts/main.js",
+          "lines": "1578–1582",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BENCHMARK_SAMPLES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "benchmark sample threshold",
+          "file": "game/scripts/main.js",
+          "lines": "118–119",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PERFORMANCE_REPORT_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "performance report trace prefix",
+          "file": "game/scripts/main.js",
+          "lines": "129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_DEBUG_LINE_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default debug line color",
+          "file": "game/scripts/main.js",
+          "lines": "347",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECONDS_PER_MINUTE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "seconds per minute in ETA",
+          "file": "game/scripts/main.js",
+          "lines": "1209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MILLISECONDS_PER_SECOND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "milliseconds per second in ETA",
+          "file": "game/scripts/main.js",
+          "lines": "1207",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ETA_START_DELAY_MS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "initial delay before ETA",
+          "file": "game/scripts/main.js",
+          "lines": "1203",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ETA_UPDATE_INTERVAL_MS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "ETA refresh interval",
+          "file": "game/scripts/main.js",
+          "lines": "1205",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CONTEXT_MENU_TAGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "tags keeping browser context menu",
+          "file": "game/scripts/main.js",
+          "lines": "1254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "parse_hash_params",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "URL hash parameter parser",
+          "file": "game/scripts/main.js",
+          "lines": "16–40",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BenchmarkStats::reset",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "reset benchmark stats",
+          "file": "game/scripts/main.js",
+          "lines": "8–14",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BenchmarkStats::record_tick",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "benchmark tick report",
+          "file": "game/scripts/main.js",
+          "lines": "111–133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DebugLines::add",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "debug line drawing helper",
+          "file": "game/scripts/main.js",
+          "lines": "346–368",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "loading_progress",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loading progress and ETA interval",
+          "file": "game/scripts/main.js",
+          "lines": "1187–1223",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "should_prevent_context_menu",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "context menu filter",
+          "file": "game/scripts/main.js",
+          "lines": "1251–1258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "image_smoothing_enabled",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "canvas image smoothing toggle",
+          "file": "game/scripts/main.js",
+          "lines": "897–899",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Loading::begin",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Settings, progress interval and both loading promises",
+          "file": "game/scripts/main.js",
+          "lines": "1181–1193, 1223–1228",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Loading::loaded",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Load continuation, listener binding and first stage changes",
+          "file": "game/scripts/main.js",
+          "lines": "1229–1250, 1260, 1275, 1292–1295, 1339–1343, 1372–1375, 1577–1596",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hash_changed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Restore the location fragment",
+          "file": "game/scripts/main.js",
+          "lines": "1578–1582",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

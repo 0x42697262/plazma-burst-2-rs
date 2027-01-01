@@ -2637,6 +2637,18 @@
       "rust": "crates/game/src/map_load/surfaces.rs",
       "description": "In `grow` (`crates/game/src/map_load/surfaces.rs`): where the original writes a value the types cannot hold."
     },
+    "GuardFunction": {
+      "script": "main",
+      "line": 984,
+      "rust": "crates/game/src/page/integrity.rs",
+      "description": "The watched function no longer has a source to read"
+    },
+    "GuardLogin": {
+      "script": "main",
+      "line": 945,
+      "rust": "crates/game/src/page/integrity.rs",
+      "description": "The page login contains a unit outside the Latin-1 encoder"
+    },
     "HandHolder": {
       "script": "game",
       "line": 15161,

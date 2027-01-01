@@ -21,10 +21,15 @@
 //! [`Game::run_page_timeouts`] for the game's own timeouts.
 pub mod cursor;
 pub mod input;
+pub mod integrity;
 pub mod main_loop;
 pub mod pointer;
 pub mod quick_load;
 pub mod settings;
+pub mod stage_api;
+pub mod startup;
+pub mod text_field;
+pub mod url_loader;
 
 use crate::atom::World;
 use crate::contact::{Events, State};
@@ -53,6 +58,41 @@ pub struct Page {
     pub settings: PageSettings,
     /// The save's `data` object.
     pub save: SaveData,
+    /// The page's integrity guard.
+    pub guard: crate::page::integrity::PageGuard,
+    /// Browser state from the window load task. Desktop levels without
+    /// a script environment have no browser globals to inspect.
+    pub window: Option<Window>,
+    /// Effects of the page's own callbacks, in dispatch order. The host
+    /// drains them between calls, separately from the game's frame events.
+    pub actions: Vec<PageAction>,
+}
+
+/// Host objects that remain live after the window load task. A view
+/// must read current functions and identities, not the setup snapshot.
+#[derive(Debug, Clone)]
+pub struct Window {
+    /// The current location, read on the first integrity pass.
+    pub location: String,
+    /// The live script environment. Cloning a page keeps its identity.
+    pub view: alloc::sync::Arc<dyn integrity::GuardView + Send + Sync>,
+    /// The quick-play popup which takes Escape before a screen does.
+    pub quick_panel_visible: bool,
+    /// The running performance counters.
+    pub benchmark: startup::BenchmarkStats,
+    /// Resource completions and total requests, in that order.
+    pub files: (f64, f64),
+}
+
+/// Effects delivered to the browser outside the game's own frame listener.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PageAction {
+    /// The benchmark traces the text, then sends the serialized payload.
+    PerformanceReport(String, String),
+    /// A menu click or browser effect after the key listeners ran.
+    Keyboard(input::PageKeyAction),
+    /// A guard action for the host's timer or location.
+    Integrity(integrity::GuardAction),
 }
 
 /// What a level start needs from the host.
@@ -72,6 +112,35 @@ pub struct LevelStart {
 }
 
 impl Page {
+    /// The window load hook runs exactly once. The benchmark is initially
+    /// disabled on localhost. The guard saves its own copy of the live
+    /// reference identities and non-native function sources.
+    pub fn window_loaded(
+        &mut self,
+        location: String,
+        hostname: &str,
+        is_compiled: bool,
+        view: alloc::sync::Arc<dyn integrity::GuardView + Send + Sync>,
+        host: &mut impl PageHost,
+    ) {
+        if self.guard.loaded {
+            return;
+        }
+        let mut benchmark = startup::BenchmarkStats::default();
+        if hostname != "localhost" {
+            benchmark.reset();
+        }
+        self.guard
+            .on_load(is_compiled, view.as_ref(), host.date_now());
+        self.window = Some(Window {
+            location,
+            view,
+            benchmark,
+            files: (0.0, 0.0),
+            quick_panel_visible: false,
+        });
+    }
+
     /// Run the timeouts due at `now` on the timer clock, each as its own
     /// task, in the order they were set.
     ///
@@ -237,6 +306,11 @@ pub trait PageHost {
     /// `performance.now()` reads, and give the loading of the sound
     /// library ([`State::sound_library`]), before game code runs.
     fn supply(&mut self, state: &mut State);
+    /// Events from a page task outside the frame listener share the
+    /// display's handling of events from an external frame change.
+    fn page_events(&mut self, events: Events) {
+        self.frame_change_ended(events);
+    }
     /// The game's frame handler is about to run on `game`.
     fn frame_handler_starts(&mut self, game: &Game);
     /// The game's frame handler finished with these events.
@@ -285,6 +359,8 @@ pub enum PageStop {
     KeyHandler(u32, Events),
     /// The mouse down handler returned `None`.
     MouseHandler,
+    /// A page callback outside the frame handler stopped at this site.
+    PageTask(crate::site::Site),
     /// A character or a gun could not be placed for drawing.
     Render,
 }

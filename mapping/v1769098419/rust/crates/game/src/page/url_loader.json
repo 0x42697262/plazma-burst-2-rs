@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/url_loader.rs",
+  "items": [
+    {
+      "item": "UrlLoader",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Per-load response fields and listener registry",
+          "file": "game/scripts/flash.js",
+          "lines": "3714–3721",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::listeners_for",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Lookup and optional creation of listeners",
+          "file": "game/scripts/flash.js",
+          "lines": "3830–3844",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::add_event_listener",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Check duplicates before adding callbacks",
+          "file": "game/scripts/flash.js",
+          "lines": "3845–3875",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::remove_event_listener",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Remove callback by identity",
+          "file": "game/scripts/flash.js",
+          "lines": "3876–3884",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::run_events",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Dispatch on the live listener list",
+          "file": "game/scripts/flash.js",
+          "lines": "3824–3829",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Read the cache before scheduling a fetch",
+          "file": "game/scripts/flash.js",
+          "lines": "3768–3814",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::retry",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Cancel stale requests before retrying",
+          "file": "game/scripts/flash.js",
+          "lines": "3787–3797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::fetch_ended",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Fetch exception and slot release",
+          "file": "game/scripts/flash.js",
+          "lines": "3814–3823",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoader::handle_data",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Read text and dispatch completion",
+          "file": "game/scripts/flash.js",
+          "lines": "3754–3767",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "form_data",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Form data for POST",
+          "file": "game/scripts/flash.js",
+          "lines": "3809–3813",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

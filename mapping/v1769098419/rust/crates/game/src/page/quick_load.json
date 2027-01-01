@@ -77,12 +77,7 @@
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/main.js",
-          "lines": "938–1138"
-        }
-      ],
+      "incomplete": [],
       "notes": []
     },
     {

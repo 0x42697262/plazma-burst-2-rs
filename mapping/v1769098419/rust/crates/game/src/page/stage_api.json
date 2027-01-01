@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/stage_api.rs",
+  "items": [
+    {
+      "item": "DEG_TO_RAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "degrees to radians constant",
+          "file": "game/scripts/flash.js",
+          "lines": "62",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAD_TO_DEG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "radians to degrees constant",
+          "file": "game/scripts/flash.js",
+          "lines": "63",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_SETTER_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "ColorTransform.color setter error",
+          "file": "game/scripts/flash.js",
+          "lines": "350",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SVG_FILTER_URL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "ColorTransform SVG filter URL",
+          "file": "game/scripts/flash.js",
+          "lines": "393",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_CSS_FILTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "ColorTransform fallback filter",
+          "file": "game/scripts/flash.js",
+          "lines": "398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ADJUST_COLOR_DIVISORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "AdjustColorFilter CSS divisors",
+          "file": "game/scripts/flash.js",
+          "lines": "459–466",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLUR_CSS_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "BlurFilter CSS radius scale",
+          "file": "game/scripts/flash.js",
+          "lines": "485",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_TEXT_FORMAT_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextFormat default size",
+          "file": "game/scripts/flash.js",
+          "lines": "4252",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CAPABILITIES_PLAYER_TYPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Capabilities.playerType",
+          "file": "game/scripts/flash.js",
+          "lines": "3978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CAPABILITIES_VERSION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Capabilities.version",
+          "file": "game/scripts/flash.js",
+          "lines": "3979",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "URL_METHOD_GET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "URLRequestMethod.GET",
+          "file": "game/scripts/flash.js",
+          "lines": "4121",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "URL_METHOD_POST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "URLRequestMethod.POST",
+          "file": "game/scripts/flash.js",
+          "lines": "4120",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAX_ACTIVE_LOADS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "URLLoader concurrent load limit",
+          "file": "game/scripts/flash.js",
+          "lines": "3783",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFERRED_LOAD_DELAY_MS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "URLLoader retry delay",
+          "file": "game/scripts/flash.js",
+          "lines": "3795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INITIAL_LOADER_BYTES_TOTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "URLLoader initial bytesTotal",
+          "file": "game/scripts/flash.js",
+          "lines": "3718",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OnceLogger::trace_once",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "traceOnce",
+          "file": "game/scripts/flash.js",
+          "lines": "25–40",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OnceLogger::throw_once",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "throwOnce",
+          "file": "game/scripts/flash.js",
+          "lines": "41–58",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ColorTransform",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "ColorTransform class",
+          "file": "game/scripts/flash.js",
+          "lines": "318–400",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DisplayTransform",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Transform class",
+          "file": "game/scripts/flash.js",
+          "lines": "401–424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AdjustColorFilter",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "AdjustColorFilter class",
+          "file": "game/scripts/flash.js",
+          "lines": "444–473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BlurFilter",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "BlurFilter class",
+          "file": "game/scripts/flash.js",
+          "lines": "474–491",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Rectangle",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Rectangle class",
+          "file": "game/scripts/flash.js",
+          "lines": "2308–2318",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Point",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Point class",
+          "file": "game/scripts/flash.js",
+          "lines": "4133–4141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Matrix",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Matrix class",
+          "file": "game/scripts/flash.js",
+          "lines": "4096–4118",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextFormat",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "TextFormat class",
+          "file": "game/scripts/flash.js",
+          "lines": "4248–4254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MouseCursor",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Mouse class",
+          "file": "game/scripts/flash.js",
+          "lines": "3574–3624",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlRequest",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "URLRequest class",
+          "file": "game/scripts/flash.js",
+          "lines": "4019–4027",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "validate_navigate_url",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "navigateToURL validation",
+          "file": "game/scripts/flash.js",
+          "lines": "3985–4000",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UrlLoaderPool",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "URLLoader caching and throttling",
+          "file": "game/scripts/flash.js",
+          "lines": "3701–3713, 3723–3752, 3770–3785",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "StageEventId",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "Event and input event IDs",
+          "file": "game/scripts/flash.js",
+          "lines": "3890–3900, 3925–3966",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STAGE_QUALITY_LOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "StageQuality constants",
+          "file": "game/scripts/flash.js",
+          "lines": "3967–3975",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SharedObject",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "SharedObject.getLocal/flush/clear",
+          "file": "game/scripts/flash.js",
+          "lines": "4047–4073",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "json_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Stringify the shared data on flush",
+          "file": "game/scripts/flash.js",
+          "lines": "4057–4059",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ImageLoader",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "Loader and HandleData",
+          "file": "game/scripts/flash.js",
+          "lines": "4142–4149, 4163–4171, 4178–4182, 4196–4206",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "water_frame_style",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "water clip frame color and blend",
+          "file": "game/scripts/flash.js",
+          "lines": "144–187",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SoundTransformProxy",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "SoundTransform class and clone",
+          "file": "game/scripts/flash.js",
+          "lines": "3633–3682",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PlaybackInstance",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "PlaybackInstance class",
+          "file": "game/scripts/flash.js",
+          "lines": "69–85",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BitmapData",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "BitmapData class and colorTransform",
+          "file": "game/scripts/flash.js",
+          "lines": "2319–2324, 2327, 2337–2355, 2398–2402, 2409–2436, 2495–2543",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ResourceNamer",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "UUID_counter and GetResourceName",
+          "file": "game/scripts/flash.js",
+          "lines": "2545–2551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

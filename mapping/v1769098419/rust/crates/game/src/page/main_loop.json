@@ -333,6 +333,51 @@
       "notes": []
     },
     {
+      "item": "schedule_network",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Connection deadlines",
+          "file": "game/scripts/main.js",
+          "lines": "82–94",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_network",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Connection tick",
+          "file": "game/scripts/main.js",
+          "lines": "84–94",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "scan_page",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "End of the tick",
+          "file": "game/scripts/main.js",
+          "lines": "164–166",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "enter_frame",
       "kind": "fn",
       "original": [

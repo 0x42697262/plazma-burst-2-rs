@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "keyboard_event",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Stage key listeners before the browser shortcuts",
+          "file": "game/scripts/main.js",
+          "lines": "1386–1477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "key_up",
       "kind": "fn",
       "original": [
@@ -63,6 +78,21 @@
       "notes": []
     },
     {
+      "item": "pointer_motion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Relative pointer movement with the body limits",
+          "file": "game/scripts/main.js",
+          "lines": "1343–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "pointer_move",
       "kind": "fn",
       "original": [
@@ -85,6 +115,126 @@
           "description": "`onresize`",
           "file": "game/scripts/main.js",
           "lines": "859",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "page_key_shortcuts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onkeydown menu shortcuts and mute/tab handling",
+          "file": "game/scripts/main.js",
+          "lines": "1386–1477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "debug_teleport_local_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onmousedown right-click debug teleport",
+          "file": "game/scripts/main.js",
+          "lines": "1507–1538",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "should_prevent_mouse_down_default",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onmousedown body preventDefault check",
+          "file": "game/scripts/main.js",
+          "lines": "1492–1500",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "should_prevent_mouse_up_default",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onmouseup preventDefault check",
+          "file": "game/scripts/main.js",
+          "lines": "1547–1548",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "focus_change",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "onfocus and onblur handlers",
+          "file": "game/scripts/main.js",
+          "lines": "1558–1574",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "window_mouse_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Audio, pointer lock, stage focus and debug click",
+          "file": "game/scripts/main.js",
+          "lines": "1482–1539",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "window_mouse_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Release, click and browser default",
+          "file": "game/scripts/main.js",
+          "lines": "1540–1549",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wheel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Document and window wheel handlers",
+          "file": "game/scripts/main.js",
+          "lines": "1552–1556",
           "note": ""
         }
       ],

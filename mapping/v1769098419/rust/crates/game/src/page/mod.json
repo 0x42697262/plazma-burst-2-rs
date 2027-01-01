@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "Page::window_loaded",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Load hook and captured environment",
+          "file": "game/scripts/main.js",
+          "lines": "1140–1144",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Page::start",
       "kind": "fn",
       "original": [

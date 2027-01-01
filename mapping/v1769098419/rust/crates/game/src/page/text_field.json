@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/text_field.rs",
+  "items": [
+    {
+      "item": "DEFAULT_FONT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField default font",
+          "file": "game/scripts/flash.js",
+          "lines": "1931",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_ALIGN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField default align",
+          "file": "game/scripts/flash.js",
+          "lines": "1932",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField default color",
+          "file": "game/scripts/flash.js",
+          "lines": "1933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_LINE_HEIGHT_MULT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField default line height multiplier",
+          "file": "game/scripts/flash.js",
+          "lines": "1936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_FONT_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField default font size",
+          "file": "game/scripts/flash.js",
+          "lines": "1937",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_FALLBACK_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField.AsHexColor fallback",
+          "file": "game/scripts/flash.js",
+          "lines": "1864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_TYPE_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField.textColor error message",
+          "file": "game/scripts/flash.js",
+          "lines": "1951",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STICKER_WIDTHS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "TextField.STICKER_WIDTHS table",
+          "file": "game/scripts/flash.js",
+          "lines": "1842–1862",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_six_digit_hex_code",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.is6DigitHexCode",
+          "file": "game/scripts/flash.js",
+          "lines": "1873–1898",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "as_hex_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.AsHexColor",
+          "file": "game/scripts/flash.js",
+          "lines": "1864–1872",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "quick_replace_my_emojis",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "TextField.QuickReplaceMyEmojis",
+          "file": "game/scripts/flash.js",
+          "lines": "1899–1923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restore_special_characters",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "RestoreSpecialCharacters",
+          "file": "game/scripts/flash.js",
+          "lines": "2012–2015",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "TextField class",
+          "file": "game/scripts/flash.js",
+          "lines": "1838–1948, 1953–1965, 1967–2156, 2163–2263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Read plain text with HTML fallback",
+          "file": "game/scripts/flash.js",
+          "lines": "1979–1982",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::html_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Read HTML with plain text fallback",
+          "file": "game/scripts/flash.js",
+          "lines": "2153–2156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::set_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Replace rich text with plain text",
+          "file": "game/scripts/flash.js",
+          "lines": "1967–1978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::set_font",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Read line height from CSS font size",
+          "file": "game/scripts/flash.js",
+          "lines": "2167–2178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::set_html_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Parse and expand HTML parts",
+          "file": "game/scripts/flash.js",
+          "lines": "1985–2152",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TextField::update_graphics",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Text runs, stickers and antialiasing",
+          "file": "game/scripts/flash.js",
+          "lines": "2179–2263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

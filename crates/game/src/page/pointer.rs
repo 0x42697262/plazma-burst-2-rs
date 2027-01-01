@@ -138,13 +138,8 @@ impl Default for Pointer {
 }
 
 impl Pointer {
-    /// The `pointermove` handler of the page's body, without a locked
-    /// pointer: the page position is kept for the next tick or drawing.
-    ///
-    /// # Incomplete
-    /// With the pointer locked (`LOCK_CURSOR`), the handler moves the kept
-    /// position by the event's movement times `CURSOR_SENSITIVITY` within
-    /// the body; no host locks the pointer.
+    /// Save the window position after the pointer lock calculation in
+    /// [`crate::page::input::pointer_motion`].
     pub fn move_to(&mut self, page_horizontal: f64, page_vertical: f64) {
         self.page_position = (page_horizontal, page_vertical);
         self.has_moved = true;

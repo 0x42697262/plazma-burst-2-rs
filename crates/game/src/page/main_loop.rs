@@ -17,7 +17,7 @@
 use crate::contact::{Events, js_min};
 use crate::frame::FrameInput;
 use crate::page::pointer::apply_mouse_move;
-use crate::page::{Page, PageHost, PageStop};
+use crate::page::{Page, PageAction, PageHost, PageStop};
 use alloc::collections::VecDeque;
 
 /// Milliseconds in a second.
@@ -59,6 +59,8 @@ pub enum Visibility {
 pub struct MainLoop {
     /// The time of the next tick: 0 where it is declared.
     pub next_tick: f64,
+    /// Deadline of the next connection pass between ticks.
+    pub next_network: f64,
     /// The time from which the next animation frame draws: 0 where it is
     /// declared, infinite once it drew.
     pub render_due: f64,
@@ -82,6 +84,7 @@ impl Default for MainLoop {
     fn default() -> Self {
         Self {
             next_tick: 0.0,
+            next_network: 0.0,
             render_due: 0.0,
             last_tick_end: 0.0,
             render_lead: 0.0,
@@ -177,15 +180,15 @@ pub enum Dispatch {
 /// rate is unlimited and the clock has reached the drawing's time.
 ///
 /// # Errors
-/// What the tick's listeners or the drawing return.
-///
-/// # Incomplete
-/// The multiplayer connection's per-frame work, the integrity scan that
-/// ends each tick and the performance report the page sends after 210
-/// ticks of a level are not translated.
+/// What the tick's listeners or the drawing return, or the site where
+/// a connection or the periodic integrity scan stopped.
 pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Result<(), PageStop> {
     let now = host.date_now();
+    if now >= page.main_loop.next_network {
+        schedule_network(page, host, now)?;
+    }
     if kind == Dispatch::Tick && now >= page.main_loop.next_tick {
+        schedule_network(page, host, now)?;
         apply_mouse_move(&mut page.pointer, &page.layout, &mut page.game.state);
         let started = host.date_now();
         enter_frame(page, host)?;
@@ -201,6 +204,20 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
             main_loop.tick_durations.pop_front();
         }
         main_loop.last_tick_end = ended;
+        if let Some(window) = &mut page.window
+            && page.game.state.system_non_stop
+            && window.files.0 >= window.files.1
+            && crate::main_timeline::FrameLabel::from_frame(page.game.state.main_timeline_frame)
+                == Some(crate::main_timeline::FrameLabel::Gaming)
+            && let Some((trace, payload)) = window.benchmark.record_tick(
+                duration,
+                (page.layout.canvas_width, page.layout.canvas_height),
+                page.layout.display_scale,
+            )
+        {
+            page.actions
+                .push(PageAction::PerformanceReport(trace, payload));
+        }
         let delay = tick_delay(page.settings.framerate);
         if main_loop.next_tick < now - SECOND {
             main_loop.next_tick = now - SECOND;
@@ -211,6 +228,8 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
         if !page.game.state.unlimited_screen_refresh_rate {
             render(page, host)?;
         }
+        run_network(page, host, now)?;
+        scan_page(page, host)?;
     }
     let is_render_due = kind == Dispatch::Render
         && page.game.state.unlimited_screen_refresh_rate
@@ -219,6 +238,85 @@ pub fn dispatch(page: &mut Page, host: &mut impl PageHost, kind: Dispatch) -> Re
         render(page, host)?;
         page.main_loop.render_due = f64::INFINITY;
     }
+    Ok(())
+}
+
+/// A pass due on its own clock or immediately before a tick resets the
+/// deadline; the pass after drawing does not. Both can run at one time.
+fn schedule_network(page: &mut Page, host: &mut impl PageHost, now: f64) -> Result<(), PageStop> {
+    let (socket, peer) = crate::multiplayer::connection::SEND_DELAY;
+    let delay = if page.game.state.multiplayer.pending_connection.is_some() {
+        peer
+    } else {
+        socket
+    };
+    page.main_loop.next_network = now + delay;
+    run_network(page, host, now)
+}
+
+/// A connection reads the wall clock for both game clocks, and the
+/// host's monotonic timer for fine-grained elapsed time.
+struct NetworkTime<'host, Host>(&'host mut Host);
+
+impl<Host: PageHost> crate::multiplayer::NetworkClock for NetworkTime<'_, Host> {
+    fn date_now(&mut self) -> f64 {
+        self.0.date_now()
+    }
+    fn timer(&mut self) -> f64 {
+        self.0.date_now()
+    }
+    fn performance_now(&mut self) -> f64 {
+        self.0.timer_now()
+    }
+}
+
+/// Dispatch the connection list at the dispatch's original wall time.
+fn run_network(page: &mut Page, host: &mut impl PageHost, now: f64) -> Result<(), PageStop> {
+    let game = &mut page.game;
+    let mut events = Events::default();
+    let result = crate::multiplayer::run_connections(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut events,
+        now,
+        &mut NetworkTime(host),
+    );
+    if result.is_ok() && !game.state.multiplayer.is_server {
+        events
+            .0
+            .retain(|event| !matches!(event, crate::contact::Event::TamperSnapshot));
+        page.guard
+            .close_protected_arrays(&mut game.level, &mut events);
+    }
+    if !events.0.is_empty() {
+        host.page_events(events);
+    }
+    result.map_err(|stop| PageStop::PageTask(stop.site))
+}
+
+/// Before the window has loaded, the scan callback has an empty body.
+fn scan_page(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop> {
+    let Some(window) = &page.window else {
+        return Ok(());
+    };
+    let mut events = Events::default();
+    let actions = page
+        .guard
+        .scan(
+            &mut page.game.state,
+            &mut page.game.level,
+            &mut events,
+            &window.location,
+            window.view.as_ref(),
+            &mut NetworkTime(host),
+        )
+        .map_err(PageStop::PageTask)?;
+    if !events.0.is_empty() {
+        host.page_events(events);
+    }
+    page.actions
+        .extend(actions.into_iter().map(PageAction::Integrity));
     Ok(())
 }
 
@@ -368,6 +466,12 @@ pub fn render(page: &mut Page, host: &mut impl PageHost) -> Result<(), PageStop>
         .is_some_and(|(end, _)| *end < ended - SECOND)
     {
         main_loop.render_times.pop_front();
+    }
+    if let Some(window) = &mut page.window
+        && page.game.state.system_non_stop
+        && window.files.0 >= window.files.1
+    {
+        window.benchmark.record_render(duration);
     }
     Ok(())
 }

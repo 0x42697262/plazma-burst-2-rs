@@ -111,6 +111,10 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
                 None => Stop::FrameChange,
             }
         }
+        PageStop::PageTask(site) => Stop::Frame {
+            callee: "page callback",
+            site,
+        },
         PageStop::Render => Stop::Render,
     }
 }
