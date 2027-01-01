@@ -99,6 +99,53 @@ pub(crate) fn precache_fills(fills: &[Fill<'_>]) -> Option<Precached> {
     })
 }
 
+/// Draw one snow drift sprite's `drawRoundRect(left, top, rad, rad, rad)`
+/// circles in `color` into a precached 1x canvas (`new Sprite()`).
+pub(crate) fn precache_snow(rects: &[(f64, f64, f64)], color: [u8; 3]) -> Option<Precached> {
+    use crate::desktop::game::display::paths::{Paint as PathPaint, Target, fill_round_rect};
+    use crate::desktop::game::display::{Blending, Matrix};
+    let (left, top, right, bottom) = rects.iter().fold(
+        (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64),
+        |(left, top, right, bottom), (rect_left, rect_top, radius)| {
+            (
+                left.min(*rect_left),
+                top.min(*rect_top),
+                right.max(*rect_left + *radius),
+                bottom.max(*rect_top + *radius),
+            )
+        },
+    );
+    #[expect(clippy::float_cmp, reason = "The canvas code compares exactly")]
+    let is_point = left == right && top == bottom;
+    if is_point {
+        return None;
+    }
+    let (left, top, right, bottom) = (left.floor(), top.floor(), right.ceil(), bottom.ceil());
+    let width = (right - left).max(1.0).to_u32()?;
+    let height = (bottom - top).max(1.0).to_u32()?;
+    let mut canvas = Pixmap::new(width, height)?;
+    let mut target = Target {
+        canvas: &mut canvas,
+        matrix: Matrix::IDENTITY.translate(-left, -top),
+        alpha: 1.0,
+        blending: Blending::Normal,
+    };
+    let paint = PathPaint::Solid(color);
+    for (rect_left, rect_top, radius) in rects {
+        let rectangle = (
+            rect_left.to_f32()?,
+            rect_top.to_f32()?,
+            radius.to_f32()?,
+            radius.to_f32()?,
+        );
+        fill_round_rect(&mut target, rectangle, radius.to_f32()?, &paint)?;
+    }
+    Some(Precached {
+        canvas,
+        origin: (left, top),
+    })
+}
+
 /// One bitmap fill: the context moved by `-origin` and the matrix's
 /// translation, the corners less that translation, the pattern anchored
 /// at the moved origin; smoothed as the canvas samples a pattern.

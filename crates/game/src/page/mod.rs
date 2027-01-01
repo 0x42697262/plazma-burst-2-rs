@@ -254,6 +254,10 @@ pub trait PageHost {
     fn frame_change_ended(&mut self, events: Events) {
         drop(events);
     }
+    /// A pending timeout of the game finished with these events.
+    fn timeout_ended(&mut self, events: Events) {
+        drop(events);
+    }
     /// The stage's frame listeners the display clips added after the
     /// game's frame handler (a decoration's animation of its sprites) run
     /// now, reading the game as the frame handler left it.
@@ -430,6 +434,7 @@ impl Game {
         if ran.is_none() && !is_page_error {
             return Err(PageStop::Timeout(pending.call, Box::new(before)));
         }
+        host.timeout_ended(events);
         if pending.call.is_interval() {
             self.repeat_interval(pending, host);
         }

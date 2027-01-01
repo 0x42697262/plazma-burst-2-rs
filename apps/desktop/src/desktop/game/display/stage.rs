@@ -108,6 +108,47 @@ const DECOR_TEXT_FONTS: [(usize, &str); 3] = [
 /// The decorations' text size: 11 units at `text_quality_scale` 3.
 const DECOR_TEXT_SIZE: f64 = 33.0;
 
+/// Spawn text font size: 11 units at `text_quality_scale` 3.
+const SPAWN_TEXT_SIZE: f64 = 33.0;
+
+/// Spawn text default color, white (`#ffffff`).
+const SPAWN_TEXT_COLOR: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
+
+/// Scale of a spawn text field (`1 / text_quality_scale`).
+const SPAWN_TEXT_SCALE: f64 = 1.0 / 3.0;
+
+/// Candidate paths for the Linux system font matching `Arial`, falling
+/// back to the bundled Roboto web font when absent.
+const ARIAL_FONT_PATHS: [&str; 2] = [
+    "/usr/share/fonts/gsfonts/NimbusSans-Regular.otf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+];
+
+/// Candidate paths for the Linux system font matching `bold Tahoma`,
+/// falling back to the bundled Roboto web font when absent.
+const TAHOMA_BOLD_FONT_PATHS: [&str; 2] = [
+    "/usr/share/fonts/noto/NotoSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+];
+
+/// Fallback web font for `Arial` and `bold Tahoma` when no system match
+/// is installed.
+const SYSTEM_FONT_FALLBACK: &str = "Roboto.ttf";
+
+/// Monospace web font for the hint bar and pause panel.
+const MONO_FONT: &str = "DejaVuSansMono.ttf";
+
+/// Font sizes of rich HUD text kinds (`size * text_quality_scale`).
+const HUD_RICH_SIZES: (f64, f64, f64) = (30.0, 36.0, 24.0);
+
+/// Cursor tooltip drop shadow, `DropShadowFilter(3, 3, 5, '#000000')`.
+const CURSOR_TOOLTIP_SHADOW: [crate::desktop::game::display::text::field::Shadow; 1] =
+    [crate::desktop::game::display::text::field::Shadow {
+        offset: (3.0, 3.0),
+        blur: 5.0,
+        color: [0, 0, 0, 0xFF],
+    }];
+
 /// The labels' shadows: `DropShadowFilter(0, 0, 2*1.5, '#0000007f')` and
 /// `DropShadowFilter(1*1.5, 1*1.5, 0, '#000000')`.
 const LABEL_SHADOWS: [crate::desktop::game::display::text::field::Shadow; 2] = [
@@ -209,6 +250,23 @@ pub(crate) struct Stage {
     decor_texts: BTreeMap<DecorTextKey, DecorTextImage>,
     /// The HUD's text fields, each precached once.
     hud_texts: BTreeMap<crate::desktop::game::display::hud::HudText, DrawImage>,
+    /// Rich `htmlText` HUD fields (chat, hints, pause, tooltip).
+    hud_rich_texts: BTreeMap<
+        crate::desktop::game::display::hud::HudRichText,
+        crate::desktop::game::display::hud::HudRichImage,
+    >,
+    /// System Arial font (or bundled fallback) for spawn text effects.
+    arial_font: Option<crate::desktop::game::display::text::Font>,
+    /// System bold Tahoma font (or bundled fallback) for chat lines.
+    tahoma_bold_font: Option<crate::desktop::game::display::text::Font>,
+    /// `DejaVuSansMono` web font for the hint bar and pause panel.
+    mono_font: Option<crate::desktop::game::display::text::Font>,
+    /// Precached spawn text effects (`EffectClass::SpawnText`).
+    spawn_texts: BTreeMap<String, crate::desktop::game::display::decors::effects::SpawnTextImage>,
+    /// Snow drifts already precached into [`Stage::snow_images`].
+    snow_drifts: Vec<Vec<(f64, f64, f64)>>,
+    /// Precached snow drift canvases (`snow_front` children).
+    snow_images: Vec<DrawImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -290,6 +348,19 @@ impl Stage {
                 .collect(),
             decor_texts: BTreeMap::new(),
             hud_texts: BTreeMap::new(),
+            hud_rich_texts: BTreeMap::new(),
+            arial_font: load_system_or_bundled_font(&ARIAL_FONT_PATHS, root, SYSTEM_FONT_FALLBACK),
+            tahoma_bold_font: load_system_or_bundled_font(
+                &TAHOMA_BOLD_FONT_PATHS,
+                root,
+                SYSTEM_FONT_FALLBACK,
+            ),
+            mono_font: std::fs::read(root.join("fonts").join(MONO_FONT))
+                .ok()
+                .and_then(crate::desktop::game::display::text::Font::from_bytes),
+            spawn_texts: BTreeMap::new(),
+            snow_drifts: Vec::new(),
+            snow_images: Vec::new(),
         })
     }
 
@@ -563,11 +634,11 @@ impl Stage {
         }
     }
 
-    /// Precache each of the HUD's text fields once
+    /// Precache each of the HUD's plain `EuropeExt` text fields once
     /// ([`crate::desktop::game::display::hud::HudText`]), without
-    /// filters, with the fields' letter spacing.
+    /// filters.
     fn update_hud_texts(&mut self, keys: Vec<crate::desktop::game::display::hud::HudText>) {
-        use crate::desktop::game::display::hud::{HudTextKind, TEXT_LETTER_SPACING};
+        use crate::desktop::game::display::hud::HudTextKind;
         use crate::desktop::game::display::text::field::{Align, Field, precache};
         for key in keys {
             if self.hud_texts.contains_key(&key) {
@@ -577,8 +648,11 @@ impl Stage {
                 return;
             };
             let align = match key.kind {
-                HudTextKind::Caption => Align::Left,
-                HudTextKind::Value => Align::Center,
+                HudTextKind::Caption | HudTextKind::LagLabel => Align::Left,
+                HudTextKind::Value
+                | HudTextKind::ButtonTight
+                | HudTextKind::ButtonSpaced
+                | HudTextKind::WeaponSlot => Align::Center,
             };
             let field = Field {
                 text: &key.text,
@@ -587,7 +661,7 @@ impl Stage {
                 align,
                 color: key.color,
                 shadows: &[],
-                letter_spacing: TEXT_LETTER_SPACING,
+                letter_spacing: key.kind.letter_spacing(),
             };
             let Some((canvas, (left, top))) = precache(font, &field) else {
                 continue;
@@ -601,6 +675,85 @@ impl Stage {
                     texture,
                     source: (0.0, 0.0, size.0, size.1),
                     destination: (left, top, size.0, size.1),
+                },
+            );
+        }
+    }
+
+    /// Precache each rich `htmlText` HUD field once (chat lines, hints,
+    /// chat input, pause text and cursor tooltip).
+    fn update_hud_rich_texts(
+        &mut self,
+        keys: Vec<crate::desktop::game::display::hud::HudRichText>,
+    ) {
+        use crate::desktop::game::display::hud::{HudRichImage, HudRichKind};
+        use crate::desktop::game::display::text::field::{Align, HtmlField, precache_html};
+        let (chat_size, mono_size, tooltip_size) = HUD_RICH_SIZES;
+        for key in keys {
+            if self.hud_rich_texts.contains_key(&key) {
+                continue;
+            }
+            let (font, size, align, shadows, custom_antialias) = match key.kind {
+                HudRichKind::ChatLine => (
+                    self.tahoma_bold_font.as_mut(),
+                    chat_size,
+                    Align::Left,
+                    &[][..],
+                    true,
+                ),
+                HudRichKind::ChatPrompt => (
+                    self.tahoma_bold_font.as_mut(),
+                    chat_size,
+                    Align::Left,
+                    &[][..],
+                    false,
+                ),
+                HudRichKind::MonoCentered => (
+                    self.mono_font.as_mut(),
+                    mono_size,
+                    Align::Center,
+                    &[][..],
+                    false,
+                ),
+                HudRichKind::CursorTooltip => (
+                    self.label_font.as_mut(),
+                    tooltip_size,
+                    Align::Center,
+                    &CURSOR_TOOLTIP_SHADOW[..],
+                    false,
+                ),
+            };
+            let Some(font) = font else {
+                continue;
+            };
+            let field = HtmlField {
+                html: &key.html,
+                size,
+                align,
+                color: key.color,
+                shadows,
+                letter_spacing: 0.0,
+                scale: SPAWN_TEXT_SCALE,
+                custom_antialias,
+            };
+            let Some(precached) = precache_html(font, &field) else {
+                continue;
+            };
+            let image = precached.canvas.map(|(canvas, (left, top))| {
+                let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+                self.textures.push(Some(canvas));
+                let texture = self.textures.len() - 1;
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                }
+            });
+            self.hud_rich_texts.insert(
+                key,
+                HudRichImage {
+                    image,
+                    stickers: precached.stickers,
                 },
             );
         }
@@ -653,6 +806,78 @@ impl Stage {
                         bounds.2.ceil(),
                         bounds.3.ceil(),
                     ),
+                },
+            );
+        }
+    }
+
+    /// Precache the snow drift sprites where they changed.
+    fn update_snow_drifts(&mut self, drifts: &[Vec<(f64, f64, f64)>]) {
+        if self.snow_drifts == drifts {
+            return;
+        }
+        self.snow_images.clear();
+        for rects in drifts {
+            let Some(made) = crate::desktop::game::display::precache::precache_snow(
+                rects,
+                crate::desktop::game::display::walls::SNOW_COLOR,
+            ) else {
+                continue;
+            };
+            let size = (
+                f64::from(made.canvas.width()),
+                f64::from(made.canvas.height()),
+            );
+            self.textures.push(Some(made.canvas));
+            let texture = self.textures.len() - 1;
+            self.snow_images.push(DrawImage {
+                texture,
+                source: (0.0, 0.0, size.0, size.1),
+                destination: (made.origin.0, made.origin.1, size.0, size.1),
+            });
+        }
+        self.snow_drifts = drifts.to_vec();
+    }
+
+    /// Precache each spawn text effect (`EffectClass::SpawnText`) once.
+    fn update_spawn_texts(&mut self, texts: Vec<String>) {
+        use crate::desktop::game::display::decors::effects::SpawnTextImage;
+        use crate::desktop::game::display::text::field::{Align, HtmlField, precache_html};
+        for text in texts {
+            if self.spawn_texts.contains_key(&text) {
+                continue;
+            }
+            let Some(font) = self.arial_font.as_mut() else {
+                return;
+            };
+            let field = HtmlField {
+                html: &text,
+                size: SPAWN_TEXT_SIZE,
+                align: Align::Left,
+                color: SPAWN_TEXT_COLOR,
+                shadows: &[],
+                letter_spacing: 0.0,
+                scale: SPAWN_TEXT_SCALE,
+                custom_antialias: false,
+            };
+            let Some(precached) = precache_html(font, &field) else {
+                continue;
+            };
+            let image = precached.canvas.map(|(canvas, (left, top))| {
+                let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+                self.textures.push(Some(canvas));
+                let texture = self.textures.len() - 1;
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                }
+            });
+            self.spawn_texts.insert(
+                text,
+                SpawnTextImage {
+                    image,
+                    bounds_right: precached.bounds.2,
                 },
             );
         }
@@ -711,6 +936,7 @@ impl Stage {
                 labels: Some(&self.vehicle_labels),
             },
             flares: self.flare_textures,
+            spawn_texts: Some(&self.spawn_texts),
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
@@ -729,6 +955,11 @@ impl Stage {
             (view.camera, view.moment),
             (self.edges_image(), decors, view.decors.surface_links()),
             (backgrounds, light_map),
+            (
+                &self.snow_images,
+                self.sheets
+                    .loaded(crate::desktop::game::display::walls::FLAKE_PART),
+            ),
         );
         let mut children = vec![
             sky,
@@ -738,7 +969,12 @@ impl Stage {
             view.hud.darkness(view.game),
             crate::desktop::game::display::hud::HudLook::whitness(view.game),
         ];
-        children.extend(view.hud.clips(view.game, &self.hud_texts));
+        let hud_parts = crate::desktop::game::display::hud::HudParts {
+            plain_texts: &self.hud_texts,
+            rich_texts: &self.hud_rich_texts,
+            sheets: &self.sheets,
+        };
+        children.extend(view.hud.clips(view.game, &hud_parts));
         Clip {
             children,
             ..Clip::default()
@@ -767,6 +1003,7 @@ impl Stage {
             self.load_sky_frame(whole);
         }
         self.update_edges(&view.game.level.edge_panels);
+        self.update_snow_drifts(view.decors.snow_drifts());
         self.load_backgrounds(&view.game.level.background_fills);
         self.update_shared_backgrounds(&view.game.level);
         self.update_light_map(view.lights);
@@ -787,10 +1024,22 @@ impl Stage {
                 let _ = self.sheets.part(part, &mut self.textures);
             }
         }
+        let mut spawn_texts = Vec::new();
         for clip in view.game.state.ef.iter().flatten() {
             if let Some((part, _)) = pb2_game::effect::assembled_part(clip.class) {
                 let _ = self.sheets.part(part, &mut self.textures);
             }
+            if clip.class == pb2_game::effect::EffectClass::SpawnText
+                && let Some(text) = &clip.text
+            {
+                spawn_texts.push(text.clone());
+            }
+        }
+        if !view.game.state.flakes.flakes.is_empty() {
+            let _ = self.sheets.part(
+                crate::desktop::game::display::walls::FLAKE_PART,
+                &mut self.textures,
+            );
         }
         if !view.game.world.barrels.is_empty() {
             for part in crate::desktop::game::display::decors::barrels::BARREL_PARTS {
@@ -817,10 +1066,21 @@ impl Stage {
         if !view.game.world.flares.flare.is_empty() {
             self.load_flares();
         }
+        for part in crate::desktop::game::display::hud::HUD_PARTS {
+            let _ = self.sheets.part(part, &mut self.textures);
+        }
+        if view.hud.has_visible_chat(view.game) {
+            let _ = self.sheets.part(
+                crate::desktop::game::display::hud::STICKERS_PART,
+                &mut self.textures,
+            );
+        }
         self.update_labels(view.characters.labels(view.game));
         self.update_vehicle_labels(view.decors.vehicle_labels(view.game));
         self.update_hud_texts(view.hud.texts(view.game));
+        self.update_hud_rich_texts(view.hud.rich_texts(view.game));
         self.update_decor_texts(view.decors.texts(view.game));
+        self.update_spawn_texts(spawn_texts);
         self.canvas.fill(Color::TRANSPARENT);
         let context = Context {
             matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),
@@ -875,6 +1135,25 @@ fn text_bounds(measured: crate::desktop::game::display::text::Measured) -> (f64,
 /// The key of a background's image.
 fn background_key(image: BackgroundImage, tint: Option<[f64; 3]>) -> BackgroundKey {
     (image, tint.map(|multipliers| multipliers.map(f64::to_bits)))
+}
+
+/// Load the first existing system font from `candidates`, falling back
+/// to `assets/fonts/<fallback>`.
+fn load_system_or_bundled_font(
+    candidates: &[&str],
+    root: &Path,
+    fallback: &str,
+) -> Option<crate::desktop::game::display::text::Font> {
+    for candidate in candidates {
+        if let Ok(bytes) = std::fs::read(candidate)
+            && let Some(font) = crate::desktop::game::display::text::Font::from_bytes(bytes)
+        {
+            return Some(font);
+        }
+    }
+    std::fs::read(root.join("fonts").join(fallback))
+        .ok()
+        .and_then(crate::desktop::game::display::text::Font::from_bytes)
 }
 
 /// `BitmapData.GetMissingImageBitmapData()`: two by two pixels of

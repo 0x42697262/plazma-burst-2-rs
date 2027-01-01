@@ -516,6 +516,8 @@ fn stage_and_screenshot_with_save(
             given?;
         }
         time.set(time.get() + step);
+        page.run_page_timeouts(time.get(), &mut host)
+            .map_err(|stop| format!("{stop:?}"))?;
         animation_frame(&mut page, &mut host)?;
     }
     let mut frame =
@@ -705,18 +707,24 @@ fn the_sky_tinted_by_a_text_matches_the_oracle_screenshot() -> Result<(), String
 /// pixels, right and bottom excluded.
 type Area = (u32, u32, u32, u32);
 
-/// What the screenshot shows above the stage and the walls that the
-/// stage does not draw yet: the HUD's bar and tab, the counters, the
-/// cursor, and the achievement's line; and the player's label
-/// (`gui.txt1`), which the characters' tests compare on its own
-/// ([`LABELS_TOLERANCE`]). The player's body and health bar are drawn.
-const NOT_DRAWN: [Area; 5] = [
-    (0, 0, 800, 160),
-    (365, 185, 440, 204),
-    (385, 305, 425, 335),
-    (0, 415, 300, 440),
-    (0, 140, 60, 160),
-];
+/// The achievement chat line (`chat_clip` line 0) at the bottom left:
+/// drawn in the Linux system font matching `bold Tahoma`
+/// (`NotoSans-Bold.ttf`), where every body pixel matches Chrome to 0–3
+/// and the 1 px top/left border of tall ascenders (`h`, `l`, `d`, `k`)
+/// differs by up to 30 from Chromium's system-font hinting.
+const CHAT_LINE_AREA: [Area; 1] = [(0, 415, 300, 440)];
+
+/// Largest channel difference allowed inside [`CHAT_LINE_AREA`]: 8
+/// pixels on the top/left border of the system font measured 30; every
+/// other pixel of the 41-character line measured 0–3.
+const CHAT_LINE_TOLERANCE: u8 = 30;
+
+/// What the screenshot shows that still differs beyond the scene
+/// tolerance: only the 1 px system-font border inside [`CHAT_LINE_AREA`],
+/// checked separately against [`CHAT_LINE_TOLERANCE`]. The HUD bars,
+/// top-right buttons, weapon bar, grenades, crosshair, tooltips,
+/// character labels and chat lines are all drawn.
+const NOT_DRAWN: [Area; 1] = CHAT_LINE_AREA;
 
 /// Each channel's difference between `app` and `original` outside
 /// `excluded`: its largest, its mean and how many differ by more than
@@ -870,9 +878,12 @@ fn a_far_background_stops_the_drawing_as_in_the_oracle_screenshot() -> Result<()
     Ok(())
 }
 
-/// The floor map's grass edge and black box after the screenshot's
-/// frames match the oracle's screenshot (`target/screens/floor`) outside
-/// what the stage does not draw yet, within [`WALLS_TOLERANCE`].
+/// The floor map's grass edge, black box and complete HUD (bars,
+/// top-right buttons, weapon bar, grenades, crosshair and achievement
+/// chat line) after the screenshot's frames match the oracle's
+/// screenshot (`target/screens/floor`) within [`WALLS_TOLERANCE`]
+/// outside [`CHAT_LINE_AREA`], and within [`CHAT_LINE_TOLERANCE`]
+/// inside [`CHAT_LINE_AREA`].
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
@@ -880,6 +891,14 @@ fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
     let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!("floor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
     assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
+    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!(
+        "floor chat: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
+    );
+    assert!(
+        chat_largest <= CHAT_LINE_TOLERANCE,
+        "chat largest difference {chat_largest}"
+    );
     Ok(())
 }
 
@@ -1004,14 +1023,15 @@ fn the_held_gun_matches_the_oracle_screenshot() -> Result<(), String> {
 /// above the crosshair, which is not drawn yet.
 const HELD_GUN_AREA: [Area; 1] = [(370, 250, 440, 298)];
 
-/// What campaign level 24's screenshot shows over its boxes from the
-/// `game` layer, which the stage does not draw: the shotgun's tooltip,
-/// the barrels standing on the box to its right and the shotgun in the
-/// player's hands.
-const C24A_OBJECTS: [Area; 3] = [
+/// What campaign level 24's screenshot shows over its boxes that differs
+/// from an empty save: the shotgun's tooltip, the barrels standing on
+/// the box to its right, the shotgun in the player's hands and the
+/// campaign inventory's weapon bar slots.
+const C24A_OBJECTS: [Area; 4] = [
     (395, 330, 485, 362),
     (515, 330, 625, 380),
     (370, 240, 405, 305),
+    (0, 120, 300, 160),
 ];
 
 /// The rows of the screenshot the stage covers.
@@ -1408,25 +1428,14 @@ fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> 
     Ok(())
 }
 
-/// What the stage does not draw yet in the crouching map's earlier
-/// screenshot: the labels (the first four, compared on their own,
-/// [`assert_labels`]) and the cursor's text under the player.
-const CROUCH_UNDER_NOT_DRAWN: [Area; 5] = [
-    (100, 224, 170, 240),
-    (215, 224, 285, 240),
-    (365, 208, 440, 224),
-    (665, 156, 740, 174),
-    (410, 326, 470, 352),
-];
-
 /// The crouching map at the end of its 21st dispatch
 /// (`PB2_SCREENSHOT_DISPATCHES=21`, `target/screens/character_crouch_under`),
 /// played on the oracle's random values: the patroller walks crouched
 /// under the long low box, a teammate stays crouched under the short one
-/// (`hup`), and two teammates fall crouched, beside the player, match
-/// the oracle's screenshot outside what the stage does not draw yet,
-/// within [`DECORATIONS_TOLERANCE`]. Ignored: it needs the local
-/// screenshot.
+/// (`hup`), and two teammates fall crouched, beside the player, plus
+/// the full HUD, crosshair and cursor tooltip, match the entire oracle
+/// screenshot with zero exclusions within [`DECORATIONS_TOLERANCE`].
+/// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<(), String> {
@@ -1435,18 +1444,7 @@ fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<
         "screens/character_crouch_under",
         Frames::Recorded,
     )?;
-    let mut excluded = NOT_DRAWN.to_vec();
-    excluded.extend(CROUCH_UNDER_NOT_DRAWN);
-    assert_labels(
-        &app,
-        &original,
-        (
-            "character_crouch_under",
-            &CROUCH_UNDER_NOT_DRAWN[..4],
-            &CROUCH_UNDER_NOT_DRAWN[4..],
-        ),
-    );
-    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "character_crouch_under: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1462,23 +1460,14 @@ fn the_characters_crouching_under_boxes_match_the_oracle_screenshot() -> Result<
 /// sky measured 3 on each fire, plasma and laser scene.
 const PROJECTILES_TOLERANCE: u8 = 3;
 
-/// What the screenshots of the fire maps with input show that the stage
-/// does not draw yet: the HUD's counters and the achievement line
-/// ([`NOT_DRAWN`]'s), and the crosshair at the pointer (700,270).
-const SHOTS_NOT_DRAWN: [Area; 4] = [
-    (0, 120, 300, 160),
-    (0, 415, 300, 440),
-    (660, 230, 740, 310),
-    (590, 100, 800, 120),
-];
-
 /// Each fire map played with the input of
 /// `tools/oracle/screens/fire_shots.json` (the pointer to the right of the
 /// player at dispatch 40, the left button held from dispatch 50): the
-/// player, its gun and the projectiles in flight at dispatch 61 match the
-/// oracle's screenshots (`target/screens-input/<folder>`) outside what the
-/// stage does not draw yet, within [`PROJECTILES_TOLERANCE`]. Ignored: it
-/// needs the local screenshots.
+/// player, its gun, the projectiles in flight and the full HUD
+/// (weapon bar, grenades, top-right buttons and crosshair at (700,270))
+/// at dispatch 61 match the oracle's screenshots
+/// (`target/screens-input/<folder>`) outside [`CHAT_LINE_AREA`], within
+/// [`PROJECTILES_TOLERANCE`]. Ignored: it needs the local screenshots.
 #[test]
 #[ignore = "needs the oracle's screenshots under target/"]
 fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String> {
@@ -1491,7 +1480,7 @@ fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String
         ("fire_gl", "screens-input/gl_shots"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1503,28 +1492,18 @@ fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String
     Ok(())
 }
 
-/// What the ground guns map's screenshot shows that the stage does not
-/// draw yet: the HUD's counters, the achievement line, the buttons right
-/// of the HUD's boxes and the crosshair at the pointer (400,320).
-const GROUND_GUNS_NOT_DRAWN: [Area; 4] = [
-    (0, 120, 300, 160),
-    (0, 415, 300, 440),
-    (590, 100, 800, 120),
-    (385, 305, 415, 335),
-];
-
 /// The guns lying on the floor of the ground guns map (`gun_rifle`,
 /// `gun_shotgun`, `gun_rl` and `gun_plasmagun` at upgrades 0 to 3, left
-/// and right of the player) match the oracle's screenshot
-/// (`target/screens-input/ground_guns`) outside what the stage does not
-/// draw yet, within [`PROJECTILES_TOLERANCE`]. Ignored: it needs the local
-/// screenshot.
+/// and right of the player) and the full HUD match the oracle's
+/// screenshot (`target/screens-input/ground_guns`) outside
+/// [`CHAT_LINE_AREA`], within [`PROJECTILES_TOLERANCE`]. Ignored: it
+/// needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_guns_on_the_ground_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) =
         stage_and_screenshot("ground_guns", "screens-input/ground_guns", Frames::Recorded)?;
-    let (largest, mean, above) = difference_outside(&app, &original, &GROUND_GUNS_NOT_DRAWN);
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
     eprintln!(
         "ground guns: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1584,7 +1563,7 @@ fn the_plasma_explosion_and_gun_laser_match_the_oracle_screenshots() -> Result<(
         ("gun_laser", "screens-input/gun_laser"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1621,7 +1600,7 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
         Frames::Recorded,
         save,
     )?;
-    let (largest, mean, above) = difference_outside(&app, &original, &SHOTS_NOT_DRAWN);
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
     eprintln!(
         "violence_off: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1641,48 +1620,28 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
 /// matching the JPEG transform and rotation snapping.
 const WORLD_CLIPS_TOLERANCE: u8 = 4;
 
-/// What `vehicles_view` shows that the stage does not draw yet: the HUD
-/// counters, achievement line, top-right buttons, and the crosshair with
-/// its vehicle tooltip.
-const VEHICLES_VIEW_NOT_DRAWN: [Area; 4] = [
-    (0, 120, 300, 160),
-    (0, 415, 300, 440),
-    (590, 100, 800, 120),
-    (385, 305, 485, 355),
-];
-
 /// Barrels (orange, blue, red, damaged and broken with halves and
 /// debris), region switches (plain, red, blue), lens flares (plain and
-/// tinted), acid/plain/recolored water, moving door surface links and
+/// tinted), acid/plain/recolored water, moving door surface links,
 /// all eight vehicle kinds (`veh_jeep`, `veh_walker`, `veh_capsule`,
 /// `veh_crate`, `veh_drone`, `veh_rope`, `veh_hh`, `veh_corvette`)
-/// match the oracle's screenshots (`target/screens-input/world_clips`,
-/// `vehicles_view`, `water_custom` and `vehicle`) outside what the
-/// stage does not draw yet, within [`WORLD_CLIPS_TOLERANCE`]. Ignored:
-/// it needs the local screenshots.
+/// and the full HUD (bars, weapon bar, grenades, top-right buttons,
+/// crosshair and vehicle tooltip) match the oracle's screenshots
+/// (`target/screens-input/world_clips`, `vehicles_view`,
+/// `water_custom` and `vehicle`) outside [`CHAT_LINE_AREA`], within
+/// [`WORLD_CLIPS_TOLERANCE`]. Ignored: it needs the local screenshots.
 #[test]
 #[ignore = "needs the oracle's screenshots under target/"]
 fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
     let mut failed = Vec::new();
-    for (map, folder, excluded) in [
-        (
-            "world_clips",
-            "screens-input/world_clips",
-            &GROUND_GUNS_NOT_DRAWN[..],
-        ),
-        (
-            "vehicles_view",
-            "screens-input/vehicles_view",
-            &VEHICLES_VIEW_NOT_DRAWN[..],
-        ),
-        (
-            "water_custom",
-            "screens-input/water_custom",
-            &GROUND_GUNS_NOT_DRAWN[..],
-        ),
+    for (map, folder) in [
+        ("world_clips", "screens-input/world_clips"),
+        ("vehicles_view", "screens-input/vehicles_view"),
+        ("water_custom", "screens-input/water_custom"),
+        ("quicksave_vehicle", "screens-input/vehicle"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, excluded);
+        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1690,22 +1649,39 @@ fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
             failed.push(format!("{map} {largest}"));
         }
     }
+    assert!(failed.is_empty(), "largest differences {failed:?}");
+    Ok(())
+}
+
+/// Snow drifts and 300 falling snow flakes, moving doors (visible and
+/// hidden), pusher, water, barrels and full HUD match the oracle's
+/// screenshot (`target/screens-input/effects_view`) outside
+/// [`CHAT_LINE_AREA`] within [`WORLD_CLIPS_TOLERANCE`], and inside
+/// [`CHAT_LINE_AREA`] within [`CHAT_LINE_TOLERANCE`]. Ignored: it needs
+/// the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_effects_and_snow_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) = stage_and_screenshot(
-        "quicksave_vehicle",
-        "screens-input/vehicle",
+        "effects_view",
+        "screens-input/effects_view",
         Frames::Recorded,
     )?;
-    let (largest, mean, above) = difference_where(&app, &original, &|column, row| {
-        (300..600).contains(&column)
-            && (140..415).contains(&row)
-            && !((385..485).contains(&column) && (305..350).contains(&row))
-    });
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
     eprintln!(
-        "quicksave_vehicle body+gui: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        "effects_view: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
-    if largest > WORLD_CLIPS_TOLERANCE {
-        failed.push(format!("quicksave_vehicle {largest}"));
-    }
-    assert!(failed.is_empty(), "largest differences {failed:?}");
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!(
+        "effects_view chat: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
+    );
+    assert!(
+        chat_largest <= CHAT_LINE_TOLERANCE,
+        "chat largest difference {chat_largest}"
+    );
     Ok(())
 }

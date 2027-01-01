@@ -178,6 +178,7 @@ export const maps = [
   "world_clips",
   "vehicles_view",
   "water_custom",
+  "effects_view",
 ];
 
 /**

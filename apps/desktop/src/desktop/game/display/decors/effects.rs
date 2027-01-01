@@ -24,14 +24,18 @@
 //! `4.7` to `10` in each quadrant) whose scale grows from 1 to 1.83 and
 //! whose opacity fades from 1 to 0.5 across its 10 frames.
 //!
-//! # Incomplete
-//! The spawn text is not drawn.
+//! A trigger's spawn text over a character (`SpawnText`, kind 20) draws
+//! a rounded dark speech bubble with a bottom pointer triangle and a
+//! child text field in Arial scaled to a third, dimmed to half opacity
+//! when its character is dead.
 use crate::desktop::game::display::color::{ColorFunction, ColorTransform, ExtraFilter};
 use crate::desktop::game::display::decors::{
     DecorLook, FrontChild, GameChild, InterpolationSample, add_sample, interpolated,
 };
 use crate::desktop::game::display::sheet::Part;
-use crate::desktop::game::display::{Blending, Clip, Operation, StrokeSegments};
+use crate::desktop::game::display::{
+    Blending, Clip, DrawImage, Operation, ShapePolygon, ShapeRoundRect, StrokeSegments,
+};
 use pb2_game::effect::{EffectClass, EffectClip, assembled_part};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::page::Game;
@@ -65,6 +69,34 @@ const ALT_BLOOD_SEGMENTS: [crate::desktop::game::display::Segment; 4] = [
 
 /// How much `altblood`'s `cross` grows and fades across its frames.
 const ALT_BLOOD_FRAME_DELTA: (f64, f64) = (0.83, 0.5);
+
+/// Fill color of a spawn text bubble and pointer (`#000000cc`).
+const SPAWN_TEXT_FILL: [u8; 4] = [0, 0, 0, 0xCC];
+
+/// Vertical top, height and corner radius of a spawn text rounded bubble.
+const SPAWN_TEXT_BUBBLE: (f64, f64, f64) = (-15.0, 15.0, 3.25);
+
+/// Horizontal half-width padding added around a spawn text field.
+const SPAWN_TEXT_PADDING: f64 = 4.4;
+
+/// Pointer triangle below a spawn text bubble.
+const SPAWN_TEXT_POINTER: [(f64, f64); 3] = [(-4.0, 0.0), (4.0, 0.0), (0.0, 5.0)];
+
+/// Text scale of a spawn text field (`1 / text_quality_scale`).
+const SPAWN_TEXT_SCALE: f64 = 1.0 / 3.0;
+
+/// Vertical position of a spawn text field (`-7.5 + round(11 / 2 * 0.8)`).
+const SPAWN_TEXT_VERTICAL: f64 = -3.5;
+
+/// Precached `htmlText` field of a spawn text effect.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct SpawnTextImage {
+    /// Precached bitmap (`None` when the text is empty).
+    pub(crate) image: Option<DrawImage>,
+    /// Unrounded right bound `graphics.bounds.x2` used to center the text
+    /// and size the rounded bubble.
+    pub(crate) bounds_right: f64,
+}
 
 /// `explosion_plasma_bar`'s extra filter.
 const PLASMA_BAR_FILTER: ExtraFilter = ExtraFilter {
@@ -222,18 +254,16 @@ impl DecorLook {
     }
 
     /// The clip of the effect in `slot` drawn at `moment` (between its
-    /// samples where `is_interpolated`), with the parts `part_of` gives;
-    /// `None` for an empty slot.
+    /// samples where `is_interpolated`), with the parts `part_of` gives
+    /// and precached `spawn_texts`; `None` for an empty slot.
     pub(crate) fn effect_clip(
         &self,
         game: &Game,
         slot: usize,
-        (part_of, moment, is_interpolated): (&PartOf<'_>, f64, bool),
+        (part_of, spawn_texts): (&PartOf<'_>, Option<&BTreeMap<String, SpawnTextImage>>),
+        (moment, is_interpolated): (f64, bool),
     ) -> Option<Clip> {
         let clip = game.state.ef.get(slot)?.as_ref()?;
-        let graphics = assembled_part(clip.class).and_then(|(name, resolution)| {
-            part_of(name)?.frame_graphics(clip.current_frame, resolution)
-        });
         let data = self
             .effect_samples
             .taken
@@ -248,6 +278,53 @@ impl DecorLook {
                 &VariableValue::Number(clip.rotation),
             ),
         );
+        if clip.class == EffectClass::SpawnText {
+            let entry = clip
+                .text
+                .as_ref()
+                .and_then(|text| spawn_texts?.get(text).copied());
+            let bounds_right = entry.map_or(0.0, |found| found.bounds_right);
+            let half_width = bounds_right * SPAWN_TEXT_SCALE / 2.0 + SPAWN_TEXT_PADDING;
+            let (bubble_top, bubble_height, bubble_radius) = SPAWN_TEXT_BUBBLE;
+            let graphics = Some(vec![
+                Operation::RoundRect(ShapeRoundRect {
+                    rectangle: (-half_width, bubble_top, half_width * 2.0, bubble_height),
+                    radius: bubble_radius,
+                    fill: SPAWN_TEXT_FILL,
+                }),
+                Operation::Polygon(ShapePolygon {
+                    points: &SPAWN_TEXT_POINTER,
+                    fill: SPAWN_TEXT_FILL,
+                }),
+            ]);
+            let text_child = Clip {
+                horizontal: -bounds_right / 2.0 * SPAWN_TEXT_SCALE,
+                vertical: SPAWN_TEXT_VERTICAL,
+                scale_x: SPAWN_TEXT_SCALE,
+                scale_y: SPAWN_TEXT_SCALE,
+                alpha: clip.text_alpha,
+                graphics: entry
+                    .and_then(|found| found.image)
+                    .map(|image| vec![Operation::Image(image)]),
+                ..Clip::default()
+            };
+            return Some(Clip {
+                horizontal,
+                vertical,
+                rotation: turned.unwrap_or(clip.rotation),
+                scale_x: clip.scale_x,
+                scale_y: clip.scale_y,
+                alpha: clip.alpha,
+                visible: clip.visible,
+                blending: blending_of(clip),
+                graphics,
+                children: vec![text_child],
+                ..Clip::default()
+            });
+        }
+        let graphics = assembled_part(clip.class).and_then(|(name, resolution)| {
+            part_of(name)?.frame_graphics(clip.current_frame, resolution)
+        });
         let children = if clip.class == EffectClass::AltBlood {
             vec![alt_blood_cross(clip)]
         } else {
