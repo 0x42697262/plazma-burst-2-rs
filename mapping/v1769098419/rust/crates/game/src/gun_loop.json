@@ -208,6 +208,96 @@
       "notes": []
     },
     {
+      "item": "RAY_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "41059",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QUARTER_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "41065",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "41065",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ANY_TEAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "40863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_WEAPON",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "40753",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_TARGET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Gun loop literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "40899",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "LAMP",
       "kind": "const",
       "original": [

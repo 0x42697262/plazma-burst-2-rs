@@ -3,6 +3,51 @@
   "file": "crates/game/src/multiplayer/remote_body.rs",
   "items": [
     {
+      "item": "field",
+      "kind": "mod",
+      "original": [
+        {
+          "description": "Remote body field indices",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1378–1659",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_FIELDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "Limb response fields",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1626–1629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_ATTACHMENT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "No vehicle",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "apply_remote_body",
       "kind": "fn",
       "original": [

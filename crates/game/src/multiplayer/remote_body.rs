@@ -56,6 +56,36 @@ const SIT_SCALE: f64 = 35.0;
 /// The fall codes: key down while dying, key down, dying.
 const FALL_CODES: (&str, &str, &str) = ("3", "2", "1");
 
+/// Offsets within the body, shared by regular players and stand-ins.
+/// Field six is not read in either branch.
+mod field {
+    pub(super) const STABILITY: usize = 0;
+    pub(super) const HORIZONTAL: usize = 1;
+    pub(super) const VERTICAL: usize = 2;
+    pub(super) const HORIZONTAL_SPEED: usize = 3;
+    pub(super) const VERTICAL_SPEED: usize = 4;
+    pub(super) const LIMBS: usize = 5;
+    pub(super) const AIM_HORIZONTAL: usize = 7;
+    pub(super) const AIM_VERTICAL: usize = 8;
+    pub(super) const FLAGS: usize = 9;
+    pub(super) const GUN_FRAME: usize = 10;
+    pub(super) const VEHICLE: usize = 11;
+    pub(super) const SIT: usize = 16;
+    pub(super) const FALL: usize = 17;
+    pub(super) const PROJECTILES: usize = 18;
+}
+
+/// The limb health fields, in the order the receiver applies them.
+const LIMB_FIELDS: [(Limb, usize); 4] = [
+    (Limb::Head, 12),
+    (Limb::Body, 13),
+    (Limb::Arms, 14),
+    (Limb::Legs, 15),
+];
+
+/// Empty vehicle and projectile attachment slots use this index.
+const NO_ATTACHMENT: f64 = -1.0;
+
 /// The fields of a body: field `at` of `extra`, `None` past its end.
 struct Fields<'sent>(&'sent [Option<alloc::string::String>]);
 
@@ -105,32 +135,32 @@ pub(crate) fn apply_remote_body(
     let callee = NetworkStop::new(StopKind::Callee, Site::SyncBody);
     let fields = Fields(extra);
     let scale = NETWORK_SPEED_SCALE;
-    let stability = if fields.text(0)?.is_empty() {
+    let stability = if fields.text(field::STABILITY)?.is_empty() {
         1.0
     } else {
-        fields.number(0)? / FULL_STABILITY
+        fields.number(field::STABILITY)? / FULL_STABILITY
     };
     world.mens.get_mut(player_index).ok_or(callee)?.stability = stability;
-    let horizontal = fields.number(1)?;
+    let horizontal = fields.number(field::HORIZONTAL)?;
     world
         .mens
         .get_mut(player_index)
         .ok_or(callee)?
         .position_horizontal = horizontal;
-    let vertical = fields.number(2)?;
+    let vertical = fields.number(field::VERTICAL)?;
     world
         .mens
         .get_mut(player_index)
         .ok_or(callee)?
         .position_vertical = vertical;
-    let tox = fields.number(3)? / scale;
+    let tox = fields.number(field::HORIZONTAL_SPEED)? / scale;
     world.mens.get_mut(player_index).ok_or(callee)?.tox = tox;
-    let toy = fields.number(4)? / scale;
+    let toy = fields.number(field::VERTICAL_SPEED)? / scale;
     world.mens.get_mut(player_index).ok_or(callee)?.toy = toy;
-    if fields.text(5)?.is_empty() {
+    if fields.text(field::LIMBS)?.is_empty() {
         keep_in_box(state, world, player_index)?;
     } else {
-        let limbs: Vec<&str> = fields.text(5)?.split(PART_SEPARATOR).collect();
+        let limbs: Vec<&str> = fields.text(field::LIMBS)?.split(PART_SEPARATOR).collect();
         let mut local = 0;
         while local < LIMB_ATOMS {
             if local * ATOM_FIELDS < limbs.len() {
@@ -139,10 +169,10 @@ pub(crate) fn apply_remote_body(
             local += 1;
         }
     }
-    let vehicle = if fields.text(11)?.is_empty() {
-        -1.0
+    let vehicle = if fields.text(field::VEHICLE)?.is_empty() {
+        NO_ATTACHMENT
     } else {
-        fields.number(11)?
+        fields.number(field::VEHICLE)?
     };
     let held = world.mens.get(player_index).ok_or(callee)?.holding_vehicle;
     if vehicle != held {
@@ -155,20 +185,26 @@ pub(crate) fn apply_remote_body(
     }
     let player = world.mens.get(player_index).ok_or(callee)?;
     let (place_horizontal, place_vertical) = (player.position_horizontal, player.position_vertical);
-    let aim_horizontal = place_horizontal + fields.number(7)?;
+    let aim_horizontal = place_horizontal + fields.number(field::AIM_HORIZONTAL)?;
     world.mens.get_mut(player_index).ok_or(callee)?.tarx = aim_horizontal;
-    let aim_vertical = place_vertical + fields.number(8)?;
+    let aim_vertical = place_vertical + fields.number(field::AIM_VERTICAL)?;
     let player = world.mens.get_mut(player_index).ok_or(callee)?;
     player.tary = aim_vertical;
     player.act_movex = 0.0;
     player.act_movey = 0.0;
-    apply_flags(state, world, events, player_index, fields.0.get(9))?;
+    apply_flags(
+        state,
+        world,
+        events,
+        player_index,
+        fields.0.get(field::FLAGS),
+    )?;
     let curwea = world.mens.get(player_index).ok_or(callee)?.curwea;
     let held_gun = slot(curwea).filter(|found| *found < world.guns.len());
     if let Some(gun) = held_gun
-        && !fields.text(10)?.is_empty()
+        && !fields.text(field::GUN_FRAME)?.is_empty()
     {
-        let frame = fields.number(10)?;
+        let frame = fields.number(field::GUN_FRAME)?;
         if math_abs(world.guns.get(gun).ok_or(callee)?.floatframe - frame) > FRAME_SLACK {
             world.guns.get_mut(gun).ok_or(callee)?.floatframe = frame;
             crate::gun_frame::goto_and_stop(state, world, events, gun, frame).ok_or(callee)?;
@@ -189,16 +225,16 @@ pub(crate) fn apply_remote_body(
     if health > 0.0 {
         events.push(Event::ShowGui(player_slot));
     }
-    let sit = if fields.text(16)?.is_empty() {
+    let sit = if fields.text(field::SIT)?.is_empty() {
         0.0
     } else {
-        fields.number(16)? / SIT_SCALE
+        fields.number(field::SIT)? / SIT_SCALE
     };
     world.mens.get_mut(player_index).ok_or(callee)?.sit = sit;
     let (falling_dying, falling, dying) = FALL_CODES;
-    let key_fall = fields.is(17, falling_dying) || fields.is(17, falling);
+    let key_fall = fields.is(field::FALL, falling_dying) || fields.is(field::FALL, falling);
     world.mens.get_mut(player_index).ok_or(callee)?.key_fall = key_fall;
-    let is_dying = fields.is(17, falling_dying) || fields.is(17, dying);
+    let is_dying = fields.is(field::FALL, falling_dying) || fields.is(field::FALL, dying);
     if world.mens.get(player_index).ok_or(callee)?.dying != is_dying {
         if is_dying {
             let clock = core::cell::RefCell::new(&mut *clock);
@@ -208,9 +244,9 @@ pub(crate) fn apply_remote_body(
             world.mens.get_mut(player_index).ok_or(callee)?.dying = is_dying;
         }
     }
-    if !fields.text(18)?.is_empty() {
+    if !fields.text(field::PROJECTILES)?.is_empty() {
         let owner = world.mens.get(player_index).ok_or(callee)?.idd;
-        move_projectiles(world, Some(owner), fields.text(18)?)?;
+        move_projectiles(world, Some(owner), fields.text(field::PROJECTILES)?)?;
     }
     Ok(())
 }
@@ -269,7 +305,7 @@ fn move_projectiles(world: &mut World, owner: Option<f64>, field: &str) -> Resul
                 .ok_or(callee)?;
             if projectile.visible {
                 let attached = projectile.attached;
-                if same(attached, -1.0) {
+                if same(attached, NO_ATTACHMENT) {
                     let projectile = world
                         .puls
                         .get_mut(index)
@@ -542,12 +578,7 @@ fn apply_limb_health(
             .ok_or(callee)?;
     let mut change = LimbChange::None;
     let mut spawned = false;
-    for (limb, at) in [
-        (Limb::Head, 12),
-        (Limb::Body, 13),
-        (Limb::Arms, 14),
-        (Limb::Legs, 15),
-    ] {
+    for (limb, at) in LIMB_FIELDS {
         let sent = fields.number(at)?;
         let player = world.mens.get(player_index).ok_or(callee)?;
         let (own, broken) = limb.read(player);
@@ -712,10 +743,10 @@ pub(crate) fn apply_stand_in_body(
 ) -> Result<(), NetworkStop> {
     let fields = Fields(extra);
     let scale = NETWORK_SPEED_SCALE;
-    let stability = if fields.text(0)?.is_empty() {
+    let stability = if fields.text(field::STABILITY)?.is_empty() {
         1.0
     } else {
-        fields.number(0)? / FULL_STABILITY
+        fields.number(field::STABILITY)? / FULL_STABILITY
     };
     set_stand_in(
         state,
@@ -723,18 +754,18 @@ pub(crate) fn apply_stand_in_body(
         crate::original_names::STABILITY_KEY,
         SkinValue::Number(stability),
     )?;
-    let horizontal = fields.number(1)?;
+    let horizontal = fields.number(field::HORIZONTAL)?;
     set_stand_in(state, at, HORIZONTAL_KEY, SkinValue::Number(horizontal))?;
-    let vertical = fields.number(2)?;
+    let vertical = fields.number(field::VERTICAL)?;
     set_stand_in(state, at, VERTICAL_KEY, SkinValue::Number(vertical))?;
-    let tox = fields.number(3)? / scale;
+    let tox = fields.number(field::HORIZONTAL_SPEED)? / scale;
     set_stand_in(state, at, TOX_KEY, SkinValue::Number(tox))?;
-    let toy = fields.number(4)? / scale;
+    let toy = fields.number(field::VERTICAL_SPEED)? / scale;
     set_stand_in(state, at, TOY_KEY, SkinValue::Number(toy))?;
-    if fields.text(5)?.is_empty() {
+    if fields.text(field::LIMBS)?.is_empty() {
         keep_stand_in_in_box(state, world, at, (stability, horizontal, vertical))?;
     } else {
-        let limbs: Vec<&str> = fields.text(5)?.split(PART_SEPARATOR).collect();
+        let limbs: Vec<&str> = fields.text(field::LIMBS)?.split(PART_SEPARATOR).collect();
         let mut local = 0;
         while local < LIMB_ATOMS {
             if local * ATOM_FIELDS < limbs.len() {
@@ -750,10 +781,10 @@ pub(crate) fn apply_stand_in_body(
             local += 1;
         }
     }
-    let vehicle = if fields.text(11)?.is_empty() {
-        -1.0
+    let vehicle = if fields.text(field::VEHICLE)?.is_empty() {
+        NO_ATTACHMENT
     } else {
-        fields.number(11)?
+        fields.number(field::VEHICLE)?
     };
     let held = stand_in_mut(state, at)?.get(crate::original_names::HOLDING_VEHICLE_KEY);
     let matches_held = matches!(held, Some(SkinValue::Number(found)) if same(found, vehicle));
@@ -770,9 +801,9 @@ pub(crate) fn apply_stand_in_body(
     }
     let place_horizontal = stand_in_mut(state, at)?.number(HORIZONTAL_KEY);
     let place_vertical = stand_in_mut(state, at)?.number(VERTICAL_KEY);
-    let aim_horizontal = place_horizontal + fields.number(7)?;
+    let aim_horizontal = place_horizontal + fields.number(field::AIM_HORIZONTAL)?;
     set_stand_in(state, at, TARX_KEY, SkinValue::Number(aim_horizontal))?;
-    let aim_vertical = place_vertical + fields.number(8)?;
+    let aim_vertical = place_vertical + fields.number(field::AIM_VERTICAL)?;
     set_stand_in(state, at, TARY_KEY, SkinValue::Number(aim_vertical))?;
     set_stand_in(
         state,
@@ -786,7 +817,7 @@ pub(crate) fn apply_stand_in_body(
         crate::original_names::ACT_MOVEY_KEY,
         SkinValue::Number(0.0),
     )?;
-    apply_stand_in_flags(state, world, events, at, fields.0.get(9))?;
+    apply_stand_in_flags(state, world, events, at, fields.0.get(field::FLAGS))?;
     let curwea = stand_in_mut(state, at)?.get(CURWEA_KEY);
     let held_gun = match curwea {
         Some(SkinValue::Number(number)) => slot(number).filter(|found| *found < world.guns.len()),
@@ -794,9 +825,9 @@ pub(crate) fn apply_stand_in_body(
     };
     let callee = NetworkStop::new(StopKind::Callee, Site::SyncBody);
     if let Some(gun) = held_gun
-        && !fields.text(10)?.is_empty()
+        && !fields.text(field::GUN_FRAME)?.is_empty()
     {
-        let frame = fields.number(10)?;
+        let frame = fields.number(field::GUN_FRAME)?;
         if math_abs(world.guns.get(gun).ok_or(callee)?.floatframe - frame) > FRAME_SLACK {
             world.guns.get_mut(gun).ok_or(callee)?.floatframe = frame;
             crate::gun_frame::goto_and_stop(state, world, events, gun, frame).ok_or(callee)?;
@@ -810,21 +841,21 @@ pub(crate) fn apply_stand_in_body(
     if health > 0.0 {
         stand_in_mut(state, at)?.show_gui();
     }
-    let sit = if fields.text(16)?.is_empty() {
+    let sit = if fields.text(field::SIT)?.is_empty() {
         0.0
     } else {
-        fields.number(16)? / SIT_SCALE
+        fields.number(field::SIT)? / SIT_SCALE
     };
     set_stand_in(state, at, SIT_KEY, SkinValue::Number(sit))?;
     let (falling_dying, falling, dying) = FALL_CODES;
-    let key_fall = fields.is(17, falling_dying) || fields.is(17, falling);
+    let key_fall = fields.is(field::FALL, falling_dying) || fields.is(field::FALL, falling);
     set_stand_in(
         state,
         at,
         crate::original_names::KEY_FALL_KEY,
         SkinValue::Boolean(key_fall),
     )?;
-    let is_dying = fields.is(17, falling_dying) || fields.is(17, dying);
+    let is_dying = fields.is(field::FALL, falling_dying) || fields.is(field::FALL, dying);
     let current_dying = stand_in_mut(state, at)?.get(crate::original_names::DYING_KEY);
     if current_dying != Some(SkinValue::Boolean(is_dying)) {
         if is_dying {
@@ -838,12 +869,12 @@ pub(crate) fn apply_stand_in_body(
             )?;
         }
     }
-    if !fields.text(18)?.is_empty() {
+    if !fields.text(field::PROJECTILES)?.is_empty() {
         let owner = match stand_in_mut(state, at)?.get(crate::original_names::IDD_KEY) {
             Some(SkinValue::Number(number)) => Some(number),
             _ => None,
         };
-        move_projectiles(world, owner, fields.text(18)?)?;
+        move_projectiles(world, owner, fields.text(field::PROJECTILES)?)?;
     }
     Ok(())
 }
@@ -1010,8 +1041,7 @@ fn apply_stand_in_flag(
         let slot_key = format!("slot{owned}");
         let stand_in = stand_in_mut(state, at)?;
         let gun_value = stand_in.get(&slot_key);
-        let is_empty_slot =
-            matches!(gun_value, Some(SkinValue::Number(number)) if same(number, -1.0));
+        let is_empty_slot = matches!(gun_value, Some(SkinValue::Number(number)) if same(number, crate::gun_pickup::NOBODY));
         if !is_empty_slot {
             let curwea = stand_in.get(CURWEA_KEY);
             let is_held = match (&gun_value, &curwea) {
@@ -1112,12 +1142,7 @@ fn apply_stand_in_limb_health(
     let read = || clock.borrow_mut().timer();
     let mut change = LimbChange::None;
     let mut spawned = false;
-    for (limb, field_index) in [
-        (Limb::Head, 12),
-        (Limb::Body, 13),
-        (Limb::Arms, 14),
-        (Limb::Legs, 15),
-    ] {
+    for (limb, field_index) in LIMB_FIELDS {
         let sent = fields.number(field_index)?;
         let (hp_key, brk_key) = limb.stand_in_keys();
         let (own, broken) = {

@@ -432,3 +432,96 @@ fn sync_applies_body_to_stand_in() -> TestResult {
     assert_eq!(world.atoms.atoy_at_undefined, Some(-12.0));
     Ok(())
 }
+
+/// A rating has no property until the periodic state has supplied it.
+/// A name resembling a generated identifier is not enough to accept it.
+#[test]
+fn first_sync_checks_the_value_before_logging_the_write() -> TestResult {
+    let (mut state, mut world, mut level) = match_state();
+    state.track_mp_logs = 1.0;
+    let mut clock = FixedClock {
+        now: 15.0,
+        timer: 2.0,
+    };
+    for key in ["skill", "reputation", "$unknown", "_slot10", "onEndReached"] {
+        let message = first_sync_message(0.0, &format!(r#"{{"{key}":15}}"#), "");
+        let failed = handle_message(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut Events::default(),
+            &message,
+            0,
+            &mut clock,
+        );
+        assert!(
+            matches!(failed, Err(stop) if stop.kind == StopKind::Throws && stop.site == Site::FirstSyncProperty),
+            "{key}: {failed:?}"
+        );
+        let logged = state.multiplayer.message_log.last().ok_or("missing log")?;
+        assert!(!logged.details.iter().any(|detail| detail.0 == key));
+    }
+    let record = level.characters.first_mut().ok_or("missing record")?;
+    record.skill = Some(0.0);
+    record.reputation = Some(0.0);
+    let payload = format!(
+        r#"{{"skill":5,"reputation":7,"_slot4":17,"{}":123,"{}":true}}"#,
+        pb2_game::original_names::ALIVE_PING_KEY,
+        pb2_game::original_names::IS_PLAYER_KEY
+    );
+    let message = first_sync_message(0.0, &payload, "");
+    handle_message(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut Events::default(),
+        &message,
+        0,
+        &mut clock,
+    )
+    .map_err(|stop| format!("{stop:?}"))?;
+    let record = level.characters.first().ok_or("missing record")?;
+    assert_eq!(record.skill, Some(5.0));
+    assert_eq!(record.reputation, Some(7.0));
+    assert_eq!(record.mp_aliveping.to_bits(), 123.0_f64.to_bits());
+    assert_eq!(
+        world
+            .mens
+            .first()
+            .and_then(|player| player.weapon_slots.get(4)),
+        Some(&Some(17.0))
+    );
+    Ok(())
+}
+
+/// The handler uses `for in`, not `Object.keys`: inherited properties
+/// follow own ones, unless an own key shadows them.
+#[test]
+fn first_sync_sees_the_sprite_actions_enumerable_properties() -> TestResult {
+    use pb2_game::level_variables::{VariableValue, store_object_prototype};
+    let (mut state, mut world, mut level) = match_state();
+    state.track_mp_logs = 1.0;
+    store_object_prototype(&mut state.level_variables, "x", VariableValue::Number(18.0));
+    store_object_prototype(&mut state.level_variables, "y", VariableValue::Number(28.0));
+    let mut clock = FixedClock {
+        now: 20.0,
+        timer: 3.0,
+    };
+    let message = first_sync_message(0.0, r#"{"y":12}"#, "");
+    handle_message(
+        &mut state,
+        &mut world,
+        &mut level,
+        &mut Events::default(),
+        &message,
+        0,
+        &mut clock,
+    )
+    .map_err(|stop| format!("{stop:?}"))?;
+    let logged = state.multiplayer.message_log.last().ok_or("missing log")?;
+    assert!(logged.details.ends_with(&[
+        ("y".to_owned(), SkinValue::Number(12.0)),
+        ("x".to_owned(), SkinValue::Number(18.0))
+    ]));
+    Ok(())
+}

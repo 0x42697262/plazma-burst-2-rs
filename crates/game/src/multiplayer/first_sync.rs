@@ -4,8 +4,9 @@
 //! skin setter, its weapon slots through their setters) and spawns; a
 //! disconnected one goes out.
 use crate::atom::{World, slot};
-use crate::contact::{Events, State};
+use crate::contact::{Events, Player, State};
 use crate::level_variables::VariableValue;
+use crate::map_load::character::CharacterRecord;
 use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
@@ -13,6 +14,7 @@ use crate::placeholder_player::{
     GUI_KEY, HEALTH_KEY, IO_KEY, LOGIN_KEY, NICKNAME_KEY, PlaceholderPlayer, VISIBLE_KEY,
 };
 use crate::region::UseTarget;
+use crate::script_value::ScriptValue;
 use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
@@ -76,167 +78,216 @@ fn stopped(state: &mut State) -> NetworkStop {
 /// A callee that found no value it needs.
 const CALLEE: NetworkStop = NetworkStop::new(StopKind::Callee, Site::FirstSync);
 
-/// A property of a player the server keeps.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Property {
-    /// `respawns`.
-    Respawns,
-    /// `kills`.
-    Kills,
-    /// `deaths`.
-    Deaths,
-    /// `nickname`, the name.
-    Nickname,
-    /// `login`.
-    Login,
-    /// `auth_id`.
-    AuthId,
-    /// `team`.
-    Team,
-    /// `skin_snapshot`, whose setter is the skin setter.
-    SkinSnapshot,
-    /// `slot<n>`, whose setter is the weapon slot's.
+/// A property the first state writes. Read the actual game field before
+/// logging the incoming value: JavaScript compares that read with
+/// `undefined`, not with a fixed list of names.
+enum Field<'player> {
+    Number(&'player mut f64),
+    Flag(&'player mut bool),
+    Text(&'player mut String),
+    OptionalNumber(&'player mut Option<f64>),
+    Script(&'player mut ScriptValue),
+    Scale(&'player mut VariableValue),
     Slot(usize),
-    /// `curwea`, the gun in hand.
-    Curwea,
-    /// `io`, active in play.
-    Io,
-    /// `visible`, clip visibility.
-    Visible,
-    /// `hea`, current health.
-    Hea,
-    /// `hmax`, maximum health.
-    Hmax,
-    /// `ping`, network latency.
-    Ping,
-    /// `scale`, body scale.
-    Scale,
-    /// `sit`, crouch progress.
-    Sit,
-    /// `antigravity`, zero-gravity timer.
-    Antigravity,
-    /// `tox`, horizontal velocity.
-    Tox,
-    /// `toy`, vertical velocity.
-    Toy,
-    /// `tarx`, aim horizontal position.
-    Tarx,
-    /// `tary`, aim vertical position.
-    Tary,
-    /// `stand`, grounded flag.
-    Stand,
-    /// `armored`, armor flag.
-    Armored,
-    /// `hunt`, target index.
-    Hunt,
-    /// `botaction`, bot AI state.
-    Botaction,
-    /// `list_only`, spectator list-only flag.
-    ListOnly,
-    /// `dead`, dead flag.
-    Dead,
-    /// `isplayer`, player flag.
-    IsPlayer,
-    /// `real_hea`, server-authoritative health.
-    RealHea,
+    SlotStorage(&'player mut Option<f64>),
+    Skin,
+    /// The read succeeds, but the value has no writable scalar field.
+    Object,
+    Missing,
 }
 
-/// The property a key names, `None` for a key this crate keeps no field
-/// of.
-fn property(key: &str) -> Option<Property> {
-    if key == crate::original_names::LIST_ONLY_KEY {
-        return Some(Property::ListOnly);
+impl Field<'_> {
+    /// A missing atom or rating is `undefined`; an empty weapon slot
+    /// reads the numeric sentinel for no gun and is still defined.
+    fn is_undefined(&self) -> bool {
+        matches!(
+            self,
+            Self::Missing
+                | Self::OptionalNumber(None)
+                | Self::Script(ScriptValue::Undefined)
+                | Self::Scale(VariableValue::Undefined)
+        )
     }
-    if key == crate::original_names::DEAD_KEY {
-        return Some(Property::Dead);
-    }
-    if key == crate::original_names::IS_PLAYER_KEY {
-        return Some(Property::IsPlayer);
-    }
-    if key == crate::original_names::REAL_HEA_KEY {
-        return Some(Property::RealHea);
-    }
-    let found = match key {
-        "respawns" => Property::Respawns,
-        "kills" => Property::Kills,
-        "deaths" => Property::Deaths,
-        "nickname" => Property::Nickname,
-        "login" => Property::Login,
-        "auth_id" => Property::AuthId,
-        "team" => Property::Team,
-        "skin_snapshot" => Property::SkinSnapshot,
-        "curwea" => Property::Curwea,
-        "io" => Property::Io,
-        "visible" => Property::Visible,
-        "hea" => Property::Hea,
-        "hmax" => Property::Hmax,
-        "ping" => Property::Ping,
-        "scale" => Property::Scale,
-        "sit" => Property::Sit,
-        "antigravity" => Property::Antigravity,
-        "tox" => Property::Tox,
-        "toy" => Property::Toy,
-        "tarx" => Property::Tarx,
-        "tary" => Property::Tary,
-        "stand" => Property::Stand,
-        "armored" => Property::Armored,
-        "hunt" => Property::Hunt,
-        "botaction" => Property::Botaction,
-        _ => {
-            let owned = key.strip_prefix(SLOT_PREFIX)?;
-            let index = owned_slot(owned)?;
-            Property::Slot(index)
+}
+
+/// The keys used as text by the first state, and the build's names of
+/// fields that the character constructor sets by identifier.
+#[expect(clippy::too_many_lines, reason = "One binding per character property")]
+fn field<'player>(
+    player: &'player mut Player,
+    record: &'player mut CharacterRecord,
+    key: &str,
+) -> Field<'player> {
+    match key {
+        "respawns" => Field::Number(&mut player.respawns),
+        "kills" => Field::Number(&mut record.kills),
+        "deaths" => Field::Number(&mut record.deaths),
+        "nickname" => Field::Text(&mut record.nickname),
+        "login" => Field::Text(&mut record.login_name),
+        "auth_id" => Field::Number(&mut record.auth_id),
+        "team" => Field::Number(&mut player.team),
+        "curwea" => Field::Number(&mut player.curwea),
+        "io" => Field::Flag(&mut player.io),
+        "visible" | "_visible" => Field::Flag(&mut player.visible),
+        "hea" => Field::Number(&mut player.hea),
+        "hmax" => Field::Number(&mut player.hmax),
+        "ping" => Field::Number(&mut player.ping),
+        "scale" => Field::Scale(&mut player.scale),
+        "stand" => Field::Flag(&mut player.stand),
+        "x" => Field::Number(&mut player.position_horizontal),
+        "y" => Field::Number(&mut player.position_vertical),
+        "skill" => Field::OptionalNumber(&mut record.skill),
+        "reputation" => Field::OptionalNumber(&mut record.reputation),
+        "info" => Field::Script(&mut record.info),
+        "sit" => Field::Number(&mut player.sit),
+        "antigravity" => Field::Number(&mut player.antigravity),
+        "tox" => Field::Number(&mut player.tox),
+        "toy" => Field::Number(&mut player.toy),
+        "tarx" => Field::Number(&mut player.tarx),
+        "tary" => Field::Number(&mut player.tary),
+        "armored" => Field::Number(&mut player.armored),
+        "hunt" => Field::Number(&mut player.hunt),
+        "botaction" => Field::Number(&mut player.botaction),
+        "alpha" => Field::Number(&mut player.alpha),
+        "pressure" => Field::Number(&mut player.pressure),
+        "waiting" => Field::Number(&mut player.waiting),
+        "rand" => Field::Number(&mut player.rand),
+        "rand2" => Field::Number(&mut player.rand2),
+        "rand3" => Field::Number(&mut player.rand3),
+        "randtim" => Field::Number(&mut player.randtim),
+        "char" => Field::Number(&mut player.char),
+        "skin_snapshot" => Field::Skin,
+        "effects" | "gui" | "voice" => Field::Object,
+        crate::original_names::IS_PLAYER_KEY => Field::Flag(&mut player.isplayer),
+        crate::original_names::IDD_KEY => Field::Number(&mut player.idd),
+        crate::original_names::SKIN_ANIMATING_KEY => Field::Flag(&mut record.skin_animating),
+        crate::original_names::SKIN_ANIMATION_TIME_KEY => {
+            Field::Number(&mut record.skin_animation_time)
         }
-    };
-    Some(found)
-}
-
-/// Properties that exist on a regular character clip (`player[key] !==
-/// undefined`) without a modeled field here: display clip properties,
-/// other initialized character fields and `Object.prototype` members.
-const UNMODELED_CHARACTER_PROPERTIES: [&str; 25] = [
-    "x",
-    "y",
-    "alpha",
-    "rotation",
-    "scaleX",
-    "scaleY",
-    "currentFrame",
-    "totalFrames",
-    "children",
-    "parent",
-    "filters",
-    "gui",
-    "effects",
-    "char",
-    "voice",
-    "reputation",
-    "skill",
-    "pressure",
-    "waiting",
-    "rand",
-    "rand2",
-    "rand3",
-    "randtim",
-    "gotoAndStop",
-    "gotoAndPlay",
-];
-
-/// Whether `key` is a non-undefined property on a regular character clip
-/// that [`property`] does not model.
-fn is_unmodeled_character_property(key: &str) -> bool {
-    if UNMODELED_CHARACTER_PROPERTIES.contains(&key) {
-        return true;
+        crate::original_names::NO_PSI_KEY => Field::Flag(&mut player.no_psi),
+        crate::original_names::SWORD_LIFE_KEY => Field::Number(&mut player.sword_life),
+        crate::original_names::FIRE_PENDING_KEY => Field::Flag(&mut player.fire_pending),
+        crate::original_names::EXP_POTENTIAL_KEY => Field::Number(&mut record.exp_potential),
+        crate::original_names::SIDE_KEY => Field::Number(&mut player.side),
+        crate::original_names::REAL_HEA_KEY => Field::Number(&mut player.real_hea),
+        crate::original_names::LAST_SHOOT_CHANCE_KEY => Field::Flag(&mut player.last_shoot_chance),
+        crate::original_names::LIST_ONLY_KEY => Field::Flag(&mut player.list_only),
+        crate::original_names::SYNC_OWNER_KEY => Field::Number(&mut record.sync_owner),
+        crate::original_names::BOOST_KEY => Field::Number(&mut player.boost),
+        crate::original_names::DEFIH_KEY => Field::Number(&mut player.defih),
+        crate::original_names::VOICE_QUIET_UNTIL_KEY => {
+            Field::Number(&mut player.voice_quiet_until)
+        }
+        crate::original_names::ANTIGRAVITY_RADIUS_KEY => {
+            Field::Number(&mut player.antigravity_radius)
+        }
+        crate::original_names::CAN_BE_HIT_KEY => Field::Flag(&mut player.can_be_hit),
+        crate::original_names::CAN_DROP_GUNS_KEY => Field::Flag(&mut player.can_drop_guns),
+        crate::original_names::IS_GHOST_KEY => Field::Flag(&mut player.is_ghost),
+        crate::original_names::JUMP_SCALE_KEY => Field::Number(&mut player.jump_scale),
+        crate::original_names::SWORD_SPAM_STRENGTH_KEY => {
+            Field::Number(&mut player.sword_spam_strength)
+        }
+        crate::original_names::MP_CONTROLLED_KEY => Field::Flag(&mut player.mp_controlled),
+        crate::original_names::MP_PACKETS_KEY => Field::Number(&mut record.mp_packets),
+        crate::original_names::ALIVE_PING_KEY => Field::Number(&mut record.mp_aliveping),
+        crate::original_names::MP_X_KEY => Field::Number(&mut player.mp_x),
+        crate::original_names::MP_Y_KEY => Field::Number(&mut player.mp_y),
+        crate::original_names::MP_TOX_KEY => Field::Number(&mut player.mp_tox),
+        crate::original_names::MP_TOY_KEY => Field::Number(&mut player.mp_toy),
+        crate::original_names::MP_OFFSET_X_KEY => Field::Number(&mut player.mp_offset_x),
+        crate::original_names::MP_OFFSET_Y_KEY => Field::Number(&mut player.mp_offset_y),
+        crate::original_names::MP_MUST_SHOOT_ONCE_KEY => {
+            Field::Script(&mut player.mp_must_shoot_once)
+        }
+        crate::original_names::LAST_CONTACT_KEY => Field::Number(&mut player.last_contact),
+        crate::original_names::ENEMY_VIS_TIM_KEY => Field::Number(&mut player.enemy_vis_tim),
+        crate::original_names::LASTSHOTBY_KEY => Field::Number(&mut player.lastshotby),
+        crate::original_names::WHENLASTSHOT_KEY => Field::Number(&mut player.whenlastshot),
+        crate::original_names::DEADTIM_KEY => Field::Number(&mut player.deadtim),
+        crate::original_names::STEP_SOUND_PHASE_KEY => Field::Number(&mut player.step_sound_phase),
+        crate::original_names::WEP_PAUSE_KEY => Field::Number(&mut player.wep_pause),
+        crate::original_names::IDLE_PHASE_KEY => Field::Number(&mut player.idle_phase),
+        crate::original_names::MOVING_SPEED_KEY => Field::Number(&mut player.moving_speed),
+        crate::original_names::MELEE_ANI_KEY => Field::Number(&mut player.melee_ani),
+        crate::original_names::MELEE_TIM_KEY => Field::Number(&mut player.melee_tim),
+        crate::original_names::REGENTIM_KEY => Field::Number(&mut player.regentim),
+        crate::original_names::MOBILITY_KEY => Field::Number(&mut player.mobility),
+        crate::original_names::ACT_FIRE_KEY => Field::Flag(&mut player.act_fire),
+        crate::original_names::ACT_MOVEX_KEY => Field::Number(&mut player.act_movex),
+        crate::original_names::ACT_MOVEY_KEY => Field::Number(&mut player.act_movey),
+        crate::original_names::KEY_FALL_KEY => Field::Flag(&mut player.key_fall),
+        crate::original_names::LTOX_KEY => Field::Number(&mut record.ltox),
+        crate::original_names::LTOY_KEY => Field::Number(&mut record.ltoy),
+        crate::original_names::ANG_KEY => Field::Number(&mut player.ang),
+        crate::original_names::INCAR_KEY => Field::Number(&mut player.incar),
+        crate::original_names::HOLDING_VEHICLE_KEY => Field::Number(&mut player.holding_vehicle),
+        crate::original_names::STABILITY_KEY => Field::Number(&mut player.stability),
+        crate::original_names::INWATER_KEY => Field::Flag(&mut player.inwater),
+        crate::original_names::DEAD_KEY => Field::Flag(&mut player.dead),
+        crate::original_names::BLOOD_RED_KEY => Field::Number(&mut player.blood_red),
+        crate::original_names::BLOOD_GREEN_KEY => Field::Number(&mut player.blood_green),
+        crate::original_names::BLOOD_BLUE_KEY => Field::Number(&mut player.blood_blue),
+        crate::original_names::HP_HEAD_KEY => Field::Number(&mut player.hp_head),
+        crate::original_names::HP_BODY_KEY => Field::Number(&mut player.hp_body),
+        crate::original_names::HP_LEGS_KEY => Field::Number(&mut player.hp_legs),
+        crate::original_names::HP_ARMS_KEY => Field::Number(&mut player.hp_arms),
+        crate::original_names::BRK_HEAD_KEY => Field::Flag(&mut player.brk_head),
+        crate::original_names::BRK_BODY_KEY => Field::Flag(&mut player.brk_body),
+        crate::original_names::BRK_LEGS_KEY => Field::Flag(&mut player.brk_legs),
+        crate::original_names::BRK_ARMS_KEY => Field::Flag(&mut player.brk_arms),
+        crate::original_names::DYING_KEY => Field::Flag(&mut player.dying),
+        crate::original_names::NOT_SPAWNED_KEY => Field::Flag(&mut player.notspawned),
+        crate::original_names::NOTSEEN_KEY => Field::Flag(&mut player.notseen),
+        crate::original_names::ATOM_TOE_KEY => Field::OptionalNumber(&mut player.b_toe),
+        crate::original_names::ATOM_LEG1_KEY => Field::OptionalNumber(&mut player.b_leg1),
+        crate::original_names::ATOM_LEG2_KEY => Field::OptionalNumber(&mut player.b_leg2),
+        crate::original_names::ATOM_ARM1_KEY => Field::OptionalNumber(&mut player.b_arm1),
+        crate::original_names::ATOM_ARM2_KEY => Field::OptionalNumber(&mut player.b_arm2),
+        crate::original_names::ATOM_BODY_KEY => Field::OptionalNumber(&mut player.b_body),
+        crate::original_names::ATOM_BRK1_KEY => Field::OptionalNumber(&mut player.b_brk1),
+        crate::original_names::ATOM_BRK2_KEY => Field::OptionalNumber(&mut player.b_brk2),
+        crate::original_names::ATOM_HEAD_START_KEY => {
+            Field::OptionalNumber(&mut player.b_head_start)
+        }
+        crate::original_names::ATOM_HEAD_END_KEY => Field::OptionalNumber(&mut player.b_head_end),
+        crate::original_names::CH_LEG1_MAX_KEY => Field::Number(&mut player.ch_leg1_max),
+        crate::original_names::CH_LEG2_MAX_KEY => Field::Number(&mut player.ch_leg2_max),
+        crate::original_names::CH_LEG1_MIN_KEY => Field::Number(&mut record.ch_leg1_min),
+        crate::original_names::CH_LEG2_MIN_KEY => Field::Number(&mut record.ch_leg2_min),
+        crate::original_names::CH_LEG1_DAMP_KEY => Field::Number(&mut player.ch_leg1_damp),
+        crate::original_names::CH_LEG2_DAMP_KEY => Field::Number(&mut player.ch_leg2_damp),
+        crate::original_names::CH_ARM1_MAX_KEY => Field::Number(&mut record.ch_arm1_max),
+        crate::original_names::CH_ARM2_MAX_KEY => Field::Number(&mut record.ch_arm2_max),
+        crate::original_names::CH_ARM1_MIN_KEY => Field::Number(&mut record.ch_arm1_min),
+        crate::original_names::CH_ARM2_MIN_KEY => Field::Number(&mut record.ch_arm2_min),
+        crate::original_names::CH_BODY_KEY => Field::Number(&mut player.ch_body),
+        crate::original_names::CH_SPINE_KEY => Field::Number(&mut player.ch_spine),
+        crate::original_names::CH_SHOULDER_KEY => Field::Number(&mut record.ch_shoulder),
+        crate::original_names::CH_HEAD_KEY => Field::Number(&mut record.ch_head),
+        crate::original_names::CH_BODY_ANG1_KEY => Field::Number(&mut player.ch_body_ang1),
+        crate::original_names::CH_BODY_ANG2_KEY => Field::Number(&mut player.ch_body_ang2),
+        crate::original_names::CH_BODY_ANG3_KEY => Field::Number(&mut record.ch_body_ang3),
+        crate::original_names::CH_BODY_ANG4_KEY => Field::Number(&mut record.ch_body_ang4),
+        crate::original_names::CH_BODY_ANG4B_KEY => Field::Number(&mut record.ch_body_ang4b),
+        crate::original_names::CH_BODY_ANG5_KEY => Field::Number(&mut record.ch_body_ang5),
+        _ => {
+            if let Some(index) = key.strip_prefix(SLOT_PREFIX).and_then(owned_slot) {
+                return Field::Slot(index);
+            }
+            if let Some(index) = key.strip_prefix("_slot").and_then(owned_slot)
+                && let Some(slot) = player.weapon_slots.get_mut(index)
+            {
+                return Field::SlotStorage(slot);
+            }
+            if crate::trigger::sprite_lookup::has_display_member(key)
+                || crate::level_variables::is_inherited_name(key)
+            {
+                return Field::Object;
+            }
+            Field::Missing
+        }
     }
-    if crate::sound_library::is_prototype_member(key) {
-        return true;
-    }
-    if let Some(rest) = key.strip_prefix("_slot")
-        && owned_slot(rest).is_some()
-    {
-        return true;
-    }
-    key.starts_with('$')
 }
 
 /// The slot a slot property's digits name: `0` to `9`, written as
@@ -247,10 +298,17 @@ fn owned_slot(digits: &str) -> Option<usize> {
 
 /// The keys `for (prop in obj)` gives of a parsed value with its values:
 /// an object's array indices in ascending order, then its other keys in
-/// the order written; an array's and a text's indices; none of the
-/// others.
-fn enumerated(value: SkinValue) -> Vec<(String, SkinValue)> {
-    match value {
+/// the order written; an array's and a text's indices. Enumerable
+/// properties written by sprite actions follow unless shadowed. `null`
+/// and `undefined` never enter the loop.
+fn enumerated(
+    value: SkinValue,
+    variables: &crate::level_variables::LevelVariables,
+) -> Vec<(String, SkinValue)> {
+    if matches!(value, SkinValue::Null | SkinValue::Undefined) {
+        return Vec::new();
+    }
+    let mut entries: Vec<(String, SkinValue)> = match value {
         SkinValue::Object(entries) => {
             let (mut indices, names): (Vec<_>, Vec<_>) = entries
                 .into_iter()
@@ -274,7 +332,15 @@ fn enumerated(value: SkinValue) -> Vec<(String, SkinValue)> {
         SkinValue::Undefined | SkinValue::Null | SkinValue::Boolean(_) | SkinValue::Number(_) => {
             Vec::new()
         }
+    };
+    for (name, value) in &variables.object_prototype {
+        if let VariableValue::Number(number) = value
+            && !entries.iter().any(|entry| &entry.0 == name)
+        {
+            entries.push((name.clone(), SkinValue::Number(*number)));
+        }
     }
+    entries
 }
 
 /// The array index a key is: the canonical text of an integer below
@@ -304,9 +370,8 @@ fn array_index(key: &str) -> Option<u32> {
 /// ([`stand_in_sync`]).
 ///
 /// # Incomplete
-/// A player-hosted match's check of which connection may send the
-/// message, a property this crate keeps no field of and a value of
-/// another type than its field stop.
+/// An object-valued property or a value of another type than the
+/// translated field stops after logging it.
 #[expect(
     clippy::neg_cmp_op_on_partial_ord,
     reason = "A NaN slot is not below the players"
@@ -377,25 +442,16 @@ pub(crate) fn first_sync_response(
     let text = parts.get(2).ok_or(missing)?;
     let parsed = crate::map_load::first_pass::skin_properties::parse_json(text)
         .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncJson))?;
-    for (key, value) in enumerated(parsed) {
-        let Some(found) = property(&key) else {
-            let is_list_only = world
-                .mens
-                .get(at)
-                .is_some_and(|character| character.list_only);
-            if !is_list_only && !is_unmodeled_character_property(&key) {
-                return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncProperty));
-            }
-            return Err(NetworkStop::new(
-                StopKind::Untranslated,
-                Site::FirstSyncProperty,
-            ));
-        };
-        if is_logged {
-            let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
-            entry.set_detail(&key, value.clone());
-        }
-        assign(state, world, level, events, (at, found), &value, clock)?;
+    for (key, value) in enumerated(parsed, &state.level_variables) {
+        assign(
+            state,
+            world,
+            level,
+            events,
+            (at, is_logged),
+            (&key, value),
+            clock,
+        )?;
     }
     crate::spawn::spawn_player_immediately(state, world, events, index)
         .ok_or_else(|| stopped(state))?;
@@ -543,9 +599,12 @@ fn stand_in_sync(
     let text = parts.get(2).ok_or(missing)?;
     let parsed = crate::map_load::first_pass::skin_properties::parse_json(text)
         .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncJson))?;
-    for (key, value) in enumerated(parsed) {
+    for (key, value) in enumerated(parsed, &state.level_variables) {
+        let inherited =
+            crate::level_variables::object_prototype_number(&state.level_variables, &key).is_some();
         let held = stand_in(state, at)?;
-        let is_missing = held.get(&key) == Some(SkinValue::Undefined) && !held.is_list_only();
+        let is_missing =
+            held.get(&key) == Some(SkinValue::Undefined) && !inherited && !held.is_list_only();
         if is_missing {
             return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncProperty));
         }
@@ -553,7 +612,7 @@ fn stand_in_sync(
             let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
             entry.set_detail(&key, value.clone());
         }
-        if property(&key) == Some(Property::SkinSnapshot) {
+        if key == "skin_snapshot" {
             return Err(NetworkStop::new(
                 StopKind::Throws,
                 Site::FirstSyncSkinSetter,
@@ -618,93 +677,59 @@ fn stand_in_leaves(
     crate::chat_message::chat_new_message(state, events, &line).ok_or_else(|| stopped(state))
 }
 
-/// The character takes the property `found` as `player[prop]=value`
-/// writes it: the skin through the skin setter (with the custom check),
-/// a weapon slot through its setter, any other the value itself.
-///
-/// # Errors
-/// [`NetworkStop`] where a setter stops; a value of another type than
-/// the field holds stops as untranslated.
+/// Validate the old value before the log write, then assign the new one.
+/// Only the public weapon slots and the skin call setters.
 fn assign(
     state: &mut State,
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
-    (at, found): (usize, Property),
-    value: &SkinValue,
+    (at, is_logged): (usize, bool),
+    (key, value): (&str, SkinValue),
     clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
-    let untyped = NetworkStop::new(StopKind::Untranslated, Site::FirstSyncProperty);
-    let number = || match value {
-        SkinValue::Number(number) => Ok(*number),
-        SkinValue::Undefined
-        | SkinValue::Null
-        | SkinValue::Boolean(_)
-        | SkinValue::Text(_)
-        | SkinValue::Array(_)
-        | SkinValue::Object(_) => Err(untyped),
-    };
-    let text = || match value {
-        SkinValue::Text(text) => Ok(text.clone()),
-        SkinValue::Undefined
-        | SkinValue::Null
-        | SkinValue::Boolean(_)
-        | SkinValue::Number(_)
-        | SkinValue::Array(_)
-        | SkinValue::Object(_) => Err(untyped),
-    };
-    let flag = || match value {
-        SkinValue::Boolean(boolean) => Ok(*boolean),
-        SkinValue::Undefined
-        | SkinValue::Null
-        | SkinValue::Number(_)
-        | SkinValue::Text(_)
-        | SkinValue::Array(_)
-        | SkinValue::Object(_) => Err(untyped),
-    };
-    match found {
-        Property::Respawns => world.mens.get_mut(at).ok_or(CALLEE)?.respawns = number()?,
-        Property::Kills => level.characters.get_mut(at).ok_or(CALLEE)?.kills = number()?,
-        Property::Deaths => level.characters.get_mut(at).ok_or(CALLEE)?.deaths = number()?,
-        Property::Nickname => level.characters.get_mut(at).ok_or(CALLEE)?.nickname = text()?,
-        Property::Login => level.characters.get_mut(at).ok_or(CALLEE)?.login_name = text()?,
-        Property::AuthId => level.characters.get_mut(at).ok_or(CALLEE)?.auth_id = number()?,
-        Property::Team => world.mens.get_mut(at).ok_or(CALLEE)?.team = number()?,
-        Property::Curwea => world.mens.get_mut(at).ok_or(CALLEE)?.curwea = number()?,
-        Property::Io => world.mens.get_mut(at).ok_or(CALLEE)?.io = flag()?,
-        Property::Visible => world.mens.get_mut(at).ok_or(CALLEE)?.visible = flag()?,
-        Property::Hea => world.mens.get_mut(at).ok_or(CALLEE)?.hea = number()?,
-        Property::Hmax => world.mens.get_mut(at).ok_or(CALLEE)?.hmax = number()?,
-        Property::Ping => world.mens.get_mut(at).ok_or(CALLEE)?.ping = number()?,
-        Property::Scale => {
-            world.mens.get_mut(at).ok_or(CALLEE)?.scale = VariableValue::Number(number()?);
+    let player = world.mens.get_mut(at).ok_or(CALLEE)?;
+    let list_only = player.list_only;
+    let record = level.characters.get_mut(at).ok_or(CALLEE)?;
+    let found = field(player, record, key);
+    if found.is_undefined() && !list_only {
+        return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncProperty));
+    }
+    if is_logged {
+        let entry = state.multiplayer.message_log.last_mut().ok_or(CALLEE)?;
+        entry.set_detail(key, value.clone());
+    }
+    match (found, value) {
+        (Field::Number(place), SkinValue::Number(number)) => *place = number,
+        (Field::Flag(place), SkinValue::Boolean(flag)) => *place = flag,
+        (Field::Text(place), SkinValue::Text(text)) => *place = text,
+        (Field::OptionalNumber(place), SkinValue::Number(number)) => *place = Some(number),
+        (Field::Script(place), SkinValue::Number(number)) => *place = ScriptValue::Number(number),
+        (Field::Script(place), SkinValue::Boolean(flag)) => *place = ScriptValue::Boolean(flag),
+        (Field::Script(place), SkinValue::Null) => *place = ScriptValue::Null,
+        (Field::Scale(place), SkinValue::Number(number)) => *place = VariableValue::Number(number),
+        (Field::Scale(place), SkinValue::Text(text)) => *place = VariableValue::Text(text),
+        (Field::Skin, value) => {
+            crate::part_models::set_part_models(state, world, level, events, (at, &value), true)?;
         }
-        Property::Sit => world.mens.get_mut(at).ok_or(CALLEE)?.sit = number()?,
-        Property::Antigravity => world.mens.get_mut(at).ok_or(CALLEE)?.antigravity = number()?,
-        Property::Tox => world.mens.get_mut(at).ok_or(CALLEE)?.tox = number()?,
-        Property::Toy => world.mens.get_mut(at).ok_or(CALLEE)?.toy = number()?,
-        Property::Tarx => world.mens.get_mut(at).ok_or(CALLEE)?.tarx = number()?,
-        Property::Tary => world.mens.get_mut(at).ok_or(CALLEE)?.tary = number()?,
-        Property::Stand => world.mens.get_mut(at).ok_or(CALLEE)?.stand = flag()?,
-        Property::Armored => world.mens.get_mut(at).ok_or(CALLEE)?.armored = number()?,
-        Property::Hunt => world.mens.get_mut(at).ok_or(CALLEE)?.hunt = number()?,
-        Property::Botaction => world.mens.get_mut(at).ok_or(CALLEE)?.botaction = number()?,
-        Property::ListOnly => world.mens.get_mut(at).ok_or(CALLEE)?.list_only = flag()?,
-        Property::Dead => world.mens.get_mut(at).ok_or(CALLEE)?.dead = flag()?,
-        Property::IsPlayer => world.mens.get_mut(at).ok_or(CALLEE)?.isplayer = flag()?,
-        Property::RealHea => world.mens.get_mut(at).ok_or(CALLEE)?.real_hea = number()?,
-        Property::SkinSnapshot => {
-            crate::part_models::set_part_models(state, world, level, events, (at, value), true)?;
-        }
-        Property::Slot(owned) => {
+        (Field::Slot(owned), SkinValue::Number(number)) => {
             crate::multiplayer::relayed::set_weapon_slot(
                 state,
                 world,
                 events,
                 (at, owned),
-                number()?,
+                number,
                 clock,
             )?;
+        }
+        (Field::SlotStorage(place), SkinValue::Number(number)) => {
+            *place = (number != crate::gun_pickup::NOBODY).then_some(number);
+        }
+        _ => {
+            return Err(NetworkStop::new(
+                StopKind::Untranslated,
+                Site::FirstSyncProperty,
+            ));
         }
     }
     Ok(())

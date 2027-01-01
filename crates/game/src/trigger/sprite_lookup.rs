@@ -137,6 +137,15 @@ const INERT_MEMBERS: [&str; 56] = [
     "SetMCInterpolationDataRecursively",
 ];
 
+/// Own data properties (including `null`) and inherited methods shared
+/// with a character clip. A setter without a getter reads `undefined`.
+pub(crate) fn has_display_member(key: &str) -> bool {
+    NULL_PROPERTIES.contains(&key)
+        || INERT_MEMBERS.contains(&key)
+        || key == PARENT
+        || key == VISIBLE
+}
+
 /// The own property of a sprite that holds the layer it was added to.
 const PARENT: &str = "parent";
 

@@ -130,6 +130,8 @@ pub(crate) fn draw_line(game: &mut Game, targets: &Targets) -> Result<(), Stop> 
 ///
 /// # Quirk
 /// The test reads A as it is and the key has the variables written in.
+/// `case_383_checks_the_raw_key_before_replacing_variables` pins both
+/// reads: a repeated variable replaces the sprite but a literal does not.
 pub(crate) fn make_sprite(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
     let (first, second) = targets;
     let tested = first

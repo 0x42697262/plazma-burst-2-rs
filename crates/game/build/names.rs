@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 /// Each generated constant: its Rust name, the readable name the names
 /// table gives the identifier, and its doc comment.
-const OBSERVABLE: [(&str, &str, &str); 36] = [
+const OBSERVABLE: [(&str, &str, &str); 103] = [
     (
         "TAG_KEY",
         "tag_key",
@@ -207,6 +207,341 @@ const OBSERVABLE: [(&str, &str, &str); 36] = [
         "b_brk2",
         "The key of a player's second break atom index `b_brk2`, the identifier the build gives \
          the property.",
+    ),
+    (
+        "ANG_KEY",
+        "ang",
+        "The character field `ang` as named in a received state.",
+    ),
+    (
+        "ANTIGRAVITY_RADIUS_KEY",
+        "antigravity_radius",
+        "The character field `antigravity_radius` as named in a received state.",
+    ),
+    (
+        "BLOOD_BLUE_KEY",
+        "blood_blue",
+        "The character field `blood_blue` as named in a received state.",
+    ),
+    (
+        "BLOOD_GREEN_KEY",
+        "blood_green",
+        "The character field `blood_green` as named in a received state.",
+    ),
+    (
+        "BLOOD_RED_KEY",
+        "blood_red",
+        "The character field `blood_red` as named in a received state.",
+    ),
+    (
+        "BOOST_KEY",
+        "boost",
+        "The character field `boost` as named in a received state.",
+    ),
+    (
+        "CAN_BE_HIT_KEY",
+        "can_be_hit",
+        "The character field `can_be_hit` as named in a received state.",
+    ),
+    (
+        "CAN_DROP_GUNS_KEY",
+        "can_drop_guns",
+        "The character field `can_drop_guns` as named in a received state.",
+    ),
+    (
+        "CH_ARM1_MAX_KEY",
+        "ch_arm1_max",
+        "The character field `ch_arm1_max` as named in a received state.",
+    ),
+    (
+        "CH_ARM1_MIN_KEY",
+        "ch_arm1_min",
+        "The character field `ch_arm1_min` as named in a received state.",
+    ),
+    (
+        "CH_ARM2_MAX_KEY",
+        "ch_arm2_max",
+        "The character field `ch_arm2_max` as named in a received state.",
+    ),
+    (
+        "CH_ARM2_MIN_KEY",
+        "ch_arm2_min",
+        "The character field `ch_arm2_min` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG1_KEY",
+        "ch_body_ang1",
+        "The character field `ch_body_ang1` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG2_KEY",
+        "ch_body_ang2",
+        "The character field `ch_body_ang2` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG3_KEY",
+        "ch_body_ang3",
+        "The character field `ch_body_ang3` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG4B_KEY",
+        "ch_body_ang4b",
+        "The character field `ch_body_ang4b` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG4_KEY",
+        "ch_body_ang4",
+        "The character field `ch_body_ang4` as named in a received state.",
+    ),
+    (
+        "CH_BODY_ANG5_KEY",
+        "ch_body_ang5",
+        "The character field `ch_body_ang5` as named in a received state.",
+    ),
+    (
+        "CH_BODY_KEY",
+        "ch_body",
+        "The character field `ch_body` as named in a received state.",
+    ),
+    (
+        "CH_HEAD_KEY",
+        "ch_head",
+        "The character field `ch_head` as named in a received state.",
+    ),
+    (
+        "CH_LEG1_DAMP_KEY",
+        "ch_leg1_damp",
+        "The character field `ch_leg1_damp` as named in a received state.",
+    ),
+    (
+        "CH_LEG1_MAX_KEY",
+        "ch_leg1_max",
+        "The character field `ch_leg1_max` as named in a received state.",
+    ),
+    (
+        "CH_LEG1_MIN_KEY",
+        "ch_leg1_min",
+        "The character field `ch_leg1_min` as named in a received state.",
+    ),
+    (
+        "CH_LEG2_DAMP_KEY",
+        "ch_leg2_damp",
+        "The character field `ch_leg2_damp` as named in a received state.",
+    ),
+    (
+        "CH_LEG2_MAX_KEY",
+        "ch_leg2_max",
+        "The character field `ch_leg2_max` as named in a received state.",
+    ),
+    (
+        "CH_LEG2_MIN_KEY",
+        "ch_leg2_min",
+        "The character field `ch_leg2_min` as named in a received state.",
+    ),
+    (
+        "CH_SHOULDER_KEY",
+        "ch_shoulder",
+        "The character field `ch_shoulder` as named in a received state.",
+    ),
+    (
+        "CH_SPINE_KEY",
+        "ch_spine",
+        "The character field `ch_spine` as named in a received state.",
+    ),
+    (
+        "DEADTIM_KEY",
+        "deadtim",
+        "The character field `deadtim` as named in a received state.",
+    ),
+    (
+        "DEFIH_KEY",
+        "defih",
+        "The character field `defih` as named in a received state.",
+    ),
+    (
+        "ENEMY_VIS_TIM_KEY",
+        "enemy_vis_tim",
+        "The character field `enemy_vis_tim` as named in a received state.",
+    ),
+    (
+        "EXP_POTENTIAL_KEY",
+        "exp_potential",
+        "The character field `exp_potential` as named in a received state.",
+    ),
+    (
+        "FIRE_PENDING_KEY",
+        "fire_pending",
+        "The character field `fire_pending` as named in a received state.",
+    ),
+    (
+        "IDLE_PHASE_KEY",
+        "idle_phase",
+        "The character field `idle_phase` as named in a received state.",
+    ),
+    (
+        "INCAR_KEY",
+        "incar",
+        "The character field `incar` as named in a received state.",
+    ),
+    (
+        "INWATER_KEY",
+        "inwater",
+        "The character field `inwater` as named in a received state.",
+    ),
+    (
+        "IS_GHOST_KEY",
+        "is_ghost",
+        "The character field `is_ghost` as named in a received state.",
+    ),
+    (
+        "JUMP_SCALE_KEY",
+        "jump_scale",
+        "The character field `jump_scale` as named in a received state.",
+    ),
+    (
+        "LASTSHOTBY_KEY",
+        "lastshotby",
+        "The character field `lastshotby` as named in a received state.",
+    ),
+    (
+        "LAST_CONTACT_KEY",
+        "last_contact",
+        "The character field `last_contact` as named in a received state.",
+    ),
+    (
+        "LTOX_KEY",
+        "ltox",
+        "The character field `ltox` as named in a received state.",
+    ),
+    (
+        "LTOY_KEY",
+        "ltoy",
+        "The character field `ltoy` as named in a received state.",
+    ),
+    (
+        "MELEE_ANI_KEY",
+        "melee_ani",
+        "The character field `melee_ani` as named in a received state.",
+    ),
+    (
+        "MELEE_TIM_KEY",
+        "melee_tim",
+        "The character field `melee_tim` as named in a received state.",
+    ),
+    (
+        "MOBILITY_KEY",
+        "mobility",
+        "The character field `mobility` as named in a received state.",
+    ),
+    (
+        "MOVING_SPEED_KEY",
+        "moving_speed",
+        "The character field `moving_speed` as named in a received state.",
+    ),
+    (
+        "MP_CONTROLLED_KEY",
+        "mp_controlled",
+        "The character field `mp_controlled` as named in a received state.",
+    ),
+    (
+        "MP_MUST_SHOOT_ONCE_KEY",
+        "mp_must_shoot_once",
+        "The character field `mp_must_shoot_once` as named in a received state.",
+    ),
+    (
+        "MP_OFFSET_X_KEY",
+        "mp_offset_x",
+        "The character field `mp_offset_x` as named in a received state.",
+    ),
+    (
+        "MP_OFFSET_Y_KEY",
+        "mp_offset_y",
+        "The character field `mp_offset_y` as named in a received state.",
+    ),
+    (
+        "MP_PACKETS_KEY",
+        "mp_packets",
+        "The character field `mp_packets` as named in a received state.",
+    ),
+    (
+        "MP_TOX_KEY",
+        "mp_tox",
+        "The character field `mp_tox` as named in a received state.",
+    ),
+    (
+        "MP_TOY_KEY",
+        "mp_toy",
+        "The character field `mp_toy` as named in a received state.",
+    ),
+    (
+        "MP_X_KEY",
+        "mp_x",
+        "The character field `mp_x` as named in a received state.",
+    ),
+    (
+        "MP_Y_KEY",
+        "mp_y",
+        "The character field `mp_y` as named in a received state.",
+    ),
+    (
+        "NOTSEEN_KEY",
+        "notseen",
+        "The character field `notseen` as named in a received state.",
+    ),
+    (
+        "NO_PSI_KEY",
+        "no_psi#2",
+        "The character field `no_psi` as named in a received state.",
+    ),
+    (
+        "REGENTIM_KEY",
+        "regentim",
+        "The character field `regentim` as named in a received state.",
+    ),
+    (
+        "SIDE_KEY",
+        "side#3",
+        "The character field `side` as named in a received state.",
+    ),
+    (
+        "SKIN_ANIMATING_KEY",
+        "skin_animating",
+        "The character field `skin_animating` as named in a received state.",
+    ),
+    (
+        "SKIN_ANIMATION_TIME_KEY",
+        "skin_animation_time",
+        "The character field `skin_animation_time` as named in a received state.",
+    ),
+    (
+        "STEP_SOUND_PHASE_KEY",
+        "step_sound_phase",
+        "The character field `step_sound_phase` as named in a received state.",
+    ),
+    (
+        "SWORD_LIFE_KEY",
+        "sword_life",
+        "The character field `sword_life` as named in a received state.",
+    ),
+    (
+        "SWORD_SPAM_STRENGTH_KEY",
+        "sword_spam_strength",
+        "The character field `sword_spam_strength` as named in a received state.",
+    ),
+    (
+        "SYNC_OWNER_KEY",
+        "sync_owner",
+        "The character field `sync_owner` as named in a received state.",
+    ),
+    (
+        "WEP_PAUSE_KEY",
+        "wep_pause",
+        "The character field `wep_pause` as named in a received state.",
+    ),
+    (
+        "WHENLASTSHOT_KEY",
+        "whenlastshot",
+        "The character field `whenlastshot` as named in a received state.",
     ),
 ];
 

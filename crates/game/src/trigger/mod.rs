@@ -79,7 +79,7 @@ mod spawn;
 mod spawn_texts;
 mod speech;
 mod speeds;
-mod sprite_lookup;
+pub(crate) mod sprite_lookup;
 mod sprites;
 mod status_effects;
 mod switches;

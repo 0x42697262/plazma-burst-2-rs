@@ -93,6 +93,27 @@
       "notes": []
     },
     {
+      "item": "field",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Character fields initialized on creation",
+          "file": "game/scripts/frame2.js",
+          "lines": "7295–7834",
+          "note": ""
+        },
+        {
+          "description": "Read the current property before logging",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3461–3472",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "enumerated",
       "kind": "fn",
       "original": [

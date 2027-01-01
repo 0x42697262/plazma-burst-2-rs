@@ -65,6 +65,24 @@ const RAY: (f64, f64) = (3000.0, 81.0);
 /// Where the laser ray starts along the gun, its clip's `x` while shown.
 const RAY_PLACE: f64 = 43.0;
 
+/// The authored length of the ray at unit horizontal scale.
+const RAY_WIDTH: f64 = 100.0;
+
+/// A quarter turn in the display clip's degrees.
+const QUARTER_TURN: f64 = 90.0;
+
+/// The degrees in one half turn, for converting radians.
+const HALF_TURN: f64 = 180.0;
+
+/// The team of a gun anybody may take.
+const ANY_TEAM: f64 = -1.0;
+
+/// No weapon held after letting a gun go.
+const NO_WEAPON: f64 = -1.0;
+
+/// An aim trace that found no character.
+const NO_TARGET: f64 = -1.0;
+
 /// Blink period of the status lamp in `fps_now` units, its half, and the
 /// lamp frames: off, on and blinking.
 const LAMP: (f64, f64, [f64; 3]) = (64.0, 32.0, [1.0, 2.0, 3.0]);
@@ -137,7 +155,6 @@ pub fn update_guns(
 
 /// The loop body for a gun in use.
 #[expect(
-    clippy::float_cmp,
     clippy::collapsible_if,
     reason = "Keep the original loose comparisons and nested tests"
 )]
@@ -176,7 +193,7 @@ fn update_gun(
         && atom(&world.atoms.ay, front)? > state.render_min_y
         && atom(&world.atoms.ay, front)? < state.render_max_y;
     let is_held_active =
-        current.picken_by != -1.0 && read(&world.atoms.aactive, current.picken_by).is_truthy();
+        current.picken_by != NOBODY && read(&world.atoms.aactive, current.picken_by).is_truthy();
     if is_on_screen || state.firstframe || is_held_active {
         update_shown_gun(state, world, events, locals, index, frame_time, clock)?;
     } else {
@@ -217,7 +234,7 @@ fn reload(
     if state.mp_mode {
         if state.mp_app {
             let current = gun(world, index)?;
-            if current.picken_by == -1.0 {
+            if current.picken_by == NOBODY {
                 if !current.ready {
                     if is_reduced_mode(state.game_mode) {
                         guard_reload(state, world, locals, index)?;
@@ -238,7 +255,7 @@ fn reload(
     let current = gun(world, index)?;
     if current.floatframe >= current.total_frames {
         if !current.ready {
-            if current.picken_by != -1.0 {
+            if current.picken_by != NOBODY {
                 if current.clip.onreload.is_not_strictly_minus_one() {
                     let holder = current.picken_by;
                     state.trigger_player_initiator = holder;
@@ -345,7 +362,7 @@ fn update_shown_gun(
     )?;
     if gun(world, index)?.forcars {
         let mc = gun(world, index)?;
-        if mc.picken_by != -1.0 {
+        if mc.picken_by != NOBODY {
             state.mc2 = Some(Subject::Vehicle(slot(mc.picken_by)?));
             let (held, _) = GUN_MATERIALS;
             let (front, rear) = (mc.b_p1, mc.b_p2);
@@ -357,7 +374,7 @@ fn update_shown_gun(
     }
     if gun(world, index)?.io {
         place_from_atoms(state, world, index, frame_time)?;
-        if gun(world, index)?.picken_by == -1.0 {
+        if gun(world, index)?.picken_by == NOBODY {
             if !gun(world, index)?.forcars {
                 offer_gun(state, world, events, locals, index, clock)?;
             }
@@ -378,10 +395,6 @@ fn update_shown_gun(
 /// A gun that is not a vehicle's: a gun whose holder is gone is let go; a
 /// held gun follows its holder and may be dropped; an unheld one fades
 /// out unless kept.
-#[expect(
-    clippy::float_cmp,
-    reason = "The original compares loosely, both numbers"
-)]
 fn update_character_gun(
     state: &mut State,
     world: &mut World,
@@ -390,11 +403,11 @@ fn update_character_gun(
     index: f64,
 ) -> Option<()> {
     let holder = gun(world, index)?.picken_by;
-    if holder != -1.0 && !character(world, holder)?.io {
+    if holder != NOBODY && !character(world, holder)?.io {
         set_picken_by(state, world, events, slot(index)?, NOBODY)?;
     }
     let holder = gun(world, index)?.picken_by;
-    if holder == -1.0 {
+    if holder == NOBODY {
         fade_unheld(state, world, events, locals, index)?;
     } else {
         follow_holder(state, world, events, index, holder)?;
@@ -603,7 +616,7 @@ fn drop_gun(
 ) -> Option<()> {
     let mc2 = world.mens.get_mut(holder_slot)?;
     if mc2.curwea == index {
-        mc2.curwea = -1.0;
+        mc2.curwea = NO_WEAPON;
     }
     let holder = gun(world, index)?.picken_by;
     changed_gun(state, world, events, holder)?;
@@ -681,7 +694,7 @@ fn fade_unheld(
         locals.second_loop_index = Some(other);
     }
     let local_team = character(world, state.mp_myid)?.team;
-    let is_fading = (!mc.command.loosely_equals_number(-1.0) || !state.ok)
+    let is_fading = (!mc.command.loosely_equals_number(ANY_TEAM) || !state.ok)
         && !mc.command.loosely_equals_number(local_team)
         && !state.mp_mode;
     if is_fading {
@@ -729,15 +742,15 @@ fn offer_gun(
     let (side_reach, reach_above, reach_below) = PICK_REACH;
     let mut other = 0.0;
     locals.second_loop_index = Some(other);
-    while other < state.playerstotal && gun(world, index)?.picken_by == -1.0 {
+    while other < state.playerstotal && gun(world, index)?.picken_by == NOBODY {
         let candidate = character(world, other)?;
         if !candidate.dead {
             if !candidate.isplayer || (state.mp_myid == other && !state.mp_spectator) {
                 let mc = gun(world, index)?;
                 let local_team = character(world, state.mp_myid)?.team;
-                let may_take = mc.command.loosely_equals_number(-1.0)
+                let may_take = mc.command.loosely_equals_number(ANY_TEAM)
                     || (state.mp_mode && state.game_mode == crate::contact::FIRST_REDUCED_MODE)
-                    || (!mc.command.loosely_equals_number(-1.0)
+                    || (!mc.command.loosely_equals_number(ANY_TEAM)
                         && mc.command.loosely_equals_number(candidate.team)
                         && (candidate.isplayer || local_team != candidate.team));
                 if may_take {
@@ -795,9 +808,9 @@ fn aim_ray(
 ) -> Option<()> {
     state.ok = false;
     state.ok2 = false;
-    let mut target = -1.0;
+    let mut target = NO_TARGET;
     let holder = gun(world, index)?.picken_by;
-    if holder != -1.0 {
+    if holder != NOBODY {
         if !character(world, holder)?.dead {
             if character(world, holder)?.curwea == index {
                 state.ok2 = true;
@@ -827,8 +840,8 @@ fn aim_ray(
             mc.clip.scale_y.to_number(arrays),
         );
         let place = RAY_PLACE;
-        let scale = (state.horizontal_contact - place) / 100.0;
-        let turn = ((90.0 - rotation) - angle / PI * 180.0) * js_sign(scale_y);
+        let scale = (state.horizontal_contact - place) / RAY_WIDTH;
+        let turn = ((QUARTER_TURN - rotation) - angle / PI * HALF_TURN) * js_sign(scale_y);
         events.push(Event::ShowGunRay(index, place, scale, turn));
     } else {
         events.push(Event::HideGunRay(index));
@@ -841,7 +854,6 @@ fn aim_ray(
 /// for its atom 0. `None` where the original throws: a target that is
 /// not a character.
 #[expect(
-    clippy::float_cmp,
     clippy::collapsible_if,
     reason = "Keep the original strict comparison and nested tests"
 )]
@@ -852,7 +864,7 @@ fn report_april_damage(
     (index, target): (f64, f64),
 ) -> Option<()> {
     if state.april_2025 {
-        if target != -1.0 {
+        if target != NO_TARGET {
             let key = target;
             let speed = gun_speed(state, picken_by);
             let report = &mut state.network_report;

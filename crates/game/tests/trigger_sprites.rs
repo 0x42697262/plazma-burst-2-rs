@@ -254,3 +254,24 @@ fn an_own_has_own_property_throws() {
     assert_eq!(errors(&run), vec![Site::MakeSprite]);
     assert_eq!(own(&run, "other"), None);
 }
+
+/// The ownership check reads the unexpanded text. Two creations with
+/// the same variable therefore leave the first sprite on its old layer
+/// while the expanded key refers to the second. The literal key is owned.
+#[test]
+fn case_383_checks_the_raw_key_before_replacing_variables() {
+    let run = run_actions(&[
+        (383.0, "sprite_v_x", "1"),
+        (383.0, "sprite_v_x", "2"),
+        (383.0, "sprite_12.5", "3"),
+    ]);
+    assert_eq!(run.ran, Some(true));
+    assert!(errors(&run).is_empty());
+    assert_eq!(own(&run, "sprite_v_x"), None);
+    assert_eq!(own(&run, "sprite_12.5"), Some(1));
+    assert_eq!(run.level.sprites.len(), 2);
+    assert_eq!(
+        run.level.sprites.get(1).and_then(|sprite| sprite.parent),
+        Some(SpriteLayer::Game)
+    );
+}
