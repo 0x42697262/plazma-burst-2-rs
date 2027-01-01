@@ -57,6 +57,7 @@ const NAMED_KEYS: Record<string, { key: string; code: string; windowsVirtualKeyC
   Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
   Escape: { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 },
   Shift: { key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16 },
+  Alt: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18 },
 };
 
 /** The key event fields of a script's key name; throws on another name. */

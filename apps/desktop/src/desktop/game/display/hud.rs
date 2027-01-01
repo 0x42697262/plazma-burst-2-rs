@@ -202,9 +202,14 @@ pub(crate) struct HudParts<'parts> {
     pub(crate) plain_texts: &'parts BTreeMap<HudText, DrawImage>,
     /// Rich `htmlText` HUD fields (chat, hints, pause, tooltip).
     pub(crate) rich_texts: &'parts BTreeMap<HudRichText, HudRichImage>,
+    /// Shared UI text fields (scoreboard, logs, menus).
+    pub(crate) ui_texts:
+        &'parts BTreeMap<crate::desktop::game::display::ui_widgets::UiText, DrawImage>,
     /// Loaded sprite sheet parts (grenades, cursor, screen edges,
-    /// stickers).
+    /// stickers, scoreboard icons).
     pub(crate) sheets: &'parts SpriteSheets,
+    /// Current clock in milliseconds (`Date.now()` / `getTimer()`).
+    pub(crate) time: f64,
 }
 
 /// Sprite sheet parts the in-level HUD uses.
@@ -342,6 +347,13 @@ const PAUSE_TEXT_PLACE: (f64, f64) = (400.0, 205.0);
 /// Full-stage red damage flash color (`#ff0000`).
 const RED_FLASH: [u8; 4] = [0xFF, 0, 0, 0xFF];
 
+/// `psychoblood_mode` values that select frame 2 of `pb0`..`pb3`
+/// (modes 2 and 3; mode 1 selects frame 1).
+const SCREEN_EDGE_SECOND_MODES: (f64, f64) = (2.0, 3.0);
+
+/// Frame numbers of `pb0`..`pb3`: normal (1) and alternate/strong (2).
+const SCREEN_EDGE_FRAMES: (f64, f64) = (1.0, 2.0);
+
 /// Screen edge placements for `pb0`..`pb3`: `(x, y, rotation, part)`.
 const SCREEN_EDGE_LAYOUTS: [(f64, f64, f64, &str); 4] = [
     (0.0, 0.0, 0.0, "psycho blood side"),
@@ -397,14 +409,14 @@ pub(crate) struct HudLook {
     chat_texts: [String; CHAT_LINES],
     /// `lag_panel.val.text`.
     lag_text: String,
-    /// `pause_panel.visible`.
-    pause_shown: bool,
     /// `myCursor.txt.visible`.
     cursor_text_visible: bool,
     /// `myCursor.txt.htmlText` was cleared by `ClearCursorText`.
     cursor_text_cleared: bool,
     /// Last `state.tooltip.text` seen, to detect new tooltip writes.
     last_tooltip_text: Option<String>,
+    /// Display-side state for the multiplayer scoreboard and logs panels.
+    pub(crate) mp_panels: crate::desktop::game::display::mp_panels::MpPanelState,
 }
 
 impl Default for HudLook {
@@ -419,10 +431,10 @@ impl Default for HudLook {
             weps_updated: false,
             chat_texts: std::array::from_fn(|_| String::from(DEFAULT_CHAT_LINE)),
             lag_text: String::new(),
-            pause_shown: false,
             cursor_text_visible: false,
             cursor_text_cleared: false,
             last_tooltip_text: None,
+            mp_panels: crate::desktop::game::display::mp_panels::MpPanelState::default(),
         }
     }
 }
@@ -462,8 +474,6 @@ impl HudLook {
             Event::Screen(ScreenEvent::DarknessFullSize) => self.darkness_scale = 1.0,
             Event::Screen(ScreenEvent::DarknessShrunk) => self.darkness_scale = 0.0,
             Event::Screen(ScreenEvent::HideVehicleBar) => self.vehicle_shown = false,
-            Event::Screen(ScreenEvent::HidePauseAndLagPanels) => self.pause_shown = false,
-            Event::Screen(ScreenEvent::PausePanelShown(shown)) => self.pause_shown = *shown,
             Event::Screen(ScreenEvent::CursorTextVisible(shown)) => {
                 self.cursor_text_visible = *shown;
             }
@@ -625,6 +635,16 @@ impl HudLook {
             kind: HudTextKind::ButtonSpaced,
             color: BUTTON_TEXT_COLOR,
         });
+        if game.state.mp_mode
+            && game.state.track_mp_logs != 0.0
+            && !game.state.track_mp_logs.is_nan()
+        {
+            list.push(HudText {
+                text: String::from("View logs"),
+                kind: HudTextKind::ButtonSpaced,
+                color: BUTTON_TEXT_COLOR,
+            });
+        }
         for slot_index in 0..WEAPON_SLOTS {
             let color = slot_text_color(
                 self.weapon_slot_frames
@@ -698,7 +718,7 @@ impl HudLook {
                     color: WHITE,
                 });
             }
-            if self.pause_shown {
+            if game.state.esc_menu.pause_panel_shown {
                 list.push(HudRichText {
                     html: String::from("Game Paused"),
                     kind: HudRichKind::MonoCentered,
@@ -719,12 +739,31 @@ impl HudLook {
     /// Whether the stage needs the `stickers` sheet loaded.
     pub(crate) fn has_visible_chat(&self, game: &Game) -> bool {
         self.created
-            && game
-                .state
-                .chat
-                .lines
-                .iter()
-                .any(|line| line.visible && line.alpha > 0.0)
+            && (game.state.main_timeline.sticker_panel == Some(true)
+                || game
+                    .state
+                    .chat
+                    .lines
+                    .iter()
+                    .any(|line| line.visible && line.alpha > 0.0))
+    }
+
+    /// UI texts needed by the multiplayer scoreboard and logs panels.
+    pub(crate) fn ui_texts(
+        &self,
+        game: &Game,
+        time: f64,
+    ) -> Vec<crate::desktop::game::display::ui_widgets::UiText> {
+        if !self.created {
+            return Vec::new();
+        }
+        let mut keys =
+            crate::desktop::game::display::mp_panels::scoreboard_texts(game, &self.mp_panels, time);
+        keys.extend(crate::desktop::game::display::mp_panels::mp_logs_texts(
+            game,
+            &self.mp_panels,
+        ));
+        keys
     }
 
     /// Active cursor tooltip text when visible and non-empty.
@@ -747,7 +786,7 @@ impl HudLook {
         let mut children = Vec::new();
         if self.created {
             children.extend(screen_edge_clips(game, parts.sheets));
-            if self.pause_shown {
+            if game.state.esc_menu.pause_panel_shown {
                 children.push(pause_clip(parts.rich_texts));
             }
             if game.state.chat_input.box_shown {
@@ -757,8 +796,32 @@ impl HudLook {
                 children.push(self.lag_clip(parts.plain_texts));
             }
             children.push(self.chat_clip(game, parts));
+            if let Some(logs) = crate::desktop::game::display::mp_panels::mp_logs_clip(
+                game,
+                &self.mp_panels,
+                parts.ui_texts,
+            ) {
+                children.push(logs);
+            }
+            if let Some(scoreboard) = crate::desktop::game::display::mp_panels::scoreboard_clip(
+                game,
+                &self.mp_panels,
+                parts.time,
+                parts.ui_texts,
+                parts.sheets,
+            ) {
+                children.push(scoreboard);
+            }
             children.push(hint_clip(game, parts.rich_texts));
+            if let Some(stickers) =
+                crate::desktop::game::display::mp_panels::sticker_picker_clip(game, parts.sheets)
+            {
+                children.push(stickers);
+            }
             children.push(self.menu_button_clip(parts.plain_texts));
+            if let Some(logs_button) = self.view_logs_button_clip(game, parts.plain_texts) {
+                children.push(logs_button);
+            }
             children.push(self.action_button_clip(game, parts.plain_texts));
             children.push(self.weapon_bar_clip(game, parts));
             children.extend(self.bar_clips(game, parts.plain_texts));
@@ -930,6 +993,38 @@ impl HudLook {
             self.alpha,
             images.get(&key).copied(),
         )
+    }
+
+    /// Top-right `View logs` button, shown in multiplayer when
+    /// `track_mp_logs` is truthy.
+    fn view_logs_button_clip(
+        &self,
+        game: &Game,
+        images: &BTreeMap<HudText, DrawImage>,
+    ) -> Option<Clip> {
+        if !game.state.mp_mode
+            || game.state.track_mp_logs == 0.0
+            || game.state.track_mp_logs.is_nan()
+        {
+            return None;
+        }
+        let (right_edge, _, multi_width, height) = ACTION_BUTTON_WIDTHS;
+        let key = HudText {
+            text: String::from("View logs"),
+            kind: HudTextKind::ButtonSpaced,
+            color: BUTTON_TEXT_COLOR,
+        };
+        Some(top_button_clip(
+            (
+                right_edge - multi_width - 1.0 - multi_width,
+                0.0,
+                multi_width,
+                height,
+            ),
+            ((multi_width / 2.0).round(), BUTTON_TEXT_VERTICAL),
+            self.alpha,
+            images.get(&key).copied(),
+        ))
     }
 
     /// Top-right `Play Coolbuddy Games` / `Spectate` / `Join Game` button.
@@ -1352,8 +1447,20 @@ fn pause_clip(rich_texts: &BTreeMap<HudRichText, HudRichImage>) -> Clip {
 }
 
 /// Screen damage edges `pb4` down to `pb0`.
+#[expect(
+    clippy::float_cmp,
+    reason = "The page compares exact blood mode values"
+)]
 fn screen_edge_clips(game: &Game, sheets: &SpriteSheets) -> Vec<Clip> {
     let edges = &game.state.screen_edges.edges;
+    let mode = game.state.hurt_feedback.psychoblood_mode;
+    let (strong_mode, alt_mode) = SCREEN_EDGE_SECOND_MODES;
+    let (normal_frame, alt_frame) = SCREEN_EDGE_FRAMES;
+    let frame = if mode == strong_mode || mode == alt_mode {
+        alt_frame
+    } else {
+        normal_frame
+    };
     let mut clips = Vec::with_capacity(edges.len());
     if let Some(overlay) = edges.get(4) {
         clips.push(Clip {
@@ -1375,7 +1482,7 @@ fn screen_edge_clips(game: &Game, sheets: &SpriteSheets) -> Vec<Clip> {
         };
         let graphics = sheets
             .loaded(part_name)
-            .and_then(|part| part.frame_graphics(1.0, 1.0));
+            .and_then(|part| part.frame_graphics(frame, 1.0));
         clips.push(Clip {
             horizontal: *horizontal,
             vertical: *vertical,

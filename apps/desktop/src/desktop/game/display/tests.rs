@@ -384,7 +384,7 @@ fn the_walls_layers_follow_the_loader() {
     };
     game.level.box_textures = vec![box_texture.clone()];
     game.level.front_textures = vec![box_texture.clone(), box_texture];
-    let none = |_: BackgroundImage, _: Option<[f64; 3]>| None;
+    let none = |_: &pb2_game::map_load::level::BackgroundFill| None;
     let made = backgrounds(
         &game.level,
         (&BackgroundPlaces::default(), (None, None)),
@@ -481,7 +481,7 @@ fn the_backgrounds_take_their_sprites() {
     places.follow(&Events(vec![Event::Bullet(
         BulletEvent::AttachmentClipFollows(0.0, 30.0, 40.0, 0.0),
     )]));
-    let texture = |_: BackgroundImage, _: Option<[f64; 3]>| Some((7, (2.0, 2.0)));
+    let texture = |_: &pb2_game::map_load::level::BackgroundFill| Some((7, (2.0, 2.0)));
     let shared = DrawImage {
         texture: 3,
         source: (0.0, 0.0, 10.0, 10.0),
@@ -839,7 +839,7 @@ fn snow_drifts_and_flakes_take_their_layers() -> Result<(), String> {
         alpha: 0.5,
         ..pb2_game::flakes::Flake::default()
     });
-    let none = |_: pb2_game::map_load::level::BackgroundImage, _: Option<[f64; 3]>| None;
+    let none = |_: &pb2_game::map_load::level::BackgroundFill| None;
     let made = backgrounds(
         &game.level,
         (&BackgroundPlaces::default(), (None, None)),
@@ -912,5 +912,143 @@ fn html_text_parses_font_color_and_bounds() -> Result<(), String> {
         .iter()
         .any(|pixel| pixel.red() > 150 && pixel.green() > 150 && pixel.blue() > 150);
     assert!(has_green && has_white);
+    Ok(())
+}
+
+/// A custom-image background draws the missing-image placeholder until
+/// its custom image loads, then swaps to the loaded bitmap (tinted by
+/// `c` when present) and re-precaches the shared background sprite.
+#[test]
+fn a_custom_image_background_swaps_from_missing_and_tints() -> Result<(), String> {
+    use crate::desktop::game::display::backgrounds::BackgroundPlaces;
+    use crate::desktop::game::display::characters::CharacterLook;
+    use crate::desktop::game::display::decors::DecorLook;
+    use crate::desktop::game::display::decors::custom_images::write_test_cache_file;
+    use crate::desktop::game::display::hud::HudLook;
+    use crate::desktop::game::display::lights::LightMapLook;
+    use crate::desktop::game::display::sky::SkyLook;
+    use crate::desktop::game::display::stage::{Stage, StageView};
+    use pb2_game::contact::{Event, Events};
+    use pb2_game::map_load::events::MapEvent;
+    use pb2_game::map_load::level::{BackgroundFill, BackgroundImage};
+    use std::path::Path;
+
+    let cache_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-custom-bg-unit");
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let assets_root = crate::desktop::settings::default_assets();
+    let image_bytes =
+        std::fs::read(assets_root.join("images/white.jpg")).map_err(|error| error.to_string())?;
+
+    let mut game = pb2_game::page::Game::default();
+    game.state.game_scale = 1.0;
+    game.level.background_fills = vec![
+        BackgroundFill {
+            index: 0.0,
+            foreground: false,
+            sprite: None,
+            offset: (0.0, 0.0),
+            image: BackgroundImage::Missing,
+            tint: None,
+            rectangle: (0.0, 0.0, 60.0, 60.0),
+            is_far: false,
+        },
+        BackgroundFill {
+            index: 1.0,
+            foreground: false,
+            sprite: None,
+            offset: (0.0, 0.0),
+            image: BackgroundImage::Missing,
+            tint: None,
+            rectangle: (80.0, 0.0, 60.0, 60.0),
+            is_far: false,
+        },
+    ];
+    let mut places = BackgroundPlaces::default();
+    places.follow(&Events(vec![Event::LoadMap(vec![
+        MapEvent::BackgroundShapesMade,
+        MapEvent::BackgroundCustomImage {
+            index: 0.0,
+            image: 7001.0,
+            tint: None,
+        },
+        MapEvent::BackgroundCustomImage {
+            index: 1.0,
+            image: 7001.0,
+            tint: Some(f64::from(0x00_80_40)),
+        },
+    ])]));
+
+    let mut decors = DecorLook::default();
+    decors
+        .custom_images_mut()
+        .configure(Some(cache_dir.clone()), false);
+    decors.follow(&Events(vec![Event::LoadMap(vec![
+        MapEvent::CustomImageRequested {
+            id: 7001.0,
+            width: 32.0,
+            height: 32.0,
+            url: String::from("https://www.plazmaburst2.com/mimage_cache.php?image_id=7001"),
+            approval_url: String::new(),
+            fits_bitmap: false,
+        },
+    ])]));
+
+    let mut stage = Stage::new(&assets_root).ok_or("no stage")?;
+    let sky = SkyLook::default();
+    let lights = LightMapLook::default();
+    let characters = CharacterLook::default();
+    let hud = HudLook::default();
+    let draw_once = |stage: &mut Stage, decors: &DecorLook| -> Result<Pixmap, String> {
+        let mut frame = Pixmap::new(200, 100).ok_or("no frame")?;
+        frame.fill(tiny_skia::Color::BLACK);
+        let view = StageView {
+            game: &game,
+            camera: (0.0, 0.0),
+            sky: &sky,
+            backgrounds: &places,
+            lights: &lights,
+            decors,
+            characters: &characters,
+            hud: &hud,
+            time: 0.0,
+            moment: 0.0,
+        };
+        let _ = stage.draw(&mut frame, tiny_skia::Transform::identity(), &view);
+        Ok(frame)
+    };
+
+    let before = draw_once(&mut stage, &decors)?;
+    let missing_pixel = before.pixel(30, 30).ok_or("no pixel")?;
+    assert!(
+        missing_pixel.red() > 80 && missing_pixel.green() == 0 && missing_pixel.blue() == 0,
+        "expected red missing placeholder, got {missing_pixel:?}"
+    );
+
+    write_test_cache_file(&cache_dir, 7001, &image_bytes)?;
+    decors.custom_images_mut().clear();
+    decors.follow(&Events(vec![Event::LoadMap(vec![
+        MapEvent::CustomImageRequested {
+            id: 7001.0,
+            width: 32.0,
+            height: 32.0,
+            url: String::from("https://www.plazmaburst2.com/mimage_cache.php?image_id=7001"),
+            approval_url: String::new(),
+            fits_bitmap: false,
+        },
+    ])]));
+
+    let after = draw_once(&mut stage, &decors)?;
+    let untinted = after.pixel(30, 30).ok_or("no pixel")?;
+    assert!(
+        untinted.red() > 240 && untinted.green() > 240 && untinted.blue() > 240,
+        "expected white untinted custom bg, got {untinted:?}"
+    );
+    let tinted = after.pixel(110, 30).ok_or("no pixel")?;
+    assert!(
+        tinted.red() < 10 && tinted.green() > 240 && tinted.blue() > 110 && tinted.blue() < 150,
+        "expected #008040*2 tinted custom bg, got {tinted:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&cache_dir);
     Ok(())
 }

@@ -987,6 +987,14 @@ impl DecorLook {
         &self.custom_images
     }
 
+    /// Mutable access to the custom-image store for tests.
+    #[cfg(test)]
+    pub(crate) const fn custom_images_mut(
+        &mut self,
+    ) -> &mut crate::desktop::game::display::decors::custom_images::CustomImageStore {
+        &mut self.custom_images
+    }
+
     /// Enable remote custom-image cache fills on cache miss.
     pub(crate) const fn enable_custom_image_network(&mut self) {
         self.custom_images.enable_network();

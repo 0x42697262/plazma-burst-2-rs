@@ -1,0 +1,11 @@
+[
+  { "before": 40, "events": [{ "move": [700, 270] }] },
+  { "before": 50, "events": [{ "keyDown": "Enter" }, { "keyUp": "Enter" }] },
+  { "before": 52, "events": [
+    { "keyDown": "H" }, { "keyUp": "H" },
+    { "keyDown": "E" }, { "keyUp": "E" },
+    { "keyDown": "L" }, { "keyUp": "L" },
+    { "keyDown": "L" }, { "keyUp": "L" },
+    { "keyDown": "O" }, { "keyUp": "O" }
+  ] }
+]

@@ -29,13 +29,6 @@ use tiny_skia::{Pixmap, PremultipliedColorU8};
 
 /// `textAlign`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "The labels and values are centered, the captions left; the tests draw right"
-    )
-)]
 pub(crate) enum Align {
     /// `left`.
     Left,
@@ -285,7 +278,7 @@ pub(crate) fn fill_color(text: &str) -> [u8; 4] {
 const LINE_HEIGHT_MULTIPLIER: f64 = 1.2;
 
 /// Sticker widths `TextField.STICKER_WIDTHS`, indexed from 1 to 18.
-const STICKER_WIDTHS: [f64; 18] = [
+pub(crate) const STICKER_WIDTHS: [f64; 18] = [
     96.0, 96.0, 64.0, 160.0, 128.0, 160.0, 160.0, 160.0, 96.0, 128.0, 160.0, 160.0, 128.0, 160.0,
     96.0, 96.0, 160.0, 128.0,
 ];

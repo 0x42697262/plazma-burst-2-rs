@@ -20,6 +20,7 @@ pub(crate) mod decors;
 pub(crate) mod filter_cache;
 pub(crate) mod hud;
 pub(crate) mod lights;
+pub(crate) mod mp_panels;
 pub(crate) mod paths;
 pub(crate) mod precache;
 pub(crate) mod sampling;
@@ -28,6 +29,7 @@ pub(crate) mod sheets;
 pub(crate) mod sky;
 pub(crate) mod stage;
 pub(crate) mod text;
+pub(crate) mod ui_widgets;
 pub(crate) mod walls;
 
 use crate::desktop::game::display::color::{ColorTransform, resolve_matrix};

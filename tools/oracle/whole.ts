@@ -62,6 +62,17 @@ if (
 let complete = false;
 const actions = ["370,280", "name", "300,320", "102,339"];
 const violenceOff = process.env.PB2_VIOLENCE === "0";
+/** Local files served for `mimage_cache.php?image_id=<id>` (`id=path,...`). */
+const customImages = new Map<string, string>(
+  (process.env.PB2_CUSTOM_IMAGES ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((entry) => {
+      const equal = entry.indexOf("=");
+      if (equal <= 0) throw Error("Invalid PB2_CUSTOM_IMAGES entry: " + entry);
+      return [entry.slice(0, equal), entry.slice(equal + 1)];
+    }),
+);
 if (lite) actions.push("506,214");
 actions.push(String(505 + (rate - 1) * 53) + ",235");
 if (violenceOff) actions.push("360,160", "226,260");
@@ -105,6 +116,36 @@ try {
     if (map && !served && isMapRequest(route.request())) {
       served = true;
       return route.fulfill({ body: map.body, contentType: "text/plain" });
+    }
+    if (
+      customImages.size > 0 &&
+      url.origin === "https://www.plazmaburst2.com" &&
+      url.pathname === "/mimage_cache.php"
+    ) {
+      const imageId = url.searchParams.get("image_id") ?? "";
+      const filePath = customImages.get(imageId);
+      if (filePath) {
+        if (url.searchParams.get("approved_status_only") === "1") {
+          return route.fulfill({
+            status: 200,
+            headers: { "access-control-allow-origin": "*" },
+            contentType: "text/plain",
+            body: "yes",
+          });
+        }
+        const body = await readFile(filePath);
+        const lower = filePath.toLowerCase();
+        const contentType =
+          lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+            ? "image/jpeg"
+            : "image/png";
+        return route.fulfill({
+          status: 200,
+          headers: { "access-control-allow-origin": "*" },
+          contentType,
+          body,
+        });
+      }
     }
     if (url.origin === origin) return route.continue();
     blocked.push(url.origin + url.pathname);

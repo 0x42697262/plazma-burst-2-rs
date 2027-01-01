@@ -1,0 +1,10 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<image id="90001" width="128" height="96" />
+<image id="90002" width="128" height="128" />
+<decor uid="#decor*1" model="c90001" x="140" y="-120" u="-64" v="-48" r="0" sx="0.6" sy="0.6" f="0" />
+<decor uid="#decor*2" model="c90002" x="-170" y="-120" u="-64" v="-64" r="15" sx="0.8" sy="0.8" f="1" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="1" actions_1_type="232" actions_1_targetA="#decor*2" actions_1_targetB="#ff8040" />
+<timer uid="#timer*1" x="0" y="-180" enabled="true" maxcalls="1" target="#trigger*1" delay="20" />

@@ -76,7 +76,12 @@ fn test_maps_load_or_stop() -> Result<(), String> {
         let text = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
         match load(text, SaveData::new(), WINDOW, &mut host) {
             Ok(page) => {
-                assert!(page.game.state.main_timeline.listeners.enter_frame);
+                assert!(
+                    page.game.state.main_timeline.listeners.enter_frame,
+                    "{}: enter_frame is false (frame {})",
+                    path.display(),
+                    page.game.state.main_timeline_frame
+                );
                 loaded += 1;
             }
             Err(stop) => assert!(
@@ -478,13 +483,30 @@ fn stage_and_screenshot_with_save(
     frames: Frames,
     save: SaveData,
 ) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
+    stage_and_screenshot_with_custom_images(path, folder, frames, save, &[])
+}
+
+/// [`stage_and_screenshot_with_save`] with optional local custom-image
+/// files `(id, path_under_assets)` served over a loopback HTTP route
+/// into an isolated cache folder under `target/`.
+fn stage_and_screenshot_with_custom_images(
+    path: &str,
+    folder: &str,
+    frames: Frames,
+    save: SaveData,
+    custom_files: &[(u64, &str)],
+) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::time::{Duration, Instant};
+
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../target")
         .join(folder);
     let original = tiny_skia::Pixmap::load_png(root.join("original.png"))
         .map_err(|error| error.to_string())?;
-    let mut assets =
-        crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+    let assets_root = crate::desktop::settings::default_assets();
+    let mut assets = crate::desktop::media::Assets::load(&assets_root)?;
     let steps = frame_steps(&root, frames)?;
     let start_clock = recorded_start(&root, &steps).unwrap_or(START);
     let time = Cell::new(start_clock);
@@ -495,6 +517,66 @@ fn stage_and_screenshot_with_save(
         _ => Draws::from_seed(SEED.0, SEED.1),
     };
     let mut host = Host::new(|| time.get(), draws);
+    let cache_dir = if custom_files.is_empty() {
+        None
+    } else {
+        let dir = root.join("app-image-cache");
+        let _ = std::fs::remove_dir_all(&dir);
+        Some(dir)
+    };
+    let server_handle = if custom_files.is_empty() {
+        None
+    } else {
+        let mut payloads = std::collections::BTreeMap::new();
+        for (id, relative) in custom_files {
+            let bytes = std::fs::read(assets_root.join(relative))
+                .map_err(|error| format!("{relative}: {error}"))?;
+            payloads.insert(*id, bytes);
+        }
+        let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
+        let port = listener
+            .local_addr()
+            .map_err(|error| error.to_string())?
+            .port();
+        let expected_requests = payloads.len();
+        let handle = std::thread::spawn(move || {
+            for _ in 0..expected_requests {
+                let Ok((mut stream, _)) = listener.accept() else {
+                    break;
+                };
+                let mut buffer = [0_u8; 1024];
+                let count = stream.read(&mut buffer).unwrap_or(0);
+                let text = std::str::from_utf8(buffer.get(..count).unwrap_or_default())
+                    .unwrap_or_default();
+                let requested_id = text
+                    .split("image_id=")
+                    .nth(1)
+                    .and_then(|rest| {
+                        rest.split(|character: char| !character.is_ascii_digit())
+                            .next()
+                    })
+                    .and_then(|digits| digits.parse::<u64>().ok());
+                if let Some(bytes) = requested_id.and_then(|id| payloads.get(&id)) {
+                    let header = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        bytes.len()
+                    );
+                    let _ = stream.write_all(header.as_bytes());
+                    let _ = stream.write_all(bytes);
+                } else {
+                    let _ =
+                        stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n");
+                }
+            }
+        });
+        host.decors
+            .custom_images_mut()
+            .configure(cache_dir.clone(), false);
+        host.decors
+            .custom_images_mut()
+            .set_local_route_base(Some(format!("http://127.0.0.1:{port}")));
+        Some(handle)
+    };
     let mut page = crate::desktop::game::start::load_named(
         map(path)?,
         (save, ORACLE_NICKNAME),
@@ -505,6 +587,17 @@ fn stage_and_screenshot_with_save(
         &mut host,
     )
     .map_err(|stop| stop.to_string())?;
+    if !custom_files.is_empty() {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while host.decors.custom_images().has_pending_fetches() && Instant::now() < deadline {
+            host.decors.poll_custom_images();
+            std::thread::yield_now();
+        }
+        host.decors.poll_custom_images();
+        if let Some(handle) = server_handle {
+            let _ = handle.join();
+        }
+    }
     pb2_game::page::input::pointer_move(&mut page, SCREENSHOT_POINTER.0, SCREENSHOT_POINTER.1);
     let inputs = recorded_inputs(&root)?;
     for (ended, step) in steps.into_iter().enumerate() {
@@ -520,11 +613,14 @@ fn stage_and_screenshot_with_save(
             .map_err(|stop| format!("{stop:?}"))?;
         animation_frame(&mut page, &mut host)?;
     }
+    if let Some(dir) = cache_dir {
+        let _ = std::fs::remove_dir_all(dir);
+    }
     let mut frame =
         tiny_skia::Pixmap::new(SCREENSHOT_WINDOW.0, SCREENSHOT_WINDOW.1).ok_or("no frame")?;
     frame.fill(tiny_skia::Color::BLACK);
-    let camera =
-        recorded_layer(&root)?.unwrap_or(host.layers.position(&page.game.state, time.get()));
+    let camera = recorded_layer(&root, page.game.state.system_non_stop)?
+        .unwrap_or(host.layers.position(&page.game.state, time.get()));
     let view = crate::desktop::game::display::stage::StageView {
         game: &page.game,
         camera,
@@ -589,7 +685,7 @@ const RENDER_LOOK_AHEAD: f64 = 64.0;
 /// renderLead`), as `SetEnabledInterpolatedPosition` morphs it. The
 /// screenshot's own place is drawn, so that the comparison measures the
 /// drawing alone.
-fn recorded_layer(root: &Path) -> Result<Option<(f64, f64)>, String> {
+fn recorded_layer(root: &Path, is_running: bool) -> Result<Option<(f64, f64)>, String> {
     let Ok(text) = std::fs::read_to_string(root.join("layer.json")) else {
         return Ok(None);
     };
@@ -631,6 +727,9 @@ fn recorded_layer(root: &Path) -> Result<Option<(f64, f64)>, String> {
     let [last_tick_end, render_lead, now] = moment.as_slice() else {
         return Err(String::from("render.json: not three numbers"));
     };
+    if !is_running {
+        return Ok(Some(place));
+    }
     let time = (last_tick_end + RENDER_LOOK_AHEAD).min(*now) + render_lead;
     let mut morph = (time - last.0) / (last.0 - previous.0);
     if morph > MAX_MORPH {
@@ -1688,6 +1787,169 @@ fn the_effects_and_snow_match_the_oracle_screenshot() -> Result<(), String> {
     assert!(
         chat_largest <= CHAT_LINE_TOLERANCE,
         "chat largest difference {chat_largest}"
+    );
+    Ok(())
+}
+
+/// `SpawnText` bubbles (colored, plain and dead-dimmed), the hint bar
+/// and the open chat input box (`Say: hello`) match the oracle's
+/// screenshot (`target/screens-input/hud_overlays`). Ignored: it needs
+/// the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_spawn_text_hint_and_chat_input_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot(
+        "hud_overlays",
+        "screens-input/hud_overlays",
+        Frames::Recorded,
+    )?;
+    let chat_and_input: [Area; 2] = [CHAT_LINE_AREA[0], (12, 468, 520, 493)];
+    let (largest, mean, above) = difference_outside(&app, &original, &chat_and_input);
+    eprintln!(
+        "hud_overlays: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &chat_and_input);
+    eprintln!(
+        "hud_overlays chat/input: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
+    );
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    assert!(
+        chat_largest <= CHAT_LINE_TOLERANCE,
+        "chat/input largest difference {chat_largest}"
+    );
+    Ok(())
+}
+
+/// The pause overlay (`Game Paused`, opened with P on `floor`) matches
+/// the oracle's screenshot (`target/screens-input/pause`). Ignored: it
+/// needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_pause_panel_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot("floor", "screens-input/pause", Frames::Recorded)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!("pause: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    let (chat_largest, _, _) = difference_inside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!("pause chat: largest difference {chat_largest}");
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    assert!(
+        chat_largest <= CHAT_LINE_TOLERANCE,
+        "chat largest difference {chat_largest}"
+    );
+    Ok(())
+}
+
+/// The screen damage edges (`pb0`..`pb3`, triggered by acid water on
+/// `damage_edges`) match the oracle's screenshot
+/// (`target/screens/damage_edges`). Ignored: it needs the local
+/// screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_screen_damage_edges_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("damage_edges", "screens/damage_edges", Frames::Recorded)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!(
+        "damage_edges: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= LIGHTS_TOLERANCE, "largest difference {largest}");
+    Ok(())
+}
+
+/// Custom-image decorations (PNG and case-232 tinted rotated JPEG)
+/// fetched through a local loopback HTTP route match the oracle's
+/// screenshot (`target/screens/custom_decor`). Ignored: it needs the
+/// local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_custom_decor_from_local_route_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot_with_custom_images(
+        "test/custom_decor.xml",
+        "screens/custom_decor",
+        Frames::Recorded,
+        SaveData::new(),
+        &[
+            (90001, "images/logo.png"),
+            (90002, "images/panel3_tile.jpg"),
+        ],
+    )?;
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!(
+        "custom_decor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// Window rectangle covering the 6.25x-upscaled far custom background on
+/// `custom_bg` (`128x128` JPEG upscaled to cover 800x400, where tiny-skia
+/// bilinear differs from Skia's bicubic filter by up to 13 on sharp edges).
+const FAR_CUSTOM_BG_EXCLUDED: [(u32, u32, u32, u32); 2] = [CHAT_LINE_AREA[0], (600, 100, 740, 215)];
+
+/// Bilinear vs Skia bicubic tolerance on the 6.25x-upscaled far JPEG tile.
+const FAR_UPSCALE_TOLERANCE: u8 = 14;
+
+/// Custom-image backgrounds (shared untinted PNG, shared `#ff8040`
+/// tinted JPEG, foreground PNG, and far `#80c0ff` tinted JPEG) fetched
+/// through a local loopback HTTP route match the oracle's screenshot
+/// (`target/screens/custom_bg`). Ignored: it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_custom_backgrounds_from_local_route_match_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = stage_and_screenshot_with_custom_images(
+        "test/custom_bg.xml",
+        "screens/custom_bg",
+        Frames::Recorded,
+        SaveData::new(),
+        &[
+            (90001, "images/logo.png"),
+            (90002, "images/panel3_tile.jpg"),
+        ],
+    )?;
+    let (largest, mean, above) = difference_outside(&app, &original, &FAR_CUSTOM_BG_EXCLUDED);
+    let (far_largest, far_mean, far_above) =
+        difference_inside(&app, &original, &[(600, 100, 740, 215)]);
+    eprintln!(
+        "custom_bg: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    eprintln!(
+        "custom_bg far: largest difference {far_largest}, mean {far_mean:.3}, above 0, 2, 4, 8: {far_above:?}"
+    );
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    assert!(
+        far_largest <= FAR_UPSCALE_TOLERANCE,
+        "far largest difference {far_largest}"
+    );
+    Ok(())
+}
+
+/// The sticker picker overlay (`Alt` held on `floor`) matches the
+/// oracle's screenshot (`target/screens-input/sticker_picker`). Ignored:
+/// it needs the local screenshot.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_sticker_picker_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) =
+        stage_and_screenshot("floor", "screens-input/sticker_picker", Frames::Recorded)?;
+    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    eprintln!(
+        "sticker_picker: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
     );
     Ok(())
 }

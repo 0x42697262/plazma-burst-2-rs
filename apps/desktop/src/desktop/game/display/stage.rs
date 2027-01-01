@@ -119,7 +119,8 @@ const SPAWN_TEXT_SCALE: f64 = 1.0 / 3.0;
 
 /// Candidate paths for the Linux system font matching `Arial`, falling
 /// back to the bundled Roboto web font when absent.
-const ARIAL_FONT_PATHS: [&str; 2] = [
+const ARIAL_FONT_PATHS: [&str; 3] = [
+    "/usr/share/fonts/noto/NotoSans-Regular.ttf",
     "/usr/share/fonts/gsfonts/NimbusSans-Regular.otf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
 ];
@@ -255,6 +256,8 @@ pub(crate) struct Stage {
         crate::desktop::game::display::hud::HudRichText,
         crate::desktop::game::display::hud::HudRichImage,
     >,
+    /// Shared UI text fields (scoreboard, logs, menus).
+    ui_texts: BTreeMap<crate::desktop::game::display::ui_widgets::UiText, DrawImage>,
     /// System Arial font (or bundled fallback) for spawn text effects.
     arial_font: Option<crate::desktop::game::display::text::Font>,
     /// System bold Tahoma font (or bundled fallback) for chat lines.
@@ -271,6 +274,10 @@ pub(crate) struct Stage {
     custom_images_version: u64,
     /// Uploaded custom-image decoration bitmaps keyed by numeric id.
     custom_images: BTreeMap<u64, DrawImage>,
+    /// Uploaded custom-image background textures keyed by `(id, tint bits)`.
+    custom_background_images: BTreeMap<CustomBackgroundKey, LoadedImage>,
+    /// Last custom-image store version used to precache shared backgrounds.
+    background_custom_version: u64,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -279,6 +286,10 @@ type LoadedImage = (usize, (f64, f64));
 
 /// A background's bitmap and the bits of its tint's multipliers.
 type BackgroundKey = (BackgroundImage, Option<[u64; 3]>);
+
+/// A custom-image background's numeric id and the bits of its tint's
+/// multipliers.
+type CustomBackgroundKey = (u64, Option<[u64; 3]>);
 
 /// The missing image's side, `BitmapData(2,2,true,'#FF000066')`.
 const MISSING_SIDE: u32 = 2;
@@ -353,6 +364,7 @@ impl Stage {
             decor_texts: BTreeMap::new(),
             hud_texts: BTreeMap::new(),
             hud_rich_texts: BTreeMap::new(),
+            ui_texts: BTreeMap::new(),
             arial_font: load_system_or_bundled_font(&ARIAL_FONT_PATHS, root, SYSTEM_FONT_FALLBACK),
             tahoma_bold_font: load_system_or_bundled_font(
                 &TAHOMA_BOLD_FONT_PATHS,
@@ -367,6 +379,8 @@ impl Stage {
             snow_images: Vec::new(),
             custom_images_version: 0,
             custom_images: BTreeMap::new(),
+            custom_background_images: BTreeMap::new(),
+            background_custom_version: 0,
         })
     }
 
@@ -410,9 +424,31 @@ impl Stage {
     }
 
     /// Load each background's image once: the library bitmap, drawn
-    /// through its tint where it has one, or the missing image.
-    fn load_backgrounds(&mut self, fills: &[BackgroundFill]) {
+    /// through its tint where it has one, a loaded custom image (tinted
+    /// when requested), or the missing image placeholder.
+    fn load_backgrounds(
+        &mut self,
+        fills: &[BackgroundFill],
+        places: &BackgroundPlaces,
+        store: &crate::desktop::game::display::decors::custom_images::CustomImageStore,
+    ) {
         for fill in fills {
+            if let Some(custom) = places.custom_image(fill.index)
+                && let Some(pixmap) = store.loaded_pixmap(custom.image)
+            {
+                let key = custom_background_key(custom.image, custom.tint);
+                if !self.custom_background_images.contains_key(&key) {
+                    let image = match custom.tint {
+                        Some(multipliers) => ColorTransform::of_numbers(multipliers).apply(pixmap),
+                        None => pixmap.clone(),
+                    };
+                    let size = (f64::from(image.width()), f64::from(image.height()));
+                    self.textures.push(Some(image));
+                    let index = self.textures.len() - 1;
+                    self.custom_background_images.insert(key, (index, size));
+                }
+                continue;
+            }
             let key = background_key(fill.image, fill.tint);
             if self
                 .background_images
@@ -448,9 +484,16 @@ impl Stage {
     }
 
     /// Precache the shared background sprites of `level` where its
-    /// backgrounds changed.
-    fn update_shared_backgrounds(&mut self, level: &pb2_game::map_load::level::Level) {
-        if self.background_fills == level.background_fills {
+    /// backgrounds or loaded custom images changed.
+    fn update_shared_backgrounds(
+        &mut self,
+        level: &pb2_game::map_load::level::Level,
+        places: &BackgroundPlaces,
+        custom_version: u64,
+    ) {
+        if self.background_fills == level.background_fills
+            && self.background_custom_version == custom_version
+        {
             return;
         }
         let mut made = Vec::new();
@@ -461,7 +504,7 @@ impl Stage {
                     .map(|fill| {
                         let (left, top, width, height) = fill.rectangle;
                         Fill {
-                            texture: self.image_of(fill.image, fill.tint),
+                            texture: self.image_of(fill, places),
                             translate: fill.offset,
                             corners: [
                                 (left, top),
@@ -487,16 +530,32 @@ impl Stage {
             *slot = front.map(|found| found.canvas);
         }
         self.background_fills.clone_from(&level.background_fills);
+        self.background_custom_version = custom_version;
+    }
+
+    /// Loaded texture slot and size for `fill`: its custom image if
+    /// loaded, otherwise its library or missing-image texture.
+    fn background_texture(
+        &self,
+        fill: &BackgroundFill,
+        places: &BackgroundPlaces,
+    ) -> Option<LoadedImage> {
+        if let Some(custom) = places.custom_image(fill.index) {
+            let key = custom_background_key(custom.image, custom.tint);
+            if let Some(loaded) = self.custom_background_images.get(&key).copied() {
+                return Some(loaded);
+            }
+        }
+        let key = background_key(fill.image, fill.tint);
+        self.background_images
+            .iter()
+            .find(|(found, _)| *found == key)
+            .map(|(_, place)| *place)
     }
 
     /// A background's loaded image.
-    fn image_of(&self, image: BackgroundImage, tint: Option<[f64; 3]>) -> Option<&Pixmap> {
-        let key = background_key(image, tint);
-        let (index, _) = self
-            .background_images
-            .iter()
-            .find(|(found, _)| *found == key)
-            .map(|(_, place)| *place)?;
+    fn image_of(&self, fill: &BackgroundFill, places: &BackgroundPlaces) -> Option<&Pixmap> {
+        let (index, _) = self.background_texture(fill, places)?;
         self.textures.get(index)?.as_ref()
     }
 
@@ -765,6 +824,67 @@ impl Stage {
         }
     }
 
+    /// Precache shared UI text fields (scoreboard, logs, menus) once.
+    fn update_ui_texts(&mut self, keys: Vec<crate::desktop::game::display::ui_widgets::UiText>) {
+        use crate::desktop::game::display::text::field::{
+            Field, HtmlField, precache, precache_html,
+        };
+        use crate::desktop::game::display::ui_widgets::{TEXT_QUALITY_SCALE, TEXT_SCALE, UiFont};
+        for key in keys {
+            if self.ui_texts.contains_key(&key) {
+                continue;
+            }
+            let font = match key.font {
+                UiFont::EuropeExt => self.label_font.as_mut(),
+                UiFont::Mono => self.mono_font.as_mut(),
+                UiFont::Arial => self.arial_font.as_mut(),
+            };
+            let Some(font) = font else {
+                continue;
+            };
+            let pixel_size = key.size() * TEXT_QUALITY_SCALE;
+            let pixel_spacing = key.letter_spacing() * TEXT_QUALITY_SCALE;
+            let canvas_and_origin = if key.is_html {
+                let field = HtmlField {
+                    html: &key.text,
+                    size: pixel_size,
+                    align: key.align,
+                    color: key.color,
+                    shadows: &[],
+                    letter_spacing: pixel_spacing,
+                    scale: TEXT_SCALE,
+                    custom_antialias: false,
+                };
+                precache_html(font, &field).and_then(|found| found.canvas)
+            } else {
+                let field = Field {
+                    text: &key.text,
+                    is_truthy: !key.text.is_empty(),
+                    size: pixel_size,
+                    align: key.align,
+                    color: key.color,
+                    shadows: &[],
+                    letter_spacing: pixel_spacing,
+                };
+                precache(font, &field)
+            };
+            let Some((canvas, (left, top))) = canvas_and_origin else {
+                continue;
+            };
+            let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+            self.textures.push(Some(canvas));
+            let texture = self.textures.len() - 1;
+            self.ui_texts.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                },
+            );
+        }
+    }
+
     /// Precache each text field the decorations draw once: the field of
     /// the text frame, centered, without filters.
     fn update_decor_texts(&mut self, keys: Vec<DecorTextKey>) {
@@ -827,6 +947,7 @@ impl Stage {
             return;
         }
         self.custom_images.clear();
+        self.custom_background_images.clear();
         for (key, pixmap) in store.loaded_bitmaps() {
             let size = (f64::from(pixmap.width()), f64::from(pixmap.height()));
             self.textures.push(Some(pixmap.clone()));
@@ -929,14 +1050,7 @@ impl Stage {
             visible: view.sky.visible,
             ..Clip::default()
         };
-        let images = &self.background_images;
-        let texture_of = |image: BackgroundImage, tint: Option<[f64; 3]>| {
-            let key = background_key(image, tint);
-            images
-                .iter()
-                .find(|(found, _)| *found == key)
-                .map(|(_, place)| *place)
-        };
+        let texture_of = |fill: &BackgroundFill| self.background_texture(fill, view.backgrounds);
         let shared = (
             self.precached_image(SHARED_BACKGROUND_TEXTURES.0, self.shared_origins[0]),
             self.precached_image(SHARED_BACKGROUND_TEXTURES.1, self.shared_origins[1]),
@@ -1005,7 +1119,9 @@ impl Stage {
         let hud_parts = crate::desktop::game::display::hud::HudParts {
             plain_texts: &self.hud_texts,
             rich_texts: &self.hud_rich_texts,
+            ui_texts: &self.ui_texts,
             sheets: &self.sheets,
+            time: view.time,
         };
         children.extend(view.hud.clips(view.game, &hud_parts));
         Clip {
@@ -1038,8 +1154,16 @@ impl Stage {
         self.update_edges(&view.game.level.edge_panels);
         self.update_snow_drifts(view.decors.snow_drifts());
         self.update_custom_images(view.decors.custom_images());
-        self.load_backgrounds(&view.game.level.background_fills);
-        self.update_shared_backgrounds(&view.game.level);
+        self.load_backgrounds(
+            &view.game.level.background_fills,
+            view.backgrounds,
+            view.decors.custom_images(),
+        );
+        self.update_shared_backgrounds(
+            &view.game.level,
+            view.backgrounds,
+            view.decors.custom_images().version(),
+        );
         self.update_light_map(view.lights);
         for part in view.decors.parts() {
             let _ = self.sheets.part(part, &mut self.textures);
@@ -1109,10 +1233,17 @@ impl Stage {
                 &mut self.textures,
             );
         }
+        if view.game.state.frame_close.panel_shown {
+            let _ = self.sheets.part(
+                crate::desktop::game::display::mp_panels::HEROLIST_ICONS_PART,
+                &mut self.textures,
+            );
+        }
         self.update_labels(view.characters.labels(view.game));
         self.update_vehicle_labels(view.decors.vehicle_labels(view.game));
         self.update_hud_texts(view.hud.texts(view.game));
         self.update_hud_rich_texts(view.hud.rich_texts(view.game));
+        self.update_ui_texts(view.hud.ui_texts(view.game, view.time));
         self.update_decor_texts(view.decors.texts(view.game));
         self.update_spawn_texts(spawn_texts);
         self.canvas.fill(Color::TRANSPARENT);
@@ -1168,6 +1299,11 @@ fn text_bounds(measured: crate::desktop::game::display::text::Measured) -> (f64,
 
 /// The key of a background's image.
 fn background_key(image: BackgroundImage, tint: Option<[f64; 3]>) -> BackgroundKey {
+    (image, tint.map(|multipliers| multipliers.map(f64::to_bits)))
+}
+
+/// The key of a custom-image background's texture.
+fn custom_background_key(image: u64, tint: Option<[f64; 3]>) -> CustomBackgroundKey {
     (image, tint.map(|multipliers| multipliers.map(f64::to_bits)))
 }
 

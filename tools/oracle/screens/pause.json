@@ -1,0 +1,4 @@
+[
+  { "before": 40, "events": [{ "move": [700, 270] }] },
+  { "before": 50, "events": [{ "keyDown": "P" }, { "keyUp": "P" }] }
+]

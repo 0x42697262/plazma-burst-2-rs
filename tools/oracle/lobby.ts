@@ -406,6 +406,7 @@ const frames = output + "/frames.jsonl";
 const tickCount = Number(process.env.PB2_LOBBY_TICKS ?? 0);
 let ticksRecorded = 0;
 let complete = false;
+let serverFrozen = false;
 try {
   browser = await launch(true, undefined, false, [
     "--host-resolver-rules=MAP " + lobbyHost + " 127.0.0.1",
@@ -454,7 +455,9 @@ try {
   });
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
-  afterAdvance.push(async () => setServerClock(await page.evaluate(() => Date.now())));
+  afterAdvance.push(async () => {
+    if (!serverFrozen) await setServerClock(await page.evaluate(() => Date.now()));
+  });
   await observe(page);
   await session.send("Network.enable");
   await session.send("Debugger.enable");
@@ -525,7 +528,62 @@ try {
         await delay(1);
         await sent;
       }
-      else if (step.startsWith("wait:")) {
+      else if (step === "freeze") serverFrozen = true;
+      else if (step === "unfreeze") serverFrozen = false;
+      else if (step.startsWith("keydown:") || step.startsWith("keyup:")) {
+        const isDown = step.startsWith("keydown:");
+        const name = step.slice(isDown ? 8 : 6);
+        const special: Record<string, { key: string; code: string; windowsVirtualKeyCode: number }> = {
+          Tab: { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 },
+          Alt: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18 },
+          Control: { key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17 },
+          Escape: { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 },
+          Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
+        };
+        const fields = special[name] ?? { key: name.toLowerCase(), code: "Key" + name.toUpperCase(), windowsVirtualKeyCode: name.toUpperCase().charCodeAt(0) };
+        await clientSession.send("Input.dispatchKeyEvent", { type: isDown ? "keyDown" : "keyUp", ...fields });
+        await delay(17);
+      } else if (step.startsWith("dump:")) {
+        const tag = step.slice(5);
+        const info = await client.evaluate(() => {
+          const g = globalThis as unknown as Record<string, unknown>;
+          const gameClip = g.game as { x?: number; y?: number; scaleX?: number } | undefined;
+          const lag = g["$1Mpео"] as { visible?: boolean; val?: { text?: string } } | undefined;
+          const score = g["$lITeI"] as {
+            visible?: boolean;
+            f1?: { text?: string }; f2?: { text?: string }; f3?: { text?: string };
+            f4?: { text?: string }; f5?: { text?: string }; f6?: { text?: string }; f7?: { text?: string };
+          } | undefined;
+          const hero = (g["$сМоо0"] as Array<{ y?: number; alpha?: number; currentFrame?: number; f1?: { text?: string }; f2?: { text?: string }; f3?: { text?: string }; f4?: { text?: string }; f5?: { text?: string } }> | undefined) ?? [];
+          const logs = g["$сcТAс"] as {
+            visible?: boolean;
+            $o1OоMО?: { text?: string };
+            $НIAHHo?: { children?: Array<{ text?: string; textColor?: string; y?: number }> };
+          } | undefined;
+          return {
+            now: Date.now(),
+            label: g.currentLabel,
+            game: gameClip ? { x: gameClip.x, y: gameClip.y, scale: gameClip.scaleX } : null,
+            lag: lag ? { visible: Boolean(lag.visible), text: lag.val?.text ?? "" } : null,
+            scoreboard: score ? {
+              visible: Boolean(score.visible),
+              footer: [score.f1?.text, score.f2?.text, score.f3?.text, score.f4?.text, score.f5?.text, score.f6?.text, score.f7?.text],
+              rows: hero.map((row) => ({
+                y: row.y, alpha: row.alpha, frame: row.currentFrame,
+                cols: [row.f1?.text, row.f2?.text, row.f3?.text, row.f4?.text, row.f5?.text],
+              })),
+            } : null,
+            logs: logs ? {
+              visible: Boolean(logs.visible),
+              title: logs.$o1OоMО?.text ?? "",
+              lines: (logs.$НIAHHo?.children ?? []).map((child) => ({
+                text: child.text ?? "", color: child.textColor ?? "", y: child.y ?? 0,
+              })),
+            } : null,
+          };
+        });
+        await writeFile(output + "/" + tag + ".json", JSON.stringify(info, null, 2) + "\n");
+      } else if (step.startsWith("wait:")) {
         const total = Number(step.slice(5));
         for (let spent = 0; spent < total; spent += 100) await delay(100);
       } else if (step.startsWith("drag:")) {

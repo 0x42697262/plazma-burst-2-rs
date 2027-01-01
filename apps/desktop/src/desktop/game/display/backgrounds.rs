@@ -25,26 +25,71 @@
 //! # Incomplete
 //! A clip that follows a door is interpolated between frames at an
 //! unlimited refresh rate; here it takes its place at each frame.
+use crate::desktop::game::display::decors::custom_images::image_key;
 use crate::desktop::game::display::{BitmapFill, Clip, DrawImage, FarFill, Operation};
+use num_traits::ToPrimitive;
 use pb2_game::bullet_logic::events::BulletEvent;
 use pb2_game::contact::{Event, Events};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::{AttachmentChild, BackgroundFill, BackgroundImage, ClipRef, Level};
 use std::collections::BTreeMap;
 
-/// Where the background sprites that follow doors are: the place each
-/// attachment of a background sprite last took, by the attachment's
-/// index in `attachments`.
+/// Bit modulus for `ToInt32` channel extraction (`2^32`).
+const INT32_MODULUS: f64 = 4_294_967_296.0;
+
+/// Bitmask for one 8-bit RGB channel.
+const CHANNEL_MASK: u32 = 0xFF;
+
+/// Bit shifts for red and green channels in a 24-bit hex color.
+const CHANNEL_SHIFTS: (u32, u32) = (16, 8);
+
+/// Maximum 8-bit channel value and tint multiplier scale (`value / 255 * 2`).
+const TINT_SCALE: (f64, f64) = (255.0, 2.0);
+
+/// Custom image and optional RGB color-transform multipliers attached to
+/// one background (`MapEvent::BackgroundCustomImage`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct CustomBackground {
+    /// Numeric custom-image id.
+    pub(crate) image: u64,
+    /// Multipliers `[r, g, b]` when the background carried a 7-unit `#rrggbb` tint.
+    pub(crate) tint: Option<[f64; 3]>,
+}
+
+/// Convert `parseInt(c.substr(1), 16)` to RGB color-transform multipliers
+/// `((bits >> shift) & 0xFF) / 255 * 2`.
+fn custom_tint_multipliers(value: f64) -> [f64; 3] {
+    let bits = if value.is_finite() && value != 0.0 {
+        value
+            .trunc()
+            .rem_euclid(INT32_MODULUS)
+            .to_u32()
+            .unwrap_or(0)
+    } else {
+        0
+    };
+    let (red_shift, green_shift) = CHANNEL_SHIFTS;
+    let (channel_max, scale) = TINT_SCALE;
+    let channel = |shift: u32| f64::from((bits >> shift) & CHANNEL_MASK) / channel_max * scale;
+    [channel(red_shift), channel(green_shift), channel(0)]
+}
+
+/// Where the background sprites that follow doors are and which
+/// backgrounds wait on custom images: the place each attachment of a
+/// background sprite last took, by the attachment's index in
+/// `attachments`, and each custom-image background by its index in `bgx`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct BackgroundPlaces {
     /// `x` and `y` of each moved attachment's sprite.
     places: BTreeMap<usize, (f64, f64)>,
+    /// Custom image binding per background index (`bgx`).
+    custom_images: BTreeMap<usize, CustomBackground>,
 }
 
 impl BackgroundPlaces {
     /// Follow a frame handler's events in order: a new load makes new
-    /// sprites at the origin; a sprite that follows its door takes its
-    /// new place.
+    /// sprites at the origin and records custom-image backgrounds; a
+    /// sprite that follows its door takes its new place.
     pub(crate) fn follow(&mut self, events: &Events) {
         for event in &events.0 {
             match event {
@@ -54,6 +99,21 @@ impl BackgroundPlaces {
                         .any(|found| matches!(found, MapEvent::BackgroundShapesMade));
                     if is_new {
                         self.places.clear();
+                        self.custom_images.clear();
+                    }
+                    for step in made {
+                        if let MapEvent::BackgroundCustomImage { index, image, tint } = step
+                            && let Some(slot) = pb2_game::atom::slot(*index)
+                            && let Some(key) = image_key(*image)
+                        {
+                            self.custom_images.insert(
+                                slot,
+                                CustomBackground {
+                                    image: key,
+                                    tint: tint.map(custom_tint_multipliers),
+                                },
+                            );
+                        }
                     }
                 }
                 Event::Bullet(BulletEvent::AttachmentClipFollows(at, horizontal, vertical, _)) => {
@@ -64,6 +124,12 @@ impl BackgroundPlaces {
                 _ => {}
             }
         }
+    }
+
+    /// Custom image binding for background `index`, if any.
+    pub(crate) fn custom_image(&self, index: f64) -> Option<CustomBackground> {
+        let slot = pb2_game::atom::slot(index)?;
+        self.custom_images.get(&slot).copied()
     }
 
     /// The place of the attachment `index`'s sprite: the origin until it
@@ -88,13 +154,12 @@ pub(crate) struct LayerBackgrounds {
 
 /// What the stage needs to draw a background's image: its place in the
 /// stage's textures and its size, `None` where it is not loaded.
-pub(crate) type TextureOf<'stage> =
-    &'stage dyn Fn(BackgroundImage, Option<[f64; 3]>) -> Option<(usize, (f64, f64))>;
+pub(crate) type TextureOf<'stage> = &'stage dyn Fn(&BackgroundFill) -> Option<(usize, (f64, f64))>;
 
 /// The fill of `fill` as its graphics draw it, `None` where its image is
 /// not loaded.
 fn bitmap_fill(fill: &BackgroundFill, texture_of: TextureOf<'_>) -> Option<Operation> {
-    let (texture, _) = texture_of(fill.image, fill.tint)?;
+    let (texture, _) = texture_of(fill)?;
     let (left, top, width, height) = fill.rectangle;
     Some(Operation::Bitmap(BitmapFill {
         texture,
@@ -117,7 +182,7 @@ fn own_sprite(
     texture_of: TextureOf<'_>,
 ) -> Clip {
     if fill.is_far {
-        let found = texture_of(fill.image, fill.tint);
+        let found = texture_of(fill);
         let texture = match fill.image {
             BackgroundImage::Missing => found.map(|(texture, _)| texture),
             BackgroundImage::Library(_) => None,

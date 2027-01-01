@@ -1,0 +1,10 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<image id="90001" width="128" height="96" />
+<image id="90002" width="128" height="128" />
+<bg x="-320" y="-220" w="140" h="120" u="10" v="20" m="c90001" s="false" />
+<bg x="-140" y="-220" w="140" h="120" u="0" v="0" m="c90002" c="#ff8040" s="false" />
+<bg x="40" y="-220" w="140" h="120" u="0" v="0" m="c90001" f="1" s="false" />
+<bg x="200" y="-220" w="140" h="120" u="10000" v="0" m="c90002" c="#80c0ff" s="false" />

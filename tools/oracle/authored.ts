@@ -179,6 +179,10 @@ export const maps = [
   "vehicles_view",
   "water_custom",
   "effects_view",
+  "hud_overlays",
+  "damage_edges",
+  "custom_decor",
+  "custom_bg",
 ];
 
 /**
@@ -216,7 +220,7 @@ const counters = {
   timer: "$p0lIе",
   decor: "$OОоНo",
 };
-const elements = ["box", "player", "inf", "bg", "song", "vehicle", ...Object.keys(counters)];
+const elements = ["box", "player", "inf", "bg", "song", "vehicle", "image", ...Object.keys(counters)];
 
 export async function authored(name: string) {
   if (/^c(?:[0-9]|[123][0-9]|4[01])a$/.test(name)) {

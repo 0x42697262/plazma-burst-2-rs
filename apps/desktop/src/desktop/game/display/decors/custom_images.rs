@@ -139,6 +139,10 @@ pub(crate) struct CustomImageStore {
     receiver: Receiver<FetchResult>,
     /// Monotonic version incremented whenever an entry becomes `Loaded`.
     version: u64,
+    /// Optional loopback base URL (`http://127.0.0.1:<port>`) rewriting
+    /// remote custom-image URLs in tests without touching the live site.
+    #[cfg(test)]
+    local_route_base: Option<String>,
 }
 
 impl std::fmt::Debug for CustomImageStore {
@@ -176,6 +180,8 @@ impl CustomImageStore {
             sender,
             receiver,
             version: 0,
+            #[cfg(test)]
+            local_route_base: None,
         }
     }
 
@@ -198,6 +204,13 @@ impl CustomImageStore {
     pub(crate) fn configure(&mut self, cache_dir: Option<PathBuf>, allow_network: bool) {
         self.cache_dir = cache_dir;
         self.allow_network = allow_network;
+    }
+
+    /// Rewrite remote custom-image URLs to a local loopback base URL
+    /// (`http://127.0.0.1:<port>`) for local-route tests.
+    #[cfg(test)]
+    pub(crate) fn set_local_route_base(&mut self, base: Option<String>) {
+        self.local_route_base = base;
     }
 
     /// Reset per-level state while keeping the cache directory and
@@ -235,10 +248,20 @@ impl CustomImageStore {
             self.accept_bytes(key, &bytes);
             return;
         }
-        let is_local = url.starts_with(ALLOWED_LOCAL_PREFIX);
-        let is_remote = self.allow_network && url.starts_with(ALLOWED_HTTPS_PREFIX);
-        if (is_local || is_remote) && is_safe_url(url) {
-            self.pending_queue.push_back((key, url.to_owned()));
+        #[cfg(test)]
+        let resolved_url = match (
+            &self.local_route_base,
+            url.strip_prefix("https://www.plazmaburst2.com"),
+        ) {
+            (Some(base), Some(suffix)) => format!("{base}{suffix}"),
+            _ => url.to_owned(),
+        };
+        #[cfg(not(test))]
+        let resolved_url = url.to_owned();
+        let is_local = resolved_url.starts_with(ALLOWED_LOCAL_PREFIX);
+        let is_remote = self.allow_network && resolved_url.starts_with(ALLOWED_HTTPS_PREFIX);
+        if (is_local || is_remote) && is_safe_url(&resolved_url) {
+            self.pending_queue.push_back((key, resolved_url));
             self.pump_fetches();
         }
     }
@@ -280,6 +303,14 @@ impl CustomImageStore {
                 ImageState::Loaded { pixmap } => Some((*key, pixmap)),
                 ImageState::Pending | ImageState::Failed => None,
             })
+    }
+
+    /// Loaded bitmap of custom image `key`, if decoded.
+    pub(crate) fn loaded_pixmap(&self, key: u64) -> Option<&Pixmap> {
+        match &self.entries.get(&key)?.state {
+            ImageState::Loaded { pixmap } => Some(pixmap),
+            ImageState::Pending | ImageState::Failed => None,
+        }
     }
 
     /// Dimensions of custom image `id`'s `BitmapData`: the loaded

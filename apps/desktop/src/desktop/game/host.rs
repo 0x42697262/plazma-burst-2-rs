@@ -49,15 +49,10 @@ impl Layers {
         let (Some(last), Some(previous)) = (self.samples.first(), self.samples.get(1)) else {
             return placed;
         };
-        if !state.unlimited_screen_refresh_rate {
+        if !state.unlimited_screen_refresh_rate || !state.system_non_stop {
             return placed;
         }
-        let last_time = if state.system_non_stop {
-            last.2
-        } else {
-            time
-        };
-        let mut morph = (time - last_time) / (last_time - previous.2);
+        let mut morph = (time - last.2) / (last.2 - previous.2);
         if morph > MAX_MORPH {
             morph = MAX_MORPH;
         }
