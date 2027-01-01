@@ -632,6 +632,7 @@ impl Stage {
             layers.game,
             layers.front,
             view.hud.darkness(view.game),
+            crate::desktop::game::display::hud::HudLook::whitness(view.game),
         ];
         children.extend(view.hud.clips(view.game, &self.hud_texts));
         Clip {
@@ -676,6 +677,9 @@ impl Stage {
         }
         for record in &view.game.level.guns {
             if let Some(part) = pb2_game::sprite_sheet::resource_part(record.class) {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+            for part in record.rifle_status_parts.iter().chain(record.ray_parts) {
                 let _ = self.sheets.part(part, &mut self.textures);
             }
         }

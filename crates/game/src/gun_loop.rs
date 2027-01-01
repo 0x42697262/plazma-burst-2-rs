@@ -22,7 +22,7 @@ use crate::script_value::{ScriptValue, read, write};
 use crate::trace::check_cross_simple_opti;
 use crate::weapon::changed_gun;
 use core::f64::consts::PI;
-use pb2_js_number::{js_atan2, js_cos, js_floor, js_sin};
+use pb2_js_number::{js_atan2, js_cos, js_floor, js_sign, js_sin};
 
 /// Distance within which a player keeps an unheld gun of a multiplayer
 /// match from being made anew.
@@ -61,6 +61,9 @@ const PICK_REACH: (f64, f64, f64) = (40.0, 90.0, 30.0);
 
 /// Length of the laser ray, and the height of a character it hits.
 const RAY: (f64, f64) = (3000.0, 81.0);
+
+/// Where the laser ray starts along the gun, its clip's `x` while shown.
+const RAY_PLACE: f64 = 43.0;
 
 /// Blink period of the status lamp in `fps_now` units, its half, and the
 /// lamp frames: off, on and blinking.
@@ -818,7 +821,15 @@ fn aim_ray(
     }
     if state.ok2 && mc.ready {
         let angle = character(world, mc.picken_by)?.ang;
-        events.push(Event::ShowGunRay(index, state.horizontal_contact, angle));
+        let arrays = &state.level_variables.arrays;
+        let (rotation, scale_y) = (
+            mc.rotation.0.to_number(arrays),
+            mc.clip.scale_y.to_number(arrays),
+        );
+        let place = RAY_PLACE;
+        let scale = (state.horizontal_contact - place) / 100.0;
+        let turn = ((90.0 - rotation) - angle / PI * 180.0) * js_sign(scale_y);
+        events.push(Event::ShowGunRay(index, place, scale, turn));
     } else {
         events.push(Event::HideGunRay(index));
     }

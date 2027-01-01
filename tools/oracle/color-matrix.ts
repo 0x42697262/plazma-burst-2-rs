@@ -12,6 +12,12 @@
  *
  * The desktop app's filter (apps/desktop/src/desktop/game/display/color)
  * is compared with it value by value by `the_color_matrices_match_the_browsers`.
+ *
+ * `chains` holds the same source drawn through the explosions' filters
+ * (spritesheets.js:509–531): a `ColorTransform(2,2,2)` as the SVG filter,
+ * followed by its `extra_filter`, `ctx.filter` being
+ * `url(#svg_filter)` and that text, as `toCSSFilter` joins them
+ * (flash.js:398).
  */
 import { writeFileSync } from "node:fs";
 import { launch } from "#oracle/browser";
@@ -27,6 +33,16 @@ export const MATRICES: string[] = [
   [1, 0, 0].join(" "),
 ];
 
+/** The explosions' transform, as `toSVGFilter` joins it. */
+const EXPLOSION_TRANSFORM = [2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0].join(" ");
+
+/** The explosions' extra filters (`explosion_plasma_bar`, `explosion_plasma`, `explosion_bfg`). */
+export const EXTRA_FILTERS: string[] = [
+  "saturate(1)hue-rotate(164deg)",
+  "saturate(0.5)hue-rotate(-178deg)",
+  "hue-rotate(100deg)",
+];
+
 const [output] = process.argv.slice(2);
 if (output === undefined) throw Error("Supply an output file");
 
@@ -38,7 +54,7 @@ try {
       'color-interpolation-filters="sRGB"><feColorMatrix type="matrix" ' +
       'values="0.5 0.5 0.5 0 0   0.3 0.3 0.3 0 0  0.3 0.3 0.3 0 0  0 0 0 1 0"/></filter></svg>',
   );
-  const result = await page.evaluate((listed) => {
+  const result = await page.evaluate(([listed, transform, extras]) => {
     const filter = document.querySelector("#svg_filter feColorMatrix") as Element;
     const source = document.createElement("canvas");
     source.width = 256;
@@ -62,8 +78,18 @@ try {
       context.drawImage(source, 0, 0);
       return { values, pixels: Array.from(context.getImageData(0, 0, 256, 3).data) };
     });
-    return { source: sourcePixels, drawn };
-  }, MATRICES);
+    const chains = extras.map((extra) => {
+      filter.setAttribute("values", transform);
+      const target = document.createElement("canvas");
+      target.width = 256;
+      target.height = 3;
+      const context = target.getContext("2d") as CanvasRenderingContext2D;
+      context.filter = "url(#svg_filter)" + extra;
+      context.drawImage(source, 0, 0);
+      return { values: transform, extra, pixels: Array.from(context.getImageData(0, 0, 256, 3).data) };
+    });
+    return { source: sourcePixels, drawn, chains };
+  }, [MATRICES, EXPLOSION_TRANSFORM, EXTRA_FILTERS] as const);
   writeFileSync(output, JSON.stringify(result));
   console.log(JSON.stringify({ output, matrices: MATRICES.length }));
 } finally {

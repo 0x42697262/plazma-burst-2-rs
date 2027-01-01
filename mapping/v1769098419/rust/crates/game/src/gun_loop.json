@@ -193,6 +193,21 @@
       "notes": []
     },
     {
+      "item": "RAY_PLACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the ray's x while shown",
+          "file": "game/scripts/frame2.js",
+          "lines": "41058",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "LAMP",
       "kind": "const",
       "original": [

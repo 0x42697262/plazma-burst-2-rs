@@ -172,6 +172,9 @@ export const maps = [
   "prototype_values",
   "ground_guns",
   "hud_fade",
+  "plasma_explosion",
+  "gun_laser",
+  "violence_off",
 ];
 
 /**

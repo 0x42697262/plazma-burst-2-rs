@@ -3,6 +3,21 @@
   "file": "apps/desktop/src/desktop/game/display/decors/guns.rs",
   "items": [
     {
+      "item": "GunChildren",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the gun loop's status lamp and laser ray updates",
+          "file": "game/scripts/frame2.js",
+          "lines": "40990–41070",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "gun_clip",
       "kind": "fn",
       "original": [

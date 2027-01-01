@@ -980,11 +980,12 @@ pub enum Event {
     /// The clip of this gun index leaves the scene,
     /// `game.removeChild`; display only.
     RemoveGunClip(f64),
-    /// The laser `ray` of this gun index is shown with this length `u`,
-    /// for the holder's aim angle `ang`: placed at 43 units, scaled by
-    /// `(u-43)/100` and turned by
-    /// `((90-rotation)-ang/PI*180)*sign(scaleY)` of the gun; display only.
-    ShowGunRay(f64, f64, f64),
+    /// The laser `ray` of this gun index is shown at this `x` (43), with
+    /// this `scaleX` (`(u-43)/100` of the traced length `u`) and this
+    /// `rotation` (`((90-rotation)-ang/PI*180)*sign(scaleY)` of the gun
+    /// and its holder's aim `ang` when the gun loop placed it); display
+    /// only.
+    ShowGunRay(f64, f64, f64, f64),
     /// The laser `ray` of this gun index is hidden.
     HideGunRay(f64),
     /// What the main timeline's frame change shows, plays or asks of the

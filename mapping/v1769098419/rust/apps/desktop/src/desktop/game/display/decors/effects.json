@@ -18,6 +18,21 @@
       "notes": []
     },
     {
+      "item": "assembled_transform",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the colored explosions' transforms and extra filters",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "509–531",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "is_in_game",
       "kind": "fn",
       "original": [
@@ -100,6 +115,21 @@
           "description": "the clip's frame logic and its drawing",
           "file": "game/scripts/spritesheets.js",
           "lines": "457–544",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "alt_blood_cross",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the cross child of altblood and its frame change scaling and alpha",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "468–496",
           "note": ""
         }
       ],
