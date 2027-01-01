@@ -1,0 +1,3 @@
+{
+  "dead_candidate": "unreachable: setTimeout callback inside unreachable mp_get_done (frame2.js:20780)"
+}

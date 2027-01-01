@@ -16,7 +16,7 @@
  * start screens are past, as a player's page gets them.
  *
  * Each step is a click `x,y` (then 400 ms), `tap:x,y` (a click alone), `name` (types the campaign nickname),
- * `login` (gives the login parameters), `text:<text>` (types text into the
+ * `drag:x1,y1,x2,y2` (drag the left button), `login` (gives the login parameters), `text:<text>` (types text into the
  * focused field), `selectall` (Ctrl+A), `wait:<ms>` (advances virtual time) or `shot:<name>`
  * (a screenshot into the output directory). Every websocket frame the
  * page sends and receives is written to `frames.jsonl`, with the number
@@ -65,7 +65,7 @@ import { checkNames } from "#oracle/names";
 import { captureWindows } from "#oracle/windows";
 import { record } from "#oracle/trace";
 import { build } from "#oracle/source";
-import { place } from "#mapping/places";
+import { place, placeOf } from "#mapping/places";
 
 const output = process.argv[2];
 if (!output) throw Error("Supply new output directory");
@@ -153,13 +153,11 @@ const duelSwitch = 5;
 /**
  * The input events the first page of a duel got, for `page-inputs.jsonl`:
  * each as the page's own log took it ([`installInputLog`]), with the
- * page's dispatch count when the events were sent
+ * page's dispatch count when the events arrived
  * (`Math.random.dispatches()`); the page handles them before its next
  * dispatch.
  */
 const firstInputs: Record<string, unknown>[] = [];
-/** The first page's dispatch count when its pending events were sent, `null` with none pending. */
-let firstCounter: number | null = null;
 /** Whether the first page's input log is installed: it is drained after every grant from then on. */
 let inputLogged = false;
 /**
@@ -170,33 +168,25 @@ let inputLogged = false;
 const pageTimerPlaces: [string, number][] = [["award_level_badge", place("page_timer.award_level_badge")]];
 /** The key of the first page's input log on its window: a symbol, which no game code enumerates. */
 const INPUT_LOG = "pb2.oracle.inputs";
+/** The key of the first page's peer-packet log on its window. */
+const PEER_LOG = "pb2.oracle.peers";
+const peerPlaces = {
+  receive: Number(String(placeOf("connection.peer_receive")).split(":")[1]),
+  send: Number(String(placeOf("connection.peer_send")).split(":")[1]),
+};
+/** The WebRTC peer packets logged on the first page, for `peer-frames.jsonl`. */
+const peerFrames: Record<string, unknown>[] = [];
 
 /**
- * Logs every key, button and pointer event the window gets, in the
- * capture phase before the game's own handlers (the page's `onkeydown`,
- * `onmousedown`, the body's `pointermove`), as the page receives it: the
- * key, `pageX` and `pageY`, the window's inner size, whether the log
- * panel (`log_panel`, `$сcТAс`) shows, and whether the stage's mouse down
- * and up listeners hold the game's handlers (`mouse_down` `$1ТoОH`,
- * `m_release` `$МAсAT`). The game replaces the global `addEventListener`
- * with the stage's (flash.js:3571), so the window's own is called.
- * The listener only reads.
- *
- * It also logs the `ended` event of every sound the page starts from then
- * on (libs/audio.js `_play` starts an `AudioBufferSourceNode`, then
- * `StartSoundPlaybackByObj` adds its own `ended` listener, and a
- * `SOUND_COMPLETE` listener of the page adds one more): a listener added
- * when the source starts, before the page's, writes the sound's name (the
- * entry of `library_sounds` whose decoded data the source plays), how many
- * `ended` listeners the page's code holds on it then, whether the page
- * stopped it (a stopped source still fires `ended`, after its listeners
- * went), and the page's dispatch count at the event. The wrapped `start`,
- * `stop`, `addEventListener` and `removeEventListener` call the native
- * ones with the same arguments.
+ * Wraps `AudioBufferSourceNode.prototype` before the page starts any
+ * sound (including menu music started before `gaming`), so every sound
+ * whose `ended` event fires while `window[Symbol.for(key)]` holds the
+ * input log writes its `library_sounds` name, how many `ended` listeners
+ * the page's code holds on it then, whether the page stopped it, and
+ * the page's dispatch count. The wrapped methods call the native ones
+ * with the same arguments.
  */
-const installInputLog = (key: string) => {
-  const log: Record<string, unknown>[] = [];
-  Object.defineProperty(window, Symbol.for(key), { value: log });
+const installAudioLog = (key: string) => {
   const sources = new WeakMap<AudioBufferSourceNode, { listeners: Set<unknown>; stopped: boolean }>();
   const sourceOf = (node: AudioBufferSourceNode) => {
     let found = sources.get(node);
@@ -207,6 +197,7 @@ const installInputLog = (key: string) => {
     return found;
   };
   const soundName = (buffer: AudioBuffer | null) => {
+    if (typeof library_sounds === "undefined") return null;
     for (const [name, sound] of Object.entries(library_sounds as Record<string, { data?: unknown }>))
       if (buffer !== null && sound?.data === buffer) return name;
     return null;
@@ -221,6 +212,8 @@ const installInputLog = (key: string) => {
     value: function (this: AudioBufferSourceNode, ...args: number[]) {
       const source = sourceOf(this);
       nativeAdd.call(this, "ended", () => {
+        const log = (window as unknown as Record<symbol, Record<string, unknown>[] | undefined>)[Symbol.for(key)];
+        if (!log) return;
         log.push({ type: "ended", sound: soundName(this.buffer), listeners: source.listeners.size,
           stopped: source.stopped, counter: Math.random.dispatches() });
       });
@@ -248,6 +241,22 @@ const installInputLog = (key: string) => {
       return nativeRemove.call(this, type, listener as EventListener, ...(rest as []));
     },
   });
+};
+
+/**
+ * Logs every key, button and pointer event the window gets, in the
+ * capture phase before the game's own handlers (the page's `onkeydown`,
+ * `onmousedown`, the body's `pointermove`), as the page receives it: the
+ * key, `pageX` and `pageY`, the window's inner size, whether the log
+ * panel (`log_panel`, `$сcТAс`) shows, and whether the stage's mouse down
+ * and up listeners hold the game's handlers (`mouse_down` `$1ТoОH`,
+ * `m_release` `$МAсAT`). The game replaces the global `addEventListener`
+ * with the stage's (flash.js:3571), so the window's own is called.
+ * The listener only reads.
+ */
+const installInputLog = (key: string) => {
+  const log: Record<string, unknown>[] = [];
+  Object.defineProperty(window, Symbol.for(key), { value: log });
   const listened = (type: string, handler: string) => {
     const listeners = stage.listeners?.[MouseEvent[type]];
     return Array.isArray(listeners) && listeners.includes(globalThis[handler]);
@@ -256,7 +265,7 @@ const installInputLog = (key: string) => {
     EventTarget.prototype.addEventListener.call(window, type, (event: KeyboardEvent & PointerEvent) => {
       const panel = globalThis.$сcТAс;
       log.push({
-        type, keyCode: event.keyCode ?? null, key: event.key ?? null, ctrlKey: event.ctrlKey ?? null,
+        type, counter: Math.random.dispatches(), keyCode: event.keyCode ?? null, key: event.key ?? null, ctrlKey: event.ctrlKey ?? null,
         pageX: event.pageX ?? null, pageY: event.pageY ?? null,
         innerWidth: window.innerWidth, innerHeight: window.innerHeight,
         logPanel: panel ? Boolean(panel.visible) : null,
@@ -454,6 +463,32 @@ try {
   };
   session.on("Network.webSocketFrameReceived", (event) => void note("received", event.response.payloadData));
   session.on("Network.webSocketFrameSent", (event) => void note("sent", event.response.payloadData));
+  const drainPeerLog = async () => {
+    const taken = await page.evaluate((key: string) => {
+      const symbol = Symbol.for(key);
+      const list = (window as unknown as Record<symbol, Record<string, unknown>[]>)[symbol];
+      return list ? list.splice(0, list.length) : [];
+    }, PEER_LOG);
+    for (const entry of taken) peerFrames.push({ ...entry, ticks: ticksRecorded });
+  };
+  await page.addInitScript((key: string) => {
+    Object.defineProperty(window, Symbol.for(key), { value: [] });
+  }, PEER_LOG);
+  if (logsInputs) {
+    await page.addInitScript(installAudioLog, INPUT_LOG);
+  }
+  await session.send("Debugger.setBreakpointByUrl", {
+    urlRegex: "/scripts/connection[.]js",
+    lineNumber: peerPlaces.receive - 1,
+    columnNumber: 0,
+    condition: `(window[Symbol.for(${JSON.stringify(PEER_LOG)})].push({ direction: "received", connection: $ММ.connections.indexOf(this), packet: data.toString() }), false)`,
+  });
+  await session.send("Debugger.setBreakpointByUrl", {
+    urlRegex: "/scripts/connection[.]js",
+    lineNumber: peerPlaces.send - 1,
+    columnNumber: 0,
+    condition: `(window[Symbol.for(${JSON.stringify(PEER_LOG)})].push({ direction: "sent", connection: $ММ.connections.indexOf(this), packet: $HТM1O }), false)`,
+  });
   const delay = (budget: number) => advance(session, budget, "advance", true);
   await session.send("Emulation.setVirtualTimePolicy", { policy: "pause", initialVirtualTime: 1800000000 });
   await setServerClock(1800000000 * 1000);
@@ -493,6 +528,16 @@ try {
       else if (step.startsWith("wait:")) {
         const total = Number(step.slice(5));
         for (let spent = 0; spent < total; spent += 100) await delay(100);
+      } else if (step.startsWith("drag:")) {
+        const [x1, y1, x2, y2] = step.slice(5).split(",").map(Number);
+        await mouse({ type: "mouseMoved", x: x1, y: y1 });
+        await delay(50);
+        await mouse({ type: "mousePressed", button: "left", clickCount: 1, x: x1, y: y1 });
+        await delay(50);
+        await mouse({ type: "mouseMoved", x: x2, y: y2 });
+        await delay(100);
+        await mouse({ type: "mouseReleased", button: "left", clickCount: 1, x: x2, y: y2 });
+        for (let frame = 0; frame < 4; frame++) await delay(100);
       } else if (step.startsWith("shot:")) {
         const frame = await clientSession.send("HeadlessExperimental.beginFrame", { screenshot: { format: "png" } });
         if (frame.screenshotData)
@@ -541,8 +586,7 @@ try {
         firstPending = [];
         if (inputLogged) {
           const taken = await page.evaluate(drainInputLog, INPUT_LOG);
-          for (const input of taken) firstInputs.push({ counter: firstCounter, ...input });
-          firstCounter = null;
+          for (const input of taken) firstInputs.push(input);
         }
         const secondEvents = duel ? await duelEvents(page, secondPage, firstPending) : [];
         secondEvents.push(...secondChatEvents());
@@ -597,7 +641,6 @@ try {
             seen: await client.evaluate(duelView) }) + "\n");
         if (!target) continue;
         const events: Promise<unknown>[] = [];
-        if (mark === "a") firstCounter = await client.evaluate(() => Math.random.dispatches());
         if (ticksRecorded === duelSwitch || ticksRecorded === duelSwitch + 1) {
           const slot = await client.evaluate(rocketSlot);
           if (slot !== null) {
@@ -686,7 +729,14 @@ try {
   }
   await play(page, session, nickname, steps);
   if (tickCount > 0) {
-    const ready = () => globalThis.currentLabel === "gaming" && Boolean(Math.random.dispatches());
+    const ready = () => {
+      if (globalThis.currentLabel !== "gaming" || !Math.random.dispatches()) return false;
+      if (typeof $ММ !== "undefined" && $ММ[$OpНpp]?.p2p) {
+        const hosted = $ММ.$HТIeН;
+        if (!hosted || !hosted.$сc1оc || !hosted.$сc1оc.connected || !hosted.$НAрМА) return false;
+      }
+      return true;
+    };
     for (let attempt = 0; attempt < 2000 && !(await page.evaluate(ready)); attempt++) await delay(17);
     if (!(await page.evaluate(ready))) throw Error("The match did not start");
     if (logsInputs) {
@@ -704,10 +754,15 @@ try {
       }
     }
     const first = await readState(page);
+    await drainPeerLog();
     const snapshots = await captureWindows(session, output);
     const counted = {
-      beforeTick: (index: number) => snapshots.beforeTick(index),
+      beforeTick: async (index: number) => {
+        await drainPeerLog();
+        await snapshots.beforeTick(index);
+      },
       afterTick: async () => {
+        await drainPeerLog();
         ticksRecorded++;
         for (const held of heldRequests) {
           if (!held.released && ticksRecorded >= held.releaseTick) {
@@ -717,17 +772,22 @@ try {
         }
       },
     };
+    const isHosted = await page.evaluate(() => Boolean(typeof $ММ !== "undefined" && $ММ[$OpНpp]?.p2p));
     const trace = await record(page, session, tickCount, first.rate, first.lite, process.env.PB2_LOBBY_SCENE ?? "entry",
-      { name: "lobby", hash: "", campaign: true, advanceDuringFetches: delayedPaths.length > 0 }, undefined, counted);
+      { name: "lobby", hash: "", campaign: true, advanceDuringFetches: delayedPaths.length > 0, allowLaterStart: isHosted }, undefined, counted);
+    await drainPeerLog();
     await snapshots.finish();
     if (inputLogged) {
       const taken = await page.evaluate(drainInputLog, INPUT_LOG);
-      for (const input of taken) firstInputs.push({ counter: firstCounter, ...input });
+      for (const input of taken) firstInputs.push(input);
     }
     await writeFile(output + "/entry.pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
     if (logsInputs)
       await writeFile(output + "/page-inputs.jsonl", firstInputs.map((input) => JSON.stringify(input) + "\n").join(""), { flag: "wx" });
   }
+  await drainPeerLog();
+  if (peerFrames.length > 0)
+    await writeFile(output + "/peer-frames.jsonl", peerFrames.map((entry) => JSON.stringify(entry) + "\n").join(""), { flag: "wx" });
   await writeFile(output + "/blocked.json", JSON.stringify(blocked, null, 1));
   if (failedPaths.length > 0) await writeFile(output + "/failed.json", JSON.stringify(failedRequests, null, 1));
   if (delayedPaths.length > 0) await writeFile(output + "/delayed.json", JSON.stringify(delayedRequests, null, 1));

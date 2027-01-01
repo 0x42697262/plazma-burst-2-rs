@@ -28,6 +28,8 @@
     "collision.2": "frame2.js:23831",
     "collision.3": "frame2.js:23956",
     "collision.4": "frame2.js:23958",
+    "connection.peer_receive": "connection.js:369",
+    "connection.peer_send": "connection.js:1226",
     "control_bot.after": "frame2.js:34994",
     "control_bot.end": "frame2.js:34993",
     "create_barrel": "frame2.js:15127",

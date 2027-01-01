@@ -22,6 +22,7 @@ export const scenarios = [
   "tab",
   "chat",
   "chat_open",
+  "team_chat",
   "blade_quicksave",
   "drive_quicksave",
 ];
@@ -90,6 +91,8 @@ export function held(scene: string, step: number, count: number) {
     return typed[step] ? [typed[step]] : [];
   }
   if (scene === "chat_open" && (step === 5 || step === 14)) return ["Enter"];
+  if (scene === "team_chat" && step === 5) return ["T"];
+  if (scene === "team_chat" && step === 14) return ["Enter"];
   // blade's button (trace.ts), then F5 while its shots and debris fly and
   // F9 later.
   if (scene === "blade_quicksave" && step === 28) return ["F5"];

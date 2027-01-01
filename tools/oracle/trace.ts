@@ -34,7 +34,7 @@ export async function record(
   rate: number,
   lite: boolean,
   scene: string,
-  map?: { name: string; hash: string; campaign?: boolean; advanceDuringFetches?: boolean },
+  map?: { name: string; hash: string; campaign?: boolean; advanceDuringFetches?: boolean; allowLaterStart?: boolean },
   loaded?: Awaited<ReturnType<typeof boundary>>,
   snapshots?: { beforeTick?(index: number): Promise<void>; afterTick?(): Promise<void> },
 ) {
@@ -47,7 +47,7 @@ export async function record(
   let start;
   if (map) {
     const world = await boundary(page, map.campaign);
-    if (first.counter !== 1) throw Error("Missed first dispatch");
+    if (first.counter !== 1 && !map.allowLaterStart) throw Error("Missed first dispatch");
     if (world.counter !== first.counter) throw Error("Initial counter changed");
     start = {
       loaded,
