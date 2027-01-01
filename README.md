@@ -12,8 +12,8 @@ checkout, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through translating one f
 
 The desktop window runs `pb2_game`, the statement-by-statement
 translation. It reads the game's media from [assets/](assets), which the
-repository holds, so it needs no download and takes no argument; FFmpeg
-decodes the wall and door textures. `PB2_MAP` names a map file; without it,
+repository holds, so it needs no download and takes no argument. The window
+decodes images in process. `PB2_MAP` names a map file; without it,
 campaign level 25 (`maps/campaign/c24a.map`) loads.
 
 ```sh

@@ -68,15 +68,10 @@ if test "$system" = Linux; then
         need "install the ALSA headers the desktop app links: sudo apt-get install -y pkg-config libasound2-dev"
     fi
 fi
-if present djpeg; then
-    ok "libjpeg-turbo, which decodes the desktop app's JPEG textures"
+if present cmake; then
+    ok "CMake for the bundled JPEG decoder"
 else
-    need "install djpeg (Debian, Ubuntu, WSL: sudo apt-get install -y libjpeg-turbo-progs)"
-fi
-if present ffmpeg; then
-    ok "FFmpeg, which decodes the desktop app's textures from assets/"
-else
-    need "install FFmpeg, which decodes the desktop app's textures from assets/ (Debian, Ubuntu, WSL: sudo apt-get install -y ffmpeg)"
+    need "install CMake to build the JPEG decoder (Debian, Ubuntu, WSL: sudo apt-get install -y cmake)"
 fi
 if test -f assets/manifest.json; then
     ok "assets/ (the game's media, in the repository)"

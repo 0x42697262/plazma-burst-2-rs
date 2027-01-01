@@ -31,6 +31,8 @@ alone ([style](style.md) §11).
 | `serde_json` | `1` (`float_roundtrip`) | `apps/desktop`, `crates/asset_import`, `crates/map_format`, `tools/xtask`, the tests of `crates/game` | Settings, sprite sheet data, oracle samples and fixtures; `float_roundtrip` keeps every captured double exact |
 | `libm` | `0.2` | `crates/js_number` | `fma`, `scalbn` and the other C math functions the number semantics need, the same on every host and on WASI |
 | `png` | `0.17` | `crates/asset_import` | Decoding the game's images into `assets/` |
+| `png` | `=0.18.1` | `apps/desktop` (not on WASI) | The PNG reader of the pinned Chrome, for textures |
+| `turbojpeg` | `=1.6.0` | `apps/desktop` (not on WASI) | Statically linked libjpeg-turbo for JPEG textures |
 | `font8x8` | `0.3` | `apps/desktop` (not on WASI) | The bitmap font of the window's overlay lines (stops, errors) |
 | `winit` | `0.30` | `apps/desktop` (not on WASI) | The window and its input events |
 | `pixels` | `0.15` | `apps/desktop` (not on WASI) | Presenting the drawn frame in the window |
@@ -68,9 +70,22 @@ Nastaliq Urdu 4.000 (Arabic, in `EuropeExt`). They are not the game's;
 
 ## Desktop image decoders
 
-The desktop app calls `djpeg` from libjpeg-turbo for JPEG files. Blink's
-`JPEGImageReader` (Chromium 156.0.8078.4, `jpeg_image_decoder.cc:546–550`)
-selects `JDCT_ISLOW` and fancy chroma upsampling. `djpeg -dct int -rgb -ppm`
-uses that transform and leaves fancy upsampling on. The app reads its RGB
-triplets directly, with no second color conversion. Other images still use
-FFmpeg. Install both with `sh tools/setup.sh`'s system package instructions.
+The tracked image files are JPEG (47) and PNG (64: 33 RGB8, 31 RGBA8).
+Both decode in process, with no runtime tools. The sound library currently
+checks file presence only; it does not invoke a sound decoder.
+
+* Blink 156.0.8078.4 (`jpeg_image_decoder.cc:194–203,546–556`) uses
+  `JDCT_ISLOW`, fancy chroma upsampling and a progress monitor rejecting
+  scan 100. `turbojpeg-sys` 1.2.0 builds libjpeg-turbo 3.1.0 from source
+  with CMake, static by default (no system package discovery). The fresh
+  decompressor leaves `FASTDCT` off, sets `FASTUPSAMPLE` off and permits
+  at most 99 scans (`turbojpeg.c:163,2230–2231`). NASM is optional for SIMD
+  on x86. A C toolchain and CMake are needed only at build time.
+* Blink's `png_image_decoder.cc:24–29` calls `SkPngRustDecoder::Decode`.
+  Chromium's `third_party/rust/chromium_crates_io/Cargo.lock` pins `png`
+  0.18.1. At Skia `95ee33d7ec77`, `rust/png/FFI.rs:379–431,583–624`
+  skips text chunks with the normal checksum and allocation defaults,
+  expands RGB and grayscale transparency, and leaves indexed and RGBA
+  data intact. The swizzle to 8-bit RGBA takes the high bytes and
+  premultiplies once, rounding to nearest (`src/codec/SkSwizzler.cpp`).
+  The shipped PNGs have no profile or animation chunks.
