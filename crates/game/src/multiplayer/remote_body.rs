@@ -5,13 +5,19 @@
 //! dying. The client of that player sent them ([`crate::multiplayer::outgoing`]).
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State, js_min};
+use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::codec::PART_SEPARATOR;
 use crate::multiplayer::outgoing::{NETWORK_SPEED_SCALE, OWNED_SLOTS};
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
 use crate::physics::math_abs;
+use crate::placeholder_player::{
+    CURWEA_KEY, HEALTH_KEY, HORIZONTAL_KEY, PlaceholderPlayer, SCALE_KEY, SIT_KEY, TARX_KEY,
+    TARY_KEY, TOX_KEY, TOY_KEY, VERTICAL_KEY,
+};
 use crate::script_value::ScriptValue;
 use crate::site::Site;
+use alloc::format;
 use alloc::vec::Vec;
 use pb2_js_number::to_int32;
 
@@ -204,7 +210,7 @@ pub(crate) fn apply_remote_body(
     }
     if !fields.text(18)?.is_empty() {
         let owner = world.mens.get(player_index).ok_or(callee)?.idd;
-        move_projectiles(world, owner, fields.text(18)?)?;
+        move_projectiles(world, Some(owner), fields.text(18)?)?;
     }
     Ok(())
 }
@@ -213,8 +219,9 @@ pub(crate) fn apply_remote_body(
 /// power) moves the shown projectile of that number the player fired
 /// (its atom for one riding an atom, and its stay of a shield grenade),
 /// at most 16 entries; an entry with a part that is not a number ends
-/// the list.
-fn move_projectiles(world: &mut World, owner: f64, field: &str) -> Result<(), NetworkStop> {
+/// the list. `owner` is `None` when a stand-in player's `idd` is not a
+/// number: the entries are decoded and match no projectile.
+fn move_projectiles(world: &mut World, owner: Option<f64>, field: &str) -> Result<(), NetworkStop> {
     let callee = NetworkStop::new(StopKind::Callee, Site::SyncProjectiles);
     let entries: Vec<&str> = field.split(PART_SEPARATOR).collect();
     let mut count = 0.0;
@@ -246,7 +253,7 @@ fn move_projectiles(world: &mut World, owner: f64, field: &str) -> Result<(), Ne
             let Some(projectile) = projectile else {
                 continue;
             };
-            let is_it = same(projectile.master, owner)
+            let is_it = owner.is_some_and(|master| same(projectile.master, master))
                 && projectile.network_id == ScriptValue::Number(number)
                 && !number.is_nan();
             if is_it {
@@ -622,4 +629,558 @@ impl Limb {
             Self::Legs => player.hp_legs = value,
         }
     }
+
+    /// The obfuscated health and broken keys of this limb on a stand-in.
+    const fn stand_in_keys(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Head => (
+                crate::original_names::HP_HEAD_KEY,
+                crate::original_names::BRK_HEAD_KEY,
+            ),
+            Self::Body => (
+                crate::original_names::HP_BODY_KEY,
+                crate::original_names::BRK_BODY_KEY,
+            ),
+            Self::Arms => (
+                crate::original_names::HP_ARMS_KEY,
+                crate::original_names::BRK_ARMS_KEY,
+            ),
+            Self::Legs => (
+                crate::original_names::HP_LEGS_KEY,
+                crate::original_names::BRK_LEGS_KEY,
+            ),
+        }
+    }
+}
+
+/// The ten atom index keys of a player in the order
+/// `player_local_atom_id_toglobal_atom_id` reads them.
+const STAND_IN_ATOM_KEYS: [&str; LIMB_ATOMS] = [
+    crate::original_names::ATOM_TOE_KEY,
+    crate::original_names::ATOM_LEG1_KEY,
+    crate::original_names::ATOM_LEG2_KEY,
+    crate::original_names::ATOM_ARM1_KEY,
+    crate::original_names::ATOM_ARM2_KEY,
+    crate::original_names::ATOM_BODY_KEY,
+    crate::original_names::ATOM_HEAD_START_KEY,
+    crate::original_names::ATOM_HEAD_END_KEY,
+    crate::original_names::ATOM_BRK1_KEY,
+    crate::original_names::ATOM_BRK2_KEY,
+];
+
+/// The stand-in at `placeholder_players[at]`.
+fn stand_in_mut(state: &mut State, at: usize) -> Result<&mut PlaceholderPlayer, NetworkStop> {
+    state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get_mut(at)
+        .and_then(Option::as_mut)
+        .ok_or(NetworkStop::new(StopKind::Callee, Site::SyncBody))
+}
+
+/// Set `key` on `placeholder_players[at]`.
+fn set_stand_in(
+    state: &mut State,
+    at: usize,
+    key: &str,
+    value: SkinValue,
+) -> Result<(), NetworkStop> {
+    stand_in_mut(state, at)?
+        .set(key, value)
+        .map_err(|_| NetworkStop::new(StopKind::Untranslated, Site::SyncBody))
+}
+
+/// [`apply_remote_body`] on a stand-in player `placeholder_players[at]`,
+/// a plain object: every field is read and written through the stand-in's
+/// own properties in the same order as a regular character.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (a missing field, a missing
+/// gun, `spawn_player_immediately` on a non-list-only stand-in, `hurt` or
+/// `hurt_nopain` on a slot past `mens`, or `make_dying` on a living
+/// stand-in without a voice) or an untranslated vehicle holder call is
+/// reached.
+pub(crate) fn apply_stand_in_body(
+    state: &mut State,
+    world: &mut World,
+    level: &Level,
+    events: &mut Events,
+    (player_slot, at): (f64, usize),
+    (health, extra): (f64, &[Option<alloc::string::String>]),
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let fields = Fields(extra);
+    let scale = NETWORK_SPEED_SCALE;
+    let stability = if fields.text(0)?.is_empty() {
+        1.0
+    } else {
+        fields.number(0)? / FULL_STABILITY
+    };
+    set_stand_in(
+        state,
+        at,
+        crate::original_names::STABILITY_KEY,
+        SkinValue::Number(stability),
+    )?;
+    let horizontal = fields.number(1)?;
+    set_stand_in(state, at, HORIZONTAL_KEY, SkinValue::Number(horizontal))?;
+    let vertical = fields.number(2)?;
+    set_stand_in(state, at, VERTICAL_KEY, SkinValue::Number(vertical))?;
+    let tox = fields.number(3)? / scale;
+    set_stand_in(state, at, TOX_KEY, SkinValue::Number(tox))?;
+    let toy = fields.number(4)? / scale;
+    set_stand_in(state, at, TOY_KEY, SkinValue::Number(toy))?;
+    if fields.text(5)?.is_empty() {
+        keep_stand_in_in_box(state, world, at, (stability, horizontal, vertical))?;
+    } else {
+        let limbs: Vec<&str> = fields.text(5)?.split(PART_SEPARATOR).collect();
+        let mut local = 0;
+        while local < LIMB_ATOMS {
+            if local * ATOM_FIELDS < limbs.len() {
+                place_stand_in_atom(
+                    state,
+                    world,
+                    at,
+                    local,
+                    &limbs,
+                    (horizontal, vertical, tox, toy),
+                )?;
+            }
+            local += 1;
+        }
+    }
+    let vehicle = if fields.text(11)?.is_empty() {
+        -1.0
+    } else {
+        fields.number(11)?
+    };
+    let held = stand_in_mut(state, at)?.get(crate::original_names::HOLDING_VEHICLE_KEY);
+    let matches_held = matches!(held, Some(SkinValue::Number(found)) if same(found, vehicle));
+    if !matches_held {
+        let held_number = match held {
+            Some(SkinValue::Number(found)) => Some(found),
+            _ => None,
+        };
+        if held_number.is_some_and(|index| has_holder_methods(world, level, index))
+            || has_holder_methods(world, level, vehicle)
+        {
+            return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncBody));
+        }
+    }
+    let place_horizontal = stand_in_mut(state, at)?.number(HORIZONTAL_KEY);
+    let place_vertical = stand_in_mut(state, at)?.number(VERTICAL_KEY);
+    let aim_horizontal = place_horizontal + fields.number(7)?;
+    set_stand_in(state, at, TARX_KEY, SkinValue::Number(aim_horizontal))?;
+    let aim_vertical = place_vertical + fields.number(8)?;
+    set_stand_in(state, at, TARY_KEY, SkinValue::Number(aim_vertical))?;
+    set_stand_in(
+        state,
+        at,
+        crate::original_names::ACT_MOVEX_KEY,
+        SkinValue::Number(0.0),
+    )?;
+    set_stand_in(
+        state,
+        at,
+        crate::original_names::ACT_MOVEY_KEY,
+        SkinValue::Number(0.0),
+    )?;
+    apply_stand_in_flags(state, world, events, at, fields.0.get(9))?;
+    let curwea = stand_in_mut(state, at)?.get(CURWEA_KEY);
+    let held_gun = match curwea {
+        Some(SkinValue::Number(number)) => slot(number).filter(|found| *found < world.guns.len()),
+        _ => None,
+    };
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncBody);
+    if let Some(gun) = held_gun
+        && !fields.text(10)?.is_empty()
+    {
+        let frame = fields.number(10)?;
+        if math_abs(world.guns.get(gun).ok_or(callee)?.floatframe - frame) > FRAME_SLACK {
+            world.guns.get_mut(gun).ok_or(callee)?.floatframe = frame;
+            crate::gun_frame::goto_and_stop(state, world, events, gun, frame).ok_or(callee)?;
+            if frame <= READY_FRAME && !world.guns.get(gun).ok_or(callee)?.ready {
+                world.guns.get_mut(gun).ok_or(callee)?.ready = true;
+                crate::gun_frame::end_reached(state, world, events, gun).ok_or(callee)?;
+            }
+        }
+    }
+    apply_stand_in_limb_health(state, world, events, (player_slot, at), &fields, clock)?;
+    if health > 0.0 {
+        stand_in_mut(state, at)?.show_gui();
+    }
+    let sit = if fields.text(16)?.is_empty() {
+        0.0
+    } else {
+        fields.number(16)? / SIT_SCALE
+    };
+    set_stand_in(state, at, SIT_KEY, SkinValue::Number(sit))?;
+    let (falling_dying, falling, dying) = FALL_CODES;
+    let key_fall = fields.is(17, falling_dying) || fields.is(17, falling);
+    set_stand_in(
+        state,
+        at,
+        crate::original_names::KEY_FALL_KEY,
+        SkinValue::Boolean(key_fall),
+    )?;
+    let is_dying = fields.is(17, falling_dying) || fields.is(17, dying);
+    let current_dying = stand_in_mut(state, at)?.get(crate::original_names::DYING_KEY);
+    if current_dying != Some(SkinValue::Boolean(is_dying)) {
+        if is_dying {
+            stand_in_make_dying(state, at)?;
+        } else {
+            set_stand_in(
+                state,
+                at,
+                crate::original_names::DYING_KEY,
+                SkinValue::Boolean(false),
+            )?;
+        }
+    }
+    if !fields.text(18)?.is_empty() {
+        let owner = match stand_in_mut(state, at)?.get(crate::original_names::IDD_KEY) {
+            Some(SkinValue::Number(number)) => Some(number),
+            _ => None,
+        };
+        move_projectiles(world, owner, fields.text(18)?)?;
+    }
+    Ok(())
+}
+
+/// The atom index key `local` on `placeholder_players[at]`: `Some(index)`
+/// where the property holds a valid atom slot, `None` where it is
+/// `undefined`.
+fn stand_in_atom_slot(
+    stand_in: &PlaceholderPlayer,
+    local: usize,
+    atom_count: usize,
+) -> Result<Option<usize>, NetworkStop> {
+    let Some(key) = STAND_IN_ATOM_KEYS.get(local) else {
+        return Err(NetworkStop::new(StopKind::Callee, Site::SyncBody));
+    };
+    match stand_in.get(key) {
+        Some(SkinValue::Undefined) => Ok(None),
+        Some(SkinValue::Number(number)) => match slot(number).filter(|found| *found < atom_count) {
+            Some(found) => Ok(Some(found)),
+            None => Err(NetworkStop::new(StopKind::Untranslated, Site::SyncBodyAtom)),
+        },
+        _ => Err(NetworkStop::new(StopKind::Untranslated, Site::SyncBodyAtom)),
+    }
+}
+
+/// Box clamp on a stand-in with no limbs sent: when `scale` is
+/// `undefined` (`NaN`), the box bounds are `NaN` and every comparison is
+/// false; when finite, each atom slot (or the `"undefined"` key) is
+/// clamped.
+fn keep_stand_in_in_box(
+    state: &mut State,
+    world: &mut World,
+    at: usize,
+    (stability, horizontal, vertical): (f64, f64, f64),
+) -> Result<(), NetworkStop> {
+    if stability <= STANDING_STABILITY || stability.is_nan() {
+        return Ok(());
+    }
+    let body_scale = stand_in_mut(state, at)?.number(SCALE_KEY);
+    if body_scale.is_nan() {
+        return Ok(());
+    }
+    let (left, right, above, below) = BODY_BOX;
+    let left_edge = horizontal - left * body_scale;
+    let right_edge = horizontal + right * body_scale;
+    let top_edge = vertical - above * body_scale;
+    let bottom_edge = vertical + below * body_scale;
+    for local in 0..LIMB_ATOMS {
+        let stand_in = stand_in_mut(state, at)?;
+        let atom = stand_in_atom_slot(stand_in, local, world.atoms.ax.len())?;
+        if let Some(index) = atom {
+            clamp(&mut world.atoms.ax, index, left_edge, right_edge);
+            clamp(&mut world.atoms.ay, index, top_edge, bottom_edge);
+        } else {
+            if let Some(value) = &mut world.atoms.ax_at_undefined {
+                if *value < left_edge {
+                    *value = left_edge;
+                } else if *value > right_edge {
+                    *value = right_edge;
+                }
+            }
+            if let Some(value) = &mut world.atoms.ay_at_undefined {
+                if *value < top_edge {
+                    *value = top_edge;
+                } else if *value > bottom_edge {
+                    *value = bottom_edge;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Place atom `local` of a stand-in player: when the stand-in's atom
+/// property is `undefined`, writes the `"undefined"` key of `ax`, `ay`,
+/// `atox` and `atoy` (`aio["undefined"]` is not `false`, so no wake);
+/// when a valid slot, updates the atom and wakes it if moved past
+/// [`WAKE_MOVE`].
+fn place_stand_in_atom(
+    state: &mut State,
+    world: &mut World,
+    at: usize,
+    local: usize,
+    limbs: &[&str],
+    (horizontal, vertical, tox, toy): (f64, f64, f64, f64),
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncBody);
+    let offset = |index: usize| decode_field(limbs.get(local * ATOM_FIELDS + index).copied());
+    let stand_in = stand_in_mut(state, at)?;
+    let atom = stand_in_atom_slot(stand_in, local, world.atoms.ax.len())?;
+    let next_horizontal = horizontal + offset(0)?;
+    let next_vertical = vertical + offset(1)?;
+    let next_speed_horizontal = tox + offset(2)? / NETWORK_SPEED_SCALE;
+    let next_speed_vertical = toy + offset(3)? / NETWORK_SPEED_SCALE;
+    let Some(index) = atom else {
+        world.atoms.ax_at_undefined = Some(next_horizontal);
+        world.atoms.ay_at_undefined = Some(next_vertical);
+        world.atoms.atox_at_undefined = Some(next_speed_horizontal);
+        world.atoms.atoy_at_undefined = Some(next_speed_vertical);
+        return Ok(());
+    };
+    let atoms = &mut world.atoms;
+    let old_horizontal = atoms.ax.get(index).copied().ok_or(callee)?;
+    let old_vertical = atoms.ay.get(index).copied().ok_or(callee)?;
+    *atoms.ax.get_mut(index).ok_or(callee)? = next_horizontal;
+    *atoms.ay.get_mut(index).ok_or(callee)? = next_vertical;
+    *atoms.atox.get_mut(index).ok_or(callee)? = next_speed_horizontal;
+    *atoms.atoy.get_mut(index).ok_or(callee)? = next_speed_vertical;
+    if atoms.aio.get(index) == Some(&ScriptValue::Boolean(false)) {
+        let moved_horizontal = math_abs(next_horizontal - old_horizontal);
+        let moved_vertical = math_abs(next_vertical - old_vertical);
+        if moved_horizontal > WAKE_MOVE || moved_vertical > WAKE_MOVE {
+            *atoms.atim.get_mut(index).ok_or(callee)? = ScriptValue::Number(0.0);
+            *atoms.aio.get_mut(index).ok_or(callee)? = ScriptValue::Boolean(true);
+        }
+    }
+    Ok(())
+}
+
+/// [`apply_flags`] on a stand-in player `placeholder_players[at]`.
+fn apply_stand_in_flags(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    at: usize,
+    field: Option<&Option<alloc::string::String>>,
+) -> Result<(), NetworkStop> {
+    let Some(Some(text)) = field else {
+        return Err(NetworkStop::new(StopKind::Throws, Site::DecodeUndefined));
+    };
+    let (first_slot, last_slot) = OWNED_SLOTS;
+    let slot_count = last_slot - first_slot + 1.0;
+    let mut stop = None;
+    let mut each = |flag: f64, is_set: bool| -> Option<()> {
+        let result = apply_stand_in_flag(state, world, events, at, (flag, is_set), slot_count);
+        if let Err(found) = result {
+            stop = Some(found);
+            return None;
+        }
+        Some(())
+    };
+    let finished = crate::multiplayer::codec::unpack_flags(text, &mut each, slot_count + 5.0);
+    if let Some(found) = stop {
+        return Err(found);
+    }
+    finished.ok_or(NetworkStop::new(StopKind::Throws, Site::SyncBody))
+}
+
+/// One flag of [`apply_stand_in_flags`]: when `slot<n>` and `curwea` are
+/// both `undefined`, `gun_id === curwea` returns early before touching
+/// `guns[gun_id]`.
+fn apply_stand_in_flag(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    at: usize,
+    (flag, is_set): (f64, bool),
+    slot_count: f64,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncBody);
+    let (first_slot, _) = OWNED_SLOTS;
+    if flag < slot_count {
+        let owned = slot(first_slot + flag).ok_or(callee)?;
+        let slot_key = format!("slot{owned}");
+        let stand_in = stand_in_mut(state, at)?;
+        let gun_value = stand_in.get(&slot_key);
+        let is_empty_slot =
+            matches!(gun_value, Some(SkinValue::Number(number)) if same(number, -1.0));
+        if !is_empty_slot {
+            let curwea = stand_in.get(CURWEA_KEY);
+            let is_held = match (&gun_value, &curwea) {
+                (Some(SkinValue::Number(left)), Some(SkinValue::Number(right))) => {
+                    same(*left, *right)
+                }
+                (Some(SkinValue::Undefined), Some(SkinValue::Undefined)) => true,
+                _ => false,
+            };
+            if is_held {
+                return Ok(());
+            }
+            let gun_index = match gun_value {
+                Some(SkinValue::Number(number)) => {
+                    slot(number).filter(|found| *found < world.guns.len())
+                }
+                _ => None,
+            };
+            let Some(gun) = gun_index else {
+                return Err(NetworkStop::new(StopKind::Throws, Site::SyncBody));
+            };
+            let wants_ready = !is_set;
+            if wants_ready != world.guns.get(gun).ok_or(callee)?.ready {
+                if wants_ready {
+                    let found = world.guns.get_mut(gun).ok_or(callee)?;
+                    found.ready = true;
+                    found.floatframe = READY_FRAME;
+                    crate::gun_frame::goto_and_stop(state, world, events, gun, READY_FRAME)
+                        .ok_or(callee)?;
+                    crate::gun_frame::end_reached(state, world, events, gun).ok_or(callee)?;
+                } else {
+                    let found = world.guns.get_mut(gun).ok_or(callee)?;
+                    found.ready = false;
+                    let half = f64::from(to_int32(found.total_frames / 2.0));
+                    found.floatframe = js_min(RELOAD_FRAME_CAP, half);
+                    let frame = found.floatframe;
+                    crate::gun_frame::goto_and_stop(state, world, events, gun, frame)
+                        .ok_or(callee)?;
+                }
+            }
+        }
+    }
+    if same(flag, slot_count) {
+        set_stand_in(
+            state,
+            at,
+            crate::original_names::ACT_FIRE_KEY,
+            SkinValue::Boolean(is_set),
+        )?;
+    }
+    if same(flag, slot_count + 1.0) && is_set {
+        set_stand_in(
+            state,
+            at,
+            crate::original_names::ACT_MOVEX_KEY,
+            SkinValue::Number(1.0),
+        )?;
+    }
+    if same(flag, slot_count + 2.0) && is_set {
+        set_stand_in(
+            state,
+            at,
+            crate::original_names::ACT_MOVEX_KEY,
+            SkinValue::Number(-1.0),
+        )?;
+    }
+    if same(flag, slot_count + 3.0) && is_set {
+        set_stand_in(
+            state,
+            at,
+            crate::original_names::ACT_MOVEY_KEY,
+            SkinValue::Number(1.0),
+        )?;
+    }
+    if same(flag, slot_count + 4.0) && is_set {
+        set_stand_in(
+            state,
+            at,
+            crate::original_names::ACT_MOVEY_KEY,
+            SkinValue::Number(-1.0),
+        )?;
+    }
+    Ok(())
+}
+
+/// [`apply_limb_health`] on a stand-in player `placeholder_players[at]`:
+/// `get_player_allow_limb_hp_stab_change` always returns `true` for a
+/// plain stand-in (no lowered-HP entry matches it by identity).
+fn apply_stand_in_limb_health(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    (player_slot, at): (f64, usize),
+    fields: &Fields<'_>,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let clock = core::cell::RefCell::new(clock);
+    let read = || clock.borrow_mut().timer();
+    let mut change = LimbChange::None;
+    let mut spawned = false;
+    for (limb, field_index) in [
+        (Limb::Head, 12),
+        (Limb::Body, 13),
+        (Limb::Arms, 14),
+        (Limb::Legs, 15),
+    ] {
+        let sent = fields.number(field_index)?;
+        let (hp_key, brk_key) = limb.stand_in_keys();
+        let (own, broken) = {
+            let stand_in = stand_in_mut(state, at)?;
+            (stand_in.number(hp_key), stand_in.truth(brk_key))
+        };
+        if (own <= 0.0 || broken) && sent > 0.0 {
+            change = LimbChange::Mended;
+            if !spawned {
+                spawned = true;
+                crate::multiplayer::first_sync::spawn_stand_in(stand_in_mut(state, at)?)?;
+                if crate::limb_break::hurt_nopain(state, world, events, player_slot, &read)
+                    .is_none()
+                {
+                    let kind = if slot(player_slot).is_some_and(|index| index < world.mens.len()) {
+                        StopKind::Callee
+                    } else {
+                        StopKind::Throws
+                    };
+                    return Err(NetworkStop::new(kind, Site::SyncBody));
+                }
+            }
+        }
+        let own = stand_in_mut(state, at)?.number(hp_key);
+        if own > 0.0 && sent <= 0.0 {
+            change = LimbChange::Lost;
+        }
+        set_stand_in(state, at, hp_key, SkinValue::Number(sent))?;
+    }
+    if change == LimbChange::Lost
+        && crate::hurt::hurt(
+            state,
+            world,
+            events,
+            player_slot,
+            crate::hurt::DEFAULT_HURT_POWER,
+            &read,
+        )
+        .is_none()
+    {
+        let kind = if slot(player_slot).is_some_and(|index| index < world.mens.len()) {
+            StopKind::Callee
+        } else {
+            StopKind::Throws
+        };
+        return Err(NetworkStop::new(kind, Site::SyncBody));
+    }
+    Ok(())
+}
+
+/// `make_dying(stand_in)` on a stand-in player: when `hea <= 0` or
+/// `dying` is already truthy it does nothing; otherwise it reads
+/// `stand_in.voice.dying.length`, which throws a `TypeError` when
+/// `voice` is missing or not an object.
+fn stand_in_make_dying(state: &mut State, at: usize) -> Result<(), NetworkStop> {
+    let stand_in = stand_in_mut(state, at)?;
+    let health = stand_in.number(HEALTH_KEY);
+    if health <= 0.0 || health.is_nan() || stand_in.truth(crate::original_names::DYING_KEY) {
+        return Ok(());
+    }
+    let voice = stand_in.get(crate::original_names::VOICE_KEY);
+    if !matches!(voice, Some(SkinValue::Object(_))) {
+        return Err(NetworkStop::new(StopKind::Throws, Site::SyncBody));
+    }
+    Err(NetworkStop::new(StopKind::Untranslated, Site::SyncBody))
 }

@@ -261,6 +261,21 @@
       "notes": []
     },
     {
+      "item": "spawn_stand_in",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "spawn_player_immediately on a stand-in",
+          "file": "game/scripts/frame2.js",
+          "lines": "24126–24143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "announce",
       "kind": "fn",
       "original": [

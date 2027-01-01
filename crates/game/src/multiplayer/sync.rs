@@ -11,7 +11,9 @@ use crate::multiplayer::codec::{
     Escapes, FIELD_SEPARATOR, PART_SEPARATOR, decode_number, unescape,
 };
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
-use crate::placeholder_player::{PING_KEY, PlaceholderPlayer, REPUTATION_KEY, SKILL_KEY};
+use crate::placeholder_player::{
+    HEALTH_KEY, PING_KEY, PlaceholderPlayer, REPUTATION_KEY, SKILL_KEY,
+};
 use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -62,12 +64,10 @@ fn set_on_stand_in(
 ///
 /// # Incomplete
 /// Not translated, so this stops where the original runs them: the
-/// server's branch, a stand-in the server made no longer list-only, a
-/// stand-in's body, a player's projectiles and the
-/// scoreboard's refresh. Another player's health and return to life
-/// ([`other_health`]) and a player's body
-/// ([`crate::multiplayer::remote_body::apply_remote_body`]) are
-/// translated.
+/// server's branch and the scoreboard's refresh. Another player's health
+/// and return to life ([`other_health`]), a player's body
+/// ([`crate::multiplayer::remote_body::apply_remote_body`]) and a
+/// stand-in player's health and body are translated.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub fn handle_sync(
     state: &mut State,
@@ -183,12 +183,20 @@ pub fn handle_sync(
                 .and_then(Option::as_ref)
                 .is_some_and(PlaceholderPlayer::is_list_only);
             if is_other && !is_list_only {
-                return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+                stand_in_other_health(state, world, events, (player_slot, at), health, clock)?;
             }
             let timer = clock.timer();
             set_on_stand_in(state, at, crate::original_names::ALIVE_PING_KEY, timer)?;
             if !extra.is_empty() {
-                return Err(NetworkStop::new(StopKind::Untranslated, Site::SyncPlayer));
+                crate::multiplayer::remote_body::apply_stand_in_body(
+                    state,
+                    world,
+                    level,
+                    events,
+                    (player_slot, at),
+                    (health, &extra),
+                    clock,
+                )?;
             }
             continue;
         }
@@ -302,6 +310,89 @@ fn other_health(
             return Err(NetworkStop::new(StopKind::Throws, Site::SyncPlayerSlot));
         }
         crate::weapon::redraw_psi(state, world, events, own).ok_or(callee)?;
+    }
+    Ok(())
+}
+
+/// [`other_health`] on a stand-in player `placeholder_players[at]` that
+/// is no longer `list_only`: no lowered-HP entry ever matches a plain
+/// stand-in by identity, so `adjust_to_player_allowed_hp` returns
+/// `health` unchanged; a drop past [`HURT_FALL`] calls `hurt(slot)` (which
+/// throws where `slot` has no character); returning from dead clears
+/// `effects` (throwing where absent) and clears `dead`, then throws at
+/// the identity check against `mens[idd]`, which a stand-in never passes.
+fn stand_in_other_health(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    (player_slot, at): (f64, usize),
+    health: f64,
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::SyncPlayer);
+    let stand_in = state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get_mut(at)
+        .and_then(Option::as_mut)
+        .ok_or(callee)?;
+    let real_hea = stand_in.number(crate::original_names::REAL_HEA_KEY);
+    if real_hea > 0.0 && health <= 0.0 {
+        stand_in
+            .set(
+                crate::original_names::LAST_SHOOT_CHANCE_KEY,
+                SkinValue::Boolean(true),
+            )
+            .map_err(|_| callee)?;
+    }
+    let before = stand_in.number(HEALTH_KEY);
+    stand_in
+        .set(HEALTH_KEY, SkinValue::Number(health))
+        .map_err(|_| callee)?;
+    if health < before - HURT_FALL {
+        let clock = core::cell::RefCell::new(&mut *clock);
+        let read = || clock.borrow_mut().timer();
+        if crate::hurt::hurt(
+            state,
+            world,
+            events,
+            player_slot,
+            crate::hurt::DEFAULT_HURT_POWER,
+            &read,
+        )
+        .is_none()
+        {
+            let kind = if slot(player_slot).is_some_and(|index| index < world.mens.len()) {
+                StopKind::Callee
+            } else {
+                StopKind::Throws
+            };
+            return Err(NetworkStop::new(kind, Site::SyncPlayer));
+        }
+    }
+    let stand_in = state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get_mut(at)
+        .and_then(Option::as_mut)
+        .ok_or(callee)?;
+    let real_hea = stand_in.number(crate::original_names::REAL_HEA_KEY);
+    if real_hea <= 0.0 && health > 0.0 && !stand_in.clear_effects() {
+        return Err(NetworkStop::new(StopKind::Throws, Site::SyncPlayer));
+    }
+    stand_in
+        .set(
+            crate::original_names::REAL_HEA_KEY,
+            SkinValue::Number(health),
+        )
+        .map_err(|_| callee)?;
+    if health > 0.0 && stand_in.truth(crate::original_names::DEAD_KEY) {
+        stand_in
+            .set(crate::original_names::DEAD_KEY, SkinValue::Boolean(false))
+            .map_err(|_| callee)?;
+        return Err(NetworkStop::new(StopKind::Throws, Site::SyncPlayerSlot));
     }
     Ok(())
 }

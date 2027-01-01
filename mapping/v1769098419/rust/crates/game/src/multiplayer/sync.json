@@ -53,6 +53,21 @@
       "notes": []
     },
     {
+      "item": "stand_in_other_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "other player health on a stand-in",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1341–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "HURT_FALL",
       "kind": "const",
       "original": [

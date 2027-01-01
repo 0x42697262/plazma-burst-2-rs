@@ -10,7 +10,7 @@ use crate::map_load::first_pass::skin_properties::SkinValue;
 use crate::map_load::level::Level;
 use crate::multiplayer::{NetworkClock, NetworkStop, StopKind, decode_field};
 use crate::placeholder_player::{
-    HEALTH_KEY, IO_KEY, LOGIN_KEY, NICKNAME_KEY, PlaceholderPlayer, VISIBLE_KEY,
+    GUI_KEY, HEALTH_KEY, IO_KEY, LOGIN_KEY, NICKNAME_KEY, PlaceholderPlayer, VISIBLE_KEY,
 };
 use crate::region::UseTarget;
 use crate::site::Site;
@@ -99,11 +99,63 @@ enum Property {
     Slot(usize),
     /// `curwea`, the gun in hand.
     Curwea,
+    /// `io`, active in play.
+    Io,
+    /// `visible`, clip visibility.
+    Visible,
+    /// `hea`, current health.
+    Hea,
+    /// `hmax`, maximum health.
+    Hmax,
+    /// `ping`, network latency.
+    Ping,
+    /// `scale`, body scale.
+    Scale,
+    /// `sit`, crouch progress.
+    Sit,
+    /// `antigravity`, zero-gravity timer.
+    Antigravity,
+    /// `tox`, horizontal velocity.
+    Tox,
+    /// `toy`, vertical velocity.
+    Toy,
+    /// `tarx`, aim horizontal position.
+    Tarx,
+    /// `tary`, aim vertical position.
+    Tary,
+    /// `stand`, grounded flag.
+    Stand,
+    /// `armored`, armor flag.
+    Armored,
+    /// `hunt`, target index.
+    Hunt,
+    /// `botaction`, bot AI state.
+    Botaction,
+    /// `list_only`, spectator list-only flag.
+    ListOnly,
+    /// `dead`, dead flag.
+    Dead,
+    /// `isplayer`, player flag.
+    IsPlayer,
+    /// `real_hea`, server-authoritative health.
+    RealHea,
 }
 
 /// The property a key names, `None` for a key this crate keeps no field
 /// of.
 fn property(key: &str) -> Option<Property> {
+    if key == crate::original_names::LIST_ONLY_KEY {
+        return Some(Property::ListOnly);
+    }
+    if key == crate::original_names::DEAD_KEY {
+        return Some(Property::Dead);
+    }
+    if key == crate::original_names::IS_PLAYER_KEY {
+        return Some(Property::IsPlayer);
+    }
+    if key == crate::original_names::REAL_HEA_KEY {
+        return Some(Property::RealHea);
+    }
     let found = match key {
         "respawns" => Property::Respawns,
         "kills" => Property::Kills,
@@ -114,6 +166,22 @@ fn property(key: &str) -> Option<Property> {
         "team" => Property::Team,
         "skin_snapshot" => Property::SkinSnapshot,
         "curwea" => Property::Curwea,
+        "io" => Property::Io,
+        "visible" => Property::Visible,
+        "hea" => Property::Hea,
+        "hmax" => Property::Hmax,
+        "ping" => Property::Ping,
+        "scale" => Property::Scale,
+        "sit" => Property::Sit,
+        "antigravity" => Property::Antigravity,
+        "tox" => Property::Tox,
+        "toy" => Property::Toy,
+        "tarx" => Property::Tarx,
+        "tary" => Property::Tary,
+        "stand" => Property::Stand,
+        "armored" => Property::Armored,
+        "hunt" => Property::Hunt,
+        "botaction" => Property::Botaction,
         _ => {
             let owned = key.strip_prefix(SLOT_PREFIX)?;
             let index = owned_slot(owned)?;
@@ -121,6 +189,54 @@ fn property(key: &str) -> Option<Property> {
         }
     };
     Some(found)
+}
+
+/// Properties that exist on a regular character clip (`player[key] !==
+/// undefined`) without a modeled field here: display clip properties,
+/// other initialized character fields and `Object.prototype` members.
+const UNMODELED_CHARACTER_PROPERTIES: [&str; 25] = [
+    "x",
+    "y",
+    "alpha",
+    "rotation",
+    "scaleX",
+    "scaleY",
+    "currentFrame",
+    "totalFrames",
+    "children",
+    "parent",
+    "filters",
+    "gui",
+    "effects",
+    "char",
+    "voice",
+    "reputation",
+    "skill",
+    "pressure",
+    "waiting",
+    "rand",
+    "rand2",
+    "rand3",
+    "randtim",
+    "gotoAndStop",
+    "gotoAndPlay",
+];
+
+/// Whether `key` is a non-undefined property on a regular character clip
+/// that [`property`] does not model.
+fn is_unmodeled_character_property(key: &str) -> bool {
+    if UNMODELED_CHARACTER_PROPERTIES.contains(&key) {
+        return true;
+    }
+    if crate::sound_library::is_prototype_member(key) {
+        return true;
+    }
+    if let Some(rest) = key.strip_prefix("_slot")
+        && owned_slot(rest).is_some()
+    {
+        return true;
+    }
+    key.starts_with('$')
 }
 
 /// The slot a slot property's digits name: `0` to `9`, written as
@@ -268,6 +384,13 @@ pub(crate) fn first_sync_response(
         .ok_or(NetworkStop::new(StopKind::Throws, Site::FirstSyncJson))?;
     for (key, value) in enumerated(parsed) {
         let Some(found) = property(&key) else {
+            let is_list_only = world
+                .mens
+                .get(at)
+                .is_some_and(|character| character.list_only);
+            if !is_list_only && !is_unmodeled_character_property(&key) {
+                return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncProperty));
+            }
             return Err(NetworkStop::new(
                 StopKind::Untranslated,
                 Site::FirstSyncProperty,
@@ -443,12 +566,7 @@ fn stand_in_sync(
         }
         set_on_stand_in(state, at, &key, value)?;
     }
-    if !stand_in(state, at)?.is_list_only() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::FirstSyncStandInSpawn,
-        ));
-    }
+    spawn_stand_in(stand_in(state, at)?)?;
     if flags.is_announced {
         state.trigger_player_initiator = NO_INITIATOR;
         let held = stand_in(state, at)?;
@@ -540,6 +658,15 @@ fn assign(
         | SkinValue::Array(_)
         | SkinValue::Object(_) => Err(untyped),
     };
+    let flag = || match value {
+        SkinValue::Boolean(boolean) => Ok(*boolean),
+        SkinValue::Undefined
+        | SkinValue::Null
+        | SkinValue::Number(_)
+        | SkinValue::Text(_)
+        | SkinValue::Array(_)
+        | SkinValue::Object(_) => Err(untyped),
+    };
     match found {
         Property::Respawns => world.mens.get_mut(at).ok_or(CALLEE)?.respawns = number()?,
         Property::Kills => level.characters.get_mut(at).ok_or(CALLEE)?.kills = number()?,
@@ -549,6 +676,28 @@ fn assign(
         Property::AuthId => level.characters.get_mut(at).ok_or(CALLEE)?.auth_id = number()?,
         Property::Team => world.mens.get_mut(at).ok_or(CALLEE)?.team = number()?,
         Property::Curwea => world.mens.get_mut(at).ok_or(CALLEE)?.curwea = number()?,
+        Property::Io => world.mens.get_mut(at).ok_or(CALLEE)?.io = flag()?,
+        Property::Visible => world.mens.get_mut(at).ok_or(CALLEE)?.visible = flag()?,
+        Property::Hea => world.mens.get_mut(at).ok_or(CALLEE)?.hea = number()?,
+        Property::Hmax => world.mens.get_mut(at).ok_or(CALLEE)?.hmax = number()?,
+        Property::Ping => world.mens.get_mut(at).ok_or(CALLEE)?.ping = number()?,
+        Property::Scale => {
+            world.mens.get_mut(at).ok_or(CALLEE)?.scale = VariableValue::Number(number()?);
+        }
+        Property::Sit => world.mens.get_mut(at).ok_or(CALLEE)?.sit = number()?,
+        Property::Antigravity => world.mens.get_mut(at).ok_or(CALLEE)?.antigravity = number()?,
+        Property::Tox => world.mens.get_mut(at).ok_or(CALLEE)?.tox = number()?,
+        Property::Toy => world.mens.get_mut(at).ok_or(CALLEE)?.toy = number()?,
+        Property::Tarx => world.mens.get_mut(at).ok_or(CALLEE)?.tarx = number()?,
+        Property::Tary => world.mens.get_mut(at).ok_or(CALLEE)?.tary = number()?,
+        Property::Stand => world.mens.get_mut(at).ok_or(CALLEE)?.stand = flag()?,
+        Property::Armored => world.mens.get_mut(at).ok_or(CALLEE)?.armored = number()?,
+        Property::Hunt => world.mens.get_mut(at).ok_or(CALLEE)?.hunt = number()?,
+        Property::Botaction => world.mens.get_mut(at).ok_or(CALLEE)?.botaction = number()?,
+        Property::ListOnly => world.mens.get_mut(at).ok_or(CALLEE)?.list_only = flag()?,
+        Property::Dead => world.mens.get_mut(at).ok_or(CALLEE)?.dead = flag()?,
+        Property::IsPlayer => world.mens.get_mut(at).ok_or(CALLEE)?.isplayer = flag()?,
+        Property::RealHea => world.mens.get_mut(at).ok_or(CALLEE)?.real_hea = number()?,
         Property::SkinSnapshot => {
             crate::part_models::set_part_models(state, world, level, events, (at, value), true)?;
         }
@@ -564,6 +713,37 @@ fn assign(
         }
     }
     Ok(())
+}
+
+/// `spawn_player_immediately(stand_in)` on a stand-in player: a
+/// list-only stand-in returns at once; one that is no longer list-only
+/// throws a `TypeError` when `notspawned` calls `gotoAndStop` on the
+/// plain object or when its missing `gui` clip is dereferenced.
+///
+/// # Errors
+/// [`NetworkStop`] with [`StopKind::Throws`] where `spawn_player_immediately`
+/// throws on a plain object, or [`StopKind::Untranslated`] if a custom
+/// plain `gui` object was supplied.
+pub(crate) fn spawn_stand_in(stand_in: &PlaceholderPlayer) -> Result<(), NetworkStop> {
+    if stand_in.is_list_only() {
+        return Ok(());
+    }
+    if stand_in.truth(crate::original_names::NOT_SPAWNED_KEY) {
+        return Err(NetworkStop::new(
+            StopKind::Throws,
+            Site::FirstSyncStandInSpawn,
+        ));
+    }
+    if !matches!(stand_in.get(GUI_KEY), Some(SkinValue::Object(_))) {
+        return Err(NetworkStop::new(
+            StopKind::Throws,
+            Site::FirstSyncStandInSpawn,
+        ));
+    }
+    Err(NetworkStop::new(
+        StopKind::Untranslated,
+        Site::FirstSyncStandInSpawn,
+    ))
 }
 
 /// An announced connection: a spectator's leaves no trigger initiator, a

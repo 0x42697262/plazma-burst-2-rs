@@ -15,12 +15,22 @@ use pb2_js_number::to_int32;
 pub struct Atoms {
     /// Horizontal positions.
     pub ax: Vec<f64>,
+    /// `ax.undefined`: the property `"undefined"` of `ax`, written when a
+    /// stand-in player's body updates an atom whose index property is
+    /// `undefined`; `None` until then.
+    pub ax_at_undefined: Option<f64>,
     /// Vertical positions.
     pub ay: Vec<f64>,
+    /// `ay.undefined`: as [`Atoms::ax_at_undefined`].
+    pub ay_at_undefined: Option<f64>,
     /// Horizontal speeds.
     pub atox: Vec<f64>,
+    /// `atox.undefined`: as [`Atoms::ax_at_undefined`].
+    pub atox_at_undefined: Option<f64>,
     /// Vertical speeds.
     pub atoy: Vec<f64>,
+    /// `atoy.undefined`: as [`Atoms::ax_at_undefined`].
+    pub atoy_at_undefined: Option<f64>,
     /// Radii.
     pub arad: Vec<f64>,
     /// `arad.undefined`: the property `"undefined"` of the radii, which a trigger's

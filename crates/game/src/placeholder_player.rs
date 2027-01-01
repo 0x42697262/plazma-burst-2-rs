@@ -39,6 +39,42 @@ pub const IO_KEY: &str = "io";
 /// The key `visible`.
 pub const VISIBLE_KEY: &str = "visible";
 
+/// The key `x`.
+pub const HORIZONTAL_KEY: &str = "x";
+
+/// The key `y`.
+pub const VERTICAL_KEY: &str = "y";
+
+/// The key `tox`.
+pub const TOX_KEY: &str = "tox";
+
+/// The key `toy`.
+pub const TOY_KEY: &str = "toy";
+
+/// The key `tarx`.
+pub const TARX_KEY: &str = "tarx";
+
+/// The key `tary`.
+pub const TARY_KEY: &str = "tary";
+
+/// The key `curwea`.
+pub const CURWEA_KEY: &str = "curwea";
+
+/// The key `scale`.
+pub const SCALE_KEY: &str = "scale";
+
+/// The key `sit`.
+pub const SIT_KEY: &str = "sit";
+
+/// The key `gui`.
+pub const GUI_KEY: &str = "gui";
+
+/// The key `effects`.
+pub const EFFECTS_KEY: &str = "effects";
+
+/// The key `alpha`.
+pub const ALPHA_KEY: &str = "alpha";
+
 /// A stand-in player: its own properties, each key with its value, in
 /// the order they were made (none of its keys is an array index: a key
 /// that is one stops where it would be added, see [`PlaceholderPlayer::set`]).
@@ -144,8 +180,66 @@ impl PlaceholderPlayer {
 
     /// The property `key` read as a condition; `false` for a member of
     /// `Object.prototype`, which none of the callers' keys is.
-    fn truth(&self, key: &str) -> bool {
+    #[must_use]
+    pub fn truth(&self, key: &str) -> bool {
         self.get(key).is_some_and(|value| value.is_truthy())
+    }
+
+    /// The property `key` converted to a number as JavaScript `ToNumber`
+    /// converts it (`NaN` for `undefined`, objects or non-numeric text).
+    #[must_use]
+    pub fn number(&self, key: &str) -> f64 {
+        self.get(key).map_or(f64::NAN, |value| value.to_number())
+    }
+
+    /// `player.effects.length = 0`: clears an array held at `effects`;
+    /// returns `false` where `effects` is `undefined` or `null` (which
+    /// throws a `TypeError`), and `true` for any other value.
+    pub fn clear_effects(&mut self) -> bool {
+        let Some((_, held)) = self
+            .properties
+            .iter_mut()
+            .find(|(name, _)| name == EFFECTS_KEY)
+        else {
+            return false;
+        };
+        match held {
+            SkinValue::Undefined | SkinValue::Null => false,
+            SkinValue::Array(items) => {
+                items.clear();
+                true
+            }
+            SkinValue::Object(entries) => {
+                if let Some((_, value)) = entries.iter_mut().find(|(key, _)| key == "length") {
+                    *value = SkinValue::Number(0.0);
+                } else {
+                    entries.push((String::from("length"), SkinValue::Number(0.0)));
+                }
+                true
+            }
+            SkinValue::Boolean(_) | SkinValue::Number(_) | SkinValue::Text(_) => true,
+        }
+    }
+
+    /// `if (player.gui) { player.gui.visible = true; player.gui.alpha = 1; }`:
+    /// updates `visible` and `alpha` when `gui` is a plain object, does
+    /// nothing when `gui` is falsy or primitive.
+    pub fn show_gui(&mut self) {
+        let Some((_, SkinValue::Object(entries))) =
+            self.properties.iter_mut().find(|(name, _)| name == GUI_KEY)
+        else {
+            return;
+        };
+        for (key, value) in [
+            (VISIBLE_KEY, SkinValue::Boolean(true)),
+            (ALPHA_KEY, SkinValue::Number(1.0)),
+        ] {
+            if let Some((_, held)) = entries.iter_mut().find(|(name, _)| name == key) {
+                *held = value;
+            } else {
+                entries.push((String::from(key), value));
+            }
+        }
     }
 }
 
