@@ -25,15 +25,58 @@
 use crate::desktop::game::display::paths::{
     LinearGradient, Paint, Target, clip_polygon, fill_contours, fill_polygon, stroke_hairline,
 };
-use crate::desktop::game::display::{Context, Matrix};
+use crate::desktop::game::display::{Blending, Context, Matrix};
 use num_traits::ToPrimitive;
 use tiny_skia::Pixmap;
 
-/// Half the bar's width, `w`.
+/// Whether a health bar belongs to a character or to a vehicle
+/// (`HUD.CreateGUI`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum GuiKind {
+    /// A character's bar: `w = 29.25`, `h = 4`, red gradient.
+    #[default]
+    Character,
+    /// A vehicle's bar: `w = 59.95`, `h = 8`, blue gradient.
+    Vehicle,
+}
+
+impl GuiKind {
+    /// Half the bar's width, `w`.
+    const fn half_width(self) -> f64 {
+        match self {
+            Self::Character => HALF_WIDTH,
+            Self::Vehicle => VEHICLE_HALF_WIDTH,
+        }
+    }
+
+    /// The bar's height, `h`.
+    const fn height(self) -> f64 {
+        match self {
+            Self::Character => HEIGHT,
+            Self::Vehicle => VEHICLE_HEIGHT,
+        }
+    }
+
+    /// The bar's normal fill gradient colors.
+    const fn colors(self) -> [[u8; 3]; 2] {
+        match self {
+            Self::Character => COLORS,
+            Self::Vehicle => VEHICLE_COLORS,
+        }
+    }
+}
+
+/// Half a character bar's width, `w`.
 const HALF_WIDTH: f64 = 29.25;
 
-/// The bar's height, `h`.
+/// A character bar's height, `h`.
 const HEIGHT: f64 = 4.0;
+
+/// Half a vehicle bar's width, `w`.
+const VEHICLE_HALF_WIDTH: f64 = 59.95;
+
+/// A vehicle bar's height, `h`.
+const VEHICLE_HEIGHT: f64 = 8.0;
 
 /// The bar's top, `y`.
 const TOP: f64 = -1.0;
@@ -46,6 +89,9 @@ const GRADIENT_LINE: ((f32, f32), (f32, f32)) = ((0.0, -1.0), (0.0, 7.0));
 
 /// A character's colors, `#FF0000` and `#990000`.
 const COLORS: [[u8; 3]; 2] = [[0xFF, 0x00, 0x00], [0x99, 0x00, 0x00]];
+
+/// A vehicle's colors, `#6393FF` and `#2D62B0`.
+const VEHICLE_COLORS: [[u8; 3]; 2] = [[0x63, 0x93, 0xFF], [0x2D, 0x62, 0xB0]];
 
 /// Frame 2's colors while `fps_now % 250 < 125` (`#00FF09`, `#009905`),
 /// then the others (`#00C206`, `#016D04`).
@@ -75,12 +121,14 @@ const FADE_STEP: f64 = 0.1;
 
 /// The trapezoid of the frame and the clip: `(-w, y)`, `(w, y)`,
 /// `(w-h, y+h)`, `(-w+h, y+h)`.
-const fn corners() -> [(f64, f64); 4] {
+const fn corners(kind: GuiKind) -> [(f64, f64); 4] {
+    let half_width = kind.half_width();
+    let height = kind.height();
     [
-        (-HALF_WIDTH, TOP),
-        (HALF_WIDTH, TOP),
-        (HALF_WIDTH - HEIGHT, TOP + HEIGHT),
-        (-HALF_WIDTH + HEIGHT, TOP + HEIGHT),
+        (-half_width, TOP),
+        (half_width, TOP),
+        (half_width - height, TOP + height),
+        (-half_width + height, TOP + height),
     ]
 }
 
@@ -98,8 +146,8 @@ fn single(points: &[(f64, f64)]) -> Option<Vec<(f32, f32)>> {
 /// and its outline of 1 around them (`UpdateBitmapIfNeeded`); the
 /// trapezoid filled black, then stroked. `None` where the canvas cannot
 /// be made.
-pub(crate) fn outline() -> Option<(Pixmap, (f64, f64))> {
-    let points = corners();
+pub(crate) fn outline(kind: GuiKind) -> Option<(Pixmap, (f64, f64))> {
+    let points = corners(kind);
     let (left, top, right, bottom) = points.iter().fold(
         (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64),
         |(left, top, right, bottom), (horizontal, vertical)| {
@@ -120,32 +168,35 @@ pub(crate) fn outline() -> Option<(Pixmap, (f64, f64))> {
         canvas: &mut canvas,
         matrix: Matrix::IDENTITY.translate(-left + OUTLINE, -top + OUTLINE),
         alpha: 1.0,
+        blending: Blending::Normal,
     };
     fill_polygon(&mut target, &path, None, &Paint::Black)?;
     stroke_hairline(&mut target, &path)?;
     Some((canvas, (left - OUTLINE, top - OUTLINE)))
 }
 
-/// The fill of a bar keeping `share`, redrawn in `colors`, drawn into
-/// `canvas` under `context` (`gui.h.redraw`): the context clipped to the
-/// trapezoid, the gradient of the colors filling
+/// The fill of a bar of `kind` keeping `share`, redrawn in `colors`,
+/// drawn into `canvas` under `context` (`gui.h.redraw`): the context
+/// clipped to the trapezoid, the gradient of the colors filling
 /// `rect(-w, y, w*2*share, h)`.
 pub(crate) fn draw_bar(
     canvas: &mut Pixmap,
     context: Context,
-    (share, colors): (f64, [[u8; 3]; 2]),
+    (kind, share, colors): (GuiKind, f64, [[u8; 3]; 2]),
 ) -> Option<()> {
-    let Some(clip) = clip_polygon(canvas, context.matrix, &single(&corners())?) else {
+    let half_width = kind.half_width();
+    let Some(clip) = clip_polygon(canvas, context.matrix, &single(&corners(kind))?) else {
         return Some(());
     };
     let mut target = Target {
         canvas,
         matrix: context.matrix,
         alpha: context.alpha,
+        blending: context.blending,
     };
-    let (left, top) = ((-HALF_WIDTH).to_f32()?, TOP.to_f32()?);
-    let width = (HALF_WIDTH * 2.0 * share).to_f32()?;
-    let height = HEIGHT.to_f32()?;
+    let (left, top) = ((-half_width).to_f32()?, TOP.to_f32()?);
+    let width = (half_width * 2.0 * share).to_f32()?;
+    let height = kind.height().to_f32()?;
     let is_drawn = width.is_finite() && !(width == 0.0 && height == 0.0);
     if is_drawn {
         let paint = Paint::Linear(LinearGradient {
@@ -161,7 +212,7 @@ pub(crate) fn draw_bar(
         )?;
     }
     if share.is_nan() || share > 1.0 {
-        draw_dots(&mut target, share)?;
+        draw_dots(&mut target, half_width, share)?;
     }
     Some(())
 }
@@ -179,7 +230,7 @@ fn rectangle_points((left, top, width, height): (f32, f32, f32, f32)) -> [(f32, 
 /// The three dots after the fill: red at a share that is not a number,
 /// else black, `drawRect(w - 5 - 2*i, y + 1.5, 1, 1)` for `i` from 0
 /// to 2, filled as one path.
-fn draw_dots(target: &mut Target<'_>, share: f64) -> Option<()> {
+fn draw_dots(target: &mut Target<'_>, half_width: f64, share: f64) -> Option<()> {
     let (side, inset, gap, drop) = DOTS;
     let paint = if share.is_nan() {
         Paint::Solid(NOT_A_NUMBER_DOTS)
@@ -188,7 +239,7 @@ fn draw_dots(target: &mut Target<'_>, share: f64) -> Option<()> {
     };
     let mut contours = Vec::new();
     for step in [0.0, 1.0, 2.0] {
-        let left = (HALF_WIDTH - inset - gap * step).to_f32()?;
+        let left = (half_width - inset - gap * step).to_f32()?;
         let top = (TOP + drop).to_f32()?;
         contours.push(rectangle_points((left, top, side.to_f32()?, side.to_f32()?)).to_vec());
     }
@@ -197,17 +248,18 @@ fn draw_dots(target: &mut Target<'_>, share: f64) -> Option<()> {
 
 /// `drawRect(-w, y, w*2*share, h)` of the fill, which widens the bar
 /// graphics' bounds.
-pub(crate) fn bar_rectangle(share: f64) -> (f64, f64, f64, f64) {
-    (-HALF_WIDTH, TOP, HALF_WIDTH * 2.0 * share, HEIGHT)
+pub(crate) fn bar_rectangle(kind: GuiKind, share: f64) -> (f64, f64, f64, f64) {
+    let half_width = kind.half_width();
+    (-half_width, TOP, half_width * 2.0 * share, kind.height())
 }
 
-/// The fill's colors at clip frame `frame` and `fps_now`.
-fn fill_colors(frame: f64, fps_now: f64) -> [[u8; 3]; 2] {
+/// The fill's colors for `kind` at clip frame `frame` and `fps_now`.
+fn fill_colors(kind: GuiKind, frame: f64, fps_now: f64) -> [[u8; 3]; 2] {
     let is_damaged = frame == DAMAGE_FRAME;
     if is_damaged {
         damage_colors(fps_now)
     } else {
-        COLORS
+        kind.colors()
     }
 }
 
@@ -250,9 +302,12 @@ fn changes_width(kept: f64, new: f64, (width, render_scale): (f64, f64)) -> bool
     kept_pixels != new_pixels
 }
 
-/// What a character's `gui` clip keeps between the page's events.
+/// What a character's or vehicle's `gui` clip keeps between the page's
+/// events.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct GuiState {
+    /// Character or vehicle bar geometry and normal colors.
+    pub(crate) kind: GuiKind,
     /// `gui.visible`.
     pub(crate) visible: bool,
     /// `gui.alpha`.
@@ -266,24 +321,37 @@ pub(crate) struct GuiState {
 }
 
 impl Default for GuiState {
-    /// A new clip: visible, opaque, at frame 1, and its bar at the share
-    /// 1 that `gui.h.scaleX = 1` gives it.
+    /// A new character clip: visible, opaque, at frame 1, and its bar at
+    /// the share 1 that `gui.h.scaleX = 1` gives it.
     fn default() -> Self {
-        Self {
-            visible: true,
-            alpha: 1.0,
-            frame: 1.0,
-            share: 1.0,
-            colors: COLORS,
-        }
+        Self::of_kind(GuiKind::Character)
     }
 }
 
 impl GuiState {
+    /// A new `gui` clip of `kind`: visible, opaque, at frame 1 and full
+    /// share.
+    pub(crate) fn of_kind(kind: GuiKind) -> Self {
+        Self {
+            kind,
+            visible: true,
+            alpha: 1.0,
+            frame: 1.0,
+            share: 1.0,
+            colors: kind.colors(),
+        }
+    }
+
     /// The setter of `gui.h.scaleX` at `render_scale`, redrawing at
     /// `fps_now` when it keeps the share.
     pub(crate) fn set_share(&mut self, new: f64, (render_scale, fps_now): (f64, f64)) {
-        if self.visible && changes_width(self.share, new, (HALF_WIDTH * 2.0, render_scale)) {
+        if self.visible
+            && changes_width(
+                self.share,
+                new,
+                (self.kind.half_width() * 2.0, render_scale),
+            )
+        {
             self.share = new;
             self.redraw(fps_now);
         }
@@ -297,15 +365,15 @@ impl GuiState {
     }
 
     /// `gui.h.redraw`'s colors: frame 2's pair of the moment `fps_now`,
-    /// else the character's.
+    /// else the bar's own normal colors.
     pub(crate) fn redraw(&mut self, fps_now: f64) {
-        self.colors = fill_colors(self.frame, fps_now);
+        self.colors = fill_colors(self.kind, self.frame, fps_now);
     }
 
-    /// The game's update of the bar while it is visible: the share of
-    /// health (1.1 above full) while `real_hea` is above 0; else the bar
-    /// empties and fades by 0.1 times `gspeed`, then hides. `clock` is the
-    /// render scale and `fps_now`.
+    /// The game's update of a character bar while it is visible: the share
+    /// of health (1.1 above full) while `real_hea` is above 0; else the
+    /// bar empties and fades by 0.1 times `gspeed`, then hides. `clock` is
+    /// the render scale and `fps_now`.
     pub(crate) fn update(&mut self, health: (f64, f64, f64), gspeed: f64, clock: (f64, f64)) {
         let (real_hea, hea, hmax) = health;
         if !self.visible {
@@ -318,6 +386,24 @@ impl GuiState {
                 hea / hmax
             };
             self.set_share(share, clock);
+        } else if self.alpha > 0.0 {
+            self.set_share(0.0, clock);
+            self.alpha -= FADE_STEP * gspeed;
+        } else {
+            self.visible = false;
+        }
+    }
+
+    /// The game's update of a vehicle bar while it is visible: `hea / hmax`
+    /// while `hea > 0`, else the bar empties and fades by 0.1 times
+    /// `gspeed`, then hides.
+    pub(crate) fn update_vehicle(&mut self, health: (f64, f64), gspeed: f64, clock: (f64, f64)) {
+        let (hea, hmax) = health;
+        if !self.visible {
+            return;
+        }
+        if hea > 0.0 {
+            self.set_share(hea / hmax, clock);
         } else if self.alpha > 0.0 {
             self.set_share(0.0, clock);
             self.alpha -= FADE_STEP * gspeed;

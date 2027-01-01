@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/vehicles.rs",
+  "items": [
+    {
+      "item": "VehicleLooks",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "AssembleVehicleMovieClip",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1859–2027",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

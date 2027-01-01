@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/flares.rs",
+  "items": [
+    {
+      "item": "FlareLooks",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "lens_flare assembly",
+          "file": "game/scripts/flash.js",
+          "lines": "227–247",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

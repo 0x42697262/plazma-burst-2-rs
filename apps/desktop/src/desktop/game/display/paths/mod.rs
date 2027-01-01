@@ -452,7 +452,8 @@ fn source_over(source: [u16; 4], pixel: PremultipliedColorU8) -> Option<Premulti
     )
 }
 
-/// Where a shape is drawn: the canvas, the transform and the opacity.
+/// Where a shape is drawn: the canvas, the transform, the opacity and
+/// the blend mode.
 #[derive(Debug)]
 pub(crate) struct Target<'canvas> {
     /// The canvas.
@@ -461,6 +462,8 @@ pub(crate) struct Target<'canvas> {
     pub(crate) matrix: Matrix,
     /// `globalAlpha`.
     pub(crate) alpha: f64,
+    /// `globalCompositeOperation`.
+    pub(crate) blending: crate::desktop::game::display::Blending,
 }
 
 /// The pixel at `(column, row)` of `canvas`, `None` outside.
@@ -707,7 +710,13 @@ fn blend_solid(
     let scale = |value: u8, by: u16| (u16::from(value) * by + u16::from(value)) >> 8;
     let mut blended = [0_u8; 4];
     let alpha = u16::from(coverage);
-    if is_mask {
+    if target.blending == crate::desktop::game::display::Blending::Additive {
+        let scaled =
+            source.map(|value| u8::try_from((u16::from(value) * (alpha + 1)) >> 8).unwrap_or(FULL));
+        for (slot, (top, bottom)) in blended.iter_mut().zip(scaled.iter().zip(under)) {
+            *slot = bottom.saturating_add(*top);
+        }
+    } else if is_mask {
         for (slot, (top, bottom)) in blended.iter_mut().zip(source.iter().zip(under)) {
             *slot = u8::try_from(scale(*top, alpha) + scale(bottom, 255 - alpha)).ok()?;
         }
@@ -767,19 +776,37 @@ fn blend_translucent(
     let pixel = *target.canvas.pixels().get(index)?;
     let under = [pixel.red(), pixel.green(), pixel.blue(), pixel.alpha()];
     let [red, green, blue, alpha] = color;
-    let blended = if is_mask {
-        crate::desktop::game::display::text::blend_mask_pixel(color, coverage, under)
-    } else {
-        let premultiplied = [
-            multiply_rounded(red, alpha),
-            multiply_rounded(green, alpha),
-            multiply_rounded(blue, alpha),
-            alpha,
-        ];
-        let scale = u16::from(coverage) + 1;
-        let scaled = premultiplied
-            .map(|value| u8::try_from((u16::from(value) * scale) >> 8).unwrap_or(FULL));
-        color32(under, scaled)
+    let blended = match (target.blending, is_mask) {
+        (crate::desktop::game::display::Blending::Additive, _) => {
+            let premultiplied = [
+                multiply_rounded(red, alpha),
+                multiply_rounded(green, alpha),
+                multiply_rounded(blue, alpha),
+                alpha,
+            ];
+            let scale = u16::from(coverage) + 1;
+            let scaled = premultiplied
+                .map(|value| u8::try_from((u16::from(value) * scale) >> 8).unwrap_or(FULL));
+            [
+                under[0].saturating_add(scaled[0]),
+                under[1].saturating_add(scaled[1]),
+                under[2].saturating_add(scaled[2]),
+                under[3].saturating_add(scaled[3]),
+            ]
+        }
+        (_, true) => crate::desktop::game::display::text::blend_mask_pixel(color, coverage, under),
+        (_, false) => {
+            let premultiplied = [
+                multiply_rounded(red, alpha),
+                multiply_rounded(green, alpha),
+                multiply_rounded(blue, alpha),
+                alpha,
+            ];
+            let scale = u16::from(coverage) + 1;
+            let scaled = premultiplied
+                .map(|value| u8::try_from((u16::from(value) * scale) >> 8).unwrap_or(FULL));
+            color32(under, scaled)
+        }
     };
     let [red, green, blue, alpha] = blended;
     *target.canvas.pixels_mut().get_mut(index)? =

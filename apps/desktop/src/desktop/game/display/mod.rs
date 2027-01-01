@@ -271,10 +271,12 @@ pub(crate) struct ShapeRectangle {
     pub(crate) stroke: Option<(f64, [u8; 4])>,
 }
 
-/// The fill of a character's health bar
+/// The fill of a character's or vehicle's health bar
 /// ([`crate::desktop::game::display::paths::gui::draw_bar`]).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct BarFill {
+    /// Character or vehicle bar geometry.
+    pub(crate) kind: crate::desktop::game::display::paths::gui::GuiKind,
     /// The share of the bar's width it keeps.
     pub(crate) share: f64,
     /// The colors of its last redraw, red, green and blue at 0 and 1.
@@ -392,7 +394,7 @@ pub(crate) fn bounds(operations: &[Operation]) -> (f64, f64, f64, f64) {
                 }
                 Operation::Bitmap(fill) => fill.corners,
                 Operation::Bar(fill) => rectangle_corners(
-                    crate::desktop::game::display::paths::gui::bar_rectangle(fill.share),
+                    crate::desktop::game::display::paths::gui::bar_rectangle(fill.kind, fill.share),
                 ),
             };
             corners.iter().fold(
@@ -556,7 +558,7 @@ pub(crate) fn render_recording(
                         let _ = crate::desktop::game::display::paths::gui::draw_bar(
                             surface.canvas,
                             inside,
-                            (fill.share, fill.colors),
+                            (fill.kind, fill.share, fill.colors),
                         );
                     }
                 }
@@ -872,6 +874,7 @@ fn draw_shape(canvas: &mut Pixmap, context: Context, shape: &ShapeRectangle) -> 
         canvas,
         matrix: context.matrix,
         alpha: context.alpha,
+        blending: context.blending,
     };
     if let Some(paint) = color_paint(shape.fill, context.alpha) {
         fill_polygon(
@@ -911,6 +914,7 @@ fn draw_segments(canvas: &mut Pixmap, context: Context, lines: &StrokeSegments) 
         canvas,
         matrix: context.matrix,
         alpha: context.alpha,
+        blending: context.blending,
     };
     stroke_segments(&mut target, &single?, lines.width.to_f32()?, lines.color)
 }

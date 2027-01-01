@@ -1,4 +1,4 @@
-use crate::desktop::game::display::paths::gui::{draw_bar, outline};
+use crate::desktop::game::display::paths::gui::{GuiKind, draw_bar, outline};
 use crate::desktop::game::display::{
     BarFill, Clip, Context, DrawImage, Matrix, Operation, render_recursively,
 };
@@ -61,7 +61,7 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
         Pixmap::load_png(folder.join(name)).map_err(|error| format!("{name}: {error}"))
     };
     let mut failures = Vec::new();
-    let (frame, origin) = outline().ok_or("no frame")?;
+    let (frame, origin) = outline(GuiKind::Character).ok_or("no frame")?;
     let _ = frame.save_png(folder.join("app-outline.png"));
     let largest = largest_difference("outline", &frame, &load("outline.png")?);
     eprintln!("outline: largest difference {largest}");
@@ -86,7 +86,12 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
         };
         for share in SHARES {
             let mut bar = Pixmap::new(1600, 800).ok_or("no canvas")?;
-            draw_bar(&mut bar, context, (share, [[0xFF, 0, 0], [0x99, 0, 0]])).ok_or("no bar")?;
+            draw_bar(
+                &mut bar,
+                context,
+                (GuiKind::Character, share, [[0xFF, 0, 0], [0x99, 0, 0]]),
+            )
+            .ok_or("no bar")?;
             let mut gui = Pixmap::new(1600, 800).ok_or("no canvas")?;
             let clip = Clip {
                 graphics: Some(vec![Operation::Image(DrawImage {
@@ -96,6 +101,7 @@ fn the_health_bars_match_the_browsers() -> Result<(), String> {
                 })]),
                 children: vec![Clip {
                     graphics: Some(vec![Operation::Bar(BarFill {
+                        kind: GuiKind::Character,
                         share,
                         colors: [[0xFF, 0, 0], [0x99, 0, 0]],
                     })]),

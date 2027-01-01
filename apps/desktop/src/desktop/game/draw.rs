@@ -13,7 +13,7 @@ use num_traits::ToPrimitive;
 use pb2_game::atom::World;
 use pb2_game::contact::State;
 use pb2_game::page::Game;
-use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform};
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 /// Size of the cursor's cross, in stage pixels.
 const CURSOR_SIZE: f32 = 6.0;
@@ -105,15 +105,6 @@ fn color(red: u8, green: u8, blue: u8, alpha: u8) -> Paint<'static> {
     paint
 }
 
-fn rectangle(left: f64, top: f64, width: f64, height: f64) -> Option<Rect> {
-    Rect::from_xywh(
-        left.to_f32()?,
-        top.to_f32()?,
-        width.to_f32()?,
-        height.to_f32()?,
-    )
-}
-
 /// Owner kinds of an atom, by the owner index ranges of the original.
 fn atom_paint(state: &State, owner: f64) -> Paint<'static> {
     let is_in = |base: f64| owner >= base && owner < base + state.owner_range;
@@ -130,23 +121,6 @@ fn atom_paint(state: &State, owner: f64) -> Paint<'static> {
         return color(200, 200, 200, 255);
     }
     color(255, 255, 0, 255)
-}
-
-/// Draw the water.
-fn draw_level(frame: &mut Pixmap, game: &Game, view: &View<'_>) -> Option<()> {
-    let (state, world) = (&game.state, &game.world);
-    let transform = camera(state, view)?;
-    let water = color(40, 110, 220, 110);
-    let shapes = &world.water;
-    for (index, left) in shapes.wax.iter().enumerate() {
-        let top = shapes.way.get(index)?;
-        let width = shapes.waw.get(index)?;
-        let height = shapes.wah.get(index)?;
-        if let Some(area) = rectangle(*left, *top, *width, *height) {
-            frame.fill_rect(area, &water, transform, None);
-        }
-    }
-    Some(())
 }
 
 /// Draw each live constraint as a line and each live atom as a circle,
@@ -249,7 +223,6 @@ pub(crate) fn draw(frame: &mut Pixmap, assets: &mut Assets, game: &Game, view: &
     if assets.stage.draw(frame, view.stage, &stage).is_break() {
         return;
     }
-    let _ = draw_level(frame, game, view);
     let _ = draw_bodies(frame, game, view);
     let _ = draw_cursor(frame, view);
 }

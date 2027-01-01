@@ -90,12 +90,17 @@ pub(crate) struct Layers {
 /// screen; `decors` the decorations' clips.
 pub(crate) fn layers(
     game: &Game,
-    camera: (f64, f64),
-    (edges, decors): (Option<DrawImage>, DecorClips),
+    (camera, moment): ((f64, f64), f64),
+    (edges, decors, surface_links): (
+        Option<DrawImage>,
+        DecorClips,
+        &crate::desktop::game::display::decors::water::SurfaceLinkSamples,
+    ),
     (backgrounds, light_map): ((LayerBackgrounds, LayerBackgrounds), Option<Clip>),
 ) -> Layers {
     let level = &game.level;
     let state = &game.state;
+    let is_interpolated = state.unlimited_screen_refresh_rate && state.system_non_stop;
     let (back_backgrounds, front_backgrounds) = backgrounds;
     let mut back = background_children(back_backgrounds);
     for (index, texture) in level.surf_lnk.iter().enumerate() {
@@ -103,11 +108,10 @@ pub(crate) fn layers(
             .surf_lnk_to
             .get(index)
             .and_then(|door| pb2_game::atom::slot(*door))
-            .and_then(|door| state.doors.get(door));
-        let (horizontal, vertical) = door.map_or(
-            (texture.position_horizontal, texture.position_vertical),
-            |door| (door.position_horizontal, door.position_vertical),
-        );
+            .and_then(|door| state.doors.get(door))
+            .map(|door| (door.position_horizontal, door.position_vertical));
+        let (horizontal, vertical) =
+            surface_links.door_position(index, texture, door, (moment, is_interpolated));
         back.push(texture_clip(texture, horizontal, vertical));
     }
     for texture in &level.box_textures {
@@ -123,6 +127,7 @@ pub(crate) fn layers(
     });
     let (front_loaded, front_added) = decors.front;
     let mut front: Vec<Clip> = light_map.into_iter().collect();
+    front.extend(decors.waters);
     front.extend(front_backgrounds.far);
     front.extend(front_loaded);
     front.push(front_backgrounds.shared);

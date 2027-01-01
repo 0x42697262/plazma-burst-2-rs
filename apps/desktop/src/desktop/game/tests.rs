@@ -490,7 +490,9 @@ fn stage_and_screenshot_with_save(
         .map_err(|error| error.to_string())?;
     let mut assets =
         crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
-    let time = Cell::new(START);
+    let steps = frame_steps(&root, frames)?;
+    let start_clock = recorded_start(&root, &steps).unwrap_or(START);
+    let time = Cell::new(start_clock);
     let draws = match recorded_draws(&root)? {
         Some(values) if frames == Frames::Recorded => {
             Draws::recorded_after(SEED, DECLARATION_FILLS, values)
@@ -510,7 +512,7 @@ fn stage_and_screenshot_with_save(
     .map_err(|stop| stop.to_string())?;
     pb2_game::page::input::pointer_move(&mut page, SCREENSHOT_POINTER.0, SCREENSHOT_POINTER.1);
     let inputs = recorded_inputs(&root)?;
-    for (ended, step) in frame_steps(&root, frames)?.into_iter().enumerate() {
+    for (ended, step) in steps.into_iter().enumerate() {
         for input in inputs.iter().filter(|input| input.dispatch == ended) {
             let now = time.get();
             time.set(now + input.after);
@@ -557,6 +559,19 @@ fn stage_and_screenshot_with_save(
             .map_err(|error| error.to_string())?;
     }
     Ok((frame, original))
+}
+
+/// The oracle's starting `Date.now()` (`render.json`'s `lastTickEnd`
+/// minus the sum of `steps`), so `getTimer()`-dependent effects (camera
+/// shake, blinking lamps) stay in phase with Chrome's screenshot.
+fn recorded_start(root: &Path, steps: &[f64]) -> Option<f64> {
+    if steps.is_empty() {
+        return None;
+    }
+    let text = std::fs::read_to_string(root.join("render.json")).ok()?;
+    let moment: Vec<f64> = serde_json::from_str(&text).ok()?;
+    let last_tick_end = *moment.first()?;
+    Some(last_tick_end - steps.iter().sum::<f64>())
 }
 
 /// The name the oracle types in the name prompt before it plays a map
@@ -708,15 +723,6 @@ const NOT_DRAWN: [Area; 5] = [
     (0, 140, 60, 160),
 ];
 
-/// The light markers of the walls map's lit corners, drawn by the
-/// lights, which the stage does not draw yet.
-const WALLS_LIGHTS: [Area; 4] = [
-    (58, 142, 82, 168),
-    (258, 142, 282, 168),
-    (638, 212, 662, 238),
-    (758, 212, 782, 238),
-];
-
 /// Each channel's difference between `app` and `original` outside
 /// `excluded`: its largest, its mean and how many differ by more than
 /// each of 0, 2, 4 and 8.
@@ -786,17 +792,16 @@ const WALLS_TOLERANCE: u8 = 15;
 /// `graphics_3d`, the box edge sprite's precached fills of `grass2`,
 /// `panel_top`, `panel_bottom`, `panel_top3`, `usurper_floor`,
 /// `industrial`, `pbfttp_concrete` and their corners, the textures
-/// around the map in `graphics_3d_front`) over the sky match the oracle's
-/// screenshot of the walls map (`target/screens/walls`, whole.ts with
-/// `PB2_SCREENSHOT`) outside what the stage does not draw yet, within
-/// [`WALLS_TOLERANCE`]. Ignored: it needs the local screenshot.
+/// around the map in `graphics_3d_front`, and the ledge hand holders)
+/// over the sky match the oracle's screenshot of the walls map
+/// (`target/screens/walls`, whole.ts with `PB2_SCREENSHOT`) outside
+/// what the stage does not draw yet, within [`WALLS_TOLERANCE`].
+/// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_walls_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) = stage_and_screenshot("walls", "screens/walls", Frames::Recorded)?;
-    let mut excluded = NOT_DRAWN.to_vec();
-    excluded.extend(WALLS_LIGHTS);
-    let (largest, mean, above) = difference_outside(&app, &original, &excluded);
+    let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!("walls: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
     assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
     Ok(())
@@ -1372,15 +1377,9 @@ fn the_character_states_match_the_oracle_screenshot() -> Result<(), String> {
 }
 
 /// The labels of the crouching map's characters in view (compared on
-/// their own, [`assert_labels`]), and the light markers at the lower
-/// corners of its two low boxes, which the stage does not draw yet; the
-/// health bars are drawn.
-const CROUCH_NOT_DRAWN: [Area; 4] = [
-    (260, 175, 470, 207),
-    (142, 198, 178, 228),
-    (188, 198, 228, 228),
-    (268, 198, 304, 228),
-];
+/// their own, [`assert_labels`]); the health bars and ledge hand
+/// holders are drawn.
+const CROUCH_NOT_DRAWN: [Area; 1] = [(260, 175, 470, 207)];
 
 /// The crouching map, played on the oracle's random values: at the
 /// screenshot one teammate rises from a crouch (`sit` 0.536) after its
@@ -1421,17 +1420,13 @@ fn the_crouching_characters_match_the_oracle_screenshot() -> Result<(), String> 
 
 /// What the stage does not draw yet in the crouching map's earlier
 /// screenshot: the labels (the first four, compared on their own,
-/// [`assert_labels`]), the cursor's text under the player and the light
-/// markers at the lower corners of the two low boxes.
-const CROUCH_UNDER_NOT_DRAWN: [Area; 8] = [
+/// [`assert_labels`]) and the cursor's text under the player.
+const CROUCH_UNDER_NOT_DRAWN: [Area; 5] = [
     (100, 224, 170, 240),
     (215, 224, 285, 240),
     (365, 208, 440, 224),
     (665, 156, 740, 174),
     (410, 326, 470, 352),
-    (145, 218, 175, 250),
-    (195, 218, 225, 250),
-    (275, 218, 305, 250),
 ];
 
 /// The crouching map at the end of its 21st dispatch
@@ -1643,5 +1638,80 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
         cross_largest <= HUD_TOLERANCE,
         "cross difference {cross_largest}"
     );
+    Ok(())
+}
+
+/// Largest difference allowed on the world clips screenshots (barrels,
+/// flares, switches, vehicles, water and moving door surface links):
+/// rotated vehicle bodies and additive lens flares over the JPEG sky
+/// widen its difference of 4 by up to 2.
+const WORLD_CLIPS_TOLERANCE: u8 = 6;
+
+/// What `vehicles_view` shows that the stage does not draw yet: the HUD
+/// counters, achievement line, top-right buttons, and the crosshair with
+/// its vehicle tooltip.
+const VEHICLES_VIEW_NOT_DRAWN: [Area; 4] = [
+    (0, 120, 300, 160),
+    (0, 415, 300, 440),
+    (590, 100, 800, 120),
+    (385, 305, 485, 355),
+];
+
+/// Barrels (orange, blue, red, damaged and broken with halves and
+/// debris), region switches (plain, red, blue), lens flares (plain and
+/// tinted), acid/plain/recolored water, moving door surface links and
+/// all eight vehicle kinds (`veh_jeep`, `veh_walker`, `veh_capsule`,
+/// `veh_crate`, `veh_drone`, `veh_rope`, `veh_hh`, `veh_corvette`)
+/// match the oracle's screenshots (`target/screens-input/world_clips`,
+/// `vehicles_view`, `water_custom` and `vehicle`) outside what the
+/// stage does not draw yet, within [`WORLD_CLIPS_TOLERANCE`]. Ignored:
+/// it needs the local screenshots.
+#[test]
+#[ignore = "needs the oracle's screenshots under target/"]
+fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
+    let mut failed = Vec::new();
+    for (map, folder, excluded) in [
+        (
+            "world_clips",
+            "screens-input/world_clips",
+            &GROUND_GUNS_NOT_DRAWN[..],
+        ),
+        (
+            "vehicles_view",
+            "screens-input/vehicles_view",
+            &VEHICLES_VIEW_NOT_DRAWN[..],
+        ),
+        (
+            "water_custom",
+            "screens-input/water_custom",
+            &GROUND_GUNS_NOT_DRAWN[..],
+        ),
+    ] {
+        let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
+        let (largest, mean, above) = difference_outside(&app, &original, excluded);
+        eprintln!(
+            "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        if largest > WORLD_CLIPS_TOLERANCE {
+            failed.push(format!("{map} {largest}"));
+        }
+    }
+    let (app, original) = stage_and_screenshot(
+        "quicksave_vehicle",
+        "screens-input/vehicle",
+        Frames::Recorded,
+    )?;
+    let (largest, mean, above) = difference_where(&app, &original, &|column, row| {
+        (300..600).contains(&column)
+            && (140..415).contains(&row)
+            && !((385..485).contains(&column) && (305..350).contains(&row))
+    });
+    eprintln!(
+        "quicksave_vehicle body+gui: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    if largest > WORLD_CLIPS_TOLERANCE {
+        failed.push(format!("quicksave_vehicle {largest}"));
+    }
+    assert!(failed.is_empty(), "largest differences {failed:?}");
     Ok(())
 }

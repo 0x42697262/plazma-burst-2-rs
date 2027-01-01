@@ -67,14 +67,35 @@ const LIGHT_TEXTURE: usize = EDGES_TEXTURE + 3;
 /// map's.
 const GUI_OUTLINE_TEXTURE: usize = LIGHT_TEXTURE + 1;
 
-/// The textures the stage makes before the backgrounds' images.
-const FIXED_TEXTURES: usize = GUI_OUTLINE_TEXTURE + 1;
+/// The texture of the vehicles' health bar frame, after the characters'.
+const VEHICLE_GUI_OUTLINE_TEXTURE: usize = GUI_OUTLINE_TEXTURE + 1;
 
-/// The font of the characters' labels, `px EuropeExt`.
+/// The textures the stage makes before the backgrounds' images.
+const FIXED_TEXTURES: usize = VEHICLE_GUI_OUTLINE_TEXTURE + 1;
+
+/// The font of the characters' and vehicles' labels, `px EuropeExt`.
 const LABEL_FONT: &str = "EuropeExtNonBold.otf";
 
-/// The labels' font size: 10 units at `text_quality_scale` 3.
+/// The character labels' font size: 10 units at `text_quality_scale` 3.
 const LABEL_SIZE: f64 = 30.0;
+
+/// The vehicle labels' font size: 16 units at `text_quality_scale` 3.
+const VEHICLE_LABEL_SIZE: f64 = 48.0;
+
+/// The vehicle labels' shadows: `DropShadowFilter(0, 0, 2*2, '#0000007f')`
+/// and `DropShadowFilter(1*2, 1*2, 0, '#000000')`.
+const VEHICLE_LABEL_SHADOWS: [crate::desktop::game::display::text::field::Shadow; 2] = [
+    crate::desktop::game::display::text::field::Shadow {
+        offset: (0.0, 0.0),
+        blur: 4.0,
+        color: [0, 0, 0, 0x7F],
+    },
+    crate::desktop::game::display::text::field::Shadow {
+        offset: (2.0, 2.0),
+        blur: 0.0,
+        color: [0, 0, 0, 0xFF],
+    },
+];
 
 /// The fonts of the decorations' text frames 41, 42 and 43: `px
 /// EuropeExt`, `px DejaVuSansMono` and `px Roboto`.
@@ -171,10 +192,16 @@ pub(crate) struct Stage {
     /// Where the health bar's frame is drawn in its clip, `None` where it
     /// could not be made.
     gui_origin: Option<(f64, f64)>,
+    /// Where the vehicle health bar's frame is drawn in its clip.
+    vehicle_gui_origin: Option<(f64, f64)>,
     /// The labels' font, `None` where it does not load.
     label_font: Option<crate::desktop::game::display::text::Font>,
-    /// The labels' precached canvases as their clips draw them.
+    /// The character labels' precached canvases as their clips draw them.
     labels: BTreeMap<LabelKey, DrawImage>,
+    /// The vehicle labels' precached canvases as their clips draw them.
+    vehicle_labels: BTreeMap<LabelKey, DrawImage>,
+    /// The six loaded lens flare library images `flare_1` to `flare_6`.
+    flare_textures: [Option<crate::desktop::game::display::decors::flares::FlareTexture>; 6],
     /// The fonts of the decorations' text frames, by frame; `None` where
     /// one does not load.
     decor_fonts: BTreeMap<usize, Option<crate::desktop::game::display::text::Font>>,
@@ -216,10 +243,19 @@ impl Stage {
             frame.height = 0.0;
         }
         let mut textures = vec![None; FIXED_TEXTURES];
-        let outline = crate::desktop::game::display::paths::gui::outline();
+        let outline = crate::desktop::game::display::paths::gui::outline(
+            crate::desktop::game::display::paths::gui::GuiKind::Character,
+        );
         let gui_origin = outline.as_ref().map(|(_, origin)| *origin);
         if let Some(slot) = textures.get_mut(GUI_OUTLINE_TEXTURE) {
             *slot = outline.map(|(canvas, _)| canvas);
+        }
+        let vehicle_outline = crate::desktop::game::display::paths::gui::outline(
+            crate::desktop::game::display::paths::gui::GuiKind::Vehicle,
+        );
+        let vehicle_gui_origin = vehicle_outline.as_ref().map(|(_, origin)| *origin);
+        if let Some(slot) = textures.get_mut(VEHICLE_GUI_OUTLINE_TEXTURE) {
+            *slot = vehicle_outline.map(|(canvas, _)| canvas);
         }
         Some(Self {
             root: root.to_path_buf(),
@@ -236,10 +272,13 @@ impl Stage {
             sheets: SpriteSheets::new(root),
             filtered: FilterCache::default(),
             gui_origin,
+            vehicle_gui_origin,
             label_font: std::fs::read(root.join("fonts").join(LABEL_FONT))
                 .ok()
                 .and_then(crate::desktop::game::display::text::Font::from_bytes),
             labels: BTreeMap::new(),
+            vehicle_labels: BTreeMap::new(),
+            flare_textures: [None; 6],
             decor_fonts: DECOR_TEXT_FONTS
                 .iter()
                 .map(|(frame, file)| {
@@ -464,6 +503,66 @@ impl Stage {
         }
     }
 
+    /// Precache each label the vehicles draw once: `HUD.CreateGUI(..., true)`.
+    fn update_vehicle_labels(&mut self, keys: Vec<LabelKey>) {
+        use crate::desktop::game::display::text::field::{Align, Field, precache};
+        for key in keys {
+            if self.vehicle_labels.contains_key(&key) {
+                continue;
+            }
+            let Some(font) = self.label_font.as_mut() else {
+                return;
+            };
+            let (text, color) = &key;
+            let field = Field {
+                text: &text.text,
+                is_truthy: text.is_truthy,
+                size: VEHICLE_LABEL_SIZE,
+                align: Align::Center,
+                color: *color,
+                shadows: &VEHICLE_LABEL_SHADOWS,
+                letter_spacing: 0.0,
+            };
+            let Some((canvas, (left, top))) = precache(font, &field) else {
+                continue;
+            };
+            let size = (f64::from(canvas.width()), f64::from(canvas.height()));
+            self.textures.push(Some(canvas));
+            let texture = self.textures.len() - 1;
+            self.vehicle_labels.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination: (left, top, size.0, size.1),
+                },
+            );
+        }
+    }
+
+    /// Load the six lens flare library bitmaps once when the level has
+    /// flares.
+    fn load_flares(&mut self) {
+        for (index, name) in crate::desktop::game::display::decors::flares::FLARE_IMAGES
+            .iter()
+            .enumerate()
+        {
+            if self.flare_textures.get(index).is_some_and(Option::is_some) {
+                continue;
+            }
+            self.load_image(name);
+            let Some(Some(image)) = self.images.get(name).cloned() else {
+                continue;
+            };
+            let size = (f64::from(image.width()), f64::from(image.height()));
+            self.textures.push(Some(image));
+            let texture = self.textures.len() - 1;
+            if let Some(slot) = self.flare_textures.get_mut(index) {
+                *slot = Some((texture, size));
+            }
+        }
+    }
+
     /// Precache each of the HUD's text fields once
     /// ([`crate::desktop::game::display::hud::HudText`]), without
     /// filters, with the fields' letter spacing.
@@ -607,6 +706,11 @@ impl Stage {
             explosion: self.sheets.loaded(EXPLOSION_PART),
             texts: Some(&self.decor_texts),
             sheets: Some(&self.sheets),
+            vehicle_gui: crate::desktop::game::display::decors::vehicles::VehicleGuiAssets {
+                outline: self.precached_image(VEHICLE_GUI_OUTLINE_TEXTURE, self.vehicle_gui_origin),
+                labels: Some(&self.vehicle_labels),
+            },
+            flares: self.flare_textures,
         };
         let mut character_parts = CharacterParts {
             gui_outline: self.precached_image(GUI_OUTLINE_TEXTURE, self.gui_origin),
@@ -622,8 +726,8 @@ impl Stage {
             .clips(view.game, (&parts, &character_clip), view.moment);
         let layers = crate::desktop::game::display::walls::layers(
             view.game,
-            view.camera,
-            (self.edges_image(), decors),
+            (view.camera, view.moment),
+            (self.edges_image(), decors, view.decors.surface_links()),
             (backgrounds, light_map),
         );
         let mut children = vec![
@@ -688,7 +792,33 @@ impl Stage {
                 let _ = self.sheets.part(part, &mut self.textures);
             }
         }
+        if !view.game.world.barrels.is_empty() {
+            for part in crate::desktop::game::display::decors::barrels::BARREL_PARTS {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+        }
+        if crate::desktop::game::display::decors::vehicles::has_vehicles(&view.game.world.vehicles)
+        {
+            for part in crate::desktop::game::display::decors::vehicles::VEHICLE_PARTS {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+        }
+        if view
+            .game
+            .level
+            .regions
+            .iter()
+            .any(|region| region.switch.is_some())
+        {
+            for part in crate::desktop::game::display::decors::switches::SWITCH_PARTS {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+        }
+        if !view.game.world.flares.flare.is_empty() {
+            self.load_flares();
+        }
         self.update_labels(view.characters.labels(view.game));
+        self.update_vehicle_labels(view.decors.vehicle_labels(view.game));
         self.update_hud_texts(view.hud.texts(view.game));
         self.update_decor_texts(view.decors.texts(view.game));
         self.canvas.fill(Color::TRANSPARENT);

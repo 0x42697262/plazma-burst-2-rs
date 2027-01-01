@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/barrels.rs",
+  "items": [
+    {
+      "item": "BarrelLooks",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "AssembleBarrelMovieClip",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1794–1857",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

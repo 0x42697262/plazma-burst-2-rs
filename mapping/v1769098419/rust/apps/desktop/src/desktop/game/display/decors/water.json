@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/water.rs",
+  "items": [
+    {
+      "item": "water_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "water clip frames and colors",
+          "file": "game/scripts/flash.js",
+          "lines": "144–185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SurfaceLinkSamples",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "door surface link interpolation",
+          "file": "game/scripts/frame2.js",
+          "lines": "38748–38754",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

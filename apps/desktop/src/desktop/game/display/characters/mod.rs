@@ -608,6 +608,7 @@ impl CharacterLook {
             children: vec![
                 Clip {
                     graphics: Some(vec![Operation::Bar(BarFill {
+                        kind: crate::desktop::game::display::paths::gui::GuiKind::Character,
                         share: kept.gui.share,
                         colors: kept.gui.colors,
                     })]),

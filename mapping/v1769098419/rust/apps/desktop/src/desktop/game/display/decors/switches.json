@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/display/decors/switches.rs",
+  "items": [
+    {
+      "item": "SwitchLooks",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "switchh assembly",
+          "file": "game/scripts/flash.js",
+          "lines": "271–278",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SwitchLooks::animate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "region switch animation loop",
+          "file": "game/scripts/frame2.js",
+          "lines": "28275–28305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

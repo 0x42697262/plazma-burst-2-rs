@@ -383,9 +383,16 @@ fn the_walls_layers_follow_the_loader() {
     );
     let no_decors = crate::desktop::game::display::decors::DecorClips {
         game_layer: Vec::new(),
+        waters: Vec::new(),
         front: (Vec::new(), Vec::new()),
     };
-    let made_layers = layers(&game, (400.0, 215.0), (None, no_decors), (made, None));
+    let no_links = crate::desktop::game::display::decors::water::SurfaceLinkSamples::default();
+    let made_layers = layers(
+        &game,
+        ((400.0, 215.0), 0.0),
+        (None, no_decors, &no_links),
+        (made, None),
+    );
     let (back, front) = (made_layers.back, made_layers.front);
     for layer in [&back, &front, &made_layers.game] {
         assert_eq!((layer.horizontal, layer.vertical), (400.0, 215.0));

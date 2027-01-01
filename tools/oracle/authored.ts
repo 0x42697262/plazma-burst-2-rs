@@ -175,6 +175,9 @@ export const maps = [
   "plasma_explosion",
   "gun_laser",
   "violence_off",
+  "world_clips",
+  "vehicles_view",
+  "water_custom",
 ];
 
 /**

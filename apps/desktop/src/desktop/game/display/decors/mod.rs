@@ -53,9 +53,14 @@
 //! # Incomplete
 //! A custom image's bitmap is not drawn, and the occlusion test takes
 //! the bitmap as 30 by 30 whether or not it holds a custom image.
+pub(crate) mod barrels;
 pub(crate) mod effects;
+pub(crate) mod flares;
 pub(crate) mod guns;
 pub(crate) mod projectiles;
+pub(crate) mod switches;
+pub(crate) mod vehicles;
+pub(crate) mod water;
 use crate::desktop::game::display::color::ColorTransform;
 use crate::desktop::game::display::sheet::Part;
 use crate::desktop::game::display::{Blending, Clip, DrawImage, Operation, bounds};
@@ -310,8 +315,10 @@ pub(crate) enum FrontChild {
     Decor(usize),
     /// A sprite of the frame logic.
     Sprite(usize),
-    /// What the loader adds after the decorations: the lens flares, the
-    /// shared and attached front backgrounds, the textures around the map.
+    /// A lens flare clip added during level load.
+    Flare(usize),
+    /// What the loader adds after the decorations: the shared and attached
+    /// front backgrounds, the textures around the map.
     LoadEnd,
     /// The clip of effect slot `at`.
     Effect(usize),
@@ -330,6 +337,12 @@ pub(crate) enum GameChild {
     Decor(usize),
     /// The falkok ship of decoration `at`.
     Ship(usize),
+    /// The switch clip of region `at`.
+    Switch(usize),
+    /// The clip of barrel `at`.
+    Barrel(usize),
+    /// The clip of vehicle `at`.
+    Vehicle(usize),
     /// The clip of character `at`, which the loader adds at the top.
     Character(usize),
     /// The clip of effect slot `at`
@@ -347,8 +360,8 @@ pub(crate) enum GameChild {
 /// them, and the order of the children of `game`.
 #[derive(Debug, Default)]
 pub(crate) struct DecorLook {
-    /// The decorations, their ships, the characters and the effects in
-    /// `game`, bottom first.
+    /// The decorations, their ships, switches, barrels, vehicles,
+    /// characters, guns, effects and projectiles in `game`, bottom first.
     game_layer: Vec<GameChild>,
     /// The effects' clips' interpolation samples.
     effect_samples: crate::desktop::game::display::decors::effects::EffectSamples,
@@ -356,6 +369,20 @@ pub(crate) struct DecorLook {
     projectiles: crate::desktop::game::display::decors::projectiles::ProjectileLooks,
     /// What the events set of the guns' children, by gun.
     gun_children: BTreeMap<usize, crate::desktop::game::display::decors::guns::GunChildren>,
+    /// What the events set of the barrel clips.
+    barrels: crate::desktop::game::display::decors::barrels::BarrelLooks,
+    /// What the events set of the vehicle clips.
+    vehicles: crate::desktop::game::display::decors::vehicles::VehicleLooks,
+    /// What the events set of the region switch clips.
+    switches: crate::desktop::game::display::decors::switches::SwitchLooks,
+    /// What the events set of the lens flare clips.
+    flares: crate::desktop::game::display::decors::flares::FlareLooks,
+    /// Shown water clips in `graphics_3d_front` order (after `shadowbmp`).
+    waters: Vec<usize>,
+    /// Interpolation samples of the visible doors' surface links.
+    surface_links: crate::desktop::game::display::decors::water::SurfaceLinkSamples,
+    /// `fps_now` when the last frame handler started, for vehicle `gui`.
+    fps_now: f64,
     /// The children of `graphics_3d_front` the decorations add, bottom
     /// first.
     front_layer: Vec<FrontChild>,
@@ -502,165 +529,322 @@ fn interpolated(
 }
 
 impl DecorLook {
+    /// Follow the events of the page in order, made while `fps_now` held
+    /// `fps_now`.
+    pub(crate) fn follow_at(&mut self, events: &Events, fps_now: f64) {
+        self.fps_now = fps_now;
+        self.follow(events);
+    }
+
     /// Follow the events of the page in order.
     pub(crate) fn follow(&mut self, events: &Events) {
         for event in &events.0 {
-            match event {
-                Event::Screen(ScreenEvent::CreateGameHud) => {
-                    *self = Self {
-                        load_pending: true,
-                        ..Self::default()
-                    };
-                }
-                Event::LoadMap(made) => {
-                    for step in made {
-                        self.follow_load(step);
-                    }
-                    if self.load_pending {
-                        self.front_layer.push(FrontChild::LoadEnd);
-                        self.load_pending = false;
-                    }
-                }
-                Event::Trigger(TriggerEvent::DecorFrame(index, label, placement)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.change_frame(at, frame_of(label), placement);
-                    }
-                }
-                Event::Trigger(TriggerEvent::DecorOnMove(index, placement)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.run_on_move(at, placement);
-                    }
-                }
-                Event::DecorInterpolation(time, samples) => {
-                    for (index, place, rotation) in samples {
-                        if let Some(at) = pb2_game::atom::slot(*index) {
-                            let data = self.interpolation.entry(at).or_default();
-                            add_sample(data, *time, (*place, *rotation));
-                        }
-                    }
-                }
-                Event::EffectPlaced(index, class) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.place_effect(at, *class);
-                    }
-                }
-                Event::RemoveEffect(index) | Event::EffectEndReached(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.remove_effect(at);
-                    }
-                }
-                Event::AddProjectileClip(index, layer, place) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.add_projectile(at, (*layer, *place));
-                    }
-                }
-                Event::HideProjectileClip(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.hide_projectile(at, true);
-                    }
-                }
-                Event::RemoveProjectileClip(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.remove_projectile(at);
-                    }
-                }
-                Event::ProjectileFrameChanged(index, frame) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.change_projectile_frame(at, *frame);
-                    }
-                }
-                Event::PlaceProjectileGlow(index, place, scales) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.place_projectile_glow(at, (*place, *scales));
-                    }
-                }
-                Event::Bullet(BulletEvent::ShowClip(index)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.hide_projectile(at, false);
-                    }
-                }
-                Event::Bullet(BulletEvent::SampleClip(index, time)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.sample_projectile(at, *time);
-                    }
-                }
-                Event::Bullet(BulletEvent::ClearClipInterpolation(index)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.clear_projectile_samples(at);
-                    }
-                }
-                Event::RemoveGunClip(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.game_layer.retain(|child| *child != GameChild::Gun(at));
-                        self.gun_children.remove(&at);
-                    }
-                }
-                Event::RifleStatusFrame(index, frame) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.gun_children
-                            .entry(at)
-                            .or_default()
-                            .set_status_frame(*frame);
-                    }
-                }
-                Event::RifleStatusVisible(index, visible) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.gun_children
-                            .entry(at)
-                            .or_default()
-                            .set_status_visible(*visible);
-                    }
-                }
-                Event::ShowGunRay(index, place, scale, turn) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.gun_children
-                            .entry(at)
-                            .or_default()
-                            .show_ray((*place, *scale, *turn));
-                    }
-                }
-                Event::HideGunRay(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.gun_children.entry(at).or_default().hide_ray();
-                    }
-                }
-                Event::InterpolateEffect(index, time) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.sample_effect(at, *time);
-                    }
-                }
-                Event::RemoveCharacterClip(index) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.game_layer
-                            .retain(|child| *child != GameChild::Character(at));
-                    }
-                }
-                Event::ClearInterpolatedClips => {
-                    for data in self.interpolation.values_mut() {
-                        data.clear();
-                    }
-                }
-                Event::Trigger(TriggerEvent::DecorShapes(index)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.forget_occlusion(at);
-                    }
-                }
-                Event::Trigger(TriggerEvent::DecorColorFilter(index, filter)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        self.filters.insert(at, filter.clone());
-                    }
-                }
-                Event::Trigger(TriggerEvent::DecorTint(index, red, green, blue)) => {
-                    if let Some(at) = pb2_game::atom::slot(*index) {
-                        let tint = ColorTransform::of_numbers([*red, *green, *blue]);
-                        self.tints.insert(at, tint.clone());
-                        if let Some(ship) = self.ships.get_mut(&at) {
-                            ship.explosion_tint = Some(tint);
-                        }
-                    }
-                }
-                _ => {}
+            self.follow_event(event);
+        }
+    }
+
+    /// Follow one event of the page.
+    fn follow_event(&mut self, event: &Event) {
+        match event {
+            Event::Screen(ScreenEvent::CreateGameHud) => {
+                *self = Self {
+                    load_pending: true,
+                    fps_now: self.fps_now,
+                    ..Self::default()
+                };
             }
+            Event::LoadMap(made) => {
+                for step in made {
+                    self.follow_load(step);
+                }
+                if self.load_pending {
+                    self.front_layer.push(FrontChild::LoadEnd);
+                    self.load_pending = false;
+                }
+            }
+            Event::Trigger(TriggerEvent::DecorFrame(index, label, placement)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.change_frame(at, frame_of(label), placement);
+                }
+            }
+            Event::Trigger(TriggerEvent::DecorOnMove(index, placement)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.run_on_move(at, placement);
+                }
+            }
+            Event::DecorInterpolation(time, samples) => {
+                for (index, place, rotation) in samples {
+                    if let Some(at) = pb2_game::atom::slot(*index) {
+                        let data = self.interpolation.entry(at).or_default();
+                        add_sample(data, *time, (*place, *rotation));
+                    }
+                }
+            }
+            Event::EffectPlaced(index, class) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.place_effect(at, *class);
+                }
+            }
+            Event::RemoveEffect(index) | Event::EffectEndReached(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.remove_effect(at);
+                }
+            }
+            Event::AddProjectileClip(index, layer, place) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.add_projectile(at, (*layer, *place));
+                }
+            }
+            Event::HideProjectileClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.hide_projectile(at, true);
+                }
+            }
+            Event::RemoveProjectileClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.remove_projectile(at);
+                }
+            }
+            Event::ProjectileFrameChanged(index, frame) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.change_projectile_frame(at, *frame);
+                }
+            }
+            Event::PlaceProjectileGlow(index, place, scales) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.place_projectile_glow(at, (*place, *scales));
+                }
+            }
+            Event::Bullet(BulletEvent::ShowClip(index)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.hide_projectile(at, false);
+                }
+            }
+            Event::Bullet(BulletEvent::SampleClip(index, time)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.sample_projectile(at, *time);
+                }
+            }
+            Event::Bullet(BulletEvent::ClearClipInterpolation(index)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.clear_projectile_samples(at);
+                }
+            }
+            Event::Bullet(BulletEvent::HideFlare(index)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.flares.set_scale_x(at, 0.0);
+                }
+            }
+            Event::Bullet(BulletEvent::ShowFlare(index)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.flares.set_scale_x(at, 1.0);
+                }
+            }
+            Event::FlareInterpolation(index, time) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.flares.sample(at, *time);
+                }
+            }
+            Event::Trigger(TriggerEvent::FlareColor(index, red, green, blue)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.flares.set_tint(at, [*red, *green, *blue]);
+                }
+            }
+            Event::BarrelFrame(index, frame, _) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.barrels.set_frame(at, *frame);
+                }
+            }
+            Event::RemoveBarrelClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.game_layer
+                        .retain(|child| *child != GameChild::Barrel(at));
+                    self.barrels.remove(at);
+                }
+            }
+            Event::SampleBarrelClips(index, time) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.barrels.sample(at, *time);
+                }
+            }
+            Event::VehicleFrame(index, frame) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_frame(at, *frame);
+                }
+            }
+            Event::VehicleRotation(index, rotation) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_rotation(at, *rotation);
+                }
+            }
+            Event::VehicleBodyScale(index, scale) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_body_scale(at, *scale);
+                }
+            }
+            Event::VehicleBodyTurn(index, rotation) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_body_turn(at, *rotation);
+                }
+            }
+            Event::VehicleBodyLift(index, vertical) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_body_lift(at, *vertical);
+                }
+            }
+            Event::PlaceCarWheels(index, wheels) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.place_wheels(at, *wheels);
+                }
+            }
+            Event::WalkerLegsSide(index, side) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_walker_side(at, *side);
+                }
+            }
+            Event::PlaceWalkerLegs(index, legs) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.place_walker_legs(at, *legs);
+                }
+            }
+            Event::PlaceCapsuleCaps(index, caps) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.place_caps(at, *caps);
+                }
+            }
+            Event::PlaceRopeSegment(index, segment, values) => {
+                if let (Some(at), Some(seg)) =
+                    (pb2_game::atom::slot(*index), pb2_game::atom::slot(*segment))
+                {
+                    self.vehicles.place_rope_segment(at, seg, *values);
+                }
+            }
+            Event::VehicleNameColor(index, color) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_label_color(at, *color);
+                }
+            }
+            Event::Trigger(TriggerEvent::VehicleLabel(index, value)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_label(at, value.clone());
+                }
+            }
+            Event::UpdateVehicleHealthBar(index, hea, hmax, gspeed) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles
+                        .update_health_bar(at, (*hea, *hmax), *gspeed, self.fps_now);
+                }
+            }
+            Event::SampleVehicleClips(index, time) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.sample(at, *time);
+                }
+            }
+            Event::VehicleVisible(index, visible) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.vehicles.set_visible(at, *visible);
+                }
+            }
+            Event::RegionButton(index, state)
+            | Event::Trigger(TriggerEvent::RegionButton(index, state)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.switches.set_state(at, *state);
+                    self.forget_occlusion(
+                        crate::desktop::game::display::decors::switches::SWITCH_KEY_OFFSET + at,
+                    );
+                }
+            }
+            Event::AnimateRegionButton(index, gspeed) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    let key =
+                        crate::desktop::game::display::decors::switches::SWITCH_KEY_OFFSET + at;
+                    let is_on_screen = self.last_occlusion_result(key);
+                    if self.switches.animate(at, *gspeed, is_on_screen) {
+                        self.forget_occlusion(key);
+                    }
+                }
+            }
+            Event::PlaceSurfaceLink(index, horizontal, vertical, time) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.surface_links
+                        .queue(at, (*horizontal, *vertical), *time);
+                }
+            }
+            Event::RemoveGunClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.game_layer.retain(|child| *child != GameChild::Gun(at));
+                    self.gun_children.remove(&at);
+                }
+            }
+            Event::RifleStatusFrame(index, frame) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.gun_children
+                        .entry(at)
+                        .or_default()
+                        .set_status_frame(*frame);
+                }
+            }
+            Event::RifleStatusVisible(index, visible) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.gun_children
+                        .entry(at)
+                        .or_default()
+                        .set_status_visible(*visible);
+                }
+            }
+            Event::ShowGunRay(index, place, scale, turn) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.gun_children
+                        .entry(at)
+                        .or_default()
+                        .show_ray((*place, *scale, *turn));
+                }
+            }
+            Event::HideGunRay(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.gun_children.entry(at).or_default().hide_ray();
+                }
+            }
+            Event::InterpolateEffect(index, time) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.sample_effect(at, *time);
+                }
+            }
+            Event::RemoveCharacterClip(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.game_layer
+                        .retain(|child| *child != GameChild::Character(at));
+                }
+            }
+            Event::ClearInterpolatedClips => {
+                for data in self.interpolation.values_mut() {
+                    data.clear();
+                }
+                self.barrels.clear_samples();
+                self.vehicles.clear_samples();
+                self.flares.clear_samples();
+                self.surface_links.clear();
+            }
+            Event::Trigger(TriggerEvent::DecorShapes(index)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.forget_occlusion(at);
+                }
+            }
+            Event::Trigger(TriggerEvent::DecorColorFilter(index, filter)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.filters.insert(at, filter.clone());
+                }
+            }
+            Event::Trigger(TriggerEvent::DecorTint(index, red, green, blue)) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    let tint = ColorTransform::of_numbers([*red, *green, *blue]);
+                    self.tints.insert(at, tint.clone());
+                    if let Some(ship) = self.ships.get_mut(&at) {
+                        ship.explosion_tint = Some(tint);
+                    }
+                }
+            }
+            _ => {}
         }
     }
 
@@ -696,6 +880,64 @@ impl DecorLook {
                     self.run_on_move(at, placement);
                 }
             }
+            MapEvent::ClipMade(ClipRef::Switch(at)) => {
+                self.game_layer.insert(0, GameChild::Switch(*at));
+                self.switches.insert(*at);
+            }
+            MapEvent::ClipMade(ClipRef::Barrel(at)) => {
+                if !self.game_layer.contains(&GameChild::Barrel(*at)) {
+                    self.game_layer.push(GameChild::Barrel(*at));
+                }
+                self.barrels.insert(*at);
+            }
+            MapEvent::BarrelGlass { barrel, .. } => {
+                if let Some(at) = pb2_game::atom::slot(*barrel) {
+                    if !self.game_layer.contains(&GameChild::Barrel(at)) {
+                        self.game_layer.push(GameChild::Barrel(at));
+                    }
+                    self.barrels.insert(at);
+                }
+            }
+            MapEvent::ClipMade(ClipRef::Vehicle(at)) => {
+                self.game_layer.push(GameChild::Vehicle(*at));
+                self.vehicles.insert(*at);
+            }
+            MapEvent::VehicleOriginHidden(ClipRef::Vehicle(at)) => {
+                self.vehicles.hide_origin(*at);
+            }
+            MapEvent::VehicleGuiHidden(ClipRef::Vehicle(at)) => {
+                self.vehicles.hide_gui(*at);
+            }
+            MapEvent::VehicleLabel {
+                vehicle: ClipRef::Vehicle(at),
+                text,
+            } => {
+                self.vehicles
+                    .set_label(*at, VariableValue::Text(text.clone()));
+            }
+            MapEvent::VehicleBodyScaled {
+                vehicle: ClipRef::Vehicle(at),
+                scale,
+            } => {
+                self.vehicles.set_body_scale(*at, *scale);
+            }
+            MapEvent::WalkerLegsPlaced {
+                vehicle: ClipRef::Vehicle(at),
+                side,
+            } => {
+                self.vehicles.set_walker_side(*at, *side);
+            }
+            MapEvent::WaterShown(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.waters.insert(0, at);
+                }
+            }
+            MapEvent::FlareMade(index) => {
+                if let Some(at) = pb2_game::atom::slot(*index) {
+                    self.front_layer.push(FrontChild::Flare(at));
+                    self.flares.insert(at);
+                }
+            }
             MapEvent::ClipMade(ClipRef::Character(at)) => {
                 self.game_layer.push(GameChild::Character(*at));
             }
@@ -703,8 +945,34 @@ impl DecorLook {
                 self.game_layer.push(GameChild::Gun(*at));
                 self.gun_children.remove(at);
             }
+            MapEvent::Simulation(event) => self.follow_event(event),
             _ => {}
         }
+    }
+
+    /// Read all pending barrel, vehicle, flare and surface link
+    /// interpolation samples from `game`.
+    pub(crate) fn read_world_samples(&mut self, game: &Game) {
+        self.barrels.read_samples(game);
+        self.vehicles.read_samples(game);
+        self.flares.read_samples(game);
+        self.surface_links
+            .read_samples(game.state.unlimited_screen_refresh_rate);
+    }
+
+    /// Vehicle name labels to precache for `game`.
+    pub(crate) fn vehicle_labels(
+        &self,
+        game: &Game,
+    ) -> Vec<crate::desktop::game::display::characters::LabelKey> {
+        self.vehicles.labels(game)
+    }
+
+    /// The surface link interpolation samples.
+    pub(crate) const fn surface_links(
+        &self,
+    ) -> &crate::desktop::game::display::decors::water::SurfaceLinkSamples {
+        &self.surface_links
     }
 
     /// The frame change logic of decoration `at` going to `frame`:
@@ -835,6 +1103,7 @@ impl DecorLook {
         let state = &game.state;
         self.follow_projectile_glows(game);
         self.fly_ships(game);
+        self.vehicles.animate(game);
         for (at, logic) in &self.logic {
             if !logic.animated {
                 continue;
@@ -1095,12 +1364,30 @@ impl DecorLook {
             self.found_radii.borrow_mut().insert(key, radius);
             Some(clip)
         };
+        let switch_clip = |at: usize| {
+            let key = crate::desktop::game::display::decors::switches::SWITCH_KEY_OFFSET + at;
+            let kept = self.radii.borrow().get(&key).copied();
+            let (clip, radius) = self.switches.clip(game, at, &part_of, kept)?;
+            self.found_radii.borrow_mut().insert(key, radius);
+            Some(clip)
+        };
         let game_layer = self
             .game_layer
             .iter()
             .filter_map(|child| match child {
                 GameChild::Decor(at) => decor_child(*at),
                 GameChild::Ship(at) => ship_clip(*at),
+                GameChild::Switch(at) => switch_clip(*at),
+                GameChild::Barrel(at) => {
+                    self.barrels
+                        .clip(game, *at, (&part_of, moment, is_interpolated))
+                }
+                GameChild::Vehicle(at) => self.vehicles.clip(
+                    game,
+                    *at,
+                    (&part_of, parts.vehicle_gui),
+                    (moment, is_interpolated),
+                ),
                 GameChild::Character(at) => character_clip(*at),
                 GameChild::Effect(at) => effect_child(*at),
                 GameChild::Gun(at) => crate::desktop::game::display::decors::guns::gun_clip(
@@ -1114,6 +1401,14 @@ impl DecorLook {
                 }
             })
             .collect();
+        let waters = self
+            .waters
+            .iter()
+            .filter_map(|at| {
+                let record = game.level.water_clips.get(*at)?;
+                crate::desktop::game::display::decors::water::water_clip(record)
+            })
+            .collect();
         let mut front = (Vec::new(), Vec::new());
         let mut is_after_load = false;
         for child in &self.front_layer {
@@ -1123,6 +1418,10 @@ impl DecorLook {
                     continue;
                 }
                 FrontChild::Decor(at) => decor_child(*at),
+                FrontChild::Flare(at) => {
+                    self.flares
+                        .clip(game, *at, (&parts.flares, moment, is_interpolated))
+                }
                 FrontChild::Effect(at) => effect_child(*at),
                 FrontChild::Projectile(at) => {
                     self.projectile_clip(game, *at, (&part_of, moment, is_interpolated))
@@ -1144,15 +1443,22 @@ impl DecorLook {
                 front.0.push(clip);
             }
         }
-        DecorClips { game_layer, front }
+        DecorClips {
+            game_layer,
+            waters,
+            front,
+        }
     }
 }
 
 /// The clips [`DecorLook::clips`] gives.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct DecorClips {
-    /// The decorations of `game`, bottom first.
+    /// The decorations, switches, barrels, vehicles, characters, guns,
+    /// effects and projectiles of `game`, bottom first.
     pub(crate) game_layer: Vec<Clip>,
+    /// The shown water clips of `graphics_3d_front`, after `shadowbmp`.
+    pub(crate) waters: Vec<Clip>,
     /// The children of `graphics_3d_front` the decorations add before the
     /// loader's later children, and after them.
     pub(crate) front: (Vec<Clip>, Vec<Clip>),
@@ -1173,8 +1479,14 @@ pub(crate) struct DecorParts<'parts> {
     pub(crate) explosion: Option<&'parts Part>,
     /// The text fields' precached canvases.
     pub(crate) texts: Option<&'parts BTreeMap<DecorTextKey, DecorTextImage>>,
-    /// The sprite sheets, whose parts the effects' clips show.
+    /// The sprite sheets, whose parts the effects, barrels, vehicles and
+    /// switches show.
     pub(crate) sheets: Option<&'parts crate::desktop::game::display::sheets::SpriteSheets>,
+    /// The vehicle `gui` outline and labels.
+    pub(crate) vehicle_gui:
+        crate::desktop::game::display::decors::vehicles::VehicleGuiAssets<'parts>,
+    /// The six lens flare textures `flare_1` to `flare_6`.
+    pub(crate) flares: [Option<crate::desktop::game::display::decors::flares::FlareTexture>; 6],
 }
 
 /// What the text field of a decoration at text frame `frame` draws: its

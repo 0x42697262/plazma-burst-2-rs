@@ -1,0 +1,12 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<vehicle x="-290" y="-60" side="1" model="veh_jeep" tox="0" toy="0" hpp="100" />
+<vehicle x="-150" y="-150" side="-1" model="veh_walker" tox="0" toy="0" hpp="100" />
+<vehicle x="-65" y="-60" side="1" model="veh_capsule" tox="0" toy="0" hpp="100" />
+<vehicle x="70" y="-40" side="1" model="veh_crate" tox="0" toy="0" hpp="100" />
+<vehicle x="150" y="-130" side="1" model="veh_drone" tox="0" toy="0" hpp="100" />
+<vehicle x="210" y="-150" side="1" model="veh_rope" tox="0" toy="0" hpp="100" />
+<vehicle x="110" y="-110" side="1" model="veh_hh" tox="0" toy="0" hpp="100" />
+<vehicle x="290" y="-120" side="-1" model="veh_corvette" tox="0" toy="0" hpp="100" />
