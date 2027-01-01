@@ -165,6 +165,7 @@
     "third_pass": "frame2.js:12682",
     "throw_april_grenades.1": "frame2.js:35142",
     "timeout.grenade_refill": "frame2.js:4407",
+    "timeout.ranked_kill": "frame2.js:26863",
     "timeout.respawn_search_again": "frame2.js:42717",
     "timeout.respawn_search_first": "frame2.js:42337",
     "timeout.spawn_guns_later_1": "frame2.js:42930",

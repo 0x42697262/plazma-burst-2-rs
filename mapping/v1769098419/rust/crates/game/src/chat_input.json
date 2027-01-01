@@ -395,15 +395,16 @@
           "file": "game/scripts/frame2.js",
           "lines": "26817",
           "note": ""
+        },
+        {
+          "description": "Multiplayer send and local kill command",
+          "file": "game/scripts/frame2.js",
+          "lines": "26855–27115",
+          "note": ""
         }
       ],
       "flash": [],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "26856–27115"
-        }
-      ],
+      "incomplete": [],
       "notes": []
     },
     {
@@ -412,6 +413,21 @@
       "original": [
         {
           "description": "`$AH01cр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10476–10484",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "user_says_as",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "user_says with speaker slot",
           "file": "game/scripts/frame2.js",
           "lines": "10476–10484",
           "note": ""
@@ -684,6 +700,96 @@
           "description": "`$lМcеp`",
           "file": "game/scripts/frame2.js",
           "lines": "2078–2129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChatInput::set_label_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Mode label frame callback",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "674–690",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "send_chat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Send the chat line",
+          "file": "game/scripts/frame2.js",
+          "lines": "3951–3963",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ranked_kill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Delay the command in ranked play",
+          "file": "game/scripts/frame2.js",
+          "lines": "20767–20778",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "finish_ranked_kill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Deferred local hit",
+          "file": "game/scripts/frame2.js",
+          "lines": "26863–26871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kill_local",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Local hit",
+          "file": "game/scripts/frame2.js",
+          "lines": "26875–26877",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_approved_ranked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Ranked match condition",
+          "file": "game/scripts/frame2.js",
+          "lines": "26861",
           "note": ""
         }
       ],

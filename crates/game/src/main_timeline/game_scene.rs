@@ -52,7 +52,9 @@ pub fn create_game_hud(
 /// field at its first frame.
 fn create_chat_input_box(state: &mut State) {
     state.chat_input.box_shown = true;
-    state.chat_input.box_mode_frame = crate::chat_input::LABEL_FIRST_FRAME;
+    state
+        .chat_input
+        .set_label_frame(crate::chat_input::LABEL_FIRST_FRAME);
 }
 
 /// `hud_root` and the pause panel are new clips: shown.

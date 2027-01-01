@@ -78,6 +78,21 @@
       "notes": []
     },
     {
+      "item": "should_ignore_hosted_message",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "hosted-match connection check",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "1836–1863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "event",
       "kind": "fn",
       "original": [

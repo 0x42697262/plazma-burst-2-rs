@@ -698,7 +698,7 @@ fn replay_update_gravitator_vol() -> ReplayResult<()> {
                 .cloned()
                 .unwrap_or_else(|| recorded.clone());
             match action {
-                LoopSoundAction::Stop => {}
+                LoopSoundAction::Stop | LoopSoundAction::Ended => {}
                 LoopSoundAction::Play(mix) | LoopSoundAction::Mix(mix) => {
                     channel
                         .as_object_mut()

@@ -427,7 +427,13 @@ pub(crate) fn load_multiplayer_global(
                     }
                     Some(_) | None => None,
                 };
+                let existing_index = state
+                    .multiplayer
+                    .pending_connection
+                    .as_ref()
+                    .and_then(|pending| pending.index);
                 Some(PendingConnection {
+                    index: existing_index,
                     peer,
                     ping: property(value, "ping")?.to_number(),
                 })
@@ -527,14 +533,22 @@ pub(crate) fn dump_multiplayer_global(
                 .map(|entry| placeholder_json(entry.as_ref()))
                 .collect::<ReplayResult<_>>()?,
         ),
-        COOP_TIMER | TEAM_BUTTONS | VOICE_STOP_TIMES | PENDING_CONNECTION | PLACEHOLDERS => {
-            before.clone()
-        }
-        LOBBY_CONNECTION_PING => match state.multiplayer.connection_ping() {
-            Some(ping) if state.multiplayer.pending_connection.is_none() => {
-                crate::whole_frame::values::hex(ping)
+        PENDING_CONNECTION => match state.multiplayer.connection_ping() {
+            Some(ping) if state.multiplayer.pending_connection.is_some() && before.is_object() => {
+                let mut fields = before.as_object().cloned().unwrap_or_default();
+                fields.insert("ping".to_owned(), crate::whole_frame::values::hex(ping));
+                Value::Object(fields)
             }
             Some(_) | None => before.clone(),
+        },
+        COOP_TIMER | TEAM_BUTTONS | VOICE_STOP_TIMES | PLACEHOLDERS => before.clone(),
+        LOBBY_CONNECTION_PING => match state
+            .multiplayer
+            .lobby_connection
+            .and_then(|index| state.multiplayer.connections.get(index))
+        {
+            Some(connection) => crate::whole_frame::values::hex(connection.ping),
+            None => before.clone(),
         },
         crate::whole_frame::network::NETWORK => crate::whole_frame::network::dump(state, before)?,
         HUD_LAYER_CHAT | HUD_LAYER_BARS if before.is_null() || is_undefined(before) => {

@@ -123,6 +123,8 @@ pub struct MessageLogEntry {
     pub parts: Vec<String>,
     /// `time`.
     pub time: f64,
+    /// `is_p2p`: received on the player-hosted match's connection.
+    pub is_hosted: bool,
     /// The details a handler adds to a received message (`JSON.parse`
     /// values, texts and numbers), by key in the order written; a sent
     /// message has none.
@@ -468,15 +470,51 @@ pub fn is_main_server_type(kind: f64) -> bool {
 }
 
 /// The connection the game talks to: the player-hosted match's while one
-/// is open (not translated: `None`), else the lobby's.
-fn talking_connection(multiplayer: &Multiplayer) -> Result<Option<usize>, NetworkStop> {
-    if multiplayer.pending_connection.is_some() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::PlayerHostedConnection,
-        ));
+/// is open, else the lobby's.
+#[must_use]
+pub(crate) fn talking_connection(multiplayer: &Multiplayer) -> Option<usize> {
+    if let Some(pending) = &multiplayer.pending_connection {
+        return pending.index;
     }
-    Ok(multiplayer.lobby_connection)
+    multiplayer.lobby_connection
+}
+
+/// Whether a received message of `kind` on connection `index` must be
+/// ignored because the match is player-hosted: in a player-hosted match
+/// (a pending hosted connection or `match_details.p2p`), chat arriving
+/// on the hosted connection and non-chat arriving on any other
+/// connection are dropped.
+///
+/// # Errors
+/// [`NetworkStop`] of kind [`StopKind::Throws`] at `missing_details`
+/// when there is no hosted connection and no match details to read
+/// `p2p` from.
+pub(crate) fn should_ignore_hosted_message(
+    multiplayer: &Multiplayer,
+    index: usize,
+    kind: f64,
+    missing_details: Site,
+) -> Result<bool, NetworkStop> {
+    let is_hosted = if multiplayer.pending_connection.is_some() {
+        true
+    } else {
+        let Some(details) = multiplayer.match_details.as_ref() else {
+            return Err(NetworkStop::new(StopKind::Throws, missing_details));
+        };
+        details.is_p2p()
+    };
+    if !is_hosted {
+        return Ok(false);
+    }
+    let is_pending = multiplayer
+        .pending_connection
+        .as_ref()
+        .and_then(|pending| pending.index)
+        == Some(index);
+    if is_pending {
+        return Ok(is_main_server_type(kind));
+    }
+    Ok(!is_main_server_type(kind))
 }
 
 /// `Multiplayer.Event`: a reliable message to the connection the game
@@ -509,7 +547,7 @@ pub fn request(
     let target = if is_main_server_type(kind) {
         state.multiplayer.lobby_connection
     } else {
-        talking_connection(&state.multiplayer)?
+        talking_connection(&state.multiplayer)
     };
     if let Some(index) = target
         && is_allowed(kind, state.mp_spectator)
@@ -650,6 +688,11 @@ impl Multiplayer {
     #[must_use]
     pub fn connection_ping(&self) -> Option<f64> {
         if let Some(pending) = &self.pending_connection {
+            if let Some(index) = pending.index
+                && let Some(connection) = self.connections.get(index)
+            {
+                return Some(connection.ping);
+            }
             return Some(pending.ping);
         }
         self.lobby_connection
@@ -668,6 +711,9 @@ impl Multiplayer {
 /// A connection being opened to a player-hosted match.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PendingConnection {
+    /// Its index in [`Multiplayer::connections`], `None` when not listed
+    /// there.
+    pub index: Option<usize>,
     /// The connection's peer, `null` (`None`) for a socket connection.
     pub peer: Option<Peer>,
     /// `ping`: its round trip in milliseconds.

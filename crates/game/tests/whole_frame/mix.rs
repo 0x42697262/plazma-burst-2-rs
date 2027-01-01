@@ -170,6 +170,29 @@ pub(crate) fn apply_loop_sounds(
                     fields.insert(name.to_owned(), wanted.clone());
                 }
             }
+            LoopSoundAction::Ended => {
+                if let Some(channel) = fields.get_mut(name).and_then(Value::as_object_mut) {
+                    if channel.contains_key("isPlaying") {
+                        channel.insert("isPlaying".to_owned(), Value::Bool(false));
+                    }
+                    if let Some(values) = channel
+                        .get_mut(CHANNEL_TRANSFORM)
+                        .and_then(|transform| transform.get_mut("_proxied_update_callback"))
+                        .and_then(|set| set.get_mut("values"))
+                        .and_then(Value::as_array_mut)
+                    {
+                        values.pop();
+                    }
+                }
+                if let Some(values) = fields
+                    .get_mut(transform_name)
+                    .and_then(|transform| transform.get_mut("_proxied_update_callback"))
+                    .and_then(|set| set.get_mut("values"))
+                    .and_then(Value::as_array_mut)
+                {
+                    values.pop();
+                }
+            }
         }
     }
     Ok(())

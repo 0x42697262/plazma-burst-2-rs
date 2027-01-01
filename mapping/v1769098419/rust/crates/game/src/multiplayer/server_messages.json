@@ -3,6 +3,36 @@
   "file": "crates/game/src/multiplayer/server_messages.rs",
   "items": [
     {
+      "item": "PLAYER_HOSTED_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "player-hosted service message prefix",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAIN_SERVER_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "main-server service message prefix",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2052",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "service_message",
       "kind": "fn",
       "original": [
@@ -25,6 +55,36 @@
           "description": "",
           "file": "game/scripts/libs/flash.js",
           "lines": "3300–3313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_score",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Score update",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "2060–2080",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "still_dead",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Refused resurrection",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "3511–3524",
           "note": ""
         }
       ],

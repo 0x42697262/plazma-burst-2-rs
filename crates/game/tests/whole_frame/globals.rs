@@ -42,6 +42,15 @@ fn scalar_slots<'game>(
         "key_up" => vec![Slot::Flag(&mut state.key_up)],
         "allow_unlag_fps" => vec![Slot::Flag(&mut state.allow_unlag_fps)],
         "mp_get_done_hap" => vec![Slot::Flag(&mut state.mp_get_done_hap)],
+        "@MP_chat_input" => vec![Slot::Flag(
+            &mut state.main_timeline.level_start.mp_chat_input,
+        )],
+        "@chat_mode" => vec![Slot::Number(&mut state.chat_input.chat_mode)],
+        "gamechat_input_text" => vec![Slot::Text(
+            &mut state.main_timeline.level_start.gamechat_input_text,
+        )],
+        "T_KEY_ACTION" => vec![Slot::Number(&mut state.chat_input.t_key_action)],
+        "ENTER_KEY_ACTION" => vec![Slot::Number(&mut state.chat_input.enter_key_action)],
         "mp_mode" => vec![Slot::Flag(&mut state.mp_mode)],
         "mp_level_started" => vec![Slot::Flag(&mut state.main_timeline.mp_level_started)],
         "mp_force_disconnect" => vec![Slot::Flag(&mut state.mp_force_disconnect)],

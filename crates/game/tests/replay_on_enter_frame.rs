@@ -1011,11 +1011,18 @@ struct SocketFrame {
     received: bool,
     /// The ticks recorded when it was seen.
     ticks: u64,
+    /// The connection index for peer frames (`peer-frames.jsonl`), or
+    /// `None` for lobby socket frames (`frames.jsonl`).
+    connection: Option<usize>,
     /// The packet.
     packet: Option<String>,
 }
 
-/// The frames of a match capture.
+/// The frames of a match capture: WebSocket frames from `frames.jsonl`
+/// and, when present, WebRTC peer packets from `peer-frames.jsonl`.
+/// When the peer sends the state, the lobby sends no periodic packet.
+/// Its bare acknowledgements need no reply and stay at receipt, not at
+/// the next unrelated chat message's reply.
 fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
     let text = std::fs::read_to_string(root.join("frames.jsonl"))?;
     let mut frames = Vec::new();
@@ -1036,16 +1043,52 @@ fn socket_frames(root: &Path) -> ReplayResult<Vec<SocketFrame>> {
         frames.push(SocketFrame {
             received: field(&row, "direction")?.as_str() == Some("received"),
             ticks: field(&row, "ticks")?.as_u64().ok_or("ticks")?,
+            connection: None,
             packet,
         });
     }
+    let peer_path = root.join("peer-frames.jsonl");
+    let hosted = peer_path.exists();
     let mut handled = None;
     for frame in frames.iter_mut().rev() {
         if !frame.received && frame.packet.is_some() {
             handled = Some(frame.ticks);
         } else if frame.received {
-            frame.ticks = handled.unwrap_or(frame.ticks);
+            let needs_ack = frame
+                .packet
+                .as_deref()
+                .is_some_and(|packet| !packet_numbers(packet).is_empty());
+            if !hosted || needs_ack {
+                frame.ticks = handled.unwrap_or(frame.ticks);
+            }
         }
+    }
+    if hosted {
+        let peer_text = std::fs::read_to_string(peer_path)?;
+        let mut peer_frames = Vec::new();
+        for line in peer_text.lines() {
+            if line.trim().is_empty() {
+                continue;
+            }
+            let row: Value = serde_json::from_str(line)?;
+            let connection =
+                usize::try_from(field(&row, "connection")?.as_u64().ok_or("connection")?)?;
+            peer_frames.push(SocketFrame {
+                received: field(&row, "direction")?.as_str() == Some("received"),
+                ticks: field(&row, "ticks")?.as_u64().ok_or("ticks")?,
+                connection: Some(connection),
+                packet: Some(field(&row, "packet")?.as_str().ok_or("packet")?.to_owned()),
+            });
+        }
+        let mut peer_handled = None;
+        for frame in peer_frames.iter_mut().rev() {
+            if !frame.received && frame.packet.is_some() {
+                peer_handled = Some(frame.ticks);
+            } else if frame.received {
+                frame.ticks = peer_handled.unwrap_or(frame.ticks);
+            }
+        }
+        frames.extend(peer_frames);
     }
     Ok(frames)
 }
@@ -1135,10 +1178,13 @@ fn page_inputs(root: &Path) -> ReplayResult<Vec<PageInput>> {
             key_code: u32::try_from(row.get("keyCode").and_then(Value::as_u64).unwrap_or(0))?,
             key: row.get("key").and_then(Value::as_str).map(str::to_owned),
             ctrl: row.get("ctrlKey").and_then(Value::as_bool).unwrap_or(false),
-            page_place: (
-                field(&row, "pageX")?.as_f64().ok_or("pageX")?,
-                field(&row, "pageY")?.as_f64().ok_or("pageY")?,
-            ),
+            page_place: match kind {
+                "keydown" | "keyup" => (f64::NAN, f64::NAN),
+                _ => (
+                    field(&row, "pageX")?.as_f64().ok_or("pageX")?,
+                    field(&row, "pageY")?.as_f64().ok_or("pageY")?,
+                ),
+            },
             window: (
                 field(&row, "innerWidth")?.as_f64().ok_or("innerWidth")?,
                 field(&row, "innerHeight")?.as_f64().ok_or("innerHeight")?,
@@ -1185,6 +1231,9 @@ fn task_input(row: &Value, kind: &str) -> ReplayResult<PageInput> {
 /// beep and the low health beep.
 const BEEP_SOUNDS: [&str; 2] = ["hp_dead", "hp_warn"];
 
+/// The menu song name whose non-looped channel disposes itself on end.
+const MAIN_SONG_SOUND: &str = "main_song";
+
 /// The `ended` listeners of a beep whose channel holds a `SOUND_COMPLETE`
 /// listener: the sound's own and that one.
 const COMPLETING_LISTENERS: u64 = 2;
@@ -1192,17 +1241,29 @@ const COMPLETING_LISTENERS: u64 = 2;
 /// The page task of a sound's end: a beep's (unless the page stopped it)
 /// runs [`pb2_game::hurt_feedback::end_beep`], with what the recorded
 /// listeners say its end does where the channel plays (a sample does not
-/// record it). Another sound's end is not run.
+/// record it); an unlooped menu song without a `SOUND_COMPLETE` listener
+/// disposes its channel and transform callback. Another sound's end is
+/// not run.
 fn run_sound_end(
     page: &mut pb2_game::page::Page,
     events: &mut Events,
     end: &SoundEnd,
 ) -> Option<()> {
+    if end.stopped {
+        return Some(());
+    }
+    if end.sound.as_deref() == Some(MAIN_SONG_SOUND) && end.listeners < COMPLETING_LISTENERS {
+        events.0.push(pb2_game::contact::Event::LoopSound(
+            pb2_game::gravitator_sound::LoopSound::MainSong,
+            pb2_game::gravitator_sound::LoopSoundAction::Ended,
+        ));
+        return Some(());
+    }
     let is_beep = end
         .sound
         .as_deref()
         .is_some_and(|sound| BEEP_SOUNDS.contains(&sound));
-    if !is_beep || end.stopped {
+    if !is_beep {
         return Some(());
     }
     let feedback = &mut page.game.state.hurt_feedback;
@@ -1488,11 +1549,15 @@ fn recorded_network(globals: &serde_json::Map<String, Value>) -> ReplayResult<Va
 
 /// The `time` the recorded network keeps for each received message of
 /// `numbers`, in order: the receiving task's `Date.now()`.
-fn arrival_times(network: &Value, numbers: &[f64]) -> ReplayResult<Vec<f64>> {
+fn arrival_times(
+    network: &Value,
+    connection_index: usize,
+    numbers: &[f64],
+) -> ReplayResult<Vec<f64>> {
     let received = network
         .get("connections")
         .and_then(Value::as_array)
-        .and_then(|list| list.first())
+        .and_then(|list| list.get(connection_index))
         .and_then(|connection| connection.get("received"))
         .and_then(Value::as_array)
         .ok_or("received")?;
@@ -1680,9 +1745,10 @@ fn replay_between(
         let Some(packet) = &frame.packet else {
             continue;
         };
-        let arrivals = arrival_times(&wanted_network, &packet_numbers(packet))?;
+        let connection = frame.connection.unwrap_or(lobby);
+        let arrivals = arrival_times(&wanted_network, connection, &packet_numbers(packet))?;
         task.arrivals = arrivals.into();
-        pb2_game::multiplayer::connection::receive(&mut game.state, lobby, packet, &mut task)
+        pb2_game::multiplayer::connection::receive(&mut game.state, connection, packet, &mut task)
             .map_err(stop)?;
         task.arrivals.clear();
     }
@@ -1719,17 +1785,16 @@ fn replay_between(
         (left, clock),
     )?;
     let left_draws = game.state.draws.len();
-    let sent: Vec<String> = game
-        .state
-        .multiplayer
-        .socket_outbox
-        .drain(..)
-        .map(|(_, packet)| packet)
-        .collect();
-    let recorded_sent: Vec<String> = frames
+    let sent: Vec<(usize, String)> = game.state.multiplayer.socket_outbox.drain(..).collect();
+    let recorded_sent: Vec<(usize, String)> = frames
         .iter()
         .filter(|frame| !frame.received && frame.ticks == tick)
-        .filter_map(|frame| frame.packet.clone())
+        .filter_map(|frame| {
+            frame
+                .packet
+                .clone()
+                .map(|packet| (frame.connection.unwrap_or(lobby), packet))
+        })
         .collect();
     let mut packets = Vec::new();
     if sent != recorded_sent {
@@ -2116,6 +2181,40 @@ fn replay_team_deathmatch_network() -> ReplayResult<()> {
         "replay_team_deathmatch_network",
         Stops::Fail,
     )
+}
+
+/// The capture of a player-hosted (P2P) match on `duel` (`target/mp-p2p2`,
+/// 45 ticks): `Second` hosts the match locally (`p2p: true`) and `Observer`
+/// connects over WebRTC (`pending_connection`, connection 1) while keeping
+/// the lobby socket (connection 0) open for chat.
+const HOSTED_MATCH_ROOT: &str = "target/mp-p2p2";
+
+/// [`replay_match_network`] on `target/mp-p2p2`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-p2p2; run with --ignored"]
+fn replay_hosted_match_network() -> ReplayResult<()> {
+    replay_network(
+        HOSTED_MATCH_ROOT,
+        "replay_hosted_match_network",
+        Stops::Fail,
+    )
+}
+
+/// The capture of a multiplayer match on `page_values` (`target/mp-team-chat4`,
+/// `PB2_LOBBY_SCENE=team_chat`): `T` opens team chat (`box_mode_frame == 2`),
+/// running trigger case 463's team-chat branch (`v_chat = 2`), then `Enter`
+/// closes it.
+const TEAM_CHAT_ROOT: &str = "target/mp-team-chat4";
+
+/// [`replay_match_network`] on `target/mp-team-chat4`.
+///
+/// Ignored by default: it reads the local capture. Run with `--ignored`.
+#[test]
+#[ignore = "reads the local match capture target/mp-team-chat4; run with --ignored"]
+fn replay_team_chat_network() -> ReplayResult<()> {
+    replay_network(TEAM_CHAT_ROOT, "replay_team_chat_network", Stops::Fail)
 }
 
 /// The time between every two recorded ticks of the match capture

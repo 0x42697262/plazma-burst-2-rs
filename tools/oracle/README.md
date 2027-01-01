@@ -1219,3 +1219,28 @@ button from dispatch 50; the fire maps played with it
 `shotgun_shots`, `gl_shots`) show bullets, rockets, plasma, shotgun pellets
 and grenades in flight at dispatch 61:
 `the_projectiles_in_flight_match_the_oracle_screenshots`.
+
+### Hosted connections and the team-chat label
+
+`target/mp-p2p2`: a 45-tick `duel` match with Second hosting and
+`PB2_LOBBY_SECOND_CHAT=10:hello`. The match's starting counter is 19:
+`lobby.ts` waits for the peer to connect before it starts sampling. The
+lobby socket carries the chat (received at tick 15), the peer the game
+state. `peer-frames.jsonl` records each WebRTC packet with the index in
+`connections`. A bare acknowledgement on the lobby connection needs no
+reply: it stays at receipt rather than moving to the next chat reply.
+`replay_hosted_match_network` compares all 44 intervals, both outboxes
+included. The log of ended sounds starts before the menus so it includes
+`main_song` (dispatch 47); `mp-p2p1` lacked that event.
+
+`target/mp-team-chat4`: a `page_values` match with
+`PB2_LOBBY_SCENE=team_chat`, `PB2_LOBBY_LOG=1`, 45 ticks requested, 44
+sampled. The whole scope now takes the input-open flag, chat destination,
+input text and both chat-key settings. The T key opens the box at tick 24
+and Enter closes it at 33; case 463 writes 2 on ticks 24–32 and 0 outside.
+`replay_team_chat_network` compares 43 intervals. `mp-team-chat2` had no
+keyboard dispatch counters and `mp-team-chat3` lacked the open flag.
+
+Run both captures' ticks with `PB2_WHOLE_ROOTS=target/mp-team-chat4,target/mp-p2p2`
+and the `replay_on_enter_frame` test (89 ticks); run the intervals with
+`--ignored` and the two network tests above.

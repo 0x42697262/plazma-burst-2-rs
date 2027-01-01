@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/chat_input.rs::ChatInput::set_label_frame",
+  "function_checked": "replay_team_chat_network (target/mp-team-chat4, 43 intervals): at tick 24 the label changes to frame 2, color #FEFE67 and x 5; Enter at tick 33 hides the box without changing the label. replay_on_enter_frame matches all 44 ticks."
+}

@@ -104,11 +104,18 @@ pub fn handle_message(
             Site::ServerMessage,
         ));
     }
+    let is_hosted = state
+        .multiplayer
+        .pending_connection
+        .as_ref()
+        .and_then(|pending| pending.index)
+        == Some(index);
     let entry = MessageLogEntry {
         received: true,
         kind,
         parts: parts.clone(),
         time,
+        is_hosted,
         details: Vec::new(),
     };
     let is_tracked = state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan();
@@ -143,14 +150,20 @@ pub fn handle_message(
         Some(MessageType::P2pDisconnect) => Ok(()),
         Some(MessageType::FirstSyncResponse) => {
             crate::multiplayer::first_sync::first_sync_response(
-                state, world, level, events, &parts, is_tracked, clock,
+                state, world, level, events, index, &parts, is_tracked, clock,
             )
         }
         Some(MessageType::ServiceMessage) => {
-            crate::multiplayer::server_messages::service_message(state, events, &parts)
+            crate::multiplayer::server_messages::service_message(state, events, index, &parts)
+        }
+        Some(MessageType::PlayerScoreUpdate) => {
+            crate::multiplayer::server_messages::update_score(state, level, index, &parts)
+        }
+        Some(MessageType::YouAreStillDead) => {
+            crate::multiplayer::server_messages::still_dead(state, world, index)
         }
         Some(MessageType::PlaySound) => {
-            crate::multiplayer::server_messages::play_sound(state, events, &parts)
+            crate::multiplayer::server_messages::play_sound(state, events, index, &parts)
         }
         Some(MessageType::MatchInfoPartialUpdate) => {
             crate::multiplayer::match_update::match_info_partial_update(
@@ -162,7 +175,6 @@ pub fn handle_message(
         ),
         Some(
             MessageType::Authenticate
-            | MessageType::PlayerScoreUpdate
             | MessageType::GetMatchList
             | MessageType::CreateMatch
             | MessageType::ReportUser
@@ -176,7 +188,6 @@ pub fn handle_message(
             | MessageType::MapChunk
             | MessageType::MatchJoinResponse
             | MessageType::ClientReadyForFirstSync
-            | MessageType::YouAreStillDead
             | MessageType::P2pChatAdminCommand
             | MessageType::P2pMapChanged
             | MessageType::Task
@@ -259,10 +270,8 @@ fn sender_part(parts: &mut Vec<String>, is_kept: bool) -> Option<String> {
     None
 }
 
-/// The messages the server relays from a player, on a client. A
-/// player-hosted match's own messages are not checked (one cannot be
-/// open: [`crate::multiplayer::Multiplayer::pending_connection`] stops
-/// before).
+/// The messages the server relays from a player, on a client, after the
+/// hosted-match connection check.
 #[expect(clippy::float_cmp, reason = "The original compares types exactly")]
 fn relayed(
     state: &mut State,
@@ -274,22 +283,13 @@ fn relayed(
     parts: &mut Vec<String>,
     clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
-    let is_hosted_match = if state.multiplayer.pending_connection.is_some() {
-        true
-    } else {
-        let Some(details) = state.multiplayer.match_details.as_ref() else {
-            return Err(NetworkStop::new(
-                StopKind::Throws,
-                Site::RelayedMatchDetails,
-            ));
-        };
-        details.is_p2p()
-    };
-    if is_hosted_match {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::PlayerHostedConnection,
-        ));
+    if crate::multiplayer::should_ignore_hosted_message(
+        &state.multiplayer,
+        index,
+        kind,
+        Site::RelayedMatchDetails,
+    )? {
+        return Ok(());
     }
     if FrameLabel::from_frame(state.main_timeline_frame) != Some(FrameLabel::Gaming) {
         state
@@ -311,6 +311,21 @@ fn relayed(
                 .map(Option::is_some)
         })
         .unwrap_or(false);
+    if kind == MessageType::Chat.number() {
+        let Some(at) = slot(sender).filter(|found| is_placeholder || *found < world.mens.len())
+        else {
+            return Err(NetworkStop::new(StopKind::Throws, Site::RelayedSender));
+        };
+        return crate::multiplayer::relayed::chat(
+            state,
+            world,
+            level,
+            events,
+            (sender, at),
+            parts,
+            clock,
+        );
+    }
     if is_placeholder {
         return Err(NetworkStop::new(
             StopKind::Untranslated,

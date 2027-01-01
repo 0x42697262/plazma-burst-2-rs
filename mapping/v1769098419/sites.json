@@ -1839,6 +1839,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `damage_in_region` (`crates/game/src/trigger/characters.rs`): given to `looped`."
     },
+    "DeadMatchDetails": {
+      "script": "multiplayer",
+      "line": 3516,
+      "rust": "crates/game/src/multiplayer/server_messages.rs",
+      "description": "The still-dead message reads p2p without match details."
+    },
     "Deadline": {
       "script": "game",
       "line": 10712,
@@ -6111,12 +6117,6 @@
       "rust": "crates/game/src/multiplayer/player_dies.rs",
       "description": "In `handle_message`: a dying player's voice with no lists throws"
     },
-    "PlayerHostedConnection": {
-      "script": "multiplayer",
-      "line": 430,
-      "rust": "crates/game/src/multiplayer/mod.rs",
-      "description": "A player-hosted match's connection, whose handling is not translated"
-    },
     "PlayerLogicStart": {
       "script": "game",
       "line": 33269,
@@ -6488,6 +6488,12 @@
       "line": 4732,
       "rust": "crates/game/src/multiplayer/relayed.rs",
       "description": "In `bot_state`: the relayed bot's fields and its reaction"
+    },
+    "RelayedChatName": {
+      "script": "multiplayer",
+      "line": 4642,
+      "rust": "crates/game/src/multiplayer/relayed.rs",
+      "description": "The team or spectator nickname has no split method."
     },
     "RelayedDamage": {
       "script": "multiplayer",
@@ -6944,6 +6950,12 @@
       "line": 181,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_vehicle_health` (`crates/game/src/trigger/characters.rs`): where the original throws."
+    },
+    "ScoreMatchDetails": {
+      "script": "multiplayer",
+      "line": 2065,
+      "rust": "crates/game/src/multiplayer/server_messages.rs",
+      "description": "The score message reads p2p without match details."
     },
     "ScoreboardKills": {
       "script": "game",

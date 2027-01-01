@@ -267,6 +267,141 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "CHAT_MESSAGE_DETAIL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "relayed chat detail key",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4592",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_MODES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "deathmatch and co-op mode constants",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4633–4641",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_DESTINATION_TEAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "team chat destination code",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4640",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DISPLAY_CHAT_MIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "display_chat threshold",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4601",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_BUBBLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "chat bubble effect offset and kind",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_DEFAULT_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default chat name color",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4634–4640",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "escape_chat_html",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "escape_html helper",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "544–552",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "escape_chat_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "nickname angle-bracket escape",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4634",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "chat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "RELIABLE_CHAT relayed handler",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4587–4649",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

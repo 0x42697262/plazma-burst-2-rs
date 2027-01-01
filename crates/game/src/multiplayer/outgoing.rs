@@ -127,13 +127,7 @@ pub fn send_state(
     if is_server_side {
         return Err(stop(StopKind::Untranslated));
     }
-    if state.multiplayer.pending_connection.is_some() {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::PlayerHostedConnection,
-        ));
-    }
-    let talking = state.multiplayer.lobby_connection;
+    let talking = crate::multiplayer::talking_connection(&state.multiplayer);
     if state.multiplayer.sync_paused || talking != Some(index) {
         return Ok(());
     }

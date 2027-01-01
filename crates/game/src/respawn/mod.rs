@@ -68,6 +68,8 @@ pub enum TimeoutCall {
     /// The anonymous function of `frag_report`, translated as
     /// [`crate::frag_report::refill_grenade`].
     GrenadeRefill,
+    /// Check the local slot again after the ranked chat command delay.
+    RankedKill,
 }
 
 /// The answer of the server's respawn queue that lets the player respawn.

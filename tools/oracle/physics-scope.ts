@@ -263,7 +263,7 @@ const scopes = {
     // whose paths the server's partial updates write.
     extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1", "multiplayer.match_details",
       "multiplayer.match_details.whole", "hud.coop_timer", "hud.team_buttons", "characters.voice_stop_time", "sounds.library",
-      "timeouts.calls", "cursor.lines",
+      "timeouts.calls", "cursor.lines", "$ТоМ1c", "$МlTOI", "$ТНpОО", "T_KEY_ACTION", "ENTER_KEY_ACTION",
       "multiplayer.pending_connection", "multiplayer.lobby_connection.ping", "multiplayer.network", "$I1ТеH0",
       "$1IHOН", ...objectPrototypeGlobals] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],

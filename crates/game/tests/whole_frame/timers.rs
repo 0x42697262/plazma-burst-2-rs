@@ -21,6 +21,7 @@ pub(crate) const TIMEOUTS: &str = "@timeouts";
 /// The kinds `timeouts.calls` names a function by.
 const RESPAWN_SEARCH: &str = "respawn_search";
 const SPAWN_GUNS_LATER: &str = "spawn_guns_later";
+const RANKED_KILL: &str = "ranked_kill";
 const GRENADE_REFILL: &str = "grenade_refill";
 
 /// Whether the sample names its timers' functions.
@@ -166,6 +167,7 @@ pub(crate) fn load_timers(game: &mut Game, input: &Map<String, Value>) -> Replay
                 TimeoutCall::RespawnSearch(handle)
             }
             Some(SPAWN_GUNS_LATER) => TimeoutCall::SpawnGunsLater,
+            Some(RANKED_KILL) => TimeoutCall::RankedKill,
             Some(GRENADE_REFILL) => TimeoutCall::GrenadeRefill,
             _ => return Err(format!("timeouts.calls: an unknown function {call}").into()),
         };
@@ -236,6 +238,7 @@ pub(crate) fn dump_calls(game: &Game, after: &Value) -> ReplayResult<Value> {
                 (RESPAWN_SEARCH, locals)
             }
             TimeoutCall::SpawnGunsLater => (SPAWN_GUNS_LATER, Value::Null),
+            TimeoutCall::RankedKill => (RANKED_KILL, Value::Null),
             TimeoutCall::GrenadeRefill => (GRENADE_REFILL, Value::Null),
             TimeoutCall::MenuVariables(_) => ("menu_variables", Value::Null),
         };

@@ -178,3 +178,55 @@ fn the_clipboard_keys_settle_later() {
     );
     assert_eq!(line(&game), "");
 }
+
+#[test]
+fn team_label_and_empty_send_follow_the_two_key_presses() {
+    use pb2_game::chat_input::T_KEY;
+    let mut game = level();
+    game.0.mp_mode = true;
+    press(&mut game, T_KEY, "t").expect("team chat");
+    assert!(game.0.main_timeline.level_start.mp_chat_input);
+    assert_eq!(game.0.chat_input.label_text, "Team:");
+    assert_eq!(game.0.chat_input.label_color, "#FEFE67");
+    assert_eq!(
+        game.0.chat_input.label_horizontal.to_bits(),
+        5.0_f64.to_bits()
+    );
+    press(&mut game, ENTER, "Enter").expect("empty chat");
+    assert!(game.0.ok);
+    assert!(!game.0.main_timeline.level_start.mp_chat_input);
+    assert!(!game.0.chat_input.box_shown);
+    assert_eq!(game.0.chat_input.label_text, "Team:");
+    assert!(game.0.multiplayer.message_log.is_empty());
+    press(&mut game, ENTER, "Enter").expect("everyone");
+    assert_eq!(game.0.chat_input.label_text, "Say:");
+    assert_eq!(game.0.chat_input.label_color, "#ffffff");
+    assert_eq!(
+        game.0.chat_input.label_horizontal.to_bits(),
+        7.0_f64.to_bits()
+    );
+}
+
+#[test]
+fn the_ranked_kill_command_waits_and_never_sends_a_chat_message() {
+    use pb2_game::map_load::first_pass::skin_properties::SkinValue;
+    use pb2_game::multiplayer::MatchDetails;
+    use pb2_game::respawn::TimeoutCall;
+    let mut game = level();
+    game.0.mp_mode = true;
+    let mut details = MatchDetails::default();
+    details.set("approved", SkinValue::Number(1.0));
+    details.set("ranked", SkinValue::Boolean(true));
+    game.0.multiplayer.match_details = Some(details);
+    pb2_game::chat_input::open_chat(&mut game.0, &mut Events::default(), "-kill", false);
+    press(&mut game, ENTER, "Enter").expect("kill command");
+    assert!(!game.0.ok);
+    assert!(game.0.multiplayer.message_log.is_empty());
+    let timer = game.0.respawn.timeouts.first().expect("ranked delay");
+    assert_eq!(timer.call, TimeoutCall::RankedKill);
+    assert_eq!(timer.time.to_bits(), 2000.0_f64.to_bits());
+    assert_eq!(
+        game.1.mens.first().expect("player").hea.to_bits(),
+        100.0_f64.to_bits()
+    );
+}

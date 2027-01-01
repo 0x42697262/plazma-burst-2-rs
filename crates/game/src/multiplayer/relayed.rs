@@ -1143,3 +1143,225 @@ pub(crate) fn bot_state(
     }
     Ok(())
 }
+
+/// The detail key of a relayed chat message's text.
+const CHAT_MESSAGE_DETAIL: &str = "msg";
+
+/// The game modes tested when formatting a relayed chat line: deathmatch
+/// and co-op.
+const CHAT_MODES: (f64, f64) = (1.0, 2.0);
+
+/// The destination code of team chat.
+const CHAT_DESTINATION_TEAM: f64 = 2.0;
+
+/// Minimum `display_chat` setting that shows player chat messages.
+const DISPLAY_CHAT_MIN: f64 = 1.0;
+
+/// The vertical offset above a speaking character's head and the effect
+/// kind of its chat bubble.
+const CHAT_BUBBLE: (f64, f64) = (25.0, 20.0);
+
+/// The default color for a deathmatch or uncolored team chat name.
+const CHAT_DEFAULT_COLOR: &str = "#78DBE2";
+
+/// Escape newlines and angle brackets of a chat line as `escape_html`
+/// does (dropping `\n`, replacing `<` with `&lt;` and `>` with `&gt;`).
+fn escape_chat_html(text: &str) -> String {
+    text.replace('\n', "")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// Escape angle brackets of a speaker's name (`<` -> `&lt;`, `>` -> `&gt;`).
+fn escape_chat_name(name: &str) -> String {
+    name.replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// `RELIABLE_CHAT` relayed by the server on a client: logs the raw text,
+/// escapes HTML, updates `spawn_text_for` and `str`, censors and shows
+/// the line (with chat sound and bubble above the speaker's head) when
+/// `display_chat >= 1` and the local player can hear the speaker, then
+/// runs `user_says`.
+///
+/// # Errors
+/// [`NetworkStop`] where the original throws (missing destination or
+/// missing local player when checking death status) or a callee stops.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn chat(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    (sender, player_index): (f64, usize),
+    parts: &[String],
+    clock: &mut impl NetworkClock,
+) -> Result<(), NetworkStop> {
+    let callee = NetworkStop::new(StopKind::Callee, Site::RelayedMessage);
+    let stand_in = state
+        .main_timeline
+        .level_start
+        .placeholder_players
+        .get(player_index)
+        .and_then(Option::as_ref);
+    if state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan() {
+        let (login, nickname, auth_id) = if let Some(player) = stand_in {
+            (
+                player
+                    .get(crate::placeholder_player::LOGIN_KEY)
+                    .ok_or(callee)?,
+                player
+                    .get(crate::placeholder_player::NICKNAME_KEY)
+                    .ok_or(callee)?,
+                player.get("auth_id").ok_or(callee)?,
+            )
+        } else {
+            let record = level.characters.get(player_index).ok_or(callee)?;
+            (
+                SkinValue::Text(record.login_name.clone()),
+                SkinValue::Text(record.nickname.clone()),
+                SkinValue::Number(record.auth_id),
+            )
+        };
+        let entry = state.multiplayer.message_log.last_mut().ok_or(callee)?;
+        entry.parts = parts.to_vec();
+        entry.set_detail("initiator_login", login);
+        entry.set_detail("initiator_nickname", nickname);
+        entry.set_detail("initiator_auth_id", auth_id);
+    }
+    let destination = decode_field(parts.get(1).map(String::as_str))?;
+    let raw = parts.get(2).cloned();
+    let logged = raw.clone().map_or(SkinValue::Undefined, SkinValue::Text);
+    crate::multiplayer::log_detail(state, CHAT_MESSAGE_DETAIL, logged);
+    let mut text = escape_chat_html(raw.as_deref().unwrap_or("undefined"));
+    if state.track_mp_logs != 0.0 && !state.track_mp_logs.is_nan() {
+        let logged = &mut state
+            .multiplayer
+            .message_log
+            .last_mut()
+            .ok_or(callee)?
+            .parts;
+        if let Some(body) = logged.get_mut(2) {
+            body.clone_from(&text);
+        } else {
+            logged.push(text.clone());
+        }
+    }
+    state.spawn_text_for = sender;
+    state.str_value = Some(crate::contact::StrValue::Text(text.clone()));
+    if state.chat.display_chat >= DISPLAY_CHAT_MIN {
+        text = crate::censor::censored(state, &text, false);
+        state.str_value = Some(crate::contact::StrValue::Text(text.clone()));
+        let stand_in = state
+            .main_timeline
+            .level_start
+            .placeholder_players
+            .get(player_index)
+            .and_then(Option::as_ref);
+        let (sender_dead, list_only, head, team) = if let Some(player) = stand_in {
+            (
+                player.get(crate::original_names::DEAD_KEY).ok_or(callee)?,
+                player.is_list_only(),
+                Some(player.number(crate::original_names::ATOM_HEAD_START_KEY)),
+                player.number(crate::placeholder_player::TEAM_KEY),
+            )
+        } else {
+            let player = world.mens.get(player_index).ok_or(callee)?;
+            (
+                SkinValue::Boolean(player.dead),
+                player.list_only,
+                player.b_head_start,
+                player.team,
+            )
+        };
+        let can_hear = if state.mp_let_alive_players_hear_dead || state.mp_spectator {
+            true
+        } else {
+            let me = slot(state.mp_myid)
+                .and_then(|at| world.mens.get(at))
+                .ok_or(NetworkStop::new(StopKind::Throws, Site::RelayedSender))?;
+            sender_dead == SkinValue::Boolean(me.dead) || me.dead
+        };
+        if can_hear {
+            if !state.anonymous_mode {
+                crate::positioned_sound::play_sound_full(
+                    state,
+                    events,
+                    crate::contact::Sound::Chat,
+                )
+                .ok_or_else(|| thrown_or(state, callee))?;
+            }
+            if !list_only {
+                let head_horizontal = head
+                    .and_then(slot)
+                    .and_then(|at| world.atoms.ax.get(at).copied())
+                    .unwrap_or(f64::NAN);
+                let head_vertical = head
+                    .and_then(slot)
+                    .and_then(|at| world.atoms.ay.get(at).copied())
+                    .unwrap_or(f64::NAN);
+                let (bubble_offset, bubble_kind) = CHAT_BUBBLE;
+                crate::effect::effect(
+                    state,
+                    world,
+                    events,
+                    head_horizontal,
+                    head_vertical - bubble_offset,
+                    bubble_kind,
+                    0.0,
+                    0.0,
+                )
+                .ok_or(callee)?;
+            }
+            if !state.anonymous_mode {
+                let nickname = match state
+                    .main_timeline
+                    .level_start
+                    .placeholder_players
+                    .get(player_index)
+                    .and_then(Option::as_ref)
+                {
+                    Some(player) => {
+                        let Some(SkinValue::Text(name)) =
+                            player.get(crate::placeholder_player::NICKNAME_KEY)
+                        else {
+                            return Err(NetworkStop::new(StopKind::Throws, Site::RelayedChatName));
+                        };
+                        escape_chat_name(&name)
+                    }
+                    None => escape_chat_name(
+                        &level.characters.get(player_index).ok_or(callee)?.nickname,
+                    ),
+                };
+                let (deathmatch, coop) = CHAT_MODES;
+                let line: alloc::string::String;
+                if state.game_mode == deathmatch && !list_only {
+                    line = alloc::format!(
+                        "<font color=\"{CHAT_DEFAULT_COLOR}\">{nickname}</font><font color=\"#FFFFFF\">: {text}</font>"
+                    );
+                } else {
+                    let color = crate::multiplayer::teams::chat_team_color(team)
+                        .unwrap_or(CHAT_DEFAULT_COLOR);
+                    let mut team_tag = "";
+                    if destination == CHAT_DESTINATION_TEAM {
+                        team_tag = "[Team Chat]";
+                    }
+                    let mut dead_tag = "";
+                    if sender_dead.is_truthy() && state.game_mode == coop {
+                        dead_tag = "[Dead-only] ";
+                        if state.mp_let_alive_players_hear_dead {
+                            dead_tag = "*Dead* ";
+                        }
+                    }
+                    let team_label = crate::multiplayer::teams::team_name(team, false);
+                    line = alloc::format!(
+                        "<font color=\"{color}\">{team_tag}{dead_tag}({team_label}) {nickname}</font><font color=\"#FFFFFF\">: {text}</font>"
+                    );
+                }
+                crate::chat_message::chat_new_message(state, events, &line).ok_or(callee)?;
+            }
+        }
+    }
+    let shared = core::cell::RefCell::new(clock);
+    let read = || shared.borrow_mut().timer();
+    crate::chat_input::user_says_as(state, world, level, events, &read, sender, &text).ok_or(callee)
+}

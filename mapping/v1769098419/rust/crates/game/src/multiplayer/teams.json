@@ -33,6 +33,21 @@
       "notes": []
     },
     {
+      "item": "chat_team_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "team color lookup in teams_colors",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "4640",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "team_color",
       "kind": "fn",
       "original": [

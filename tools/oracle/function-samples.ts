@@ -329,6 +329,7 @@ async function characterClosureValues(session: CDPSession, callFrameId: string, 
  */
 const timerKinds: Record<string, string> = {
   ["frame2.js:" + place("timeout.grenade_refill")]: "grenade_refill",
+  ["frame2.js:" + place("timeout.ranked_kill")]: "ranked_kill",
   ["frame2.js:" + place("timeout.respawn_search_first")]: "respawn_search",
   ["frame2.js:" + place("timeout.respawn_search_again")]: "respawn_search",
   ["frame2.js:" + place("timeout.spawn_guns_later_1")]: "spawn_guns_later",

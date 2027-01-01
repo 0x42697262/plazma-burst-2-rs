@@ -108,6 +108,10 @@ fn run_call(
         TimeoutCall::RespawnSearch(handle) => {
             crate::respawn::queue::run_search(state, world, level, events, handle, clock)
         }
+        TimeoutCall::RankedKill => {
+            let clock = core::cell::RefCell::new(clock);
+            crate::chat_input::finish_ranked_kill(state, world, events, &|| clock.borrow_mut()())
+        }
         TimeoutCall::GrenadeRefill => crate::frag_report::refill_grenade(state, world, events),
     }
 }

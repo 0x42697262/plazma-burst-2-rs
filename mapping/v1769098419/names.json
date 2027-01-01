@@ -17278,6 +17278,10 @@
       "name": "\"#FFFF6526\"",
       "source": "game/_strings.js"
     },
+    "$МlTOI": {
+      "name": "chat_mode",
+      "source": "manual-names.json"
+    },
     "$МlTА": {
       "name": "\"steel_med\"",
       "source": "game/_strings.js"

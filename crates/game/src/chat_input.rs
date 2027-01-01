@@ -35,6 +35,23 @@ const CHAT_MODE_ALL: f64 = 1.0;
 /// `chat_mode` of the team chat, `CHAT_MODE_TEAM`.
 const CHAT_MODE_TEAM: f64 = 2.0;
 
+/// The label's left edge and the shift for the longer team prompt.
+const LABEL_LEFT: f64 = 7.0;
+const TEAM_SHIFT: f64 = 2.0;
+const SAY_LABEL: (&str, &str) = ("#ffffff", "Say:");
+const TEAM_LABEL: (&str, &str) = ("#FEFE67", "Team:");
+
+/// Match chat and the local command which never goes to the server.
+const DEATHMATCH: f64 = 1.0;
+const KILL_COMMAND: &str = "-kill";
+const RANKED: &str = "ranked";
+const APPROVED: &str = "approved";
+const RANKED_DELAY: f64 = 2000.0;
+const RANKED_NOTICE: &str = "Waiting on ranked match delay...";
+const CHAT_VISIBLE: f64 = 1.0;
+const CHAT_WARNING: &str = "Note: You've said something, but you have ''DISPLAY CHAT'' set to ''NO'' in your Graphics & Gameplay settings.";
+const WARNING_COLOR: &str = "#FFFF00";
+
 /// The prompt a single-player chat line starts with, the global
 /// `chat_prompt`: never assigned after its declaration.
 const CHAT_PROMPT: &str = "unset@localhost:~$ ";
@@ -178,6 +195,12 @@ pub struct ChatInput {
     /// `chat_input_box.mode_label.currentFrame`, the frame of the box's
     /// "Say:" or "Team:" label: 1 where the label is made.
     pub box_mode_frame: f64,
+    /// The label's text color after its frame callback.
+    pub label_color: &'static str,
+    /// The prompt written by the frame callback.
+    pub label_text: &'static str,
+    /// The left edge of the prompt within the input box.
+    pub label_horizontal: f64,
     /// The clipboard calls of Ctrl+X, Ctrl+C and Ctrl+V whose promises
     /// the page has not settled yet, in the order they were made: the
     /// host takes them ([`take_clipboard_calls`]) and settles each later
@@ -247,6 +270,9 @@ impl Default for ChatInput {
             dev_mode: false,
             box_shown: false,
             box_mode_frame: LABEL_FIRST_FRAME,
+            label_color: SAY_LABEL.0,
+            label_text: SAY_LABEL.1,
+            label_horizontal: LABEL_LEFT,
             clipboard_calls: alloc::vec::Vec::new(),
         }
     }
@@ -266,6 +292,22 @@ fn label_frame(frame: f64) -> f64 {
         LABEL_FIRST_FRAME,
         crate::contact::js_min(LABEL_TOTAL_FRAMES, frame),
     )
+}
+
+impl ChatInput {
+    /// Setting the mode label's frame runs its callback even when the frame is unchanged.
+    pub fn set_label_frame(&mut self, frame: f64) {
+        self.box_mode_frame = label_frame(frame);
+        if self.box_mode_frame == LABEL_FIRST_FRAME {
+            self.label_color = SAY_LABEL.0;
+            self.label_text = SAY_LABEL.1;
+            self.label_horizontal = LABEL_LEFT;
+        } else {
+            self.label_color = TEAM_LABEL.0;
+            self.label_text = TEAM_LABEL.1;
+            self.label_horizontal = LABEL_LEFT - TEAM_SHIFT;
+        }
+    }
 }
 
 /// A key that went down, as the handler reads it.
@@ -359,9 +401,7 @@ pub fn enter(
 /// ([`run_command`]); then the commands every single-player map takes run
 /// ([`run_map_commands`]). `None` where a callee stops.
 ///
-/// # Incomplete
-/// In a match the line goes to the server (`-kill` first), which is not
-/// translated: it stops.
+/// In a match, `-kill` is handled locally; only nonempty chat is sent.
 fn send_line(
     state: &mut State,
     world: &mut World,
@@ -393,7 +433,112 @@ fn send_line(
         }
         return run_map_commands(state, world, events, clock, &text);
     }
-    None
+    state.ok = true;
+    if text == KILL_COMMAND {
+        if is_approved_ranked(state) {
+            ranked_kill(state, world, events, clock)?;
+        } else {
+            kill_local(state, world, events, clock)?;
+        }
+        state.ok = false;
+    }
+    if state.ok && !text.is_empty() {
+        send_chat(state, clock)?;
+        if state.chat.display_chat < CHAT_VISIBLE && state.mp_mode {
+            crate::trigger::dialog_say(state, events, CHAT_WARNING, String::from(WARNING_COLOR))?;
+        }
+    }
+    Some(())
+}
+
+/// The ranked and approved flags of the current match, tested in order.
+fn is_approved_ranked(state: &State) -> bool {
+    state
+        .multiplayer
+        .match_details
+        .as_ref()
+        .is_some_and(|details| details.get(RANKED).is_truthy() && details.get(APPROVED).is_truthy())
+}
+
+/// The ranked delay applies only to a living local player.
+fn ranked_kill(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
+    if state.mp_mode
+        && is_approved_ranked(state)
+        && !state.mp_spectator
+        && slot(state.mp_myid)
+            .and_then(|index| world.mens.get(index))
+            .is_some_and(|player| player.hea > 0.0)
+    {
+        crate::respawn::respawn_at::set_timeout(
+            state,
+            crate::respawn::TimeoutCall::RankedKill,
+            RANKED_DELAY,
+            &mut || clock(),
+        );
+        crate::chat_message::chat_new_message(state, events, RANKED_NOTICE)?;
+    } else {
+        finish_ranked_kill(state, world, events, clock)?;
+    }
+    Some(())
+}
+
+/// The ranked callback tests the slot again when the delay ends.
+pub(crate) fn finish_ranked_kill(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
+    if slot(state.mp_myid)
+        .and_then(|index| world.mens.get(index))
+        .is_some()
+    {
+        kill_local(state, world, events, clock)?;
+    }
+    Some(())
+}
+
+/// Clear head health, apply the hit and clear total health.
+fn kill_local(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
+    world.mens.get_mut(slot(state.mp_myid)?)?.hp_head = 0.0;
+    crate::hurt::hurt(state, world, events, state.mp_myid, 1.0, clock)?;
+    world.mens.get_mut(slot(state.mp_myid)?)?.hea = 0.0;
+    Some(())
+}
+
+/// Close the input and send the selected destination and unchanged line.
+fn send_chat(state: &mut State, clock: &dyn Fn() -> f64) -> Option<()> {
+    state.main_timeline.level_start.mp_chat_input = false;
+    let destination = if state.game_mode == DEATHMATCH && !state.mp_spectator {
+        CHAT_MODE_ALL
+    } else {
+        state.chat_input.chat_mode
+    };
+    let message = [
+        crate::multiplayer::SendPart::Number(crate::multiplayer::MessageType::Chat.number()),
+        crate::multiplayer::encoded(destination),
+        crate::multiplayer::SendPart::Text(
+            state.main_timeline.level_start.gamechat_input_text.clone(),
+        ),
+    ];
+    crate::multiplayer::event(
+        state,
+        &message,
+        &mut crate::multiplayer::SendClock(&mut || clock()),
+    )
+    .ok()?;
+    state.chat_input.box_shown = false;
+    Some(())
 }
 
 /// `user_says(id, text)`: with a chat trigger set (`user_says_trigger`),
@@ -406,8 +551,24 @@ fn user_says(
     clock: &dyn Fn() -> f64,
     text: &str,
 ) -> Option<()> {
+    let speaker = state.mp_myid;
+    user_says_as(state, world, level, events, clock, speaker, text)
+}
+
+/// `user_says(sender, text)`: with a chat trigger set
+/// (`user_says_trigger`), `sender` and `text` are kept and the trigger
+/// runs.
+pub(crate) fn user_says_as(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+    sender: f64,
+    text: &str,
+) -> Option<()> {
     if level.user_says_trigger >= 0.0 {
-        state.user_says_id = crate::level_variables::VariableValue::Number(state.mp_myid);
+        state.user_says_id = crate::level_variables::VariableValue::Number(sender);
         state.user_says_text = crate::level_variables::VariableValue::Text(String::from(text));
         let trigger = level.user_says_trigger;
         crate::trigger::exec_trigger(
@@ -967,7 +1128,7 @@ pub fn open_chat(state: &mut State, events: &mut Events, text: &str, team_only: 
     events.push(Event::Screen(ScreenEvent::ChatInputMode(
         state.chat_input.chat_mode,
     )));
-    state.chat_input.box_mode_frame = label_frame(state.chat_input.chat_mode);
+    state.chat_input.set_label_frame(state.chat_input.chat_mode);
     state.chat_input.box_shown = true;
 }
 

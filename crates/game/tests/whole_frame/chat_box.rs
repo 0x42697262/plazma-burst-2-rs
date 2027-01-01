@@ -37,7 +37,7 @@ pub(crate) fn load_box(state: &mut State, value: &Value) -> ReplayResult<()> {
         .get(MODE_LABEL)
         .and_then(|label| label.get(CURRENT_FRAME))
     {
-        state.chat_input.box_mode_frame = number(frame)?;
+        state.chat_input.set_label_frame(number(frame)?);
     }
     Ok(())
 }
@@ -60,6 +60,18 @@ pub(crate) fn dump_box(state: &State, before: &Value) -> Value {
             CURRENT_FRAME.to_owned(),
             hex(state.chat_input.box_mode_frame),
         );
+        for (key, value) in [
+            ("color", json!(state.chat_input.label_color)),
+            (
+                "position_horizontal",
+                hex(state.chat_input.label_horizontal),
+            ),
+            ("_text", json!(state.chat_input.label_text)),
+        ] {
+            if label.contains_key(key) {
+                label.insert(key.to_owned(), value);
+            }
+        }
     }
     Value::Object(fields)
 }

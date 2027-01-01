@@ -11,7 +11,10 @@
 use crate::whole_frame::values::ReplayResult;
 use pb2_game::contact::State;
 use pb2_game::multiplayer::connection::{Connection, Message, PingSample, ReplyCallback, Socket};
-use pb2_game::multiplayer::{MessageLogEntry, MessageType, NetworkValue, SendPart};
+use pb2_game::multiplayer::{
+    MessageLogEntry, MessageType, NetworkValue, Peer, PendingConnection, SendPart,
+};
+use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, Value, json};
 use std::fmt::Write as _;
 
@@ -265,6 +268,36 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
     multiplayer.connections = connections;
     multiplayer.lobby_connection = index(get(&value, "lobby")?)?;
     multiplayer.main_connection = index(get(&value, "main")?)?;
+    let hosted = index(get(&value, "hosted")?)?;
+    if let Some(hosted_index) = hosted {
+        let ping = multiplayer
+            .connections
+            .get(hosted_index)
+            .map_or(f64::NAN, |connection| connection.ping);
+        let peer = multiplayer
+            .connections
+            .get(hosted_index)
+            .and_then(|connection| connection.peer_connected)
+            .map(|connected| Peer {
+                connected: ScriptValue::Boolean(connected),
+                connecting: ScriptValue::Undefined,
+            });
+        match &mut multiplayer.pending_connection {
+            Some(pending) => {
+                pending.index = Some(hosted_index);
+                pending.ping = ping;
+            }
+            None => {
+                multiplayer.pending_connection = Some(PendingConnection {
+                    index: Some(hosted_index),
+                    peer,
+                    ping,
+                });
+            }
+        }
+    } else if let Some(pending) = &mut multiplayer.pending_connection {
+        pending.index = None;
+    }
     multiplayer.is_server = boolean(get(&value, "server")?)?;
     let properties = get(&value, "sent_properties")?;
     multiplayer.sent_properties = match properties.get("array") {
@@ -297,6 +330,7 @@ pub(crate) fn load(state: &mut State, load_count: f64, recorded: &Value) -> Repl
             kind: f64::NAN,
             parts: Vec::new(),
             time: f64::NAN,
+            is_hosted: false,
             details: Vec::new(),
         })
         .collect();
@@ -477,7 +511,16 @@ pub(crate) fn dump(state: &State, before: &Value) -> ReplayResult<Value> {
             "main",
             index_json(multiplayer.main_connection, &keep("main")),
         ),
-        ("hosted", keep("hosted")),
+        (
+            "hosted",
+            index_json(
+                multiplayer
+                    .pending_connection
+                    .as_ref()
+                    .and_then(|pending| pending.index),
+                &keep("hosted"),
+            ),
+        ),
         ("server", json!(multiplayer.is_server)),
         (
             "sent_properties",

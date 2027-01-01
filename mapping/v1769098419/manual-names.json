@@ -783,6 +783,10 @@
       "name": "stop_address",
       "evidence": "game/scripts/frame2.js:10543: var $Мe0ТIp=$MpoО;"
     },
+    "$МlTOI": {
+      "name": "chat_mode",
+      "evidence": "game/scripts/frame2.js:4084: var $МlTOI=$рlpТe; open_chat assigns the team or all destination at 3940–3942 and the sender encodes it at 3958."
+    },
     "$МlТp01": {
       "name": "touch_at",
       "evidence": "game/scripts/frame2.js:18281: let $МlТp01=(t,$оMlТAА)=>"

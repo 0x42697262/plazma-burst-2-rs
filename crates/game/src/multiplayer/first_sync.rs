@@ -316,23 +316,18 @@ pub(crate) fn first_sync_response(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    index: usize,
     parts: &[String],
     is_logged: bool,
     clock: &mut impl NetworkClock,
 ) -> Result<(), NetworkStop> {
-    let is_hosted_match = if state.multiplayer.pending_connection.is_some() {
-        true
-    } else {
-        let Some(found) = state.multiplayer.match_details.as_ref() else {
-            return Err(NetworkStop::new(StopKind::Throws, Site::FirstSyncDetails));
-        };
-        found.is_p2p()
-    };
-    if is_hosted_match {
-        return Err(NetworkStop::new(
-            StopKind::Untranslated,
-            Site::PlayerHostedConnection,
-        ));
+    if crate::multiplayer::should_ignore_hosted_message(
+        &state.multiplayer,
+        index,
+        crate::multiplayer::MessageType::FirstSyncResponse.number(),
+        Site::FirstSyncDetails,
+    )? {
+        return Ok(());
     }
     let index = decode_field(parts.get(1).map(String::as_str))?;
     let missing = NetworkStop::new(StopKind::Throws, Site::FirstSyncParts);

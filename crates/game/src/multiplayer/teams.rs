@@ -81,16 +81,23 @@ pub fn team_name(team: f64, short: bool) -> String {
     text
 }
 
-/// `teams_colors[team]||teams_colors_light[team]`: the team's colour, or
-/// `None` where neither list has one.
+/// `teams_colors[team]`: the team's colour from the dark/chat list only
+/// (`teams_colors`), or `None` where it has none.
 #[must_use]
 #[expect(clippy::float_cmp, reason = "A key of the list matches exactly")]
-pub fn team_color(team: f64) -> Option<&'static str> {
+pub fn chat_team_color(team: f64) -> Option<&'static str> {
     if team == PENDING.0 {
         return Some(PENDING_COLOR);
     }
     let colored = listed(team - FIRST_COLORED, COLORS.len()).filter(|_| team >= FIRST_COLORED);
-    if let Some(color) = colored.and_then(|index| COLORS.get(index)) {
+    colored.and_then(|index| COLORS.get(index).copied())
+}
+
+/// `teams_colors[team]||teams_colors_light[team]`: the team's colour, or
+/// `None` where neither list has one.
+#[must_use]
+pub fn team_color(team: f64) -> Option<&'static str> {
+    if let Some(color) = chat_team_color(team) {
         return Some(color);
     }
     listed(team, LIGHT_COLORS.len()).and_then(|index| LIGHT_COLORS.get(index).copied())

@@ -113,6 +113,8 @@ pub enum LoopSoundAction {
     Play(SoundTransform),
     /// `soundTransform=transform`.
     Mix(SoundTransform),
+    /// Unlooped playback ended and disposed its channel and callback.
+    Ended,
 }
 
 /// The sound globals `update_gravitator_vol` keeps.

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/multiplayer/mod.rs::should_ignore_hosted_message",
+  "function_checked": "replay_hosted_match_network (target/mp-p2p2, 44 intervals): game packets on peer 1 and Second's chat over lobby 0, tick 15; hosted_match_filters_messages_by_connection_and_type pins the inverse routes and absent-details throw."
+}

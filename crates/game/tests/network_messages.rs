@@ -258,3 +258,266 @@ fn a_kept_health_holds_another_players_health_until_it_runs_out() {
     assert_eq!(free, Some(80.0));
     assert!(state.temp_keep_dmg_belows.is_empty());
 }
+
+/// A client joined to a player-hosted match: connection 0 is the lobby
+/// socket, connection 1 is the peer connection to the host.
+fn hosted_client() -> State {
+    use pb2_game::map_load::first_pass::skin_properties::SkinValue;
+    use pb2_game::multiplayer::{MatchDetails, Peer, PendingConnection};
+    let mut state = State::default();
+    let mut details = MatchDetails::default();
+    details.set("p2p", SkinValue::Boolean(true));
+    details.set("players_max", SkinValue::Number(8.0));
+    state.multiplayer.match_details = Some(details);
+    let peer_connection = Connection {
+        socket: None,
+        peer_connected: Some(true),
+        ping: 12.0,
+        ..Connection::default()
+    };
+    state.multiplayer.connections = vec![Connection::default(), peer_connection];
+    state.multiplayer.lobby_connection = Some(0);
+    state.multiplayer.pending_connection = Some(PendingConnection {
+        index: Some(1),
+        peer: Some(Peer {
+            connected: pb2_game::script_value::ScriptValue::Boolean(true),
+            connecting: pb2_game::script_value::ScriptValue::Boolean(false),
+        }),
+        ping: 12.0,
+    });
+    state
+}
+
+#[test]
+fn hosted_match_routes_chat_to_lobby_and_gameplay_to_peer() {
+    use pb2_game::multiplayer::{SendPart, event};
+    let mut state = hosted_client();
+    event(
+        &mut state,
+        &[
+            SendPart::Number(MessageType::Chat.number()),
+            SendPart::Text("hi".to_owned()),
+        ],
+        &mut Still(10.0),
+    )
+    .unwrap();
+    event(
+        &mut state,
+        &[
+            SendPart::Number(MessageType::Respawn.number()),
+            SendPart::Text("0".to_owned()),
+        ],
+        &mut Still(11.0),
+    )
+    .unwrap();
+    assert_eq!(state.multiplayer.connections[0].outgoing.len(), 1);
+    assert_eq!(state.multiplayer.connections[1].outgoing.len(), 1);
+    assert_eq!(state.multiplayer.connection_ping(), Some(12.0));
+}
+
+#[test]
+fn hosted_match_prefixes_service_messages_by_connection() {
+    use pb2_game::map_load::first_pass::skin_properties::SkinValue;
+    let mut state = hosted_client();
+    state.track_mp_logs = 1.0;
+    let mut events = Events::default();
+    let from_host = Message {
+        uid: 0.0,
+        data: data(MessageType::ServiceMessage, &["welcome"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &from_host,
+        1,
+        &mut Still(10.0),
+    )
+    .unwrap();
+    let from_lobby = Message {
+        uid: 1.0,
+        data: data(MessageType::ServiceMessage, &["notice"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &from_lobby,
+        0,
+        &mut Still(11.0),
+    )
+    .unwrap();
+    assert_eq!(
+        state.multiplayer.message_log[0].details[0].1,
+        SkinValue::Text(
+            "<font color=\"#333366\">[ Player-hosted server ]</font> welcome".to_owned()
+        )
+    );
+    assert!(state.multiplayer.message_log[0].is_hosted);
+    assert_eq!(
+        state.multiplayer.message_log[1].details[0].1,
+        SkinValue::Text("<font color=\"#3333aa\">[ Main server ]</font> notice".to_owned())
+    );
+    assert!(!state.multiplayer.message_log[1].is_hosted);
+}
+
+#[test]
+fn hosted_match_filters_messages_by_connection_and_type() {
+    use pb2_game::contact::Event;
+    let mut state = hosted_client();
+    let mut events = Events::default();
+    let lobby_sound = Message {
+        uid: 0.0,
+        data: data(MessageType::PlaySound, &["beep"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &lobby_sound,
+        0,
+        &mut Still(10.0),
+    )
+    .unwrap();
+    assert!(events.0.is_empty());
+
+    let host_sound = Message {
+        uid: 1.0,
+        data: data(MessageType::PlaySound, &["am_wind"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &host_sound,
+        1,
+        &mut Still(11.0),
+    )
+    .unwrap();
+    assert!(
+        events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::PlaySoundSourceFull(_, _)))
+    );
+
+    let host_chat = Message {
+        uid: 2.0,
+        data: data(MessageType::Chat, &["0", "hello"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &host_chat,
+        1,
+        &mut Still(12.0),
+    )
+    .unwrap();
+
+    let lobby_first_sync = Message {
+        uid: 3.0,
+        data: data(MessageType::FirstSyncResponse, &["0", "{}", ""]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &lobby_first_sync,
+        0,
+        &mut Still(13.0),
+    )
+    .unwrap();
+
+    state.multiplayer.match_details = None;
+    let short_circuit = Message {
+        uid: 4.0,
+        data: data(MessageType::PlaySound, &["beep"]),
+        time: 0.0,
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &short_circuit,
+        0,
+        &mut Still(14.0),
+    )
+    .unwrap();
+
+    state.multiplayer.pending_connection = None;
+    let stop = handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut Level::default(),
+        &mut events,
+        &short_circuit,
+        0,
+        &mut Still(15.0),
+    )
+    .unwrap_err();
+    assert_eq!(stop.kind, StopKind::Throws);
+    assert_eq!(stop.site, Site::PlaySoundMessage);
+}
+
+#[test]
+fn hosted_chat_from_a_spectator_keeps_raw_and_escaped_text_separate() {
+    use pb2_game::contact::Event;
+    use pb2_game::main_timeline::FrameLabel;
+    use pb2_game::map_load::first_pass::skin_properties::SkinValue;
+    use pb2_game::placeholder_player::{NICKNAME_KEY, PlaceholderPlayer};
+    let mut state = hosted_client();
+    state.main_timeline_frame = FrameLabel::Gaming.frame();
+    state.track_mp_logs = 1.0;
+    state.mp_spectator = true;
+    state.chat.display_chat = 1.0;
+    state.game_mode = 1.0;
+    let mut speaker = PlaceholderPlayer::new();
+    speaker
+        .set(NICKNAME_KEY, SkinValue::Text("<A>".into()))
+        .unwrap();
+    state.main_timeline.level_start.placeholder_players = vec![Some(speaker)];
+    let mut events = Events::default();
+    let sender = encode_number(0.0, false);
+    let team = encode_number(2.0, false);
+    let raw = "<hi>\n";
+    let message = Message {
+        uid: 0.0,
+        data: data(MessageType::Chat, &[&sender, &team, raw]),
+        time: 0.0,
+    };
+    let mut level = Level {
+        user_says_trigger: -1.0,
+        ..Level::default()
+    };
+    handle_message(
+        &mut state,
+        &mut World::default(),
+        &mut level,
+        &mut events,
+        &message,
+        0,
+        &mut Still(0.0),
+    )
+    .unwrap();
+    let logged = &state.multiplayer.message_log[0];
+    assert_eq!(logged.parts[2], "&lt;hi&gt;");
+    assert_eq!(
+        logged.details.last().unwrap().1,
+        SkinValue::Text(raw.into())
+    );
+    assert!(events.0.iter().any(|event| matches!(event, Event::ChatLineText(_, text) if text.contains("[Team Chat](Spectator) &lt;A&gt;"))));
+}
