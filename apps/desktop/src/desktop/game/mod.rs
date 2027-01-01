@@ -150,6 +150,7 @@ impl Session {
         let text =
             std::fs::read_to_string(map).map_err(|error| format!("{} — {error}", map.display()))?;
         let mut host: Host<fn() -> f64> = Host::new(date_now, draws);
+        host.enable_custom_image_network();
         let save = SaveFile::open();
         let (page, stop) = match start::load(text, save.data(), window, &mut host) {
             Ok(page) => (Some(page), None),

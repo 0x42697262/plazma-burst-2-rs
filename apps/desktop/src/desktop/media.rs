@@ -150,6 +150,21 @@ fn decode_png(bytes: &[u8]) -> Result<Pixmap, String> {
     Ok(image)
 }
 
+/// Decode one image's first frame from `bytes` (labeled by `label` on
+/// error). Sniff the bytes, not the suffix: a cached bitmap can have a
+/// numeric name.
+///
+/// # Errors
+/// The data is unsupported or cannot be decoded.
+pub(crate) fn decode_bytes(bytes: &[u8], label: &str) -> Result<Pixmap, String> {
+    let decoded = if bytes.starts_with(&JPEG_START) {
+        decode_jpeg(bytes)
+    } else {
+        decode_png(bytes)
+    };
+    decoded.map_err(|error| format!("{label}: {error}"))
+}
+
 /// The first frame of `file`. Sniff the bytes, not the suffix: a cached
 /// bitmap can have a numeric name.
 ///
@@ -157,12 +172,7 @@ fn decode_png(bytes: &[u8]) -> Result<Pixmap, String> {
 /// The file cannot be read, has unsupported data or cannot be decoded.
 pub(crate) fn decode_image(file: &Path) -> Result<Pixmap, String> {
     let bytes = std::fs::read(file).map_err(|error| format!("{}: {error}", file.display()))?;
-    let decoded = if bytes.starts_with(&JPEG_START) {
-        decode_jpeg(&bytes)
-    } else {
-        decode_png(&bytes)
-    };
-    decoded.map_err(|error| format!("{}: {error}", file.display()))
+    decode_bytes(&bytes, &file.display().to_string())
 }
 
 /// The textures the window draws with.

@@ -349,3 +349,304 @@ fn an_interpolated_decoration_is_drawn_between_its_samples() {
         "{drawn:?}"
     );
 }
+
+/// Encode a solid RGBA PNG of `(width, height)` in `[red, green, blue, alpha]`.
+fn solid_png(width: u32, height: u32, color: [u8; 4]) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    let mut encoder = png::Encoder::new(&mut bytes, width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().map_err(|error| error.to_string())?;
+    let pixel_count = usize::try_from(width * height).map_err(|error| error.to_string())?;
+    let mut data = Vec::with_capacity(pixel_count * 4);
+    for _ in 0..pixel_count {
+        data.extend_from_slice(&color);
+    }
+    writer
+        .write_image_data(&data)
+        .map_err(|error| error.to_string())?;
+    writer.finish().map_err(|error| error.to_string())?;
+    Ok(bytes)
+}
+
+/// Cached PNG and JPEG custom images (stored under numeric filenames
+/// without extensions) decode, draw at `(bitmap_horizontal,
+/// bitmap_vertical)` with case 232 tints, swap via `bitmap_image`, and
+/// widen `occlusion_radius` from the bitmap's actual dimensions.
+#[test]
+fn a_cached_custom_image_draws_with_tint_swap_and_occlusion_radius() -> Result<(), String> {
+    use crate::desktop::game::display::decors::custom_images::write_test_cache_file;
+    use crate::desktop::game::display::stage::{Stage, StageView};
+    use crate::desktop::game::display::{DrawImage, Operation};
+    use std::collections::BTreeMap;
+    use std::path::Path;
+    use tiny_skia::{Color, Pixmap, Transform};
+
+    let cache_dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-custom-images-cache-hit");
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let red_png = solid_png(40, 20, [0xE0, 0x20, 0x10, 0xFF])?;
+    write_test_cache_file(&cache_dir, 101, &red_png)?;
+    let assets_root = crate::desktop::settings::default_assets();
+    let jpeg_bytes = std::fs::read(assets_root.join("images").join("panel_tile.jpg"))
+        .map_err(|error| error.to_string())?;
+    write_test_cache_file(&cache_dir, 102, &jpeg_bytes)?;
+
+    let still = placement(200.0, 100.0, VariableValue::Number(0.0));
+    let mut steps = vec![
+        MapEvent::CustomImageRequested {
+            id: 101.0,
+            width: 8.0,
+            height: 8.0,
+            url: String::from("https://www.plazmaburst2.com/mimage_cache.php?image_id=101"),
+            approval_url: String::new(),
+            fits_bitmap: false,
+        },
+        MapEvent::CustomImageRequested {
+            id: 102.0,
+            width: 8.0,
+            height: 8.0,
+            url: String::from("https://www.plazmaburst2.com/mimage_cache.php?image_id=102"),
+            approval_url: String::new(),
+            fits_bitmap: false,
+        },
+    ];
+    steps.extend(made(0.0, 1.0, "null", &still));
+
+    let mut look = DecorLook::default();
+    look.configure_custom_image_cache(Some(cache_dir.clone()), false);
+    look.follow(&level(steps));
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::DecorTint(
+        0.0, 0.5, 1.0, 1.0,
+    ))]));
+    assert_eq!(look.custom_images().bitmap_size(101.0), Some((40.0, 20.0)));
+    assert_eq!(
+        look.custom_images().bitmap_size(102.0),
+        Some((120.0, 120.0))
+    );
+
+    let mut game = Game::default();
+    game.state.game_scale = 1.0;
+    game.state.screen_max_x = 800.0;
+    game.state.screen_max_y = 400.0;
+    game.level.custom_images = vec![101.0, 102.0];
+    game.level.custom_image_sizes = vec![(8.0, 8.0), (8.0, 8.0)];
+    game.level.decors = vec![DecorRecord {
+        position_horizontal: 200.0,
+        position_vertical: 100.0,
+        bitmap_horizontal: -10.0,
+        bitmap_vertical: -5.0,
+        bitmap_visible: true,
+        custom_image: Some(101.0),
+        scale_x: VariableValue::Number(1.0),
+        scale_y: VariableValue::Number(1.0),
+        label: String::from("null"),
+        visible: true,
+        alpha: 1.0,
+        ..DecorRecord::default()
+    }];
+
+    let mut image_map = BTreeMap::new();
+    image_map.insert(
+        101_u64,
+        DrawImage {
+            texture: 0,
+            source: (0.0, 0.0, 40.0, 20.0),
+            destination: (0.0, 0.0, 40.0, 20.0),
+        },
+    );
+    image_map.insert(
+        102_u64,
+        DrawImage {
+            texture: 1,
+            source: (0.0, 0.0, 120.0, 120.0),
+            destination: (0.0, 0.0, 120.0, 120.0),
+        },
+    );
+    let parts = DecorParts {
+        custom_images: Some(&image_map),
+        ..DecorParts::default()
+    };
+    let clips = look.clips(&game, (&parts, &|_| None), 0.0);
+    let decor = clips.game_layer.first().ok_or("missing decor clip")?;
+    let child = decor
+        .children
+        .first()
+        .ok_or("missing custom bitmap child")?;
+    assert!((child.horizontal + 10.0).abs() < 1e-9);
+    assert!((child.vertical + 5.0).abs() < 1e-9);
+    assert!(child.color_transform.is_some());
+    assert!(matches!(
+        child.graphics.as_deref(),
+        Some([Operation::Image(DrawImage { texture: 0, .. })])
+    ));
+    let radius_101 = look
+        .found_radii
+        .borrow()
+        .get(&0)
+        .copied()
+        .ok_or("missing radius 101")?;
+    let expected_radius_101 = (30.0_f64.hypot(15.0) - radius_101).abs();
+    assert!(expected_radius_101 < 1e-9);
+
+    if let Some(record) = game.level.decors.first_mut() {
+        record.bitmap_image = Some(102.0);
+    }
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::DecorShapes(
+        0.0,
+    ))]));
+    let swapped = look.clips(&game, (&parts, &|_| None), 0.0);
+    let swapped_child = swapped
+        .game_layer
+        .first()
+        .and_then(|clip| clip.children.first())
+        .ok_or("missing swapped child")?;
+    assert!(matches!(
+        swapped_child.graphics.as_deref(),
+        Some([Operation::Image(DrawImage { texture: 1, .. })])
+    ));
+    let radius_102 = look
+        .found_radii
+        .borrow()
+        .get(&0)
+        .copied()
+        .ok_or("missing radius 102")?;
+    let expected_radius_102 = (110.0_f64.hypot(115.0) - radius_102).abs();
+    assert!(expected_radius_102 < 1e-9);
+
+    if let Some(record) = game.level.decors.first_mut() {
+        record.bitmap_image = None;
+    }
+    look.follow(&Events(vec![Event::Trigger(TriggerEvent::DecorShapes(
+        0.0,
+    ))]));
+    let mut stage = Stage::new(&assets_root).ok_or("no stage")?;
+    let mut frame = Pixmap::new(800, 400).ok_or("no frame")?;
+    frame.fill(Color::BLACK);
+    let sky = crate::desktop::game::display::sky::SkyLook::default();
+    let backgrounds = crate::desktop::game::display::backgrounds::BackgroundPlaces::default();
+    let lights = crate::desktop::game::display::lights::LightMapLook::default();
+    let characters = crate::desktop::game::display::characters::CharacterLook::default();
+    let hud = crate::desktop::game::display::hud::HudLook::default();
+    let view = StageView {
+        game: &game,
+        camera: (0.0, 0.0),
+        sky: &sky,
+        backgrounds: &backgrounds,
+        lights: &lights,
+        decors: &look,
+        characters: &characters,
+        hud: &hud,
+        time: 0.0,
+        moment: 0.0,
+    };
+    let _ = stage.draw(&mut frame, Transform::identity(), &view);
+    let pixel = frame.pixel(210, 105).ok_or("no pixel")?;
+    assert!(pixel.red() > 90 && pixel.red() < 130, "{pixel:?}");
+    assert!(pixel.green() > 20 && pixel.green() < 45, "{pixel:?}");
+
+    if let Some(record) = game.level.decors.first_mut() {
+        record.bitmap_visible = false;
+    }
+    let hidden = look.clips(&game, (&parts, &|_| None), 0.0);
+    assert!(
+        hidden
+            .game_layer
+            .first()
+            .is_some_and(|clip| clip.children.is_empty())
+    );
+
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    Ok(())
+}
+
+/// On a cache miss against a loopback HTTP server, `CustomImageStore`
+/// fetches the image asynchronously, writes it into the local cache
+/// under its numeric id, decodes it, and a subsequent store reads it
+/// from disk without network access.
+#[test]
+fn a_custom_image_cache_fills_from_http_and_reuses_disk() -> Result<(), String> {
+    use crate::desktop::game::display::decors::custom_images::CustomImageStore;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::path::Path;
+    use std::time::{Duration, Instant};
+
+    let cache_dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-custom-images-http-fill");
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let png_bytes = solid_png(16, 12, [0x10, 0xD0, 0x40, 0xFF])?;
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
+    let port = listener
+        .local_addr()
+        .map_err(|error| error.to_string())?
+        .port();
+    let payload = png_bytes.clone();
+    let responder = std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut request = [0_u8; 512];
+            let _ = stream.read(&mut request);
+            let header = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                payload.len()
+            );
+            let _ = stream.write_all(header.as_bytes());
+            let _ = stream.write_all(&payload);
+        }
+    });
+
+    let mut store = CustomImageStore::new(Some(cache_dir.clone()), false);
+    let url = format!("http://127.0.0.1:{port}/mimage_cache.php?image_id=202");
+    store.request(202.0, (4.0, 4.0), &url);
+    assert_eq!(store.bitmap_size(202.0), Some((4.0, 4.0)));
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while store.has_pending_fetches() && Instant::now() < deadline {
+        store.poll();
+        std::thread::yield_now();
+    }
+    store.poll();
+    let _ = responder.join();
+
+    assert_eq!(store.bitmap_size(202.0), Some((16.0, 12.0)));
+    assert_eq!(std::fs::read(cache_dir.join("202")).ok(), Some(png_bytes));
+
+    let mut offline = CustomImageStore::new(Some(cache_dir.clone()), false);
+    offline.request(
+        202.0,
+        (4.0, 4.0),
+        "https://www.plazmaburst2.com/mimage_cache.php?image_id=202",
+    );
+    assert_eq!(offline.bitmap_size(202.0), Some((16.0, 12.0)));
+
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    Ok(())
+}
+
+/// Cached entries that exceed the per-level 10 MiB byte limit are
+/// rejected and keep their declared placeholder size.
+#[test]
+fn custom_images_respect_the_ten_mib_per_level_limit() -> Result<(), String> {
+    use crate::desktop::game::display::decors::custom_images::{
+        CustomImageStore, MAX_TOTAL_BYTES, write_test_cache_file,
+    };
+    use std::path::Path;
+
+    let cache_dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-custom-images-limit");
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let oversized = vec![0_u8; MAX_TOTAL_BYTES + 1];
+    write_test_cache_file(&cache_dir, 303, &oversized)?;
+
+    let mut store = CustomImageStore::new(Some(cache_dir.clone()), false);
+    store.request(
+        303.0,
+        (24.0, 18.0),
+        "https://www.plazmaburst2.com/mimage_cache.php?image_id=303",
+    );
+    assert_eq!(store.bitmap_size(303.0), Some((24.0, 18.0)));
+    assert_eq!(store.loaded_bitmaps().count(), 0);
+
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    Ok(())
+}

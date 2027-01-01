@@ -156,6 +156,11 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             sounds: asset_sounds(),
         }
     }
+
+    /// Enable remote custom-image cache fills on cache miss.
+    pub(crate) const fn enable_custom_image_network(&mut self) {
+        self.decors.enable_custom_image_network();
+    }
 }
 
 impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
@@ -210,6 +215,7 @@ impl<Clock: FnMut() -> f64> PageHost for Host<Clock> {
     fn draw(&mut self, game: &Game, time: f64) {
         self.characters.take_nicks(game);
         self.hud.sync_game(game);
+        self.decors.poll_custom_images();
         self.decors.read_effect_samples(game);
         self.decors.read_projectile_samples(game);
         self.decors.read_world_samples(game);

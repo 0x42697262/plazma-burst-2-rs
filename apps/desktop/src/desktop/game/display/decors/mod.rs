@@ -50,10 +50,14 @@
 //! text. A frame change removes it. Its bounds as `measureText` gives them,
 //! times a third, widen the occlusion test.
 //!
-//! # Incomplete
-//! A custom image's bitmap is not drawn, and the occlusion test takes
-//! the bitmap as 30 by 30 whether or not it holds a custom image.
+//! Custom-image decorations (`custom_bitmap`, the clip's first child)
+//! draw the decoded bitmap from [`custom_images`] at `(bitmap_horizontal,
+//! bitmap_vertical)` while `bitmap_visible` is set, tinted by case 232;
+//! their occlusion radius uses the loaded bitmap's dimensions, the
+//! declared `<image>` dimensions while loading, or 30 by 30 for a
+//! library decoration.
 pub(crate) mod barrels;
+pub(crate) mod custom_images;
 pub(crate) mod effects;
 pub(crate) mod flares;
 pub(crate) mod guns;
@@ -383,6 +387,8 @@ pub(crate) struct DecorLook {
     /// `graphics_3d`: each entry is one drift's `(left, top, radius)`
     /// circles.
     snow_drifts: Vec<Vec<(f64, f64, f64)>>,
+    /// Per-level custom images backed by the local disk cache.
+    custom_images: crate::desktop::game::display::decors::custom_images::CustomImageStore,
     /// Interpolation samples of the visible doors' surface links.
     surface_links: crate::desktop::game::display::decors::water::SurfaceLinkSamples,
     /// `fps_now` when the last frame handler started, for vehicle `gui`.
@@ -551,9 +557,12 @@ impl DecorLook {
     fn follow_event(&mut self, event: &Event) {
         match event {
             Event::Screen(ScreenEvent::CreateGameHud) => {
+                let mut custom_images = std::mem::take(&mut self.custom_images);
+                custom_images.clear();
                 *self = Self {
                     load_pending: true,
                     fps_now: self.fps_now,
+                    custom_images,
                     ..Self::default()
                 };
             }
@@ -952,6 +961,15 @@ impl DecorLook {
             MapEvent::Light(pb2_game::map_load::lighting::LightEvent::Snow(rects)) => {
                 self.snow_drifts.push(rects.clone());
             }
+            MapEvent::CustomImageRequested {
+                id,
+                width,
+                height,
+                url,
+                ..
+            } => {
+                self.custom_images.request(*id, (*width, *height), url);
+            }
             MapEvent::Simulation(event) => self.follow_event(event),
             _ => {}
         }
@@ -960,6 +978,34 @@ impl DecorLook {
     /// Snow drift circles collected during `LoadMap`.
     pub(crate) fn snow_drifts(&self) -> &[Vec<(f64, f64, f64)>] {
         &self.snow_drifts
+    }
+
+    /// Per-level custom images backed by the local disk cache.
+    pub(crate) const fn custom_images(
+        &self,
+    ) -> &crate::desktop::game::display::decors::custom_images::CustomImageStore {
+        &self.custom_images
+    }
+
+    /// Enable remote custom-image cache fills on cache miss.
+    pub(crate) const fn enable_custom_image_network(&mut self) {
+        self.custom_images.enable_network();
+    }
+
+    /// Configure the custom-image cache folder and network policy for
+    /// tests.
+    #[cfg(test)]
+    pub(crate) fn configure_custom_image_cache(
+        &mut self,
+        cache_dir: Option<std::path::PathBuf>,
+        allow_network: bool,
+    ) {
+        self.custom_images.configure(cache_dir, allow_network);
+    }
+
+    /// Poll finished background custom-image fetches.
+    pub(crate) fn poll_custom_images(&mut self) {
+        self.custom_images.poll();
     }
 
     /// Read all pending barrel, vehicle, flare and surface link
@@ -1348,9 +1394,39 @@ impl DecorLook {
                 )
             });
             let kept = self.radii.borrow().get(&at).copied();
+            let active_image = record.bitmap_image.or(record.custom_image);
+            let bitmap_image = active_image
+                .and_then(crate::desktop::game::display::decors::custom_images::image_key)
+                .and_then(|key| parts.custom_images?.get(&key).copied());
+            let bitmap_size = match active_image {
+                Some(id) => bitmap_image
+                    .map(|image| (image.source.2, image.source.3))
+                    .or_else(|| self.custom_images.bitmap_size(id))
+                    .or_else(|| declared_custom_image_size(&game.level, id))
+                    .unwrap_or((DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE)),
+                None => (DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE),
+            };
+            let custom_bitmap = if record.bitmap_visible {
+                bitmap_image.map(|image| Clip {
+                    horizontal: record.bitmap_horizontal,
+                    vertical: record.bitmap_vertical,
+                    visible: true,
+                    color_transform: self.tints.get(&at).cloned(),
+                    graphics: Some(vec![Operation::Image(image)]),
+                    ..Clip::default()
+                })
+            } else {
+                None
+            };
             let (mut clip, radius) = decor_clip(
                 at,
-                (record, explosion, text),
+                record,
+                DecorClipChildren {
+                    custom_bitmap,
+                    bitmap_size,
+                    explosion,
+                    text,
+                },
                 (state, parts.decor),
                 (self.tints.get(&at), kept),
             );
@@ -1375,7 +1451,13 @@ impl DecorLook {
             let kept = self.radii.borrow().get(&key).copied();
             let (clip, radius) = decor_clip(
                 key,
-                (&record, None, None),
+                &record,
+                DecorClipChildren {
+                    custom_bitmap: None,
+                    bitmap_size: (DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE),
+                    explosion: None,
+                    text: None,
+                },
                 (state, parts.decor),
                 (None, kept),
             );
@@ -1509,6 +1591,8 @@ pub(crate) struct DecorParts<'parts> {
     pub(crate) spawn_texts: Option<
         &'parts BTreeMap<String, crate::desktop::game::display::decors::effects::SpawnTextImage>,
     >,
+    /// Loaded custom image bitmaps keyed by numeric id.
+    pub(crate) custom_images: Option<&'parts BTreeMap<u64, DrawImage>>,
 }
 
 /// What the text field of a decoration at text frame `frame` draws: its
@@ -1722,21 +1806,51 @@ fn sprite_clip(sprite: &Sprite, parts: &DecorParts<'_>) -> Clip {
     }
 }
 
+/// Declared `(width, height)` of custom image `id` in `level`.
+#[expect(clippy::float_cmp, reason = "The page compares ids strictly")]
+fn declared_custom_image_size(
+    level: &pb2_game::map_load::level::Level,
+    id: f64,
+) -> Option<(f64, f64)> {
+    let position = level.custom_images.iter().position(|known| *known == id)?;
+    level.custom_image_sizes.get(position).copied()
+}
+
+/// Child clips and custom bitmap dimensions assembled for one decoration.
+struct DecorClipChildren {
+    /// Visible `custom_bitmap` child, if loaded.
+    custom_bitmap: Option<Clip>,
+    /// Dimensions of `custom_bitmap`'s `BitmapData` for occlusion.
+    bitmap_size: (f64, f64),
+    /// Frame 15 explosion child, if present.
+    explosion: Option<Clip>,
+    /// Text frame child and its occlusion radius, if present.
+    text: Option<TextChild>,
+}
+
 /// The clip of decoration `at`, from its record: its frame of `part`,
 /// its tint, its occlusion test (from the `kept` radius where there is
-/// one); its children the explosion and the text field (with its share
-/// of the occlusion radius). The radius the test used comes with it.
+/// one); its children the custom bitmap, the explosion and the text
+/// field (with its share of the occlusion radius). The radius the test
+/// used comes with it.
 fn decor_clip(
     at: usize,
-    (record, explosion, text): (&DecorRecord, Option<Clip>, Option<TextChild>),
+    record: &DecorRecord,
+    clip_children: DecorClipChildren,
     (state, part): (&State, Option<&Part>),
     (tint, kept): (Option<&ColorTransform>, Option<f64>),
 ) -> (Clip, f64) {
+    let DecorClipChildren {
+        custom_bitmap,
+        bitmap_size,
+        explosion,
+        text,
+    } = clip_children;
     let arrays = &state.level_variables.arrays;
     let frame = frame_of(&record.label).and_then(|frame| u32::try_from(frame).ok());
     let graphics = frame.and_then(|frame| part?.frame_graphics(f64::from(frame), 1.0));
-    let mut children: Vec<Clip> = explosion.into_iter().collect();
-    let child_operations: Vec<&[Operation]> = children
+    let mut children: Vec<Clip> = custom_bitmap.into_iter().collect();
+    let explosion_operations: Vec<&[Operation]> = explosion
         .iter()
         .map(|child| child.graphics.as_deref().unwrap_or_default())
         .collect();
@@ -1744,11 +1858,16 @@ fn decor_clip(
     let radius = kept.unwrap_or_else(|| {
         occlusion_radius(
             record,
-            (graphics.as_deref().unwrap_or_default(), &child_operations),
+            bitmap_size,
+            (
+                graphics.as_deref().unwrap_or_default(),
+                &explosion_operations,
+            ),
             text_radius,
         )
     });
     let is_on_screen = occlusion_test(record, state, radius);
+    children.extend(explosion);
     children.extend(text.map(|(clip, _)| clip));
     let clip = Clip {
         horizontal: record.position_horizontal,
@@ -1807,14 +1926,15 @@ pub(crate) fn js_min(first: f64, second: f64) -> f64 {
 
 /// The radius `SpriteSheets.occlusion_test(mc)` computes for a
 /// decoration whose graphics draw `operations`: its custom image bitmap
-/// (taken as 30 by 30), its children, its text field's `text_radius`
+/// (at `bitmap_size`), its children, its text field's `text_radius`
 /// (where it has graphics) and its graphics.
 fn occlusion_radius(
     record: &DecorRecord,
+    bitmap_size: (f64, f64),
     (operations, children): (&[Operation], &[&[Operation]]),
     text_radius: Option<f64>,
 ) -> f64 {
-    let bitmap = (0.0, 0.0, DEFAULT_BITMAP_SIDE, DEFAULT_BITMAP_SIDE);
+    let bitmap = (0.0, 0.0, bitmap_size.0, bitmap_size.1);
     let mut radius = js_max(
         0.0,
         corner_radius(bitmap, (record.bitmap_horizontal, record.bitmap_vertical)),
