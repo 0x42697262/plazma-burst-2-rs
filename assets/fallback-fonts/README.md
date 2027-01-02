@@ -9,8 +9,10 @@ lacks it. They are not the game's: they are added by hand and
 |---|---|---|---|---|
 | `NotoSansHebrew-Regular.ttf` | Noto Sans Hebrew Regular | 3.001 | SIL Open Font License 1.1 (`OFL.txt`) | Hebrew, in every web font of the page |
 | `NotoNastaliqUrdu-Regular.ttf` | Noto Nastaliq Urdu Regular | 4.000 | SIL Open Font License 1.1 (`OFL.txt`) | Arabic, in `EuropeExt` (the name labels' font); `DejaVuSansMono` and `Roboto` hold Arabic |
+| `NotoSans-Bold.ttf` | Noto Sans Bold | 2.015 | SIL Open Font License 1.1 (`OFL.txt`) | System `bold Tahoma` (chat lines and chat input box; `fc-match "Tahoma:bold"`) |
+| `NotoSans-Regular.ttf` | Noto Sans Regular | 2.015 | SIL Open Font License 1.1 (`OFL.txt`) | System `Arial` / `sans-serif` (`SpawnText` bubbles and plain UI text; `fc-match "sans-serif"`) |
 
-Both come from the host's `noto-fonts` package (2026.08.01), unchanged.
+All four come from the host's `noto-fonts` package (2026.08.01), unchanged.
 
 How the browser picks them: `gfx::GetFallbackFontForChar`
 (`ui/gfx/font_fallback_linux.cc` at the pinned tag) sorts every font with

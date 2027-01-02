@@ -806,24 +806,11 @@ fn the_sky_tinted_by_a_text_matches_the_oracle_screenshot() -> Result<(), String
 /// pixels, right and bottom excluded.
 type Area = (u32, u32, u32, u32);
 
-/// The achievement chat line (`chat_clip` line 0) at the bottom left:
-/// drawn in the Linux system font matching `bold Tahoma`
-/// (`NotoSans-Bold.ttf`), where every body pixel matches Chrome to 0–3
-/// and the 1 px top/left border of tall ascenders (`h`, `l`, `d`, `k`)
-/// differs by up to 30 from Chromium's system-font hinting.
-const CHAT_LINE_AREA: [Area; 1] = [(0, 415, 300, 440)];
-
-/// Largest channel difference allowed inside [`CHAT_LINE_AREA`]: 8
-/// pixels on the top/left border of the system font measured 30; every
-/// other pixel of the 41-character line measured 0–3.
-const CHAT_LINE_TOLERANCE: u8 = 30;
-
-/// What the screenshot shows that still differs beyond the scene
-/// tolerance: only the 1 px system-font border inside [`CHAT_LINE_AREA`],
-/// checked separately against [`CHAT_LINE_TOLERANCE`]. The HUD bars,
-/// top-right buttons, weapon bar, grenades, crosshair, tooltips,
-/// character labels and chat lines are all drawn.
-const NOT_DRAWN: [Area; 1] = CHAT_LINE_AREA;
+/// Areas excluded from full-screen gameplay comparisons: none. The HUD
+/// bars, top-right buttons, weapon bar, grenades, crosshair, tooltips,
+/// character labels, chat lines, chat input and far custom backgrounds are
+/// all drawn and verified across the entire window.
+const NOT_DRAWN: [Area; 0] = [];
 
 /// Each channel's difference between `app` and `original` outside
 /// `excluded`: its largest, its mean and how many differ by more than
@@ -943,7 +930,7 @@ const ATTACHED_BACKGROUND_TOLERANCE: u8 = 6;
 /// The backgrounds attached to a moving door (one in front) follow it
 /// to where it is after the screenshot's frames, beside a plain one, and
 /// match the oracle's screenshot (`target/screens/background_attached`)
-/// outside [`CHAT_LINE_AREA`], within [`ATTACHED_BACKGROUND_TOLERANCE`].
+/// within [`ATTACHED_BACKGROUND_TOLERANCE`].
 /// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -987,8 +974,7 @@ fn a_far_background_stops_the_drawing_as_in_the_oracle_screenshot() -> Result<()
 /// top-right buttons, weapon bar, grenades, crosshair and achievement
 /// chat line) after the screenshot's frames match the oracle's
 /// screenshot (`target/screens/floor`) within [`WALLS_TOLERANCE`]
-/// outside [`CHAT_LINE_AREA`], and within [`CHAT_LINE_TOLERANCE`]
-/// inside [`CHAT_LINE_AREA`].
+/// over the whole window.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
@@ -996,14 +982,6 @@ fn the_floor_matches_the_oracle_screenshot() -> Result<(), String> {
     let (largest, mean, above) = difference_outside(&app, &original, &NOT_DRAWN);
     eprintln!("floor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
     assert!(largest <= WALLS_TOLERANCE, "largest difference {largest}");
-    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &CHAT_LINE_AREA);
-    eprintln!(
-        "floor chat: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
-    );
-    assert!(
-        chat_largest <= CHAT_LINE_TOLERANCE,
-        "chat largest difference {chat_largest}"
-    );
     Ok(())
 }
 
@@ -1571,8 +1549,8 @@ const PROJECTILES_TOLERANCE: u8 = 3;
 /// player, its gun, the projectiles in flight and the full HUD
 /// (weapon bar, grenades, top-right buttons and crosshair at (700,270))
 /// at dispatch 61 match the oracle's screenshots
-/// (`target/screens-input/<folder>`) outside [`CHAT_LINE_AREA`], within
-/// [`PROJECTILES_TOLERANCE`]. Ignored: it needs the local screenshots.
+/// (`target/screens-input/<folder>`) within [`PROJECTILES_TOLERANCE`].
+/// Ignored: it needs the local screenshots.
 #[test]
 #[ignore = "needs the oracle's screenshots under target/"]
 fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String> {
@@ -1585,7 +1563,7 @@ fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String
         ("fire_gl", "screens-input/gl_shots"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+        let (largest, mean, above) = difference_outside(&app, &original, &[]);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1600,15 +1578,14 @@ fn the_projectiles_in_flight_match_the_oracle_screenshots() -> Result<(), String
 /// The guns lying on the floor of the ground guns map (`gun_rifle`,
 /// `gun_shotgun`, `gun_rl` and `gun_plasmagun` at upgrades 0 to 3, left
 /// and right of the player) and the full HUD match the oracle's
-/// screenshot (`target/screens-input/ground_guns`) outside
-/// [`CHAT_LINE_AREA`], within [`PROJECTILES_TOLERANCE`]. Ignored: it
-/// needs the local screenshot.
+/// screenshot (`target/screens-input/ground_guns`) within
+/// [`PROJECTILES_TOLERANCE`]. Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_guns_on_the_ground_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) =
         stage_and_screenshot("ground_guns", "screens-input/ground_guns", Frames::Recorded)?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "ground guns: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1668,7 +1645,7 @@ fn the_plasma_explosion_and_gun_laser_match_the_oracle_screenshots() -> Result<(
         ("gun_laser", "screens-input/gun_laser"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+        let (largest, mean, above) = difference_outside(&app, &original, &[]);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1688,10 +1665,9 @@ const FLASH_TOLERANCE: u8 = 4;
 /// on the enemy of `violence_off` (`fire_shots.json`) spawn `altblood`
 /// crosses instead of blood and flash `whitness` (`Blending::Overlay`)
 /// over the stage; the screenshot (`target/screens-input/violence_off`,
-/// captured with `PB2_VIOLENCE=0`) matches the oracle outside what the
-/// stage does not draw yet within [`FLASH_TOLERANCE`], and the
-/// crosses over the black wall within 1. Ignored: it needs the local
-/// screenshot.
+/// captured with `PB2_VIOLENCE=0`) matches the oracle within
+/// [`FLASH_TOLERANCE`], and the crosses over the black wall within 1.
+/// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> {
@@ -1705,7 +1681,7 @@ fn the_violence_off_cross_matches_the_oracle_screenshot() -> Result<(), String> 
         Frames::Recorded,
         save,
     )?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "violence_off: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1733,8 +1709,8 @@ const WORLD_CLIPS_TOLERANCE: u8 = 4;
 /// and the full HUD (bars, weapon bar, grenades, top-right buttons,
 /// crosshair and vehicle tooltip) match the oracle's screenshots
 /// (`target/screens-input/world_clips`, `vehicles_view`,
-/// `water_custom` and `vehicle`) outside [`CHAT_LINE_AREA`], within
-/// [`WORLD_CLIPS_TOLERANCE`]. Ignored: it needs the local screenshots.
+/// `water_custom` and `vehicle`) within [`WORLD_CLIPS_TOLERANCE`].
+/// Ignored: it needs the local screenshots.
 #[test]
 #[ignore = "needs the oracle's screenshots under target/"]
 fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
@@ -1746,7 +1722,7 @@ fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
         ("quicksave_vehicle", "screens-input/vehicle"),
     ] {
         let (app, original) = stage_and_screenshot(map, folder, Frames::Recorded)?;
-        let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+        let (largest, mean, above) = difference_outside(&app, &original, &[]);
         eprintln!(
             "{map}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
         );
@@ -1760,9 +1736,8 @@ fn the_world_clips_match_the_oracle_screenshots() -> Result<(), String> {
 
 /// Snow drifts and 300 falling snow flakes, moving doors (visible and
 /// hidden), pusher, water, barrels and full HUD match the oracle's
-/// screenshot (`target/screens-input/effects_view`) outside
-/// [`CHAT_LINE_AREA`] within [`WORLD_CLIPS_TOLERANCE`], and inside
-/// [`CHAT_LINE_AREA`] within [`CHAT_LINE_TOLERANCE`]. Ignored: it needs
+/// screenshot (`target/screens-input/effects_view`) within
+/// [`WORLD_CLIPS_TOLERANCE`] over the whole window. Ignored: it needs
 /// the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -1772,7 +1747,7 @@ fn the_effects_and_snow_match_the_oracle_screenshot() -> Result<(), String> {
         "screens-input/effects_view",
         Frames::Recorded,
     )?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "effects_view: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1780,20 +1755,13 @@ fn the_effects_and_snow_match_the_oracle_screenshot() -> Result<(), String> {
         largest <= WORLD_CLIPS_TOLERANCE,
         "largest difference {largest}"
     );
-    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &CHAT_LINE_AREA);
-    eprintln!(
-        "effects_view chat: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
-    );
-    assert!(
-        chat_largest <= CHAT_LINE_TOLERANCE,
-        "chat largest difference {chat_largest}"
-    );
     Ok(())
 }
 
 /// `SpawnText` bubbles (colored, plain and dead-dimmed), the hint bar
 /// and the open chat input box (`Say: hello`) match the oracle's
-/// screenshot (`target/screens-input/hud_overlays`). Ignored: it needs
+/// screenshot (`target/screens-input/hud_overlays`) within
+/// [`WORLD_CLIPS_TOLERANCE`] over the whole window. Ignored: it needs
 /// the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
@@ -1803,58 +1771,44 @@ fn the_spawn_text_hint_and_chat_input_match_the_oracle_screenshot() -> Result<()
         "screens-input/hud_overlays",
         Frames::Recorded,
     )?;
-    let chat_and_input: [Area; 2] = [CHAT_LINE_AREA[0], (12, 468, 520, 493)];
-    let (largest, mean, above) = difference_outside(&app, &original, &chat_and_input);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "hud_overlays: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
-    );
-    let (chat_largest, chat_mean, chat_above) = difference_inside(&app, &original, &chat_and_input);
-    eprintln!(
-        "hud_overlays chat/input: largest difference {chat_largest}, mean {chat_mean:.3}, above 0, 2, 4, 8: {chat_above:?}"
     );
     assert!(
         largest <= WORLD_CLIPS_TOLERANCE,
         "largest difference {largest}"
-    );
-    assert!(
-        chat_largest <= CHAT_LINE_TOLERANCE,
-        "chat/input largest difference {chat_largest}"
     );
     Ok(())
 }
 
 /// The pause overlay (`Game Paused`, opened with P on `floor`) matches
-/// the oracle's screenshot (`target/screens-input/pause`). Ignored: it
-/// needs the local screenshot.
+/// the oracle's screenshot (`target/screens-input/pause`) within
+/// [`WORLD_CLIPS_TOLERANCE`] over the whole window. Ignored: it needs
+/// the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_pause_panel_matches_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) = stage_and_screenshot("floor", "screens-input/pause", Frames::Recorded)?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!("pause: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
-    let (chat_largest, _, _) = difference_inside(&app, &original, &CHAT_LINE_AREA);
-    eprintln!("pause chat: largest difference {chat_largest}");
     assert!(
         largest <= WORLD_CLIPS_TOLERANCE,
         "largest difference {largest}"
-    );
-    assert!(
-        chat_largest <= CHAT_LINE_TOLERANCE,
-        "chat largest difference {chat_largest}"
     );
     Ok(())
 }
 
 /// The screen damage edges (`pb0`..`pb3`, triggered by acid water on
 /// `damage_edges`) match the oracle's screenshot
-/// (`target/screens/damage_edges`). Ignored: it needs the local
-/// screenshot.
+/// (`target/screens/damage_edges`) over the whole window. Ignored: it
+/// needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_screen_damage_edges_match_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) =
         stage_and_screenshot("damage_edges", "screens/damage_edges", Frames::Recorded)?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "damage_edges: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1864,8 +1818,8 @@ fn the_screen_damage_edges_match_the_oracle_screenshot() -> Result<(), String> {
 
 /// Custom-image decorations (PNG and case-232 tinted rotated JPEG)
 /// fetched through a local loopback HTTP route match the oracle's
-/// screenshot (`target/screens/custom_decor`). Ignored: it needs the
-/// local screenshot.
+/// screenshot (`target/screens/custom_decor`) over the whole window.
+/// Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_custom_decor_from_local_route_matches_the_oracle_screenshot() -> Result<(), String> {
@@ -1879,7 +1833,7 @@ fn the_custom_decor_from_local_route_matches_the_oracle_screenshot() -> Result<(
             (90002, "images/panel3_tile.jpg"),
         ],
     )?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "custom_decor: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );
@@ -1890,18 +1844,11 @@ fn the_custom_decor_from_local_route_matches_the_oracle_screenshot() -> Result<(
     Ok(())
 }
 
-/// Window rectangle covering the 6.25x-upscaled far custom background on
-/// `custom_bg` (`128x128` JPEG upscaled to cover 800x400, where tiny-skia
-/// bilinear differs from Skia's bicubic filter by up to 13 on sharp edges).
-const FAR_CUSTOM_BG_EXCLUDED: [(u32, u32, u32, u32); 2] = [CHAT_LINE_AREA[0], (600, 100, 740, 215)];
-
-/// Bilinear vs Skia bicubic tolerance on the 6.25x-upscaled far JPEG tile.
-const FAR_UPSCALE_TOLERANCE: u8 = 14;
-
 /// Custom-image backgrounds (shared untinted PNG, shared `#ff8040`
 /// tinted JPEG, foreground PNG, and far `#80c0ff` tinted JPEG) fetched
 /// through a local loopback HTTP route match the oracle's screenshot
-/// (`target/screens/custom_bg`). Ignored: it needs the local screenshot.
+/// (`target/screens/custom_bg`) within [`WORLD_CLIPS_TOLERANCE`] over
+/// the whole window. Ignored: it needs the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_custom_backgrounds_from_local_route_match_the_oracle_screenshot() -> Result<(), String> {
@@ -1915,35 +1862,27 @@ fn the_custom_backgrounds_from_local_route_match_the_oracle_screenshot() -> Resu
             (90002, "images/panel3_tile.jpg"),
         ],
     )?;
-    let (largest, mean, above) = difference_outside(&app, &original, &FAR_CUSTOM_BG_EXCLUDED);
-    let (far_largest, far_mean, far_above) =
-        difference_inside(&app, &original, &[(600, 100, 740, 215)]);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "custom_bg: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
-    );
-    eprintln!(
-        "custom_bg far: largest difference {far_largest}, mean {far_mean:.3}, above 0, 2, 4, 8: {far_above:?}"
     );
     assert!(
         largest <= WORLD_CLIPS_TOLERANCE,
         "largest difference {largest}"
     );
-    assert!(
-        far_largest <= FAR_UPSCALE_TOLERANCE,
-        "far largest difference {far_largest}"
-    );
     Ok(())
 }
 
 /// The sticker picker overlay (`Alt` held on `floor`) matches the
-/// oracle's screenshot (`target/screens-input/sticker_picker`). Ignored:
-/// it needs the local screenshot.
+/// oracle's screenshot (`target/screens-input/sticker_picker`) within
+/// [`WORLD_CLIPS_TOLERANCE`] over the whole window. Ignored: it needs
+/// the local screenshot.
 #[test]
 #[ignore = "needs the oracle's screenshot under target/"]
 fn the_sticker_picker_matches_the_oracle_screenshot() -> Result<(), String> {
     let (app, original) =
         stage_and_screenshot("floor", "screens-input/sticker_picker", Frames::Recorded)?;
-    let (largest, mean, above) = difference_outside(&app, &original, &CHAT_LINE_AREA);
+    let (largest, mean, above) = difference_outside(&app, &original, &[]);
     eprintln!(
         "sticker_picker: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
     );

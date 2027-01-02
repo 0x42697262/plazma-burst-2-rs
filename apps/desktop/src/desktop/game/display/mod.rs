@@ -35,14 +35,16 @@ pub(crate) mod walls;
 
 use crate::desktop::game::display::color::{ColorTransform, resolve_matrix};
 use crate::desktop::game::display::filter_cache::{FilterCache, Source};
-use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
+use crate::desktop::game::display::sampling::{
+    Coverage, Mixing, TileMode, draw_filtered, draw_tiled,
+};
 use num_traits::ToPrimitive;
 use pb2_game::level_variables::ScriptArray;
 use pb2_game::trigger::filters::ColorFilter;
 use std::ops::ControlFlow;
 use tiny_skia::{
-    BlendMode, FillRule, FilterQuality, Mask, Paint, PathBuilder, Pattern, Pixmap, Shader,
-    SpreadMode, Transform,
+    BlendMode, FillRule, FilterQuality, Paint, PathBuilder, Pattern, Pixmap, Shader, SpreadMode,
+    Transform,
 };
 
 /// Degrees in half a turn.
@@ -822,23 +824,12 @@ fn far_fill(
     far: &FarFill,
     textures: &[Option<Pixmap>],
 ) -> ControlFlow<()> {
-    let (left, top, width, height) = far.rectangle;
     let Some(texture_index) = far.texture else {
         return ControlFlow::Break(());
     };
     let Some(Some(texture)) = textures.get(texture_index) else {
         return ControlFlow::Continue(());
     };
-    let corners = rectangle_corners(far.rectangle);
-    let (Some(clip_path), Some(clip_transform)) =
-        (polygon(&corners, (0.0, 0.0)), context.matrix.to_transform())
-    else {
-        return ControlFlow::Continue(());
-    };
-    let Some(mut mask) = Mask::new(canvas.width(), canvas.height()) else {
-        return ControlFlow::Continue(());
-    };
-    mask.fill_path(&clip_path, FillRule::Winding, true, clip_transform);
     let (camera_horizontal, camera_vertical) = far.camera;
     let mut matrix = context
         .matrix
@@ -849,18 +840,41 @@ fn far_fill(
     if is_scaled {
         matrix = matrix.scale(scale, scale);
     }
-    let filled = rectangle_corners((
-        (camera_horizontal / far.zoom + left) / scale,
-        (camera_vertical / far.zoom + top) / scale,
-        width / scale,
-        height / scale,
-    ));
-    let (Some(path), Some(transform)) = (polygon(&filled, (0.0, 0.0)), matrix.to_transform())
-    else {
+    let Some(opacity) = context.alpha.to_f32() else {
         return ControlFlow::Continue(());
     };
-    let paint = pattern_paint(texture, context);
-    canvas.fill_path(&path, &paint, FillRule::Winding, transform, Some(&mask));
+    let corners = rectangle_corners(far.rectangle).map(|corner| apply(context.matrix, corner));
+    let is_upright = context.matrix.skew_x == 0.0 && context.matrix.skew_y == 0.0;
+    let rectangle = is_upright.then(|| {
+        corners.iter().fold(
+            (
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ),
+            |(left, top, right, bottom), (horizontal, vertical)| {
+                (
+                    left.min(*horizontal),
+                    top.min(*vertical),
+                    right.max(*horizontal),
+                    bottom.max(*vertical),
+                )
+            },
+        )
+    });
+    let coverage = Coverage::Smoothed(corners, rectangle);
+    let mixing = Mixing {
+        opacity,
+        blend_mode: context.blending.blend_mode(),
+    };
+    let _ = draw_tiled(
+        canvas,
+        texture,
+        (matrix, coverage),
+        TileMode::Repeat,
+        mixing,
+    );
     ControlFlow::Continue(())
 }
 

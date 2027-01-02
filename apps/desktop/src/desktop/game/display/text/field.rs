@@ -22,10 +22,12 @@
 //! # Incomplete
 //! Stickers inside `htmlText` are measured for width only; only drop
 //! shadows are filters.
+use crate::desktop::game::display::Matrix;
+use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
 use crate::desktop::game::display::text::Font;
 use crate::desktop::game::display::text::shadow::{Layer, drop_shadow};
 use num_traits::ToPrimitive;
-use tiny_skia::{Pixmap, PremultipliedColorU8};
+use tiny_skia::{BlendMode, Pixmap, PremultipliedColorU8};
 
 /// `textAlign`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -283,10 +285,9 @@ pub(crate) const STICKER_WIDTHS: [f64; 18] = [
     96.0, 96.0, 160.0, 128.0,
 ];
 
-/// Four neighbor offsets for `applyCustomFlashFontAntialias`:
-/// `(+0.5, 0)`, `(-0.5, 0)`, `(0, +0.5)`, `(0, -0.5)` sample midway
-/// between each pixel and its neighbor in the opposite direction.
-const FLASH_ANTIALIAS_STEPS: [(i32, i32); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+/// Four translation offsets for `applyCustomFlashFontAntialias`:
+/// `(+0.5, 0)`, `(-0.5, 0)`, `(0, +0.5)`, `(0, -0.5)`.
+const FLASH_ANTIALIAS_OFFSETS: [(f64, f64); 4] = [(0.5, 0.0), (-0.5, 0.0), (0.0, 0.5), (0.0, -0.5)];
 
 /// A parsed piece of `htmlText`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -447,49 +448,47 @@ fn parse_html(raw: &str) -> Vec<HtmlPart> {
     parts
 }
 
-/// Multiply one channel by `alpha` (`SkMulDiv255Round`).
-fn scale_by_alpha(channel: u8, alpha: u8) -> u8 {
-    let product = u32::from(channel) * u32::from(alpha) + 128;
-    u8::try_from((product + (product >> 8)) >> 8).unwrap_or(u8::MAX)
-}
-
 /// Apply `applyCustomFlashFontAntialias` to `canvas`: four shifted
-/// bilinear `destination-in` passes of the initial snapshot at
-/// `(±0.5, 0)` and `(0, ±0.5)`.
+/// `destination-in` draws of the initial snapshot at `(±0.5, 0)` and
+/// `(0, ±0.5)` through the canvas's bilinear filter with snapped bounds
+/// (`floor(edge + 0.5)`), clearing pixels outside each snapped draw rect
+/// as Canvas 2D `destination-in` requires.
 fn apply_flash_antialias(canvas: &mut Pixmap) {
-    let width = usize::try_from(canvas.width()).unwrap_or(0);
-    let height = usize::try_from(canvas.height()).unwrap_or(0);
-    let copy: Vec<u8> = canvas.pixels().iter().map(|pixel| pixel.alpha()).collect();
-    let max_col = i32::try_from(width.saturating_sub(1)).unwrap_or(0);
-    let max_row = i32::try_from(height.saturating_sub(1)).unwrap_or(0);
-    let sample_alpha = |column: i32, row: i32| -> u16 {
-        let clamped_col = usize::try_from(column.clamp(0, max_col)).unwrap_or(0);
-        let clamped_row = usize::try_from(row.clamp(0, max_row)).unwrap_or(0);
-        copy.get(clamped_row * width + clamped_col)
-            .copied()
-            .map_or(0, u16::from)
+    let snapshot = canvas.clone();
+    let width = canvas.width();
+    let height = canvas.height();
+    let width_f = f64::from(width);
+    let height_f = f64::from(height);
+    let mixing = Mixing {
+        opacity: 1.0,
+        blend_mode: BlendMode::DestinationIn,
     };
-    for (step_x, step_y) in FLASH_ANTIALIAS_STEPS {
+    let snap = |edge: f64| (edge + 0.5).floor();
+    for (shift_x, shift_y) in FLASH_ANTIALIAS_OFFSETS {
+        let left = snap(shift_x);
+        let top = snap(shift_y);
+        let right = snap(shift_x + width_f);
+        let bottom = snap(shift_y + height_f);
+        let min_x = left.max(0.0).to_u32().unwrap_or(0);
+        let min_y = top.max(0.0).to_u32().unwrap_or(0);
+        let max_x = right.min(width_f).to_u32().unwrap_or(width);
+        let max_y = bottom.min(height_f).to_u32().unwrap_or(height);
+        let row_len = usize::try_from(width).unwrap_or(0);
         let pixels = canvas.pixels_mut();
         for row in 0..height {
-            let row_i32 = i32::try_from(row).unwrap_or(0);
+            let row_offset = usize::try_from(row).unwrap_or(0) * row_len;
             for column in 0..width {
-                let col_i32 = i32::try_from(column).unwrap_or(0);
-                let center = sample_alpha(col_i32, row_i32);
-                let neighbor = sample_alpha(col_i32 + step_x, row_i32 + step_y);
-                let mask_alpha = u8::try_from((center + neighbor) >> 1).unwrap_or(u8::MAX);
-                if let Some(slot) = pixels.get_mut(row * width + column) {
-                    let red = scale_by_alpha(slot.red(), mask_alpha);
-                    let green = scale_by_alpha(slot.green(), mask_alpha);
-                    let blue = scale_by_alpha(slot.blue(), mask_alpha);
-                    let alpha = scale_by_alpha(slot.alpha(), mask_alpha);
-                    if let Some(updated) = PremultipliedColorU8::from_rgba(red, green, blue, alpha)
-                    {
-                        *slot = updated;
-                    }
+                if (column < min_x || column >= max_x || row < min_y || row >= max_y)
+                    && let Some(slot) =
+                        pixels.get_mut(row_offset + usize::try_from(column).unwrap_or(0))
+                {
+                    *slot = PremultipliedColorU8::TRANSPARENT;
                 }
             }
         }
+        let device = Matrix::IDENTITY.translate(shift_x, shift_y);
+        let coverage = Coverage::Snapped((left, top, right, bottom));
+        let _ = draw_filtered(canvas, &snapshot, (device, coverage), mixing);
     }
 }
 

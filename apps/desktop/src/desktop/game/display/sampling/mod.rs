@@ -25,6 +25,7 @@ use num_traits::ToPrimitive;
 use tiny_skia::{BlendMode, FilterQuality, Pixmap, PixmapPaint, PremultipliedColorU8, Transform};
 
 /// The steps of a pixel the browser's filter weighs in.
+#[cfg(test)]
 const WEIGHT_STEPS: f64 = 16.0;
 
 /// The integer weight steps of `S32_alpha_D32_filter_DX` (4-bit fixed
@@ -83,86 +84,48 @@ fn inverse(matrix: Matrix) -> Option<Matrix> {
     })
 }
 
-/// The image's pixel at `(column, row)`, the edges clamped.
-fn texel(image: &Pixmap, column: i64, row: i64) -> Option<PremultipliedColorU8> {
-    let column = column.clamp(0, i64::from(image.width()) - 1);
-    let row = row.clamp(0, i64::from(image.height()) - 1);
-    let index = usize::try_from(row * i64::from(image.width()) + column).ok()?;
+/// How a sample outside the image's bounds wraps or clamps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TileMode {
+    /// Clamp to the image's edge (`drawImage`).
+    Clamp,
+    /// Wrap modulo the image's size (`createPattern(..., "repeat")`).
+    Repeat,
+}
+
+/// The image's pixel at `(column, row)`, clamped or wrapped by `tile`.
+fn texel(image: &Pixmap, column: i64, row: i64, tile: TileMode) -> Option<PremultipliedColorU8> {
+    let width = i64::from(image.width());
+    let height = i64::from(image.height());
+    let (column, row) = match tile {
+        TileMode::Clamp => (column.clamp(0, width - 1), row.clamp(0, height - 1)),
+        TileMode::Repeat => (column.rem_euclid(width), row.rem_euclid(height)),
+    };
+    let index = usize::try_from(row * width + column).ok()?;
     image.pixels().get(index).copied()
 }
 
 /// The filtered color of `image` at `(horizontal, vertical)` in its pixel
-/// space, as Skia's legacy 4-bit fixed-point bilinear filter
-/// (`S32_alpha_D32_filter_DX`: weights in 0 to 15, sum shifted down 8
-/// bits) where `is_stepped`, else in single precision (`bilerp_clamp_8888`,
-/// rounded ties to even), times `cover`.
-fn sample(
+/// space, in single precision (`bilerp_clamp_8888`, rounded ties to even),
+/// times `cover`.
+fn sample_rotated(
     image: &Pixmap,
     (horizontal, vertical): (f32, f32),
-    is_stepped: bool,
+    tile: TileMode,
     cover: f32,
 ) -> Option<PremultipliedColorU8> {
     let (column_place, row_place) = (f64::from(horizontal) - 0.5, f64::from(vertical) - 0.5);
     let (column_floor, row_floor) = (column_place.floor(), row_place.floor());
     let (column, row) = (column_floor.to_i64()?, row_floor.to_i64()?);
     let texels = [
-        texel(image, column, row)?,
-        texel(image, column + 1, row)?,
-        texel(image, column, row + 1)?,
-        texel(image, column + 1, row + 1)?,
+        texel(image, column, row, tile)?,
+        texel(image, column + 1, row, tile)?,
+        texel(image, column, row + 1, tile)?,
+        texel(image, column + 1, row + 1, tile)?,
     ];
     let fractions = (column_place - column_floor, row_place - row_floor);
-    let (red, green, blue, alpha) = if is_stepped {
-        sample_stepped(texels, fractions, cover)?
-    } else {
-        sample_linear(texels, fractions, cover)?
-    };
+    let (red, green, blue, alpha) = sample_linear(texels, fractions, cover)?;
     PremultipliedColorU8::from_rgba(red.min(alpha), green.min(alpha), blue.min(alpha), alpha)
-}
-
-/// Skia's 4-bit fixed-point bilinear filter (`S32_alpha_D32_filter_DX`):
-/// weights in 0 to 15, each channel's sum shifted down 8 bits, scaled by
-/// `cover` where below 1.
-fn sample_stepped(
-    texels: [PremultipliedColorU8; 4],
-    (fraction_x, fraction_y): (f64, f64),
-    cover: f32,
-) -> Option<(u8, u8, u8, u8)> {
-    let weight_x = (fraction_x * WEIGHT_STEPS)
-        .floor()
-        .to_u32()?
-        .min(STEP_SCALE - 1);
-    let weight_y = (fraction_y * WEIGHT_STEPS)
-        .floor()
-        .to_u32()?
-        .min(STEP_SCALE - 1);
-    let weights = [
-        (STEP_SCALE - weight_x) * (STEP_SCALE - weight_y),
-        weight_x * (STEP_SCALE - weight_y),
-        (STEP_SCALE - weight_x) * weight_y,
-        weight_x * weight_y,
-    ];
-    let channel = |read: fn(PremultipliedColorU8) -> u8| {
-        let sum: u32 = texels
-            .iter()
-            .zip(weights)
-            .map(|(color, share)| u32::from(read(*color)) * share)
-            .sum();
-        let filtered = sum >> STEP_SHIFT;
-        if cover >= 1.0 {
-            return u8::try_from(filtered).ok();
-        }
-        (filtered.to_f32()? * cover)
-            .round_ties_even()
-            .clamp(0.0, CHANNEL_TOP)
-            .to_u8()
-    };
-    Some((
-        channel(PremultipliedColorU8::red)?,
-        channel(PremultipliedColorU8::green)?,
-        channel(PremultipliedColorU8::blue)?,
-        channel(PremultipliedColorU8::alpha)?,
-    ))
 }
 
 /// Skia's single-precision bilinear filter (`bilerp_clamp_8888`), times
@@ -243,11 +206,103 @@ fn alphas_of(coverage_kind: Coverage, size: (u32, u32)) -> Option<coverage::Alph
 
 /// Draw `image` onto `canvas` through `device`, the transform from the
 /// image's pixels to the canvas's, filling the pixels `coverage` gives,
-/// mixed by `mixing`. Nothing where the transform has no inverse.
+/// mixed by `mixing`, clamping at the image's edges. Nothing where the
+/// transform has no inverse.
 pub(crate) fn draw_filtered(
     canvas: &mut Pixmap,
     image: &Pixmap,
     (device, coverage_kind): (Matrix, Coverage),
+    mixing: Mixing,
+) -> Option<()> {
+    draw_tiled(
+        canvas,
+        image,
+        (device, coverage_kind),
+        TileMode::Clamp,
+        mixing,
+    )
+}
+
+/// Scale factor of Skia's 32.32 fixed-point `SkFractionalInt` (`2^32`).
+const FRACTIONAL_SCALE: f64 = 4_294_967_296.0;
+
+/// Bit shift from 32.32 `SkFractionalInt` to integer texel coordinate.
+const FRACTIONAL_INT_SHIFT: u32 = 32;
+
+/// Bit shift from 32.32 `SkFractionalInt` to 4-bit bilinear weight (`0..15`).
+const FRACTIONAL_WEIGHT_SHIFT: u32 = 28;
+
+/// Bitmask for a 4-bit bilinear weight (`0..15`).
+const WEIGHT_MASK: u32 = 0xF;
+
+/// Pixels shaded per scanline chunk in Skia's `SkBitmapProcShader::shadeSpan`
+/// (`BUF_MAX = 128` `uint32_t` slots: 1 for the packed Y coordinate, leaving
+/// `127` X entries per chunk from `maxCountForBufferSize`).
+const SHADE_SPAN_CHUNK: i32 = 127;
+
+/// Convert a single-precision coordinate or step to Skia's 32.32 fixed-point
+/// `SkFractionalInt` (`SkScalarToFractionalInt`: `trunc(x * 2^32)`).
+fn scalar_to_fractional(value: f32) -> Option<i64> {
+    (f64::from(value) * FRACTIONAL_SCALE).trunc().to_i64()
+}
+
+/// Sample `image` at 32.32 fixed-point coordinates `(fx, fy)` (already offset
+/// by `-0.5`) using Skia's 4-bit fixed-point bilinear filter
+/// (`S32_alpha_D32_filter_DX`), times `cover`.
+fn sample_fractional(
+    image: &Pixmap,
+    (fx, fy): (i64, i64),
+    tile: TileMode,
+    cover: f32,
+) -> Option<PremultipliedColorU8> {
+    let column = fx >> FRACTIONAL_INT_SHIFT;
+    let row = fy >> FRACTIONAL_INT_SHIFT;
+    let weight_x = u32::try_from((fx >> FRACTIONAL_WEIGHT_SHIFT) & i64::from(WEIGHT_MASK)).ok()?;
+    let weight_y = u32::try_from((fy >> FRACTIONAL_WEIGHT_SHIFT) & i64::from(WEIGHT_MASK)).ok()?;
+    let texels = [
+        texel(image, column, row, tile)?,
+        texel(image, column + 1, row, tile)?,
+        texel(image, column, row + 1, tile)?,
+        texel(image, column + 1, row + 1, tile)?,
+    ];
+    let weights = [
+        (STEP_SCALE - weight_x) * (STEP_SCALE - weight_y),
+        weight_x * (STEP_SCALE - weight_y),
+        (STEP_SCALE - weight_x) * weight_y,
+        weight_x * weight_y,
+    ];
+    let channel = |read: fn(PremultipliedColorU8) -> u8| {
+        let sum: u32 = texels
+            .iter()
+            .zip(weights)
+            .map(|(color, share)| u32::from(read(*color)) * share)
+            .sum();
+        let filtered = sum >> STEP_SHIFT;
+        if cover >= 1.0 {
+            return u8::try_from(filtered).ok();
+        }
+        (filtered.to_f32()? * cover)
+            .round_ties_even()
+            .clamp(0.0, CHANNEL_TOP)
+            .to_u8()
+    };
+    let (red, green, blue, alpha) = (
+        channel(PremultipliedColorU8::red)?,
+        channel(PremultipliedColorU8::green)?,
+        channel(PremultipliedColorU8::blue)?,
+        channel(PremultipliedColorU8::alpha)?,
+    );
+    PremultipliedColorU8::from_rgba(red.min(alpha), green.min(alpha), blue.min(alpha), alpha)
+}
+
+/// Draw `image` onto `canvas` through `device` with tile mode `tile`
+/// (`Clamp` or `Repeat`), filling the pixels `coverage` gives, mixed by
+/// `mixing`. Nothing where the transform has no inverse.
+pub(crate) fn draw_tiled(
+    canvas: &mut Pixmap,
+    image: &Pixmap,
+    (device, coverage_kind): (Matrix, Coverage),
+    tile: TileMode,
     mixing: Mixing,
 ) -> Option<()> {
     let back = inverse(device)?;
@@ -264,20 +319,40 @@ pub(crate) fn draw_filtered(
     let alphas = alphas_of(coverage_kind, (canvas.width(), canvas.height()))?;
     let width = u32::try_from(alphas.width).ok()?;
     let mut drawn = Pixmap::new(width, u32::try_from(alphas.height).ok()?)?;
-    for (index, pixel) in drawn.pixels_mut().iter_mut().enumerate() {
-        let alpha = alphas.values.get(index).copied().unwrap_or(0);
-        if alpha == 0 {
-            continue;
+    if is_stepped {
+        let dx = scalar_to_fractional(scale_x)?;
+        for (index, pixel) in drawn.pixels_mut().iter_mut().enumerate() {
+            let alpha = alphas.values.get(index).copied().unwrap_or(0);
+            if alpha == 0 {
+                continue;
+            }
+            let offset = i32::try_from(index).ok()?;
+            let col_offset = offset % alphas.width;
+            let chunk_start = alphas.left + (col_offset / SHADE_SPAN_CHUNK) * SHADE_SPAN_CHUNK;
+            let col_in_chunk = i64::from(col_offset % SHADE_SPAN_CHUNK);
+            let row = alphas.top + offset / alphas.width;
+            let start_fx =
+                scalar_to_fractional(scale_x * (chunk_start.to_f32()? + 0.5) + translate_x - 0.5)?;
+            let fx = start_fx.wrapping_add(col_in_chunk.wrapping_mul(dx));
+            let fy = scalar_to_fractional(scale_y * (row.to_f32()? + 0.5) + translate_y - 0.5)?;
+            *pixel = sample_fractional(image, (fx, fy), tile, f32::from(alpha) / CHANNEL_TOP)?;
         }
-        let offset = i32::try_from(index).ok()?;
-        let column = alphas.left + offset % alphas.width;
-        let row = alphas.top + offset / alphas.width;
-        let center = (column.to_f32()? + 0.5, row.to_f32()? + 0.5);
-        let place = (
-            scale_x * center.0 + skew_x * center.1 + translate_x,
-            skew_y * center.0 + scale_y * center.1 + translate_y,
-        );
-        *pixel = sample(image, place, is_stepped, f32::from(alpha) / CHANNEL_TOP)?;
+    } else {
+        for (index, pixel) in drawn.pixels_mut().iter_mut().enumerate() {
+            let alpha = alphas.values.get(index).copied().unwrap_or(0);
+            if alpha == 0 {
+                continue;
+            }
+            let offset = i32::try_from(index).ok()?;
+            let column = alphas.left + offset % alphas.width;
+            let row = alphas.top + offset / alphas.width;
+            let center = (column.to_f32()? + 0.5, row.to_f32()? + 0.5);
+            let place = (
+                scale_x * center.0 + skew_x * center.1 + translate_x,
+                skew_y * center.0 + scale_y * center.1 + translate_y,
+            );
+            *pixel = sample_rotated(image, place, tile, f32::from(alpha) / CHANNEL_TOP)?;
+        }
     }
     let paint = PixmapPaint {
         opacity: mixing.opacity,

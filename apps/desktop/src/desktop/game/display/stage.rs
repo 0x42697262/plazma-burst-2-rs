@@ -117,23 +117,14 @@ const SPAWN_TEXT_COLOR: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
 /// Scale of a spawn text field (`1 / text_quality_scale`).
 const SPAWN_TEXT_SCALE: f64 = 1.0 / 3.0;
 
-/// Candidate paths for the Linux system font matching `Arial`, falling
-/// back to the bundled Roboto web font when absent.
-const ARIAL_FONT_PATHS: [&str; 3] = [
-    "/usr/share/fonts/noto/NotoSans-Regular.ttf",
-    "/usr/share/fonts/gsfonts/NimbusSans-Regular.otf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-];
+/// Bundled fallback font matching `Arial` / `sans-serif` (`assets/fallback-fonts/`).
+const ARIAL_BUNDLED_FONT: &str = "NotoSans-Regular.ttf";
 
-/// Candidate paths for the Linux system font matching `bold Tahoma`,
-/// falling back to the bundled Roboto web font when absent.
-const TAHOMA_BOLD_FONT_PATHS: [&str; 2] = [
-    "/usr/share/fonts/noto/NotoSans-Bold.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-];
+/// Bundled fallback font matching `bold Tahoma` (`assets/fallback-fonts/`).
+const TAHOMA_BOLD_BUNDLED_FONT: &str = "NotoSans-Bold.ttf";
 
-/// Fallback web font for `Arial` and `bold Tahoma` when no system match
-/// is installed.
+/// Fallback web font for `Arial` and `bold Tahoma` when no bundled or system
+/// fallback font is available.
 const SYSTEM_FONT_FALLBACK: &str = "Roboto.ttf";
 
 /// Monospace web font for the hint bar and pause panel.
@@ -369,10 +360,14 @@ impl Stage {
             hud_texts: BTreeMap::new(),
             hud_rich_texts: BTreeMap::new(),
             ui_texts: BTreeMap::new(),
-            arial_font: load_system_or_bundled_font(&ARIAL_FONT_PATHS, root, SYSTEM_FONT_FALLBACK),
-            tahoma_bold_font: load_system_or_bundled_font(
-                &TAHOMA_BOLD_FONT_PATHS,
+            arial_font: load_fallback_or_bundled_font(
                 root,
+                ARIAL_BUNDLED_FONT,
+                SYSTEM_FONT_FALLBACK,
+            ),
+            tahoma_bold_font: load_fallback_or_bundled_font(
+                root,
+                TAHOMA_BOLD_BUNDLED_FONT,
                 SYSTEM_FONT_FALLBACK,
             ),
             mono_font: std::fs::read(root.join("fonts").join(MONO_FONT))
@@ -1493,19 +1488,17 @@ fn custom_background_key(image: u64, tint: Option<[f64; 3]>) -> CustomBackground
     (image, tint.map(|multipliers| multipliers.map(f64::to_bits)))
 }
 
-/// Load the first existing system font from `candidates`, falling back
-/// to `assets/fonts/<fallback>`.
-fn load_system_or_bundled_font(
-    candidates: &[&str],
+/// Load a bundled fallback font from `assets/fallback-fonts/<bundled>`,
+/// falling back to `assets/fonts/<fallback>`.
+fn load_fallback_or_bundled_font(
     root: &Path,
+    bundled: &str,
     fallback: &str,
 ) -> Option<crate::desktop::game::display::text::Font> {
-    for candidate in candidates {
-        if let Ok(bytes) = std::fs::read(candidate)
-            && let Some(font) = crate::desktop::game::display::text::Font::from_bytes(bytes)
-        {
-            return Some(font);
-        }
+    if let Ok(bytes) = std::fs::read(root.join("fallback-fonts").join(bundled))
+        && let Some(font) = crate::desktop::game::display::text::Font::from_bytes(bytes)
+    {
+        return Some(font);
     }
     std::fs::read(root.join("fonts").join(fallback))
         .ok()

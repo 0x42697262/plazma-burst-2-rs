@@ -65,8 +65,11 @@ so the game's measured texts (the HUD's team captions) equal the browser's
 for characters the page's web fonts lack (`assets/fallback-fonts/`, with
 their SIL Open Font License 1.1 text and a README saying how the browser
 picks them): Noto Sans Hebrew 3.001 (Hebrew, in every web font) and Noto
-Nastaliq Urdu 4.000 (Arabic, in `EuropeExt`). They are not the game's;
-`tools/assets/convert.ts` keeps the folder as it is.
+Nastaliq Urdu 4.000 (Arabic, in `EuropeExt`). `apps/desktop` loads two more
+fonts from the same `noto-fonts` package in `assets/fallback-fonts/`:
+Noto Sans Bold 2.015 (`bold Tahoma` chat lines and chat input) and
+Noto Sans Regular 2.015 (`Arial` / `sans-serif` spawn text). They are not
+the game's; `tools/assets/convert.ts` keeps the folder as it is.
 
 ## Desktop image decoders
 
