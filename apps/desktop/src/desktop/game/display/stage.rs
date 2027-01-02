@@ -492,6 +492,7 @@ impl Stage {
             let Some((filtered, destination)) =
                 crate::desktop::game::display::screens::build_filtered_gun_icon(
                     &source_pixmap,
+                    draw_image.source,
                     draw_image.destination,
                     item.owned,
                 )
@@ -1008,7 +1009,7 @@ impl Stage {
     /// Precache shared UI text fields (scoreboard, logs, menus) once.
     fn update_ui_texts(&mut self, keys: Vec<crate::desktop::game::display::ui_widgets::UiText>) {
         use crate::desktop::game::display::text::field::{
-            Field, HtmlField, precache, precache_html,
+            Field, HtmlField, precache_html, precache_styled,
         };
         use crate::desktop::game::display::ui_widgets::{TEXT_QUALITY_SCALE, TEXT_SCALE, UiFont};
         for key in keys {
@@ -1047,7 +1048,7 @@ impl Stage {
                     shadows: &[],
                     letter_spacing: pixel_spacing,
                 };
-                precache(font, &field)
+                precache_styled(font, &field, key.bold)
             };
             let Some((canvas, (left, top))) = canvas_and_origin else {
                 continue;

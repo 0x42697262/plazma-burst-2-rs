@@ -44,8 +44,8 @@ use pb2_game::page::{Game, Page, PageHost};
 use std::collections::BTreeMap;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
-/// Padding around a 1x-stage equipment gun sprite to hold the `radius = 8` drop shadow.
-const GUN_FILTER_PAD: usize = 16;
+/// Padding around a 2x-stage equipment gun sprite (`outline = 9`, `9 * 2 = 18`).
+const GUN_FILTER_PAD: usize = 18;
 
 /// Target scale factor (`RENDER_RESOLUTION = 2.0`) for filtering equipment icons.
 const GUN_FILTER_SCALE: f64 = 2.0;
@@ -80,6 +80,8 @@ pub(crate) struct MenuScreenState {
     pub(crate) credits_scroll: f64,
     /// Whether the custom cursor sprite draws on top of menu screens.
     pub(crate) show_cursor: bool,
+    /// Current animation frame (`1..=6`) of the menu cursor sprite.
+    pub(crate) cursor_frame: f64,
 }
 
 impl Default for MenuScreenState {
@@ -94,6 +96,7 @@ impl Default for MenuScreenState {
             achievements_scroll: 0.0,
             credits_scroll: 380.0,
             show_cursor: true,
+            cursor_frame: 1.0,
         }
     }
 }
@@ -173,7 +176,12 @@ pub(crate) fn build_screen_clip(
     };
     children.push(content);
     if screen.show_cursor {
-        children.push(menu_cursor_clip(game, cursor_position, assets.sheets));
+        children.push(menu_cursor_clip(
+            game,
+            screen,
+            cursor_position,
+            assets.sheets,
+        ));
     }
     Clip {
         children,
@@ -183,13 +191,20 @@ pub(crate) fn build_screen_clip(
 
 /// Build the menu cursor clip (`myCursor`) at `cursor_position`.
 fn menu_cursor_clip(
-    _game: &Game,
+    game: &Game,
+    screen: &MenuScreenState,
     (horizontal, vertical): (f64, f64),
     sheets: &SpriteSheets,
 ) -> Clip {
+    let frame =
+        if FrameLabel::from_frame(game.state.main_timeline_frame) == Some(FrameLabel::Loading) {
+            6.0
+        } else {
+            screen.cursor_frame
+        };
     let graphics = sheets
         .loaded("myCursor")
-        .and_then(|part| part.frame_graphics(1.0, 1.0));
+        .and_then(|part| part.frame_graphics(frame, 1.0));
     Clip {
         horizontal,
         vertical,
@@ -212,30 +227,57 @@ pub(crate) fn draw_menu_dom_layer(
     draw_menu_panel_3d(canvas, render_scale, mono_font, game, screen);
 }
 
-/// Precache a filtered equipment weapon sprite: resample to 2x stage resolution,
-/// apply `AdjustColorFilter` followed by the four `DropShadowFilter` passes
+/// Precache a filtered equipment weapon sprite: crop `source_rect` from the
+/// sprite sheet, resample to 2x stage resolution, and apply
+/// `AdjustColorFilter` followed by the four `DropShadowFilter` passes
 /// matching the original owned/unowned styles.
 pub(crate) fn build_filtered_gun_icon(
-    source: &Pixmap,
+    sheet: &Pixmap,
+    (src_x, src_y, src_width, src_height): (f64, f64, f64, f64),
     (dest_x, dest_y, dest_w, dest_h): (f64, f64, f64, f64),
     owned: bool,
 ) -> Option<(Pixmap, (f64, f64, f64, f64))> {
-    let scaled_w = (dest_w * GUN_FILTER_SCALE).ceil().max(1.0).to_u32()?;
-    let scaled_h = (dest_h * GUN_FILTER_SCALE).ceil().max(1.0).to_u32()?;
+    use crate::desktop::game::display::Matrix;
+    use crate::desktop::game::display::sampling::{Coverage, Mixing, draw_filtered};
+    let first_col = (src_x.floor() - 1.0).max(0.0);
+    let first_row = (src_y.floor() - 1.0).max(0.0);
+    let end_col = ((src_x + src_width).ceil() + 1.0).min(f64::from(sheet.width()));
+    let end_row = ((src_y + src_height).ceil() + 1.0).min(f64::from(sheet.height()));
+    let part_rect = tiny_skia::IntRect::from_ltrb(
+        first_col.to_i32()?,
+        first_row.to_i32()?,
+        end_col.to_i32()?,
+        end_row.to_i32()?,
+    )?;
+    let part = sheet.clone_rect(part_rect)?;
+    let x1 = dest_x.floor();
+    let y1 = dest_y.floor();
+    let x2 = (dest_x + dest_w).ceil();
+    let y2 = (dest_y + dest_h).ceil();
+    let scaled_w = ((x2 - x1) * GUN_FILTER_SCALE).max(1.0).trunc().to_u32()?;
+    let scaled_h = ((y2 - y1) * GUN_FILTER_SCALE).max(1.0).trunc().to_u32()?;
     let mut resampled = Pixmap::new(scaled_w, scaled_h)?;
-    let sx = (f64::from(scaled_w) / f64::from(source.width())).to_f32()?;
-    let sy = (f64::from(scaled_h) / f64::from(source.height())).to_f32()?;
-    let paint = tiny_skia::PixmapPaint {
-        quality: tiny_skia::FilterQuality::Bilinear,
-        ..tiny_skia::PixmapPaint::default()
+    let placed = Matrix::IDENTITY
+        .scale(GUN_FILTER_SCALE, GUN_FILTER_SCALE)
+        .translate(dest_x - x1, dest_y - y1)
+        .scale(dest_w / src_width, dest_h / src_height)
+        .translate(first_col - src_x, first_row - src_y);
+    let snap = |edge: f64| (edge + 0.5).floor();
+    let snapped = (
+        snap((dest_x - x1) * GUN_FILTER_SCALE),
+        snap((dest_y - y1) * GUN_FILTER_SCALE),
+        snap((dest_x + dest_w - x1) * GUN_FILTER_SCALE),
+        snap((dest_y + dest_h - y1) * GUN_FILTER_SCALE),
+    );
+    let mixing = Mixing {
+        opacity: 1.0,
+        blend_mode: tiny_skia::BlendMode::SourceOver,
     };
-    resampled.draw_pixmap(
-        0,
-        0,
-        source.as_ref(),
-        &paint,
-        tiny_skia::Transform::from_scale(sx, sy),
-        None,
+    let _ = draw_filtered(
+        &mut resampled,
+        &part,
+        (placed, Coverage::Snapped(snapped)),
+        mixing,
     );
     let src_w = usize::try_from(scaled_w).ok()?;
     let src_h = usize::try_from(scaled_h).ok()?;
@@ -273,12 +315,11 @@ pub(crate) fn build_filtered_gun_icon(
             }
         }
     }
-    let scale_f = GUN_FILTER_SCALE.to_f32().unwrap_or(2.0);
     let black = [0.0_f32, 0.0, 0.0, 1.0];
-    let layer = drop_shadow(&layer, (0.0, 0.0), 1.0 * scale_f, black);
+    let layer = drop_shadow(&layer, (0.0, 0.0), 1.0, black);
     let layer = zero_sigma_black_shadow(&layer);
     let layer = zero_sigma_black_shadow(&layer);
-    let layer = drop_shadow(&layer, (0.0, 0.0), 8.0 * scale_f, glow_color);
+    let layer = drop_shadow(&layer, (0.0, 0.0), 8.0, glow_color);
     let mut pixmap = Pixmap::new(u32::try_from(out_w).ok()?, u32::try_from(out_h).ok()?)?;
     for (dst, &[red, green, blue, alpha]) in pixmap.pixels_mut().iter_mut().zip(&layer.pixels) {
         if let Some(color) = PremultipliedColorU8::from_rgba(red, green, blue, alpha) {
@@ -290,12 +331,7 @@ pub(crate) fn build_filtered_gun_icon(
     let out_stage_h = f64::from(u32::try_from(out_h).ok()?) / GUN_FILTER_SCALE;
     Some((
         pixmap,
-        (
-            dest_x - pad_stage,
-            dest_y - pad_stage,
-            out_stage_w,
-            out_stage_h,
-        ),
+        (x1 - pad_stage, y1 - pad_stage, out_stage_w, out_stage_h),
     ))
 }
 

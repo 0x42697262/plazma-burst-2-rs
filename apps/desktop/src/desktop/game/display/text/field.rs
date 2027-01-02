@@ -132,6 +132,15 @@ pub(crate) struct Field<'text> {
 /// bounds are a point (`drawOnto` draws nothing) or the canvas cannot be
 /// made.
 pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f64, f64))> {
+    precache_styled(font, field, false)
+}
+
+/// [`precache`] with optional synthetic bold (`bold = true`).
+pub(crate) fn precache_styled(
+    font: &mut Font,
+    field: &Field<'_>,
+    bold: bool,
+) -> Option<(Pixmap, (f64, f64))> {
     let size = field.size.to_f32()?;
     let mut outline = 0.0;
     let has_filter = field.is_truthy && !field.shadows.is_empty();
@@ -141,7 +150,11 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
         }
     }
     let spacing = field.letter_spacing.to_f32()?;
-    let measured = font.measure(field.text, (size, spacing));
+    let measured = if bold {
+        font.measure_bold(field.text, (size, spacing))
+    } else {
+        font.measure(field.text, (size, spacing))
+    };
     let width = f64::from(measured.width);
     let align_shift = match field.align {
         Align::Left => 0.0,
@@ -197,7 +210,7 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
         canvas_width + left_margin + right_margin,
         canvas_height + top_margin + bottom_margin,
     );
-    font.fill_text(
+    font.fill_text_styled(
         &mut layer,
         (field.text, size, spacing),
         (
@@ -208,6 +221,7 @@ pub(crate) fn precache(font: &mut Font, field: &Field<'_>) -> Option<(Pixmap, (f
             (origin_x.to_f32()?, 0.0),
         ),
         field.color,
+        bold,
     );
     if has_filter {
         for shadow in field.shadows {

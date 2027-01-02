@@ -72,6 +72,107 @@ pub(crate) fn segments(verbs: &[Verb], shift: (f32, f32)) -> Vec<Segment> {
     found
 }
 
+/// Skia's `SkFontPriv::StdFakeBoldScale` interpolation endpoints (`9..=36` px).
+const FAKE_BOLD_KEYS: (f32, f32) = (9.0, 36.0);
+const FAKE_BOLD_VALUES: (f32, f32) = (1.0 / 24.0, 1.0 / 32.0);
+
+/// Stroke width (`text_size * StdFakeBoldScale(text_size)`) used by Skia's
+/// synthetic bold path stroking.
+pub(crate) fn fake_bold_stroke_width(size: f32) -> f32 {
+    if size <= FAKE_BOLD_KEYS.0 {
+        return size * FAKE_BOLD_VALUES.0;
+    }
+    if size >= FAKE_BOLD_KEYS.1 {
+        return size * FAKE_BOLD_VALUES.1;
+    }
+    let ratio = (size - FAKE_BOLD_KEYS.0) / (FAKE_BOLD_KEYS.1 - FAKE_BOLD_KEYS.0);
+    let scale = FAKE_BOLD_VALUES.0 + ratio * (FAKE_BOLD_VALUES.1 - FAKE_BOLD_VALUES.0);
+    size * scale
+}
+
+/// The synthetic-bold mask of a glyph (`kStrokeAndFill_Style` with
+/// `stroke_width = fake_bold_stroke_width(size)`), `None` without ink.
+pub(crate) fn bold_glyph_mask(verbs: &[Verb], size: f32) -> Option<GlyphMask> {
+    let stroke_width = fake_bold_stroke_width(size);
+    let mut builder = tiny_skia::PathBuilder::new();
+    for verb in verbs {
+        match *verb {
+            Verb::Move((px, py)) => builder.move_to(px, py),
+            Verb::Line((px, py)) => builder.line_to(px, py),
+            Verb::Quadratic((cx, cy), (px, py)) => builder.quad_to(cx, cy, px, py),
+            Verb::Cubic((c1x, c1y), (c2x, c2y), (px, py)) => {
+                builder.cubic_to(c1x, c1y, c2x, c2y, px, py);
+            }
+            Verb::Close => builder.close(),
+        }
+    }
+    let path = builder.finish()?;
+    let bounds = path.bounds();
+    let pad = stroke_width.ceil();
+    let left = (bounds.left() - pad).floor().to_i32()?;
+    let top = (bounds.top() - pad).floor().to_i32()?;
+    let right = (bounds.right() + pad).ceil().to_i32()?;
+    let bottom = (bounds.bottom() + pad).ceil().to_i32()?;
+    let width = u32::try_from(right - left).ok()?;
+    let height = u32::try_from(bottom - top).ok()?;
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let mut canvas = tiny_skia::Pixmap::new(width, height)?;
+    let mut paint = tiny_skia::Paint::default();
+    paint.set_color_rgba8(u8::MAX, u8::MAX, u8::MAX, u8::MAX);
+    paint.anti_alias = true;
+    let transform = tiny_skia::Transform::from_translate(-left.to_f32()?, -top.to_f32()?);
+    canvas.fill_path(&path, &paint, tiny_skia::FillRule::Winding, transform, None);
+    let stroke = tiny_skia::Stroke {
+        width: stroke_width,
+        miter_limit: 4.0,
+        line_cap: tiny_skia::LineCap::Butt,
+        line_join: tiny_skia::LineJoin::Miter,
+        dash: None,
+    };
+    canvas.stroke_path(&path, &paint, &stroke, transform, None);
+    let width_usize = usize::try_from(width).ok()?;
+    let height_usize = usize::try_from(height).ok()?;
+    let mut min_col = width_usize;
+    let mut min_row = height_usize;
+    let mut max_col = 0_usize;
+    let mut max_row = 0_usize;
+    let mut combined = vec![0_u8; width_usize * height_usize];
+    for (index, (pixel, slot)) in canvas.pixels().iter().zip(combined.iter_mut()).enumerate() {
+        let alpha = pixel.alpha();
+        *slot = alpha;
+        if alpha > 0 {
+            let col = index % width_usize;
+            let row = index / width_usize;
+            min_col = min_col.min(col);
+            min_row = min_row.min(row);
+            max_col = max_col.max(col);
+            max_row = max_row.max(row);
+        }
+    }
+    if min_col > max_col || min_row > max_row {
+        return None;
+    }
+    let trim_w = max_col - min_col + 1;
+    let trim_h = max_row - min_row + 1;
+    let mut alphas = Vec::with_capacity(trim_w * trim_h);
+    for row in min_row..=max_row {
+        let start = row * width_usize + min_col;
+        if let Some(slice) = combined.get(start..start + trim_w) {
+            alphas.extend_from_slice(slice);
+        }
+    }
+    Some(GlyphMask {
+        corner: (
+            left + i32::try_from(min_col).ok()?,
+            top + i32::try_from(min_row).ok()?,
+        ),
+        size: (i32::try_from(trim_w).ok()?, i32::try_from(trim_h).ok()?),
+        alphas,
+    })
+}
+
 /// The mask of a glyph whose hinted outline is `verbs` (`None` without
 /// ink).
 pub(crate) fn glyph_mask(verbs: &[Verb]) -> Option<GlyphMask> {

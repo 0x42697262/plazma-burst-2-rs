@@ -275,13 +275,16 @@ pub(crate) fn collect_achievements_texts(game: &Game, keys: &mut Vec<UiText>) {
             COLOR_ACH_COUNT,
         ));
         let (_, status_text, status_color) = achievement_row_style(reached, stat);
-        keys.push(UiText::plain(
-            status_text,
-            UiFont::Mono,
-            SMALL_SIZE,
-            Align::Center,
-            status_color,
-        ));
+        keys.push(
+            UiText::plain(
+                status_text,
+                UiFont::Mono,
+                SMALL_SIZE,
+                Align::Center,
+                status_color,
+            )
+            .with_bold(),
+        );
     }
 }
 
@@ -324,7 +327,8 @@ pub(crate) fn build_achievements_clip(
             SMALL_SIZE,
             Align::Center,
             status_color,
-        );
+        )
+        .with_bold();
         let row_y = 32.0 * f64::from(u32::try_from(index).unwrap_or(0));
         rows.push(Clip {
             vertical: row_y,

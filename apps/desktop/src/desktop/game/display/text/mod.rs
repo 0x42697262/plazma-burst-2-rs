@@ -13,7 +13,7 @@ pub(crate) mod gamma;
 pub(crate) mod glyphs;
 pub(crate) mod shadow;
 
-use crate::desktop::game::display::text::glyphs::{GlyphMask, glyph_mask};
+use crate::desktop::game::display::text::glyphs::{GlyphMask, bold_glyph_mask, glyph_mask};
 use crate::desktop::game::display::text::shadow::Layer;
 use num_traits::ToPrimitive;
 use pb2_text::shaping::{Shaped, position_to_float};
@@ -42,6 +42,8 @@ pub(crate) struct Font {
     /// The mask of each glyph of each face at each size (by the size's
     /// bits).
     masks: BTreeMap<(usize, u32, u32), Option<GlyphMask>>,
+    /// Synthetic-bold masks keyed by `(face, glyph, size.to_bits())`.
+    bold_masks: BTreeMap<(usize, u32, u32), Option<GlyphMask>>,
 }
 
 impl Font {
@@ -50,6 +52,7 @@ impl Font {
         Some(Self {
             shaper: pb2_text::Font::from_bytes(data)?,
             masks: BTreeMap::new(),
+            bold_masks: BTreeMap::new(),
         })
     }
 
@@ -73,6 +76,20 @@ impl Font {
         made
     }
 
+    /// The synthetic-bold mask of `glyph` of face `face` at `size`, made once.
+    fn bold_mask(&mut self, (face, glyph): (usize, u32), size: f32) -> Option<GlyphMask> {
+        let key = (face, glyph, size.to_bits());
+        if let Some(found) = self.bold_masks.get(&key) {
+            return found.clone();
+        }
+        let made = self
+            .shaper
+            .outline((face, glyph), size)
+            .and_then(|verbs| bold_glyph_mask(&verbs, size));
+        self.bold_masks.insert(key, made.clone());
+        made
+    }
+
     /// `measureText` of `text` at `size` with `letter_spacing`
     /// ([`pb2_text::Font::measure_spaced`]): its width, and its ink box,
     /// `None` where it is empty.
@@ -90,6 +107,41 @@ impl Font {
         }
     }
 
+    /// `measureText` with synthetic-bold glyph masks.
+    pub(crate) fn measure_bold(
+        &mut self,
+        text: &str,
+        (size, letter_spacing): (f32, f32),
+    ) -> Measured {
+        let shaped = self.shape(text, (size, letter_spacing));
+        let mut cursor = 0.0_f32;
+        let mut ink: Option<Bounds> = None;
+        for word in &shaped.words {
+            let mut advance = 0.0_f32;
+            for glyph in word.runs.iter().flatten() {
+                let offset = (
+                    position_to_float(glyph.horizontal_offset),
+                    -position_to_float(glyph.vertical_offset),
+                );
+                if let Some(mask) = self.bold_mask((glyph.face, glyph.glyph), size) {
+                    let gx = cursor + advance + offset.0 + mask.corner.0.to_f32().unwrap_or(0.0);
+                    let gy = offset.1 + mask.corner.1.to_f32().unwrap_or(0.0);
+                    let gr = gx + mask.size.0.to_f32().unwrap_or(0.0);
+                    let gb = gy + mask.size.1.to_f32().unwrap_or(0.0);
+                    ink = Some(match ink {
+                        Some((left, top, right, bottom)) => {
+                            (left.min(gx), top.min(gy), right.max(gr), bottom.max(gb))
+                        }
+                        None => (gx, gy, gr, gb),
+                    });
+                }
+                advance += position_to_float(glyph.advance);
+            }
+            cursor += word.width();
+        }
+        Measured { width: cursor, ink }
+    }
+
     /// `fillText(text, x, y)` at `size` with `letter_spacing` in `color` onto
     /// `layer`, the text's origin at `origin` once the context's
     /// translation `translate` is added: each item drawn after the widths
@@ -101,6 +153,24 @@ impl Font {
         (text, size, letter_spacing): (&str, f32, f32),
         (translate, origin): ((f32, f32), (f32, f32)),
         color: [u8; 4],
+    ) {
+        self.fill_text_styled(
+            layer,
+            (text, size, letter_spacing),
+            (translate, origin),
+            color,
+            false,
+        );
+    }
+
+    /// `fillText` with optional synthetic bold (`bold = true`).
+    pub(crate) fn fill_text_styled(
+        &mut self,
+        layer: &mut Layer,
+        (text, size, letter_spacing): (&str, f32, f32),
+        (translate, origin): ((f32, f32), (f32, f32)),
+        color: [u8; 4],
+        bold: bool,
     ) {
         let [red, green, blue, alpha] = color;
         if alpha == 0 {
@@ -121,9 +191,12 @@ impl Font {
                     (advance + offset.0 + base.0).floor().to_i64(),
                     (offset.1 + base.1).floor().to_i64(),
                 );
-                if let (Some(mask), (Some(column), Some(row))) =
-                    (self.mask((glyph.face, glyph.glyph), size), place)
-                {
+                let mask = if bold {
+                    self.bold_mask((glyph.face, glyph.glyph), size)
+                } else {
+                    self.mask((glyph.face, glyph.glyph), size)
+                };
+                if let (Some(mask), (Some(column), Some(row))) = (mask, place) {
                     blit_mask(layer, &mask, (column, row), (color, &table));
                 }
                 advance += position_to_float(glyph.advance);

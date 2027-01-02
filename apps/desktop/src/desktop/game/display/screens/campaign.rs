@@ -1229,13 +1229,16 @@ fn build_hero_skin_clip(game: &Game, hero: usize, sheets: &SpriteSheets) -> Clip
         }
     };
     let lower_arm = |(hx, hy, rot): (f64, f64, f64)| -> Clip {
-        part_clip(
+        let psi = part_clip(5, body_frame, (0.0, 0.0, 0.0), None, Blending::Additive);
+        let mut arm = part_clip(
             4,
             body_frame,
             (hx, hy, rot),
             arms_filter.clone(),
             Blending::Normal,
-        )
+        );
+        arm.children.push(psi);
+        arm
     };
     let arm2 = Clip {
         children: vec![

@@ -868,11 +868,17 @@ fn paint_alphas(
         Paint::Black | Paint::Solid(_) | Paint::Linear(_) | Paint::AlphaLinear(_) => None,
     };
     let composite = match (target.blending, paint) {
-        (Blending::Overlay | Blending::Multiply, Paint::Solid([red, green, blue])) => {
-            Some([*red, *green, *blue, FULL])
+        (
+            Blending::Overlay | Blending::Multiply | Blending::Additive,
+            Paint::Solid([red, green, blue]),
+        ) => Some([*red, *green, *blue, FULL]),
+        (
+            Blending::Overlay | Blending::Multiply | Blending::Additive,
+            Paint::Translucent(color),
+        ) => Some(*color),
+        (Blending::Overlay | Blending::Multiply | Blending::Additive, Paint::Black) => {
+            Some([0, 0, 0, FULL])
         }
-        (Blending::Overlay | Blending::Multiply, Paint::Translucent(color)) => Some(*color),
-        (Blending::Overlay | Blending::Multiply, Paint::Black) => Some([0, 0, 0, FULL]),
         _ => None,
     };
     let opacity = target.alpha.to_f32()?;
@@ -928,6 +934,9 @@ fn blend_composite(
     let channel = |value: u8, under: u8| {
         let source = u16::from(multiply_rounded(value, alpha));
         let destination = u16::from(under);
+        if target.blending == Blending::Additive {
+            return mix(destination, (source + destination).min(TOP));
+        }
         let product = match target.blending {
             Blending::Multiply => source * destination,
             _ if DOUBLE * destination <= destination_alpha => DOUBLE * source * destination,
@@ -941,7 +950,11 @@ fn blend_composite(
         );
         mix(destination, blended)
     };
-    let opacity = source_alpha + divide_quickly(destination_alpha * (TOP - source_alpha));
+    let opacity = if target.blending == Blending::Additive {
+        (source_alpha + destination_alpha).min(TOP)
+    } else {
+        source_alpha + divide_quickly(destination_alpha * (TOP - source_alpha))
+    };
     *pixel = PremultipliedColorU8::from_rgba(
         channel(red, pixel.red())?,
         channel(green, pixel.green())?,

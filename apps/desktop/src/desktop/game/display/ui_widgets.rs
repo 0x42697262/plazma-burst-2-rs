@@ -132,6 +132,8 @@ pub(crate) struct UiText {
     pub(crate) align: Align,
     /// Default RGBA color.
     pub(crate) color: [u8; 4],
+    /// Whether synthetic bold is requested (`font: "bold ..."`).
+    pub(crate) bold: bool,
 }
 
 impl UiText {
@@ -151,6 +153,7 @@ impl UiText {
             letter_spacing_bits: 0.0_f64.to_bits(),
             align,
             color,
+            bold: false,
         }
     }
 
@@ -170,7 +173,14 @@ impl UiText {
             letter_spacing_bits: 0.0_f64.to_bits(),
             align,
             color,
+            bold: false,
         }
+    }
+
+    /// Request synthetic bold styling for this text field.
+    pub(crate) const fn with_bold(mut self) -> Self {
+        self.bold = true;
+        self
     }
 
     /// Set stage letter spacing in units.

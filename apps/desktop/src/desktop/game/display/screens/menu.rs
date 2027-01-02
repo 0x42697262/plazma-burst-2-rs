@@ -4,9 +4,7 @@
 use crate::desktop::game::display::color::ColorFunction;
 use crate::desktop::game::display::screens::MenuScreenState;
 use crate::desktop::game::display::text::field::{Align, Field, precache};
-use crate::desktop::game::display::ui_widgets::{
-    TEXT_QUALITY_SCALE, UiFont, UiText, label_baseline, text_clip,
-};
+use crate::desktop::game::display::ui_widgets::{UiFont, UiText, label_baseline, text_clip};
 use crate::desktop::game::display::{Clip, DrawImage, Operation};
 use num_traits::ToPrimitive;
 use pb2_game::page::Game;
@@ -276,7 +274,7 @@ pub(crate) fn draw_menu_panel_3d(
         &mut panel,
         mono_font,
         &greeting,
-        (0.0, PANEL_TOP_MARGIN + GREETING_OFFSET_Y - 12.0),
+        (0.0, PANEL_TOP_MARGIN + GREETING_OFFSET_Y - 13.5),
         GREETING_COLOR,
         greeting_alpha,
     );
@@ -301,7 +299,7 @@ pub(crate) fn draw_menu_panel_3d(
             &mut panel,
             mono_font,
             caption,
-            (BUTTON_PAD_LEFT, row_y + 4.0),
+            (BUTTON_PAD_LEFT, row_y + 3.0),
             BUTTON_COLOR,
             button_alpha,
         );
@@ -309,7 +307,7 @@ pub(crate) fn draw_menu_panel_3d(
     warp_panel_additive(canvas, render_scale, &panel);
 }
 
-/// Rasterize one line of `DejaVuSansMono` size 12 onto the offscreen 2x panel.
+/// Rasterize one line of `DejaVuSansMono` at DOM `12px` onto the offscreen 2x panel.
 fn draw_flat_mono(
     panel: &mut Pixmap,
     mono_font: &mut crate::desktop::game::display::text::Font,
@@ -321,7 +319,7 @@ fn draw_flat_mono(
     let field = Field {
         text,
         is_truthy: !text.is_empty(),
-        size: MENU_TEXT_SIZE * TEXT_QUALITY_SCALE,
+        size: MENU_TEXT_SIZE,
         align: Align::Left,
         color,
         shadows: &[],
@@ -330,10 +328,10 @@ fn draw_flat_mono(
     let Some((glyph_pixmap, (origin_x, origin_y))) = precache(mono_font, &field) else {
         return;
     };
-    let scale = PANEL_RASTER_SCALE / TEXT_QUALITY_SCALE;
-    let baseline_y = logical_y + MENU_TEXT_SIZE * 0.85;
-    let tx = logical_x * PANEL_RASTER_SCALE + origin_x * scale;
-    let ty = baseline_y * PANEL_RASTER_SCALE + origin_y * scale;
+    let scale = PANEL_RASTER_SCALE;
+    let baseline_y = logical_y + 11.0;
+    let tx = (logical_x + origin_x) * scale;
+    let ty = (baseline_y + origin_y) * scale;
     let (Some(sc), Some(dx), Some(dy), Some(opacity)) =
         (scale.to_f32(), tx.to_f32(), ty.to_f32(), alpha.to_f32())
     else {
@@ -452,8 +450,8 @@ fn warp_panel_additive(canvas: &mut Pixmap, render_scale: f64, panel: &Pixmap) {
             let Some((local_x, local_y)) = unproject_stage_point(stage_x, stage_y) else {
                 continue;
             };
-            let sample_x = local_x * PANEL_RASTER_SCALE;
-            let sample_y = (local_y + PANEL_TOP_MARGIN) * PANEL_RASTER_SCALE;
+            let sample_x = local_x * PANEL_RASTER_SCALE - 0.5;
+            let sample_y = (local_y + PANEL_TOP_MARGIN) * PANEL_RASTER_SCALE - 0.5;
             if sample_x < 0.0
                 || sample_y < 0.0
                 || sample_x >= f64::from(panel_w) - 1.0

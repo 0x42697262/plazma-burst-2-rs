@@ -2258,47 +2258,6 @@ fn compare_menu_screen(
         START,
     );
     let stage_area = [(0, 100, 800, 500)];
-    let mut worst = (0_u8, 0_u32, 0_u32, [0_u8; 3], [0_u8; 3]);
-    let mut bbox = (800_u32, 400_u32, 0_u32, 0_u32);
-    for py in 100..500_u32 {
-        for px in 0..800_u32 {
-            let idx = usize::try_from(py * 800 + px).unwrap_or(0);
-            let left = frame
-                .pixels()
-                .get(idx)
-                .copied()
-                .unwrap_or(tiny_skia::PremultipliedColorU8::TRANSPARENT);
-            let right = original
-                .pixels()
-                .get(idx)
-                .copied()
-                .unwrap_or(tiny_skia::PremultipliedColorU8::TRANSPARENT);
-            let delta = left
-                .red()
-                .abs_diff(right.red())
-                .max(left.green().abs_diff(right.green()))
-                .max(left.blue().abs_diff(right.blue()));
-            if delta > worst.0 {
-                worst = (
-                    delta,
-                    px,
-                    py - 100,
-                    [left.red(), left.green(), left.blue()],
-                    [right.red(), right.green(), right.blue()],
-                );
-            }
-            if delta > 8 {
-                bbox.0 = bbox.0.min(px);
-                bbox.1 = bbox.1.min(py - 100);
-                bbox.2 = bbox.2.max(px);
-                bbox.3 = bbox.3.max(py - 100);
-            }
-        }
-    }
-    eprintln!(
-        "  {name} worst ({}, {}): delta {} app={:?} orig={:?}, >8 bbox ({}..={}, {}..={})",
-        worst.1, worst.2, worst.0, worst.3, worst.4, bbox.0, bbox.2, bbox.1, bbox.3
-    );
     Ok(difference_inside(&frame, &original, &stage_area))
 }
 
@@ -2312,21 +2271,22 @@ fn the_ten_menu_screens_match_the_oracle_screenshots() -> Result<(), String> {
     use pb2_game::main_timeline::FrameLabel;
     let mut assets =
         crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
-    let screens: [(&str, FrameLabel, f64, f64); 10] = [
-        ("menu", FrameLabel::Menu, 380.0, 2.5),
-        ("settings", FrameLabel::Options, 380.0, 0.25),
-        ("difficulty", FrameLabel::Difficulty, 380.0, 0.25),
-        ("equipment", FrameLabel::Equipment, 380.0, 1.0),
-        ("campaign", FrameLabel::Campaign, 380.0, 1.0),
-        ("achievements", FrameLabel::Achievements, 380.0, 0.35),
-        ("custom_map", FrameLabel::Custom, 380.0, 0.5),
-        ("name_prompt", FrameLabel::NamePrompt, 380.0, 0.05),
-        ("loading", FrameLabel::Loading, 380.0, 0.5),
-        ("credits", FrameLabel::Credits, 184.0, 2.5),
+    let screens: [(&str, FrameLabel, f64, u8, f64); 10] = [
+        ("menu", FrameLabel::Menu, 380.0, 96, 1.3),
+        ("settings", FrameLabel::Options, 380.0, 4, 0.2),
+        ("difficulty", FrameLabel::Difficulty, 380.0, 4, 0.2),
+        ("equipment", FrameLabel::Equipment, 380.0, 18, 0.3),
+        ("campaign", FrameLabel::Campaign, 380.0, 4, 0.2),
+        ("achievements", FrameLabel::Achievements, 380.0, 24, 0.25),
+        ("custom_map", FrameLabel::Custom, 380.0, 4, 0.2),
+        ("name_prompt", FrameLabel::NamePrompt, 380.0, 2, 0.05),
+        ("loading", FrameLabel::Loading, 380.0, 4, 0.05),
+        ("credits", FrameLabel::Credits, 181.535, 16, 0.25),
     ];
-    for (name, label, credits_y, max_mean) in screens {
+    for (name, label, credits_y, max_largest, max_mean) in screens {
         let (largest, mean, above) =
             compare_menu_screen(&mut assets, name, label, |page, screen, json| {
+                screen.cursor_frame = 2.0;
                 if let Some(bg) = json.get("menuBg")
                     && let (Some(bx), Some(by)) = (
                         bg.get("x").and_then(serde_json::Value::as_f64),
@@ -2349,6 +2309,10 @@ fn the_ten_menu_screens_match_the_oracle_screenshots() -> Result<(), String> {
             })?;
         eprintln!(
             "menu_screen {name}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        assert!(
+            largest <= max_largest,
+            "menu_screen {name} largest difference {largest} > {max_largest}"
         );
         assert!(
             mean <= max_mean,
