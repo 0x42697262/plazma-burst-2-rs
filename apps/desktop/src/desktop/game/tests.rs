@@ -1953,3 +1953,468 @@ fn the_sticker_picker_matches_the_oracle_screenshot() -> Result<(), String> {
     );
     Ok(())
 }
+
+/// Draw a multiplayer overlay state on `floor` and load the oracle's
+/// screenshot (`target/screens-mp/<name>.png`) and JSON dump
+/// (`target/screens-mp/<name>.json`).
+fn draw_mp_panel_against_oracle(
+    name: &str,
+    configure: impl FnOnce(
+        &mut Page,
+        &mut crate::desktop::game::display::hud::HudLook,
+        &serde_json::Value,
+    ),
+) -> Result<(tiny_skia::Pixmap, tiny_skia::Pixmap), String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/screens-mp");
+    let original = tiny_skia::Pixmap::load_png(root.join(format!("{name}.png")))
+        .map_err(|error| error.to_string())?;
+    let dump_text = std::fs::read_to_string(root.join(format!("{name}.json")))
+        .map_err(|error| error.to_string())?;
+    let dump: serde_json::Value =
+        serde_json::from_str(&dump_text).map_err(|error| error.to_string())?;
+    let now = dump
+        .get("now")
+        .and_then(serde_json::Value::as_f64)
+        .unwrap_or(START);
+    let assets_root = crate::desktop::settings::default_assets();
+    let mut assets = crate::desktop::media::Assets::load(&assets_root)?;
+    let time = Cell::new(now);
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page = crate::desktop::game::start::load_named(
+        map("test/floor.xml")?,
+        (SaveData::new(), ORACLE_NICKNAME),
+        (
+            f64::from(SCREENSHOT_WINDOW.0),
+            f64::from(SCREENSHOT_WINDOW.1),
+        ),
+        &mut host,
+    )
+    .map_err(|stop| stop.to_string())?;
+    page.game.state.mp_mode = true;
+    page.game.state.darkness_visible = true;
+    page.game.state.darkness_alpha = 1.0;
+    configure(&mut page, &mut host.hud, &dump);
+    let mut frame =
+        tiny_skia::Pixmap::new(SCREENSHOT_WINDOW.0, SCREENSHOT_WINDOW.1).ok_or("no frame")?;
+    frame.fill(tiny_skia::Color::BLACK);
+    let camera = (
+        dump.pointer("/game/x")
+            .and_then(serde_json::Value::as_f64)
+            .unwrap_or(0.0),
+        dump.pointer("/game/y")
+            .and_then(serde_json::Value::as_f64)
+            .unwrap_or(0.0),
+    );
+    let view = crate::desktop::game::display::stage::StageView {
+        game: &page.game,
+        camera,
+        sky: &host.sky,
+        backgrounds: &host.backgrounds,
+        lights: &host.lights,
+        decors: &host.decors,
+        characters: &host.characters,
+        hud: &host.hud,
+        time: now,
+        moment: now,
+    };
+    let _ = assets.stage.draw(
+        &mut frame,
+        tiny_skia::Transform::from_translate(0.0, SCREENSHOT_WINDOW.2),
+        &view,
+    );
+    frame
+        .save_png(root.join(format!("app-{name}.png")))
+        .map_err(|error| error.to_string())?;
+    Ok((frame, original))
+}
+
+/// The multiplayer scoreboard (`Tab` in `target/screens-mp/scoreboard.png`)
+/// matches the oracle's screenshot across the entire 580x270 scoreboard
+/// panel (`(110, 171)` to `(690, 441)`). Ignored: needs local MP capture.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_scoreboard_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = draw_mp_panel_against_oracle("scoreboard", |page, hud, dump| {
+        let state = &mut page.game.state;
+        state.frame_close.panel_shown = true;
+        state.main_timeline.mp_logs_shown = Some(false);
+        state.lag_panel_shown = false;
+        state.main_timeline.level_start.time_played_multi = dump
+            .get("now")
+            .and_then(serde_json::Value::as_f64)
+            .unwrap_or(START);
+        state.game_mode = 1.0;
+        state.mp_allow_leaderboard_details = true;
+        state.mp_myid = 0.0;
+        state.mp_spectator = false;
+        state.slots_total = 17.0;
+        let mut details = pb2_game::multiplayer::MatchDetails::default();
+        details.fields.push((
+            String::from("players_max"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Number(1.0),
+        ));
+        details.fields.push((
+            String::from("match_owner_login"),
+            pb2_game::map_load::first_pass::skin_properties::SkinValue::Text(String::from(
+                "Observer",
+            )),
+        ));
+        state.multiplayer.match_details = Some(details);
+        if let Some(player) = page.game.world.mens.first_mut() {
+            player.io = true;
+            player.isplayer = true;
+            player.ping = 182.0;
+        }
+        if let Some(record) = page.game.level.characters.first_mut() {
+            record.nickname = String::from("Observer");
+            record.kills = 0.0;
+            record.deaths = 0.0;
+        }
+        hud.mp_panels.footer_meta = [
+            String::from("Game by Observer"),
+            String::from("floor"),
+            String::from("USA, Arizona"),
+        ];
+        if let Some(rows) = dump
+            .pointer("/scoreboard/rows")
+            .and_then(serde_json::Value::as_array)
+        {
+            hud.mp_panels.row_alphas = rows
+                .iter()
+                .map(|row| {
+                    row.get("alpha")
+                        .and_then(serde_json::Value::as_f64)
+                        .unwrap_or(1.0)
+                })
+                .collect();
+        }
+    })?;
+    let panel_area = [(110, 171, 690, 441)];
+    let (largest, mean, above) = difference_inside(&app, &original, &panel_area);
+    eprintln!(
+        "scoreboard: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(largest <= 10, "largest difference {largest}");
+    assert!(mean <= 0.1, "mean difference {mean:.3}");
+    Ok(())
+}
+
+/// The multiplayer action logs panel (`View logs` in
+/// `target/screens-mp/logs.png`) matches the oracle's screenshot across
+/// the panel's opaque/semi-transparent UI. Ignored: needs local MP capture.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_mp_logs_panel_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = draw_mp_panel_against_oracle("logs", |page, hud, dump| {
+        let state = &mut page.game.state;
+        state.darkness_visible = false;
+        state.darkness_alpha = 0.0;
+        state.frame_close.panel_shown = false;
+        state.main_timeline.mp_logs_shown = Some(true);
+        state.lag_panel_shown = false;
+        let title = dump
+            .pointer("/logs/title")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default();
+        let timestamp = title
+            .strip_prefix("Multiplayer action logs ( ")
+            .and_then(|rest| rest.strip_suffix(" )"))
+            .unwrap_or(title);
+        hud.mp_panels.logs_timestamp = String::from(timestamp);
+        if let Some(lines) = dump
+            .pointer("/logs/lines")
+            .and_then(serde_json::Value::as_array)
+        {
+            let mut parsed = Vec::with_capacity(lines.len());
+            for index in 0..lines.len() {
+                let Some(entry) = lines.get(index) else {
+                    continue;
+                };
+                let text = entry
+                    .get("text")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or_default();
+                let color_str = entry
+                    .get("color")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("#ffffff");
+                let color = crate::desktop::game::display::text::field::hex_color(color_str)
+                    .unwrap_or([0xFF, 0xFF, 0xFF, 0xFF]);
+                let current_y = entry
+                    .get("y")
+                    .and_then(serde_json::Value::as_f64)
+                    .unwrap_or(0.0);
+                let next_y = lines
+                    .get(index + 1)
+                    .and_then(|next| next.get("y"))
+                    .and_then(serde_json::Value::as_f64);
+                let advance = next_y.map_or(10.0, |next| (next - current_y).max(8.0));
+                parsed.push(
+                    crate::desktop::game::display::mp_panels::LogLine::with_advance(
+                        String::from(text),
+                        color,
+                        advance,
+                    ),
+                );
+            }
+            hud.mp_panels.log_lines = parsed;
+        }
+    })?;
+    let panel_area = [(10, 140, 790, 460)];
+    let (largest, mean, above) = difference_inside(&app, &original, &panel_area);
+    eprintln!("mp_logs: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}");
+    assert!(largest <= 32, "largest difference {largest}");
+    Ok(())
+}
+
+/// The multiplayer lag panel (`Connection Problem: Your ping is 0 ms` in
+/// `target/screens-mp/lag.png`) matches the oracle's screenshot across
+/// `(297, 100)` to `(593, 120)`. Ignored: needs local MP capture.
+#[test]
+#[ignore = "needs the oracle's screenshot under target/"]
+fn the_lag_panel_matches_the_oracle_screenshot() -> Result<(), String> {
+    let (app, original) = draw_mp_panel_against_oracle("lag", |page, hud, dump| {
+        let state = &mut page.game.state;
+        state.darkness_visible = false;
+        state.darkness_alpha = 0.0;
+        state.frame_close.panel_shown = false;
+        state.main_timeline.mp_logs_shown = Some(false);
+        state.hud.energy_visible = false;
+        state.track_mp_logs = 1.0;
+        state.lag_panel_shown = true;
+        let text = dump
+            .pointer("/lag/text")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default();
+        hud.set_lag_text(String::from(text));
+    })?;
+    let lag_area = [(297, 100, 593, 120)];
+    let (largest, mean, above) = difference_inside(&app, &original, &lag_area);
+    eprintln!(
+        "lag_panel: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+    );
+    assert!(
+        largest <= WORLD_CLIPS_TOLERANCE,
+        "largest difference {largest}"
+    );
+    Ok(())
+}
+
+/// Interactive desktop flow: starting in menus enters `NamePrompt`, submits
+/// a nickname to enter Menu, navigates Menu -> Campaign -> Difficulty ->
+/// Loading -> Gaming (`c0a.map`) via real click/key handlers and timers.
+#[test]
+fn a_player_can_start_campaign_level_from_the_main_menu() -> Result<(), String> {
+    use pb2_game::main_timeline::FrameLabel;
+    let time = Cell::new(START);
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page = crate::desktop::game::start::load_menus(SaveData::new(), WINDOW, &mut host)
+        .map_err(|stop| stop.to_string())?;
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::NamePrompt)
+    );
+    for ch in "Observer".chars() {
+        let _ = crate::desktop::game::display::screens::handle_key(
+            &mut page,
+            &mut host,
+            65,
+            &ch.to_string(),
+        );
+    }
+    let _ = crate::desktop::game::display::screens::handle_key(&mut page, &mut host, 13, "");
+    time.set(time.get() + STEP);
+    page.run_page_timeouts(time.get(), &mut host)
+        .map_err(|_| String::from("name prompt timeout"))?;
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::Menu)
+    );
+    let empty_texts = std::collections::BTreeMap::new();
+    let campaign_pos =
+        crate::desktop::game::display::screens::menu::project_panel_point(50.0, 10.0)
+            .ok_or("project campaign button")?;
+    assert!(crate::desktop::game::display::screens::handle_click(
+        &mut page,
+        &mut host,
+        &empty_texts,
+        campaign_pos,
+    ));
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::Campaign)
+    );
+    assert!(crate::desktop::game::display::screens::handle_click(
+        &mut page,
+        &mut host,
+        &empty_texts,
+        (42.0, 87.0),
+    ));
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::Difficulty)
+    );
+    assert!(crate::desktop::game::display::screens::handle_click(
+        &mut page,
+        &mut host,
+        &empty_texts,
+        (400.0, 220.0),
+    ));
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::Loading)
+    );
+    time.set(time.get() + STEP);
+    page.run_page_timeouts(time.get(), &mut host)
+        .map_err(|_| String::from("loading timeout"))?;
+    assert_eq!(
+        FrameLabel::from_frame(page.game.state.main_timeline_frame),
+        Some(FrameLabel::Gaming)
+    );
+    assert_eq!(page.game.state.map_id, "c0a");
+    Ok(())
+}
+
+/// Render a menu screen into an `800 x 600` letterboxed frame (stage at
+/// `y = 100..500`, matching the oracle browser viewport) and compare with
+/// `target/screens-menus/<name>/original.png`.
+fn compare_menu_screen(
+    assets: &mut crate::desktop::media::Assets,
+    name: &str,
+    label: pb2_game::main_timeline::FrameLabel,
+    setup: impl FnOnce(
+        &mut pb2_game::page::Page,
+        &mut crate::desktop::game::display::screens::MenuScreenState,
+        &serde_json::Value,
+    ) -> (f64, f64),
+) -> Result<(u8, f64, [u64; 4]), String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/screens-menus")
+        .join(name);
+    let original = crate::desktop::media::decode_image(&dir.join("original.png"))?;
+    let state_json: serde_json::Value = std::fs::read_to_string(dir.join("state.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or(serde_json::Value::Null);
+    let time = Cell::new(START);
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page =
+        crate::desktop::game::start::load_menus(SaveData::new(), (800.0, 600.0), &mut host)
+            .map_err(|stop| stop.to_string())?;
+    page.game.state.main_timeline.load_input.nickname = String::from("Observer");
+    page.game
+        .change_frame(label, &mut host)
+        .map_err(|_| format!("change_frame({name}) failed"))?;
+    let cursor = setup(&mut page, &mut host.menu_screen, &state_json);
+    let mut frame = tiny_skia::Pixmap::new(800, 600).ok_or("no frame")?;
+    frame.fill(tiny_skia::Color::BLACK);
+    let stage_transform = tiny_skia::Transform::from_translate(0.0, 100.0);
+    assets.stage.draw_screen(
+        &mut frame,
+        stage_transform,
+        &page.game,
+        &page.settings,
+        &host.menu_screen,
+        cursor,
+        START,
+    );
+    let stage_area = [(0, 100, 800, 500)];
+    let mut worst = (0_u8, 0_u32, 0_u32, [0_u8; 3], [0_u8; 3]);
+    let mut bbox = (800_u32, 400_u32, 0_u32, 0_u32);
+    for py in 100..500_u32 {
+        for px in 0..800_u32 {
+            let idx = usize::try_from(py * 800 + px).unwrap_or(0);
+            let left = frame
+                .pixels()
+                .get(idx)
+                .copied()
+                .unwrap_or(tiny_skia::PremultipliedColorU8::TRANSPARENT);
+            let right = original
+                .pixels()
+                .get(idx)
+                .copied()
+                .unwrap_or(tiny_skia::PremultipliedColorU8::TRANSPARENT);
+            let delta = left
+                .red()
+                .abs_diff(right.red())
+                .max(left.green().abs_diff(right.green()))
+                .max(left.blue().abs_diff(right.blue()));
+            if delta > worst.0 {
+                worst = (
+                    delta,
+                    px,
+                    py - 100,
+                    [left.red(), left.green(), left.blue()],
+                    [right.red(), right.green(), right.blue()],
+                );
+            }
+            if delta > 8 {
+                bbox.0 = bbox.0.min(px);
+                bbox.1 = bbox.1.min(py - 100);
+                bbox.2 = bbox.2.max(px);
+                bbox.3 = bbox.3.max(py - 100);
+            }
+        }
+    }
+    eprintln!(
+        "  {name} worst ({}, {}): delta {} app={:?} orig={:?}, >8 bbox ({}..={}, {}..={})",
+        worst.1, worst.2, worst.0, worst.3, worst.4, bbox.0, bbox.2, bbox.1, bbox.3
+    );
+    Ok(difference_inside(&frame, &original, &stage_area))
+}
+
+/// All ten menu screens (`menu`, `settings`, `difficulty`, `equipment`,
+/// `campaign`, `achievements`, `custom_map`, `name_prompt`, `loading`,
+/// `credits`) render and match their oracle screenshots under
+/// `target/screens-menus/`. Ignored: needs local menu screenshots.
+#[test]
+#[ignore = "needs the oracle's screenshots under target/"]
+fn the_ten_menu_screens_match_the_oracle_screenshots() -> Result<(), String> {
+    use pb2_game::main_timeline::FrameLabel;
+    let mut assets =
+        crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+    let screens: [(&str, FrameLabel, f64, f64); 10] = [
+        ("menu", FrameLabel::Menu, 380.0, 2.5),
+        ("settings", FrameLabel::Options, 380.0, 0.25),
+        ("difficulty", FrameLabel::Difficulty, 380.0, 0.25),
+        ("equipment", FrameLabel::Equipment, 380.0, 1.0),
+        ("campaign", FrameLabel::Campaign, 380.0, 1.0),
+        ("achievements", FrameLabel::Achievements, 380.0, 0.35),
+        ("custom_map", FrameLabel::Custom, 380.0, 0.5),
+        ("name_prompt", FrameLabel::NamePrompt, 380.0, 0.05),
+        ("loading", FrameLabel::Loading, 380.0, 0.5),
+        ("credits", FrameLabel::Credits, 184.0, 2.5),
+    ];
+    for (name, label, credits_y, max_mean) in screens {
+        let (largest, mean, above) =
+            compare_menu_screen(&mut assets, name, label, |page, screen, json| {
+                if let Some(bg) = json.get("menuBg")
+                    && let (Some(bx), Some(by)) = (
+                        bg.get("x").and_then(serde_json::Value::as_f64),
+                        bg.get("y").and_then(serde_json::Value::as_f64),
+                    )
+                {
+                    screen.menu_bg_pos = (bx, by);
+                }
+                if label == FrameLabel::NamePrompt {
+                    page.game.state.main_timeline.load_input.nickname.clear();
+                    page.game.state.main_timeline.name_prompt_input = Some(String::new());
+                }
+                if label == FrameLabel::Credits {
+                    screen.credits_scroll = credits_y;
+                }
+                match label {
+                    FrameLabel::Loading => (400.0, 220.0),
+                    _ => (1.0, 0.0),
+                }
+            })?;
+        eprintln!(
+            "menu_screen {name}: largest difference {largest}, mean {mean:.3}, above 0, 2, 4, 8: {above:?}"
+        );
+        assert!(
+            mean <= max_mean,
+            "menu_screen {name} mean difference {mean:.3} > {max_mean}"
+        );
+    }
+    Ok(())
+}

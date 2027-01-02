@@ -15,6 +15,7 @@ pub mod campaign_screen;
 pub mod events;
 pub mod game_scene;
 pub mod level_start;
+pub mod menu_screens;
 pub mod page;
 pub mod screens;
 pub mod start_game;
@@ -277,6 +278,9 @@ pub enum PageTimeoutCall {
     /// ahead with the index of a character, translated as
     /// [`crate::experience::forget_player_info`].
     ForgetPlayerInfo(usize),
+    /// The 0 ms timeout after the name prompt screen completes, transitioning
+    /// to the main menu.
+    NamePromptContinue,
 }
 
 impl PageTimeoutCall {
@@ -293,7 +297,8 @@ impl PageTimeoutCall {
             | Self::ScreenshotReady
             | Self::ForgetPlayerInfo(_)
             | Self::QuickSave
-            | Self::QuickLoad => false,
+            | Self::QuickLoad
+            | Self::NamePromptContinue => false,
         }
     }
 }
@@ -388,6 +393,38 @@ pub struct MainTimeline {
     pub skin_color_arms: Vec<crate::script_value::ScriptValue>,
     /// `skin_color_legs`.
     pub skin_color_legs: Vec<crate::script_value::ScriptValue>,
+    /// Main menu background hue rotation angle in degrees (`-180..=180`).
+    pub menu_hue: f64,
+    /// Active hero index on the equipment screen (`0.0` or `1.0`).
+    pub active_equipment_hero: f64,
+    /// Current text inside the name prompt dialog while open.
+    pub name_prompt_input: Option<String>,
+    /// Sanitized terminal prompt line displayed on the main menu.
+    pub menu_prompt_text: String,
+    /// Selected custom map identifier passed from custom map to difficulty.
+    pub custom_map_name: String,
+    /// Active tab index (`0..5`) on the settings screen.
+    pub settings_tab: usize,
+    /// Performance overlay mode (`1 = no`, `2 = only in demo`, `3 = yes`).
+    pub show_performance_information: f64,
+    /// Fullscreen preference (`0 = F11`, `1 = never`, `2 = always`).
+    pub fullscreen_mode: f64,
+    /// Sprite detail setting (`0 = 25%`, `1 = 100%`, `2 = 200%`, `3 = 400%`).
+    pub sprite_details: f64,
+    /// Whether the death beep plays.
+    pub beep_on_death: bool,
+    /// Whether the low health beep plays.
+    pub beep_on_low_health: bool,
+    /// Hit sound mode (`0 = off`, `1 = on`).
+    pub hit_sounds: f64,
+    /// Whether mouse wheel weapon switching is enabled.
+    pub mouse_wheel_enabled: bool,
+    /// Whether mouse wheel weapon switching is rate-limited.
+    pub overscroll: bool,
+    /// Multiplayer connection server selector (`1 = main`, `2 = alt`).
+    pub connection_server_id: f64,
+    /// Whether multiplayer chat censorship is enabled.
+    pub censorship: bool,
 }
 
 impl Default for MainTimeline {
@@ -418,6 +455,22 @@ impl Default for MainTimeline {
             skin_color_body: Vec::new(),
             skin_color_arms: Vec::new(),
             skin_color_legs: Vec::new(),
+            menu_hue: 0.0,
+            active_equipment_hero: 0.0,
+            name_prompt_input: None,
+            menu_prompt_text: String::new(),
+            custom_map_name: String::new(),
+            settings_tab: 0,
+            show_performance_information: 2.0,
+            fullscreen_mode: 0.0,
+            sprite_details: 2.0,
+            beep_on_death: true,
+            beep_on_low_health: true,
+            hit_sounds: 0.0,
+            mouse_wheel_enabled: true,
+            overscroll: false,
+            connection_server_id: 1.0,
+            censorship: false,
         }
     }
 }
@@ -508,7 +561,9 @@ pub fn on_frame_changed(
             events.push(Event::Screen(ScreenEvent::DisposeCampaignScreen));
         }
         if current == Some(FrameLabel::Difficulty) {
-            return None;
+            crate::main_timeline::menu_screens::create_difficulty_screen(
+                state, world, level, events, clock,
+            )?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Difficulty) {
             events.push(Event::Screen(ScreenEvent::DisposeDifficultyScreen));
@@ -530,7 +585,7 @@ pub fn on_frame_changed(
             events.push(Event::Screen(ScreenEvent::DisposeCustomMapScreen));
             state.main_timeline.custom_map_input = None;
         }
-        change_menu_screens(events, current, previous)?;
+        change_menu_screens(state, world, level, events, current, previous, clock)?;
         if current == Some(FrameLabel::Credits) {
             crate::main_timeline::screens::create_credits_screen(
                 state, world, level, events, clock,
@@ -556,45 +611,55 @@ pub fn on_frame_changed(
 /// The screens of the labels `eq` to `MPCreateMatch`, between the
 /// custom map screen and the credits.
 fn change_menu_screens(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     current: Option<FrameLabel>,
     previous: PreviousLabel,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if current == Some(FrameLabel::Equipment) {
-        return None;
+        crate::main_timeline::menu_screens::create_equipment_screen(
+            state, world, level, events, 0.0, clock,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Equipment) {
         events.push(Event::Screen(ScreenEvent::DisposeEquipmentScreen));
     }
     if current == Some(FrameLabel::SecondEquipment) {
-        return None;
+        crate::main_timeline::menu_screens::create_equipment_screen(
+            state, world, level, events, 1.0, clock,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::SecondEquipment) {
         events.push(Event::Screen(ScreenEvent::DisposeEquipmentScreen));
     }
     if current == Some(FrameLabel::Achievements) {
-        return None;
+        crate::main_timeline::menu_screens::create_achievements_screen(
+            state, world, level, events, clock,
+        )?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Achievements) {
         events.push(Event::Screen(ScreenEvent::DisposeAchievementsScreen));
     }
     if current == Some(FrameLabel::NamePrompt) {
-        return None;
+        crate::main_timeline::menu_screens::create_name_prompt_screen(state, events)?;
     }
     if previous == PreviousLabel::Label(FrameLabel::NamePrompt) {
         events.push(Event::Screen(ScreenEvent::DisposeNamePromptScreen));
     }
     if current == Some(FrameLabel::Menu) {
-        return None;
+        crate::main_timeline::menu_screens::create_menu_screen(state, world, level, events, clock)?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Menu) {
-        return None;
+        crate::main_timeline::menu_screens::dispose_menu_screen(events);
     }
     if current == Some(FrameLabel::Options) {
-        return None;
+        crate::main_timeline::menu_screens::create_settings_screen(state, events)?;
     }
     if previous == PreviousLabel::Label(FrameLabel::Options) {
-        return None;
+        crate::esc_menu::dispose_settings(state, events, clock)?;
     }
     if current == Some(FrameLabel::MultiplayerLobby) {
         return None;

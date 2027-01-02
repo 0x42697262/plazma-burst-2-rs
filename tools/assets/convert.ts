@@ -29,7 +29,9 @@ import manifest from "#manifest" with { type: "json" };
 export const SOURCE = "game/flash_export";
 export const ASSETS = "assets";
 export const FONTS = "game/fonts";
+export const BITMAP_OVERRIDES = "game/bitmap_overrides";
 const FONTS_FOLDER = "fonts";
+const BITMAP_OVERRIDES_FOLDER = "bitmap_overrides";
 const SHEETS = "sheets";
 const MANIFEST = "manifest.json";
 /** The folder of `assets/` added by hand, kept and not checked. */
@@ -98,9 +100,15 @@ function filesUnder(root: string): string[] {
 }
 
 /** Every file of `assets/` with its bytes, from the game's `flash_export`. */
-export function assetFiles(source = SOURCE, fonts = FONTS) {
+export function assetFiles(source = SOURCE, fonts = FONTS, bitmapOverrides = BITMAP_OVERRIDES) {
   const files = new Map<string, Buffer>();
   for (const path of filesUnder(fonts)) files.set(join(FONTS_FOLDER, relative(fonts, path)), readFileSync(path));
+  if (existsSync(bitmapOverrides)) {
+    for (const path of filesUnder(bitmapOverrides)) {
+      if (LEFT_OUT.test(path)) continue;
+      files.set(join(BITMAP_OVERRIDES_FOLDER, relative(bitmapOverrides, path)), readFileSync(path));
+    }
+  }
   for (const path of filesUnder(source)) {
     const name = relative(source, path);
     if (name.endsWith(".js") && !name.includes("/") && name !== "just_sounds_and_bitmaps.js") {

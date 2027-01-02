@@ -74,6 +74,11 @@ pub(crate) enum ColorFunction {
 const LUMINANCE: [f32; 3] = [0.213, 0.715, 0.072];
 
 impl ColorFunction {
+    /// Apply this CSS color function to `image`.
+    pub(crate) fn apply(self, image: &Pixmap) -> Pixmap {
+        ColorMatrix::from_rows(self.matrix()).apply(image)
+    }
+
     /// The function's matrix (`SaturateMatrix`, `HueRotateMatrix`, in
     /// single precision; the angle through `base::DegToRad`, then `cosf`
     /// and `sinf`).
@@ -325,6 +330,13 @@ const MATRIX_VALUES: usize = 20;
 const ROW_VALUES: usize = 5;
 
 impl ColorMatrix {
+    /// Construct a color matrix from 20 single-precision row-major entries.
+    pub(crate) const fn from_rows(values: [f32; MATRIX_VALUES]) -> Self {
+        Self {
+            values: Some(values),
+        }
+    }
+
     /// The filter of the `values` text `joined`: the numbers it lists,
     /// separated by white space or commas.
     pub(crate) fn of_values_text(joined: &str) -> Self {

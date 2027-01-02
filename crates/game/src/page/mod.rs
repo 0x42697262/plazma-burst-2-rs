@@ -191,6 +191,47 @@ impl Page {
         Self::start_from(start, host, MapChoice::Direct)
     }
 
+    /// Start the page in the menu flow, beginning at the name prompt screen
+    /// (which immediately queues the transition to the main menu when a
+    /// nickname is already saved).
+    ///
+    /// # Errors
+    /// [`PageStop::Draws`] where declarations run out of random draws, or
+    /// [`PageStop::FrameChange`] where entering the initial screen fails.
+    pub fn start_menus(
+        save: SaveData,
+        window: (f64, f64),
+        cached_maps: Vec<(String, String)>,
+        host: &mut impl PageHost,
+    ) -> Result<Self, PageStop> {
+        let mut page = Self {
+            save,
+            ..Self::default()
+        };
+        let game = &mut page.game;
+        host.supply(&mut game.state);
+        crate::main_timeline::page::declare_page(
+            &mut game.state,
+            &mut game.world,
+            &mut game.level,
+            &mut || host.date_now(),
+        )
+        .ok_or(PageStop::Draws)?;
+        page.game.state.cached_maps = cached_maps;
+        settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
+        settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
+        crate::main_timeline::menu_screens::apply_menu_save_defaults(
+            &mut page.game.state,
+            &page.save,
+        );
+        let (width, height) = window;
+        input::resize(&mut page, width, height);
+        main_loop::start(&mut page, host);
+        page.game.state.main_timeline.load_input.has_blood_overlays = true;
+        page.game.change_frame(FrameLabel::NamePrompt, host)?;
+        Ok(page)
+    }
+
     /// [`Page::start`] of a map the player typed into the custom map
     /// screen: before the level starts, the screen's frame script resets
     /// the volumes and the gravitator's sound, zeroes `fun_time_spend` and
@@ -504,6 +545,15 @@ impl Game {
             }
             PageTimeoutCall::ForgetPlayerInfo(index) => {
                 crate::experience::forget_player_info(state, world, level, index)
+            }
+            PageTimeoutCall::NamePromptContinue => {
+                crate::main_timeline::menu_screens::continue_after_name_prompt(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    clock,
+                )
             }
         };
         let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/menu_screens.rs",
+  "items": [
+    {
+      "item": "create_menu_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateMenuScreen",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "12–1056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_menu_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.DisposeMenuScreen",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "437–455",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_click_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu button click handler",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "626–717",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "menu_scroll_hue",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "menu hue wheel handler",
+          "file": "game/scripts/screens/Menu.js",
+          "lines": "1022–1052",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_settings_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateSettings",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "14–775",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "encode_game_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "game state encoder",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "630–637",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_game_state",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "game state decoder",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "622–629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_difficulty_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateDifficultyScreen",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "7–117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "select_difficulty",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "difficulty click handlers",
+          "file": "game/scripts/screens/Difficulty.js",
+          "lines": "118–253",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_equipment_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateEquipmentScreen",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "7–142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_catalog",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "equipment catalog refresh",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "161–378",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "equipment_click_item",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "equipment buy/upgrade click handler",
+          "file": "game/scripts/screens/Equipment.js",
+          "lines": "402–465",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "campaign_click_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "campaign level click handler",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "265–279",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "campaign_next_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "campaign next level handler",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "9–42",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "campaign_step_skin",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "campaign hero skin arrow handlers",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "385–401",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_achievements_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateAchievementsScreen",
+          "file": "game/scripts/screens/Achievements.js",
+          "lines": "7–129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_map_play",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "custom map Play button click handler",
+          "file": "game/scripts/screens/CustomMap.js",
+          "lines": "111–125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_name_prompt_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "HUD.CreateNamePromptScreen",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "7–193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "submit_name_prompt",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "name prompt response cycle",
+          "file": "game/scripts/screens/NamePrompt.js",
+          "lines": "61–187",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "credits_back",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "credits back handler",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "383–409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

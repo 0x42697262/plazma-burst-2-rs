@@ -530,7 +530,18 @@ try {
       }
       else if (step === "freeze") serverFrozen = true;
       else if (step === "unfreeze") serverFrozen = false;
-      else if (step.startsWith("keydown:") || step.startsWith("keyup:")) {
+      else if (step === "logs_on") {
+        await client.evaluate(() => {
+          (globalThis as unknown as Record<string, unknown>).TRACK_MP_LOGS = 1;
+        });
+      } else if (step === "wait_gaming") {
+        for (let attempt = 0; attempt < 200; attempt++) {
+          const cur = await client.evaluate(() => String(globalThis.currentLabel ?? ""));
+          if (cur === "gaming") break;
+          await delay(100);
+        }
+        await delay(500);
+      } else if (step.startsWith("keydown:") || step.startsWith("keyup:")) {
         const isDown = step.startsWith("keydown:");
         const name = step.slice(isDown ? 8 : 6);
         const special: Record<string, { key: string; code: string; windowsVirtualKeyCode: number }> = {
@@ -541,7 +552,9 @@ try {
           Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
         };
         const fields = special[name] ?? { key: name.toLowerCase(), code: "Key" + name.toUpperCase(), windowsVirtualKeyCode: name.toUpperCase().charCodeAt(0) };
-        await clientSession.send("Input.dispatchKeyEvent", { type: isDown ? "keyDown" : "keyUp", ...fields });
+        const sent = clientSession.send("Input.dispatchKeyEvent", { type: isDown ? "keyDown" : "keyUp", ...fields });
+        await delay(1);
+        await sent;
         await delay(17);
       } else if (step.startsWith("dump:")) {
         const tag = step.slice(5);
@@ -585,7 +598,7 @@ try {
         await writeFile(output + "/" + tag + ".json", JSON.stringify(info, null, 2) + "\n");
       } else if (step.startsWith("wait:")) {
         const total = Number(step.slice(5));
-        for (let spent = 0; spent < total; spent += 100) await delay(100);
+        for (let spent = 0; spent < total; spent += 250) await delay(Math.min(250, total - spent));
       } else if (step.startsWith("drag:")) {
         const [x1, y1, x2, y2] = step.slice(5).split(",").map(Number);
         await mouse({ type: "mouseMoved", x: x1, y: y1 });

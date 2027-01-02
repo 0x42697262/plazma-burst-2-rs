@@ -60,8 +60,7 @@ use winit::{
     window::{Window, WindowId},
 };
 
-/// The level `PB2_MAP` names when it is not set: campaign level 25.
-const DEFAULT_MAP: &str = "maps/campaign/c24a.map";
+/// Start in menus when `PB2_MAP` is unset, or load a direct map file when set.
 const TITLE: &str = "Plazma Burst 2 • pb2_game   |   Ctrl+1–3 20, 30, 60 FPS   Ctrl+4 physics   Ctrl+5 refresh   |   Ctrl+Q exit";
 const STATUS_TOP: usize = 4;
 const STOP_TOP: usize = 16;
@@ -141,6 +140,30 @@ struct Session {
 }
 
 impl Session {
+    fn start_menus(assets: Assets, draws: Draws, window: (f64, f64)) -> Result<Self, String> {
+        let mut host: Host<fn() -> f64> = Host::new(date_now, draws);
+        host.enable_custom_image_network();
+        let save = SaveFile::open();
+        let (page, stop) = match start::load_menus(save.data(), window, &mut host) {
+            Ok(page) => (Some(page), None),
+            Err(stop) => (None, Some(stop)),
+        };
+        let mut session = Self {
+            page,
+            stop,
+            host,
+            save,
+            visibility: Visibility::Visible,
+            scale_factor: 1.0,
+            is_ctrl_held: false,
+            clipboard: String::new(),
+            frame: Pixmap::new(WIDTH, HEIGHT).ok_or(RENDER_ERROR)?,
+            assets,
+        };
+        session.write_save();
+        Ok(session)
+    }
+
     fn start(
         map: &PathBuf,
         assets: Assets,
@@ -294,6 +317,16 @@ impl Session {
         let Some(code) = input::key_code(key) else {
             return;
         };
+        if pressed
+            && let (Some(page), None) = (&mut self.page, self.stop)
+            && crate::desktop::game::display::screens::handle_key(page, &mut self.host, code, &text)
+        {
+            if self.host.wants_save {
+                self.host.wants_save = false;
+                self.write_save();
+            }
+            return;
+        }
         let is_ctrl_held = self.is_ctrl_held;
         let result = if pressed {
             let press = pb2_game::chat_input::KeyPress {
@@ -371,10 +404,35 @@ impl Session {
             return;
         }
         if pressed {
+            let cursor = page.pointer.stage_mouse;
+            let texts = self.assets.stage.ui_texts();
+            if crate::desktop::game::display::screens::handle_click(
+                page,
+                &mut self.host,
+                texts,
+                cursor,
+            ) {
+                if self.host.wants_save {
+                    self.host.wants_save = false;
+                    self.write_save();
+                }
+                return;
+            }
             let result = pb2_game::page::input::mouse_down(page);
             self.follow(result);
         } else {
             pb2_game::page::input::mouse_up(page);
+        }
+    }
+
+    /// Mouse wheel scrolled on the window.
+    fn wheel(&mut self, delta_y: f64) {
+        if let (Some(page), None) = (&mut self.page, self.stop) {
+            let _ = crate::desktop::game::display::screens::handle_wheel(
+                page,
+                &mut self.host.menu_screen,
+                delta_y,
+            );
         }
     }
 
@@ -396,6 +454,11 @@ impl Session {
         let scale = self.scale_factor;
         if let Some(page) = &mut self.page {
             pb2_game::page::input::pointer_move(page, horizontal / scale, vertical / scale);
+            crate::desktop::game::display::screens::handle_hover(
+                page,
+                &mut self.host.menu_screen,
+                page.pointer.stage_mouse,
+            );
         }
     }
 
@@ -412,15 +475,19 @@ impl Session {
             let layout = &page.layout;
             let stage_scale = layout.canvas_width / STAGE_WIDTH * layout.display_scale;
             let scale = self.scale_factor;
+            let stage_transform = Transform::from_row(
+                (stage_scale * scale).to_f32().unwrap_or(1.0),
+                0.0,
+                0.0,
+                (stage_scale * scale).to_f32().unwrap_or(1.0),
+                (layout.left * scale).to_f32().unwrap_or_default(),
+                (layout.top * scale).to_f32().unwrap_or_default(),
+            );
+            let label = pb2_game::main_timeline::FrameLabel::from_frame(
+                page.game.state.main_timeline_frame,
+            );
             let view = View {
-                stage: Transform::from_row(
-                    (stage_scale * scale).to_f32().unwrap_or(1.0),
-                    0.0,
-                    0.0,
-                    (stage_scale * scale).to_f32().unwrap_or(1.0),
-                    (layout.left * scale).to_f32().unwrap_or_default(),
-                    (layout.top * scale).to_f32().unwrap_or_default(),
-                ),
+                stage: stage_transform,
                 time,
                 clock: self.host.drawn_clock,
                 camera: self.host.layers.position(&page.game.state, time),
@@ -432,7 +499,20 @@ impl Session {
                 characters: &self.host.characters,
                 hud: &self.host.hud,
             };
-            draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
+            if label == Some(pb2_game::main_timeline::FrameLabel::Gaming) {
+                draw::draw(&mut self.frame, &mut self.assets, &page.game, &view);
+            } else {
+                self.frame.fill(tiny_skia::Color::BLACK);
+                self.assets.stage.draw_screen(
+                    &mut self.frame,
+                    stage_transform,
+                    &page.game,
+                    &page.settings,
+                    &self.host.menu_screen,
+                    page.pointer.stage_mouse,
+                    self.host.drawn_clock,
+                );
+            }
             letterbox(&mut self.frame, &view);
         }
         self.label();
@@ -553,6 +633,13 @@ impl App {
             WindowEvent::MouseInput { state, .. } => {
                 self.session.mouse(state == ElementState::Pressed);
             }
+            WindowEvent::MouseWheel { delta, .. } => {
+                let vertical = match delta {
+                    winit::event::MouseScrollDelta::LineDelta(_, lines) => f64::from(-lines) * 40.0,
+                    winit::event::MouseScrollDelta::PixelDelta(pos) => -pos.y,
+                };
+                self.session.wheel(vertical);
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 if let PhysicalKey::Code(key) = event.physical_key {
                     if shortcut(key, self.session.is_ctrl_held) == Some(Shortcut::Quit) {
@@ -644,13 +731,15 @@ impl ApplicationHandler for App {
     }
 }
 
-/// Open the window on the level `PB2_MAP` (a map file, by default
-/// campaign level 25) with the assets of `settings`.
+/// Open the window in the main menu flow (or directly on `PB2_MAP` when set)
+/// with the assets of `settings`.
 pub(crate) fn run(settings: &crate::desktop::settings::Settings) -> Result<(), String> {
-    let map = std::env::var_os("PB2_MAP").map_or_else(|| PathBuf::from(DEFAULT_MAP), PathBuf::from);
     let assets = Assets::load(&settings.assets)?;
     let window = (f64::from(settings.window[0]), f64::from(settings.window[1]));
-    let session = Session::start(&map, assets, Draws::from_system()?, window)?;
+    let session = match std::env::var_os("PB2_MAP") {
+        Some(path) => Session::start(&PathBuf::from(path), assets, Draws::from_system()?, window)?,
+        None => Session::start_menus(assets, Draws::from_system()?, window)?,
+    };
     if let Some(stop) = session.stop {
         eprintln!("{stop}");
     }

@@ -440,6 +440,12 @@ impl Default for HudLook {
 }
 
 impl HudLook {
+    /// Override `lag_panel.val.text` for oracle screenshot comparison tests.
+    #[cfg(test)]
+    pub(crate) fn set_lag_text(&mut self, text: String) {
+        self.lag_text = text;
+    }
+
     /// Follow the events of the page in order: the game scene makes the
     /// HUD anew, shown and opaque.
     pub(crate) fn follow(&mut self, events: &Events) {

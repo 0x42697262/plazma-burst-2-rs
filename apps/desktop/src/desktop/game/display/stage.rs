@@ -278,6 +278,10 @@ pub(crate) struct Stage {
     custom_background_images: BTreeMap<CustomBackgroundKey, LoadedImage>,
     /// Last custom-image store version used to precache shared backgrounds.
     background_custom_version: u64,
+    /// Uploaded menu screen library bitmaps (`mmenu_blur`, `logo`).
+    menu_bitmaps: BTreeMap<&'static str, DrawImage>,
+    /// Precached filtered equipment weapon icons keyed by `(class_name, owned)`.
+    equipment_gun_icons: BTreeMap<(String, bool), DrawImage>,
 }
 
 /// A loaded image's place in the stage's textures and its width and
@@ -381,6 +385,8 @@ impl Stage {
             custom_images: BTreeMap::new(),
             custom_background_images: BTreeMap::new(),
             background_custom_version: 0,
+            menu_bitmaps: BTreeMap::new(),
+            equipment_gun_icons: BTreeMap::new(),
         })
     }
 
@@ -407,20 +413,200 @@ impl Stage {
         }
     }
 
-    /// The library bitmap `name`, `images/<name>.png` or `.jpg`, loaded
-    /// once.
+    /// The library bitmap `name`, checking `bitmap_overrides/<name>` first
+    /// then `images/<name>.png` or `.jpg`, loaded once.
     fn load_image(&mut self, name: &'static str) {
         if self.images.contains_key(name) {
             return;
         }
-        let decoded = IMAGE_EXTENSIONS.iter().find_map(|extension| {
-            let file = self.root.join("images").join(format!("{name}.{extension}"));
-            if !file.exists() {
-                return None;
-            }
-            crate::desktop::media::decode_image(&file).ok()
+        let decoded = ["bitmap_overrides", "images"].iter().find_map(|folder| {
+            IMAGE_EXTENSIONS.iter().find_map(|extension| {
+                let file = self.root.join(folder).join(format!("{name}.{extension}"));
+                if !file.exists() {
+                    return None;
+                }
+                crate::desktop::media::decode_image(&file).ok()
+            })
         });
         self.images.insert(name, decoded);
+    }
+
+    /// Cached UI text map for screen hit-testing.
+    pub(crate) const fn ui_texts(
+        &self,
+    ) -> &BTreeMap<crate::desktop::game::display::ui_widgets::UiText, DrawImage> {
+        &self.ui_texts
+    }
+
+    /// Upload and return the library bitmap `name` as a [`DrawImage`].
+    fn menu_bitmap_image(&mut self, name: &'static str) -> Option<DrawImage> {
+        if let Some(image) = self.menu_bitmaps.get(name) {
+            return Some(*image);
+        }
+        self.load_image(name);
+        let pixmap = self.images.get(name).cloned().flatten()?;
+        let size = (f64::from(pixmap.width()), f64::from(pixmap.height()));
+        self.textures.push(Some(pixmap));
+        let texture = self.textures.len() - 1;
+        let image = DrawImage {
+            texture,
+            source: (0.0, 0.0, size.0, size.1),
+            destination: (0.0, 0.0, size.0, size.1),
+        };
+        self.menu_bitmaps.insert(name, image);
+        Some(image)
+    }
+
+    /// Precache the filtered owned/unowned equipment weapon icons for the
+    /// active hero's catalog.
+    fn update_equipment_gun_icons(&mut self, game: &Game) {
+        let hero = game.state.main_timeline.active_equipment_hero;
+        let catalog = pb2_game::main_timeline::menu_screens::equipment_catalog(&game.state, hero);
+        for item in catalog {
+            let class_name =
+                pb2_game::main_timeline::menu_screens::gun_class_for_model(&item.model);
+            let key = (String::from(class_name), item.owned);
+            if self.equipment_gun_icons.contains_key(&key) {
+                continue;
+            }
+            let Some(part_name) = pb2_game::sprite_sheet::resource_part(class_name) else {
+                continue;
+            };
+            let _ = self.sheets.part(part_name, &mut self.textures);
+            let Some(draw_image) = self
+                .sheets
+                .loaded(part_name)
+                .and_then(|part| part.frame_graphics(1.0, 1.0))
+                .and_then(|ops| {
+                    ops.into_iter().find_map(|op| match op {
+                        crate::desktop::game::display::Operation::Image(img) => Some(img),
+                        _ => None,
+                    })
+                })
+            else {
+                continue;
+            };
+            let Some(source_pixmap) = self
+                .textures
+                .get(draw_image.texture)
+                .and_then(Option::as_ref)
+                .cloned()
+            else {
+                continue;
+            };
+            let Some((filtered, destination)) =
+                crate::desktop::game::display::screens::build_filtered_gun_icon(
+                    &source_pixmap,
+                    draw_image.destination,
+                    item.owned,
+                )
+            else {
+                continue;
+            };
+            let size = (f64::from(filtered.width()), f64::from(filtered.height()));
+            self.textures.push(Some(filtered));
+            let texture = self.textures.len() - 1;
+            self.equipment_gun_icons.insert(
+                key,
+                DrawImage {
+                    texture,
+                    source: (0.0, 0.0, size.0, size.1),
+                    destination,
+                },
+            );
+        }
+    }
+
+    /// Draw any non-gaming menu screen into the stage canvas and blit onto `frame`.
+    pub(crate) fn draw_screen(
+        &mut self,
+        frame: &mut Pixmap,
+        stage: Transform,
+        game: &Game,
+        settings: &pb2_game::page::settings::PageSettings,
+        screen: &crate::desktop::game::display::screens::MenuScreenState,
+        cursor: (f64, f64),
+        time: f64,
+    ) {
+        use pb2_game::main_timeline::FrameLabel;
+        let label = FrameLabel::from_frame(game.state.main_timeline_frame);
+        let mmenu_blur = self.menu_bitmap_image("mmenu_blur");
+        let logo = self.menu_bitmap_image("logo");
+        if label == Some(FrameLabel::Menu) {
+            self.load_image("mmenu");
+        }
+        if label == Some(FrameLabel::Campaign) {
+            for part in CHARACTER_PARTS {
+                let _ = self.sheets.part(part, &mut self.textures);
+            }
+        }
+        if label == Some(FrameLabel::Equipment) || label == Some(FrameLabel::SecondEquipment) {
+            self.update_equipment_gun_icons(game);
+        }
+        if label == Some(FrameLabel::Loading) {
+            let _ = self.sheets.part(
+                crate::desktop::game::display::screens::other::LOADING_LOGO_PART,
+                &mut self.textures,
+            );
+        }
+        if screen.show_cursor {
+            let _ = self.sheets.part("myCursor", &mut self.textures);
+        }
+        let text_keys =
+            crate::desktop::game::display::screens::collect_screen_texts(game, settings, screen);
+        self.update_ui_texts(text_keys);
+        self.canvas.fill(Color::BLACK);
+        if label == Some(FrameLabel::Menu)
+            && let Some(mmenu_pixmap) = self.images.get("mmenu").cloned().flatten()
+            && let Some(mono_font) = self.mono_font.as_mut()
+        {
+            crate::desktop::game::display::screens::draw_menu_dom_layer(
+                &mut self.canvas,
+                RENDER_RESOLUTION,
+                &mmenu_pixmap,
+                mono_font,
+                game,
+                screen,
+            );
+        }
+        let assets = crate::desktop::game::display::screens::ScreenAssets {
+            mmenu_blur,
+            logo,
+            texts: &self.ui_texts,
+            sheets: &self.sheets,
+            gun_icons: &self.equipment_gun_icons,
+        };
+        let clip = crate::desktop::game::display::screens::build_screen_clip(
+            game, settings, screen, cursor, &assets,
+        );
+        let context = Context {
+            matrix: Matrix::IDENTITY.scale(RENDER_RESOLUTION, RENDER_RESOLUTION),
+            ..Context::default()
+        };
+        let mut occlusions = Vec::new();
+        let mut surface = Surface {
+            canvas: &mut self.canvas,
+            textures: &self.textures,
+            arrays: &game.state.level_variables.arrays,
+            cache: &mut self.filtered,
+            time,
+        };
+        let _ = render_recording(&clip, context, &mut surface, &mut occlusions);
+        let Some(shrink) = (1.0 / RENDER_RESOLUTION).to_f32() else {
+            return;
+        };
+        let paint = PixmapPaint {
+            quality: FilterQuality::Bilinear,
+            ..PixmapPaint::default()
+        };
+        frame.draw_pixmap(
+            0,
+            0,
+            self.canvas.as_ref(),
+            &paint,
+            stage.pre_scale(shrink, shrink),
+            None,
+        );
     }
 
     /// Load each background's image once: the library bitmap, drawn

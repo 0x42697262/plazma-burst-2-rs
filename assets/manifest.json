@@ -3,6 +3,9 @@
   "build": "v1769098419",
   "source": "game/flash_export",
   "files": {
+    "bitmap_overrides/logo.png": "8b9e64f268aee20f5684989f82251ea1538ce4943d9d66d757f4e6a4c3b9d419",
+    "bitmap_overrides/menu_ships.png": "74b808c2385a441891b22cfc66dad1205e27997181f721e67ed5b3c06d691e3f",
+    "bitmap_overrides/mmenu.jpg": "ba6e33c67bfd478822e9a8caa53765a91e6eb03a51befec2d17b926d208c3ccd",
     "cursor_and_barrels.png": "4cc28a8c3dd98e52ac92db6d31de794dc693e51112263fc8f1a3b9ad9741ff29",
     "decorations.png": "46db8ad7034409fcf523b1dc66d852a52876c89ac0c9e8a640625eab0b5d8168",
     "decorations_animations.png": "5588fa7bf26a4cac0fd78bbbc38db6a55f5933416472e52a8cb3d9ec27bf27bb",

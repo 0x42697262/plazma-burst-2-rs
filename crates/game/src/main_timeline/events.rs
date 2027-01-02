@@ -308,4 +308,37 @@ pub enum ScreenEvent {
     /// attached; their handlers run on later clicks, inputs not
     /// translated here.
     CampaignScoreButtons,
+    /// The display part of creating the main menu screen: logo, copyright
+    /// text, parallax background, ship animations, and 3D button panel.
+    CreateMenuScreen,
+    /// The main menu screen leaves the stage and its listeners are removed.
+    DisposeMenuScreen,
+    /// The display part of creating the settings screen.
+    CreateSettingsScreen,
+    /// The display part of creating the difficulty selection screen.
+    CreateDifficultyScreen,
+    /// The difficulty screen title text (`LEVEL N` or `MAP <name>`).
+    DifficultyTitle(alloc::string::String),
+    /// The difficulty screen keyboard shortcut hint text.
+    DifficultyHint(alloc::string::String),
+    /// The display part of creating the equipment screen for hero `0` or `1`.
+    CreateEquipmentScreen(f64),
+    /// The equipment screen hero heading text (`<name>'s equipment`).
+    EquipmentHeader(alloc::string::String),
+    /// The equipment screen credits balance display (`$ <money>`).
+    EquipmentCredits(f64),
+    /// The display part of creating the achievements screen.
+    CreateAchievementsScreen,
+    /// The achievements screen title counts `(unlocked, total)`.
+    AchievementsHeader(f64, f64),
+    /// The display part of creating the name prompt screen backdrop.
+    CreateNamePromptScreen,
+    /// The name prompt dialog opens with this prefilled input value.
+    ShowNamePrompt(alloc::string::String),
+    /// The system mouse cursor hides when custom cursor is enabled.
+    HideMouse,
+    /// The main menu background hue rotation angle in degrees (`-180..=180`).
+    MenuHue(f64),
+    /// A menu button or credit link asks the host to open an external URL.
+    OpenUrl(&'static str),
 }

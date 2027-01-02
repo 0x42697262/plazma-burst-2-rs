@@ -94,6 +94,8 @@ pub(crate) struct Host<Clock: FnMut() -> f64> {
     pub(crate) characters: CharacterLook,
     /// The HUD's bars.
     pub(crate) hud: crate::desktop::game::display::hud::HudLook,
+    /// Visual and interaction state of the menu screens.
+    pub(crate) menu_screen: crate::desktop::game::display::screens::MenuScreenState,
     /// Effects the frame handler made.
     pub(crate) effects: usize,
     /// Frame handler runs that finished.
@@ -145,6 +147,7 @@ impl<Clock: FnMut() -> f64> Host<Clock> {
             decors: DecorLook::default(),
             characters: CharacterLook::default(),
             hud: crate::desktop::game::display::hud::HudLook::default(),
+            menu_screen: crate::desktop::game::display::screens::MenuScreenState::default(),
             effects: 0,
             frames: 0,
             wants_save: false,

@@ -32,6 +32,20 @@ pub(crate) fn load<Clock: FnMut() -> f64>(
     load_named(map_text, (save, NICKNAME), window, host)
 }
 
+/// Start the page in the menu flow (Name Prompt -> Main Menu -> Campaign ->
+/// Difficulty -> Loading -> Gaming), with all local campaign maps preloaded.
+///
+/// # Errors
+/// As [`load`].
+pub(crate) fn load_menus<Clock: FnMut() -> f64>(
+    save: SaveData,
+    window: (f64, f64),
+    host: &mut Host<Clock>,
+) -> Result<Page, Stop> {
+    Page::start_menus(save, window, campaign_maps(), host)
+        .map_err(|stop| stop_of(stop, host, FrameInput::default()))
+}
+
 /// [`load`] with the name `nickname` typed in the name prompt.
 ///
 /// # Errors
@@ -57,10 +71,17 @@ pub(crate) fn load_named<Clock: FnMut() -> f64>(
 /// checks against the pinned build); a level whose file is missing is
 /// left out.
 fn campaign_maps() -> Vec<(String, String)> {
+    let cwd_folder = std::path::Path::new(CAMPAIGN_FOLDER);
+    let fallback = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../maps/campaign");
+    let folder = if cwd_folder.is_dir() {
+        cwd_folder
+    } else {
+        fallback.as_path()
+    };
     (0..CAMPAIGN_LEVELS)
         .filter_map(|level| {
             let name = format!("c{level}a");
-            let path = std::path::Path::new(CAMPAIGN_FOLDER).join(format!("{name}.map"));
+            let path = folder.join(format!("{name}.map"));
             std::fs::read_to_string(path).ok().map(|text| (name, text))
         })
         .collect()
@@ -93,7 +114,8 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
             | PageTimeoutCall::QuickLoad
             | PageTimeoutCall::SongFade(_)
             | PageTimeoutCall::ScreenshotReady
-            | PageTimeoutCall::ForgetPlayerInfo(_),
+            | PageTimeoutCall::ForgetPlayerInfo(_)
+            | PageTimeoutCall::NamePromptContinue,
             _,
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,

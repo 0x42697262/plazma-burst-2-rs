@@ -42,7 +42,6 @@ const TITLE_BAR_TEXT: ((f64, f64), f64, f64) = ((7.0, 10.0), 12.0, 2.0);
 pub(crate) const COLOR_TITLE: [u8; 4] = [0xEE, 0xF9, 0xFF, 0xFF];
 
 /// Default blue button text color (`#88D0FF`).
-#[expect(dead_code, reason = "Used by menu screens")]
 pub(crate) const COLOR_BLUE_TEXT: [u8; 4] = [0x88, 0xD0, 0xFF, 0xFF];
 
 /// Pure white (`#FFFFFF`).
@@ -418,10 +417,6 @@ pub(crate) fn scroll_container_clips(
 }
 
 /// Standard screen title bar (`(18, 19, 549, 21)` with blue fade gradient).
-#[expect(
-    dead_code,
-    reason = "Used by menu screens in upcoming screen translations"
-)]
 pub(crate) fn title_bar_clip(caption: &str, texts: &BTreeMap<UiText, DrawImage>) -> Clip {
     let (left, top, width, height) = TITLE_BAR_RECT;
     let ((text_x, text_y), size, spacing) = TITLE_BAR_TEXT;

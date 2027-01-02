@@ -122,14 +122,26 @@ const LOGS_BUTTON_FONT_SIZE: f64 = 12.0;
 const LOGS_BUTTON_CAPTIONS: [&str; 4] = ["Close", "Clear", "Open in new tab", "Update"];
 
 /// One formatted line in the multiplayer action logs panel.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct LogLine {
     /// Text rendered on this line.
     pub(crate) text: String,
     /// RGBA color (`#FFFFFF`, `#FFFFFF55`, `#FFFF0066`, or `#FF0000`).
     pub(crate) color: [u8; 4],
-    /// Vertical advance after this line.
-    pub(crate) is_repeat_summary: bool,
+    /// Vertical advance after this line (`8` wrapped, `10` end of entry, `20` repeat summary).
+    pub(crate) advance: f64,
+}
+
+impl LogLine {
+    /// Create a log line whose vertical advance follows `MPLogs` spacing.
+    #[cfg(test)]
+    pub(crate) fn with_advance(text: String, color: [u8; 4], advance: f64) -> Self {
+        Self {
+            text,
+            color,
+            advance,
+        }
+    }
 }
 
 /// Display-side state for the multiplayer panels (scoreboard and logs).
@@ -139,6 +151,8 @@ pub(crate) struct MpPanelState {
     pub(crate) footer_meta: [String; 3],
     /// Scroll offset (`scroll_y <= 0`) of the scoreboard player list.
     pub(crate) scoreboard_scroll: f64,
+    /// Per-slot faded row opacities (`herolist_items[i].alpha`).
+    pub(crate) row_alphas: Vec<f64>,
     /// Formatted header timestamp text inside `Multiplayer action logs ( ... )`.
     pub(crate) logs_timestamp: String,
     /// Pre-formatted lines currently displayed in the logs panel.
@@ -645,14 +659,21 @@ pub(crate) fn scoreboard_clip(
                 ));
             }
         }
+        let alpha = panel.row_alphas.get(row.slot).copied().unwrap_or(row.alpha);
         row_clips.push(Clip {
             vertical: row_y,
-            alpha: row.alpha,
+            alpha,
             children: row_children,
             ..Clip::default()
         });
     }
-    let content_height = f64::from(u32::try_from(rows.len()).unwrap_or(0)) * SCOREBOARD_ROW_STEP;
+    let content_height = if rows.is_empty() {
+        0.0
+    } else {
+        f64::from(u32::try_from(rows.len() - 1).unwrap_or(0)) * SCOREBOARD_ROW_STEP
+            + SCOREBOARD_ROW_BG.0.1
+            + SCOREBOARD_ROW_BG.1.1
+    };
     children.extend(scroll_container_clips(
         SCOREBOARD_SCROLL_ORIGIN,
         SCOREBOARD_SCROLL_SIZE,
@@ -748,11 +769,12 @@ pub(crate) fn mp_logs_clip(
             &key,
             texts,
         ));
-        if line.is_repeat_summary {
-            offset += SCOREBOARD_ROW_STEP;
+        let step = if line.advance > 0.0 {
+            line.advance
         } else {
-            offset += LOGS_LINE_STEP + LOGS_ENTRY_GAP;
-        }
+            LOGS_LINE_STEP + LOGS_ENTRY_GAP
+        };
+        offset += step;
     }
     children.extend(scroll_container_clips(
         LOGS_SCROLL_ORIGIN,
